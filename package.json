@@ -28,16 +28,5 @@
   "dependencies": {
     "@sinclair/typebox": "^0.34.49"
   },
-  "overrides": {
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "@types/react": "18.3.12",
-    "@types/react-dom": "18.3.1"
-  },
-  "resolutions": {
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "@types/react": "18.3.12",
-    "@types/react-dom": "18.3.1"
-  }
+  "comment:overrides": "react/react-dom are intentionally NOT force-overridden here. The web app (Next 14) pins React 18 in its own package.json, while the native apps (mobile/partner/investor on RN 0.81.5) need React 19. A global override to 18.3.1 forced React 18 into the native apps too, which crashed their release builds on launch (ReactSharedInternals.S undefined). Each workspace resolves its own React instead."
 }
