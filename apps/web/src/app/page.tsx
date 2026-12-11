@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { GlassCard } from '@/components/ui/GlassCard';
 import ImageSlider from '@/components/ui/ImageSlider';
-import HeroPodSlider from '@/components/ui/HeroPodSlider';
 import SearchBar from '@/components/search/SearchBar';
 import { api } from '@/lib/api';
 import { searchHotels } from '@/lib/naploo';
@@ -156,50 +155,6 @@ const testimonials = [
 ];
 
 
-// Hero Pod Slides - Different bed types with amenities
-const heroPodSlides = [
-  {
-    image: '/Pods_Images/Space Series/"SPACE"series -Horizontal single:double bed.png',
-    series: 'Space Series Pod',
-    name: 'Premium Single Capsule',
-    bedType: 'Single Bed',
-    price: '₹150',
-    amenities: ['AC Climate Control', 'USB Charging', 'LED Ambient Light', 'Fresh Air Ventilation'],
-  },
-  {
-    image: '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
-    series: 'Galaxy Series Pod',
-    name: 'Deluxe Double Capsule',
-    bedType: 'Double Bed',
-    price: '₹250',
-    amenities: ['Queen Size Bed', 'Smart TV 24"', 'Bluetooth Speaker', 'Mini Fridge'],
-  },
-  {
-    image: '/Pods_Images/ABS Flagship Series/ABS Single Vertical.png',
-    series: 'ABS Flagship Series',
-    name: 'Executive Single Pod',
-    bedType: 'Single Bed',
-    price: '₹199',
-    amenities: ['Noise Cancellation', 'WiFi High-Speed', 'Reading Light', 'Luggage Storage'],
-  },
-  {
-    image: '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
-    series: 'Cosmos Series Pod',
-    name: 'Premium Double Suite',
-    bedType: 'Double Bed',
-    price: '₹299',
-    amenities: ['King Size Bed', 'Mirror & Vanity', 'Aromatherapy', 'Premium Bedding'],
-  },
-  {
-    image: '/Pods_Images/For Website main images/Main Pods Image.png',
-    series: 'Made in India Series',
-    name: 'Comfort Single Capsule',
-    bedType: 'Single Bed',
-    price: '₹149',
-    amenities: ['AC Cooling', 'Phone Charger', 'Privacy Curtain', 'Clean Linens'],
-  },
-];
-
 export default function HomePage() {
   const [partnerProperties, setPartnerProperties] = useState<PartnerProperty[]>([]);
   const [locations, setLocations] = useState<CityLocation[]>([]);
@@ -281,107 +236,62 @@ export default function HomePage() {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-20">
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-20 items-center">
-            {/* Left Content */}
-            <div className="text-center lg:text-left order-2 lg:order-1">
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-4 sm:mb-6">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span className="text-xs sm:text-sm text-white/70">Private rest spaces, available when you need them</span>
-              </div>
-
-              {/* Headline */}
-              <h1 className="text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-display font-bold leading-[1.1] mb-4 sm:mb-6">
-                <span className="text-white">Rest well, wherever</span>
-                <br />
-                <span className="text-teal-200">your journey takes you.</span>
-              </h1>
-
-              {/* Subheadline */}
-              <p className="text-base sm:text-lg lg:text-xl text-white/60 max-w-xl mx-auto lg:mx-0 mb-6 sm:mb-8">
-                A quiet, clean space to recharge at airports, railway stations and partner hotels. Book by the hour, with privacy and comfort built in.
-              </p>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start mb-8 sm:mb-10">
-                <Link
-                  href="/search"
-                  className="group px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl sm:rounded-2xl hover:shadow-glow-lg transition-all duration-500 flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
-                >
-                  <span>Check availability</span>
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </Link>
-                <Link
-                  href="/how-it-works"
-                  className="px-6 sm:px-8 py-3 sm:py-4 bg-white/5 backdrop-blur-xl border border-white/20 text-white font-semibold rounded-xl sm:rounded-2xl hover:bg-white/10 transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
-                >
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  How It Works
-                </Link>
-              </div>
-
-              {/* Trust Indicators */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2">
-                {[
-                  'Book by the hour or night',
-                  'Open 24/7',
-                  'Private & secure',
-                ].map((text, i) => (
-                  <div key={i} className="flex items-center gap-1.5 text-white/70">
-                    <svg className="w-4 h-4 text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span className="text-xs sm:text-sm">{text}</span>
-                  </div>
-                ))}
-              </div>
+          <div className="max-w-3xl mx-auto text-center">
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-5 sm:mb-6">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span className="text-xs sm:text-sm text-white/70">Private rest spaces, available when you need them</span>
             </div>
 
-            {/* Right Content - Hero Image Slider */}
-            <div className="relative order-1 lg:order-2">
-              <div className="relative">
-                {/* Main Pod Image Slider */}
-                <HeroPodSlider slides={heroPodSlides} />
+            {/* Headline */}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-display font-bold leading-[1.1] mb-5 sm:mb-6">
+              <span className="text-white">Rest well, wherever</span>
+              <br />
+              <span className="text-teal-200">your journey takes you.</span>
+            </h1>
 
+            {/* Subheadline */}
+            <p className="text-base sm:text-lg lg:text-xl text-white/60 max-w-2xl mx-auto mb-7 sm:mb-8">
+              A quiet, clean space to recharge at airports, railway stations and partner hotels. Book by the hour, with privacy and comfort built in.
+            </p>
 
-              </div>
+            {/* Trust Indicators */}
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-8 sm:mb-10">
+              {[
+                'Book by the hour or night',
+                'Open 24/7',
+                'Private & secure',
+              ].map((text, i) => (
+                <div key={i} className="flex items-center gap-1.5 text-white/70">
+                  <svg className="w-4 h-4 text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span className="text-xs sm:text-sm">{text}</span>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
 
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce hidden lg:block">
-          <div className="w-6 h-10 rounded-full border-2 border-white/20 flex items-start justify-center p-2">
-            <div className="w-1 h-2 bg-white/50 rounded-full animate-pulse" />
-          </div>
-        </div>
-      </section>
-
-      {/* Search Bar - overlapping hero */}
-      <section className="relative z-20 -mt-10 sm:-mt-16 px-4 sm:px-6 lg:px-8 pb-2">
-        <div className="max-w-5xl mx-auto">
-          <Suspense fallback={<div className="h-32 bg-white rounded-3xl shadow-2xl border border-gray-100 animate-pulse" />}>
-            <SearchBar variant="hero" />
-          </Suspense>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="text-slate-500">Trending:</span>
-            {['Mumbai', 'Delhi', 'Bangalore', 'Jaipur', 'Goa'].map((c) => (
-              <Link
-                key={c}
-                href={`/search?location=${encodeURIComponent(c)}&mode=pods`}
-                className="px-3 py-1 rounded-full bg-white border border-gray-200 text-slate-700 hover:border-primary-300 hover:text-primary-700 transition-colors"
-              >
-                {c}
-              </Link>
-            ))}
+          {/* Search — the hero centerpiece */}
+          <div className="max-w-5xl mx-auto">
+            <Suspense fallback={<div className="h-40 bg-white rounded-3xl shadow-2xl border border-gray-100 animate-pulse" />}>
+              <SearchBar variant="hero" />
+            </Suspense>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span className="text-white/60">Trending:</span>
+              {['Mumbai', 'Delhi', 'Bangalore', 'Jaipur', 'Goa'].map((c) => (
+                <Link
+                  key={c}
+                  href={`/search?location=${encodeURIComponent(c)}&mode=pods`}
+                  className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 hover:bg-white/20 hover:text-white transition-colors"
+                >
+                  {c}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

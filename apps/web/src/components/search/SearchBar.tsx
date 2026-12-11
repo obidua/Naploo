@@ -89,12 +89,12 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
   }
 
   const ModeToggle = (
-    <div className="inline-flex w-full items-center gap-1 p-1 bg-gray-100 rounded-xl">
+    <div className="inline-flex items-center gap-1 p-1 bg-gray-100 rounded-full">
       <button
         type="button"
         onClick={() => update('mode', 'pods')}
         className={cn(
-          'flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs lg:text-sm font-medium transition-all whitespace-nowrap',
+          'flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all whitespace-nowrap',
           state.mode === 'pods' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
         )}
         aria-pressed={state.mode === 'pods'}
@@ -105,7 +105,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         type="button"
         onClick={() => update('mode', 'rooms')}
         className={cn(
-          'flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs lg:text-sm font-medium transition-all whitespace-nowrap',
+          'flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all whitespace-nowrap',
           state.mode === 'rooms' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
         )}
         aria-pressed={state.mode === 'rooms'}
@@ -130,13 +130,11 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         </div>
       )}
 
+      <div className="mb-3 flex justify-center md:justify-start">{ModeToggle}</div>
+
       <div className="grid grid-cols-2 md:grid-cols-12 gap-2 md:gap-0 md:divide-x md:divide-gray-200 rounded-2xl md:border md:border-gray-200 md:bg-white overflow-visible items-stretch">
-        {/* Stay-mode toggle — inline at the start of the row */}
-        <div className="col-span-2 md:col-span-2 flex items-center px-3 md:px-2 py-2">
-          {ModeToggle}
-        </div>
         {/* Location */}
-        <div className="relative col-span-2 md:col-span-2" ref={sugRef}>
+        <div className="relative col-span-2 md:col-span-3" ref={sugRef}>
           <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
             Where to?
           </label>
@@ -249,7 +247,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
                 />
               </div>
             </div>
-            <div className="md:col-span-1">
+            <div className="md:col-span-2">
               <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
                 Hours
               </label>
@@ -271,7 +269,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         )}
 
         {/* Guests */}
-        <div className={cn('relative', state.mode === 'rooms' ? 'col-span-2 md:col-span-3' : 'md:col-span-2')} ref={guestRef}>
+        <div className={cn('relative', state.mode === 'rooms' ? 'col-span-2 md:col-span-4' : 'col-span-2 md:col-span-2')} ref={guestRef}>
           <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
             Guests {state.mode === 'rooms' ? '& Rooms' : ''}
           </label>
