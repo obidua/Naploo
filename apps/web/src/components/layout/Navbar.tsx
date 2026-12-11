@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
 
 const navLinks = [
-  { name: 'Explore Stays', href: '/search' },
+  { name: 'Find a Pod', href: '/search' },
   { name: 'How It Works', href: '/how-it-works' },
   { name: 'Partner With Us', href: '/partner' },
   { name: 'Buy Pods', href: '/investor' },

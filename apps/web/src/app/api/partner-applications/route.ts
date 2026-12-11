@@ -187,6 +187,15 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+  // Naploo onboards properties that run pods, or pods plus rooms.
+  // Rooms-only properties are a later phase.
+  const podCount = parseInt((asStr(body.estimatedPods).match(/\d+/) || ['0'])[0], 10);
+  if (!podCount || podCount < 1) {
+    return NextResponse.json(
+      { error: 'Enter how many pods you will host (at least 1). Properties with only rooms are not onboarded yet.' },
+      { status: 400 }
+    );
+  }
   if (!asBool(body.consent)) {
     return NextResponse.json(
       { error: 'Please accept the terms before submitting.' },

@@ -230,68 +230,70 @@ export default function HomePage() {
     <main className="min-h-screen bg-cream-50 text-slate-800 overflow-x-hidden">
 
       {/* Hero Section */}
-      <section className="relative pt-24 sm:pt-28 pb-10 sm:pb-14 bg-[linear-gradient(135deg,#0f172a_0%,#164e63_50%,#134e4a_100%)] text-white">
-        {/* Background Effects */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(45,212,191,0.16),transparent_34%),linear-gradient(180deg,rgba(15,23,42,0)_0%,rgba(15,23,42,0.35)_100%)]" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-          <div className="max-w-3xl mx-auto text-center">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-4 sm:mb-5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="text-xs sm:text-sm text-white/70">Private rest spaces, available when you need them</span>
+      <section className="relative pt-24 sm:pt-28 pb-10 sm:pb-14 bg-[#06201f] text-white">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-14 items-center">
+            <div>
+              <h1 className="font-display text-[2.1rem] sm:text-5xl xl:text-[3.6rem] font-extrabold leading-[1.05] tracking-tight text-balance">
+                A private sleep pod, booked by the hour.
+              </h1>
+              <p className="mt-4 sm:mt-5 text-base sm:text-lg text-white/70 max-w-xl leading-relaxed">
+                Lock the door, lie flat and sleep. Naploo pods are inside airports, railway stations and partner hotels across India.
+              </p>
+              <ul className="mt-5 sm:mt-6 grid gap-2.5 text-sm sm:text-base text-white/85">
+                {['Pay only for the hours you stay', 'Open 24/7', 'Private and secure'].map((text) => (
+                  <li key={text} className="flex items-center gap-2.5">
+                    <svg className="w-5 h-5 text-teal-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    </svg>
+                    {text}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Headline */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold leading-[1.1] mb-3 sm:mb-4">
-              <span className="text-white">Rest well, wherever</span>
-              <br />
-              <span className="text-gold-300">your journey takes you.</span>
-            </h1>
-
-            {/* Subheadline */}
-            <p className="text-sm sm:text-base lg:text-lg text-white/60 max-w-2xl mx-auto mb-4 sm:mb-5">
-              A quiet, clean space to recharge at airports, railway stations and partner hotels. Book by the hour, with privacy and comfort built in.
-            </p>
-
-            {/* Trust Indicators */}
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-6 sm:mb-7">
-              {[
-                'Book by the hour or night',
-                'Open 24/7',
-                'Private & secure',
-              ].map((text, i) => (
-                <div key={i} className="flex items-center gap-1.5 text-white/70">
-                  <svg className="w-4 h-4 text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-xs sm:text-sm">{text}</span>
-                </div>
-              ))}
+            {/* Pod photo in a chamfered window, the shape of a pod's porthole */}
+            <div className="hidden lg:block">
+              <div className="pod-window aspect-[4/3] w-full bg-teal-950">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/pods/home/pod-corridor.jpg"
+                  alt="A row of Naploo sleep pods with softly lit windows"
+                  className="h-full w-full object-cover"
+                  fetchPriority="high"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Search — the hero centerpiece */}
-          <div className="max-w-5xl mx-auto">
+          {/* Search */}
+          <div className="mt-8 lg:mt-10 max-w-6xl">
             <Suspense fallback={<div className="h-40 bg-white rounded-3xl shadow-2xl border border-gray-100 animate-pulse" />}>
               <SearchBar variant="hero" />
             </Suspense>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-              <span className="text-white/60">Trending:</span>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-white/60">Popular:</span>
               {['Mumbai', 'Delhi', 'Bangalore', 'Jaipur', 'Goa'].map((c) => (
                 <Link
                   key={c}
                   href={`/search?location=${encodeURIComponent(c)}&mode=pods`}
-                  className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 hover:bg-white/20 hover:text-white transition-colors"
+                  className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-white/85 hover:bg-white/20 hover:text-white transition-colors"
                 >
                   {c}
                 </Link>
               ))}
+            </div>
+          </div>
+
+          {/* Pod photo for small screens, below the search so search stays in view */}
+          <div className="lg:hidden mt-8">
+            <div className="pod-window aspect-[16/10] w-full bg-teal-950">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/pods/home/pod-corridor.jpg"
+                alt="A row of Naploo sleep pods with softly lit windows"
+                className="h-full w-full object-cover"
+              />
             </div>
           </div>
         </div>

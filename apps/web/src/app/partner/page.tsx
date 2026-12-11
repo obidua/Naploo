@@ -819,13 +819,16 @@ export default function PartnerPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-600 text-xs mb-1.5">Estimated Pods You Can Host</label>
+                      <label className="block text-slate-600 text-xs mb-1.5">Pods You Will Host <span className="text-red-500">*</span></label>
                       <input
-                        type="text" value={formData.estimatedPods}
+                        type="text" required value={formData.estimatedPods}
                         onChange={(e) => update('estimatedPods', e.target.value)}
                         className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 transition"
                         placeholder="e.g., 6 pods"
                       />
+                      <p className="mt-1.5 text-xs text-slate-500">
+                        Naploo lists properties that run pods, or pods plus rooms. Properties with only rooms are not onboarded yet.
+                      </p>
                     </div>
                     <div>
                       <label className="block text-slate-600 text-xs mb-1.5">Power Backup</label>

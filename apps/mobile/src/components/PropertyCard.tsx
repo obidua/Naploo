@@ -130,13 +130,17 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
               {property.podsCount} Pods
             </Text>
           </View>
-        <View style={[styles.statDivider, { backgroundColor: colors.divider }]} />
-          <View style={styles.statItem}>
-            <Ionicons name="business-outline" size={14} color={colors.textSecondary} />
-            <Text style={[styles.statText, { color: colors.textSecondary }]}>
-              {property.roomsCount} Rooms
-            </Text>
-          </View>
+        {property.roomsCount > 0 && (
+            <>
+              <View style={[styles.statDivider, { backgroundColor: colors.divider }]} />
+              <View style={styles.statItem}>
+                <Ionicons name="business-outline" size={14} color={colors.textSecondary} />
+                <Text style={[styles.statText, { color: colors.textSecondary }]}>
+                  {property.roomsCount} Rooms
+                </Text>
+              </View>
+            </>
+          )}
         </View>
 
         <View style={styles.amenityRow}>
@@ -160,13 +164,15 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
               <Text style={[styles.priceUnit, { color: colors.textTertiary }]}>/hr</Text>
             </Text>
           </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={[styles.priceLabel, { color: colors.textTertiary }]}>Rooms from</Text>
-            <Text style={[styles.price, { color: colors.text }]}>
-              {formatCurrency(property.roomStartPrice)}
-              <Text style={[styles.priceUnit, { color: colors.textTertiary }]}>/night</Text>
-            </Text>
-          </View>
+          {property.roomsCount > 0 && property.roomStartPrice > 0 && (
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={[styles.priceLabel, { color: colors.textTertiary }]}>Rooms from</Text>
+              <Text style={[styles.price, { color: colors.text }]}>
+                {formatCurrency(property.roomStartPrice)}
+                <Text style={[styles.priceUnit, { color: colors.textTertiary }]}>/night</Text>
+              </Text>
+            </View>
+          )}
         </View>
       </View>
     </TouchableOpacity>

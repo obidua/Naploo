@@ -440,13 +440,17 @@ export default function PropertyDetailScreen() {
                   {formatCurrency(property.podStartPrice)}/hr
                 </Text>
               </View>
-              <View style={[styles.pricingDivider, { backgroundColor: colors.divider }]} />
-              <View style={styles.pricingRow}>
-                <Text style={[styles.pricingLabel, { color: colors.textSecondary }]}>Rooms from</Text>
-                <Text style={[styles.pricingValue, { color: colors.text }]}>
-                  {formatCurrency(property.roomStartPrice)}/night
-                </Text>
-              </View>
+              {property.roomsCount > 0 && property.roomStartPrice > 0 && (
+                <>
+                  <View style={[styles.pricingDivider, { backgroundColor: colors.divider }]} />
+                  <View style={styles.pricingRow}>
+                    <Text style={[styles.pricingLabel, { color: colors.textSecondary }]}>Rooms from</Text>
+                    <Text style={[styles.pricingValue, { color: colors.text }]}>
+                      {formatCurrency(property.roomStartPrice)}/night
+                    </Text>
+                  </View>
+                </>
+              )}
             </View>
 
             {/* Quick Book CTAs — Pod (hourly) AND Room (nightly) */}
