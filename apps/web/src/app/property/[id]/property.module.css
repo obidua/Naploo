@@ -63,7 +63,7 @@
 .rules ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rules li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #3a463e; }
 .rules li svg { color: #004d3b; flex-shrink: 0; margin-top: 2px; }
-.side { position: sticky; top: 82px; display: flex; flex-direction: column; gap: 18px; }
+.side { position: sticky; top: 82px; max-height: calc(100vh - 98px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: flex; flex-direction: column; gap: 18px; }
 .book { background: #fff; border: 1px solid #e7e1d4; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(23, 48, 31, .08); }
 .bookHead { background: #004d3b; color: #fff; padding: 14px 20px; }
 .bookHead h2 { font-family: Georgia, "Times New Roman", serif; font-size: 22px; margin: 0; }
@@ -90,7 +90,7 @@
 @media (max-width: 900px) {
   .wrap { padding: 0 16px; }
   .layout { grid-template-columns: 1fr; gap: 24px; }
-  .side { position: static; order: -1; }
+  .side { position: static; order: -1; max-height: none; overflow: visible; }
   .gallery { grid-template-columns: repeat(4, 1fr); grid-template-rows: 260px 72px; height: auto; }
   .galMain { grid-column: 1 / 5; grid-row: 1; }
   .options { grid-template-columns: 1fr; }

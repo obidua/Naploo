@@ -7,7 +7,7 @@
   max-width: 1220px; margin: 0 auto; padding: 28px 24px 24px;
   display: grid; grid-template-columns: 270px 1fr; gap: 28px; align-items: start;
 }
-.sidebar { background: #fff; border: 1px solid #e7e1d4; border-radius: 14px; padding: 18px; position: sticky; top: 82px; }
+.sidebar { background: #fff; border: 1px solid #e7e1d4; border-radius: 14px; padding: 18px; position: sticky; top: 82px; max-height: calc(100vh - 98px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .sideHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .sideHead h2 { font-family: Georgia, "Times New Roman", serif; font-size: 22px; color: #17301f; margin: 0; }
 .clear { background: none; border: 0; color: #004d3b; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 4px; cursor: pointer; }
