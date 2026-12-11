@@ -33,21 +33,21 @@ export default function AdminTeamPage() {
     <main className="min-h-screen bg-slate-50 p-6 pt-24 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><Users className="w-6 h-6 text-violet-600" /> Naploo team</h1>
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><Users className="w-6 h-6 text-teal-600" /> Naploo team</h1>
           <p className="text-sm text-slate-500">Internal staff + department hierarchy. Separate from partner staff.</p>
         </div>
-        <button onClick={() => tab === 'departments' ? setShowDept(true) : setShowEmp(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold">
+        <button onClick={() => tab === 'departments' ? setShowDept(true) : setShowEmp(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold">
           <Plus className="w-4 h-4" /> {tab === 'departments' ? 'New department' : 'Add employee'}
         </button>
       </div>
 
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <div className="flex border-b border-gray-100 text-sm font-medium">
-          <button onClick={() => setTab('employees')} className={`px-5 py-3 ${tab === 'employees' ? 'border-b-2 border-violet-500 text-violet-700' : 'text-slate-500'}`}>Employees ({employees.length})</button>
-          <button onClick={() => setTab('departments')} className={`px-5 py-3 ${tab === 'departments' ? 'border-b-2 border-violet-500 text-violet-700' : 'text-slate-500'}`}>Departments ({departments.length})</button>
+          <button onClick={() => setTab('employees')} className={`px-5 py-3 ${tab === 'employees' ? 'border-b-2 border-teal-500 text-teal-700' : 'text-slate-500'}`}>Employees ({employees.length})</button>
+          <button onClick={() => setTab('departments')} className={`px-5 py-3 ${tab === 'departments' ? 'border-b-2 border-teal-500 text-teal-700' : 'text-slate-500'}`}>Departments ({departments.length})</button>
         </div>
 
-        {loading ? <div className="p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-violet-600 mx-auto" /></div> :
+        {loading ? <div className="p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-teal-600 mx-auto" /></div> :
          tab === 'employees' ? (
           employees.length === 0 ? <div className="p-10 text-center text-sm text-slate-500">No employees yet. Add Naploo team members here.</div> :
           <table className="w-full text-sm">
@@ -63,7 +63,7 @@ export default function AdminTeamPage() {
                   <td className="px-4 py-3 font-medium text-slate-900">{[e.first_name, e.last_name].filter(Boolean).join(' ') || '—'}<div className="text-xs text-slate-500">{e.email || e.phone}</div></td>
                   <td className="px-4 py-3 text-slate-600">{e.department_name || '—'}</td>
                   <td className="px-4 py-3 text-slate-600">{e.job_title || '—'}</td>
-                  <td className="px-4 py-3"><span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-violet-50 text-violet-700">{e.role_in_dept}</span></td>
+                  <td className="px-4 py-3"><span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700">{e.role_in_dept}</span></td>
                   <td className="px-4 py-3"><span className="text-xs text-emerald-700">{e.status}</span></td>
                 </tr>
               ))}
@@ -74,7 +74,7 @@ export default function AdminTeamPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4">
             {departments.map((d) => (
               <div key={d.id} className="border border-gray-200 rounded-xl p-4">
-                <div className="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center mb-2"><Building className="w-5 h-5 text-violet-600" /></div>
+                <div className="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center mb-2"><Building className="w-5 h-5 text-teal-600" /></div>
                 <h3 className="font-semibold text-slate-900">{d.name}</h3>
                 {d.description && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{d.description}</p>}
                 <div className="text-xs text-slate-500 mt-2">{d.member_count} member{d.member_count === '1' ? '' : 's'}</div>
@@ -104,7 +104,7 @@ function DeptModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => v
   return <Modal title="New department" onClose={onClose}>
     <Field label="Name" value={name} onChange={setName} placeholder="Engineering" />
     <Field label="Description" value={description} onChange={setDescription} />
-    <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Create'}</button>
+    <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Create'}</button>
   </Modal>;
 }
 
@@ -142,7 +142,7 @@ function EmpModal({ departments, onClose, onSaved }: { departments: Department[]
       </select>
     </label>
     {error && <p className="text-xs text-red-600">{error}</p>}
-    <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold disabled:opacity-60">{busy ? 'Adding…' : 'Add'}</button>
+    <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold disabled:opacity-60">{busy ? 'Adding…' : 'Add'}</button>
   </Modal>;
 }
 
@@ -162,7 +162,7 @@ function Field({ label, value, onChange, placeholder, type = 'text' }: { label: 
   return (
     <label className="block">
       <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">{label}</span>
-      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
     </label>
   );
 }

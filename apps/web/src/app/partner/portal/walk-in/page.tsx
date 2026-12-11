@@ -223,7 +223,7 @@ function Body() {
           <div className="p-4 flex flex-wrap gap-2">
             <button
               onClick={() => router.push(`/partner/portal/folio/${done.folioId}`)}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"
             >
               Open folio
             </button>
@@ -579,7 +579,7 @@ function Body() {
                 <button
                   onClick={submit}
                   disabled={submitting || !name || !phone}
-                  className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold shadow-md disabled:opacity-60"
+                  className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md disabled:opacity-60"
                 >
                   {submitting ? (
                     <>

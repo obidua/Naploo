@@ -298,7 +298,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                               <button
                                 onClick={() => bookRoom(room)}
                                 disabled={room.available === 0}
-                                className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
+                                className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
                               >
                                 {room.available > 0 ? 'Reserve' : 'Sold out'}
                               </button>
@@ -350,7 +350,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                                 <button
                                   onClick={() => bookPod(pod)}
                                   disabled={!pod.available}
-                                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
+                                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
                                 >
                                   {pod.available ? 'Book Pod' : 'Occupied'}
                                 </button>

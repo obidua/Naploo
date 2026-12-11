@@ -55,7 +55,7 @@ export default function MyBookingsPage() {
           </div>
           <Link
             href="/search"
-            className="hidden md:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold"
+            className="hidden md:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"
           >
             Book another stay
           </Link>
@@ -72,7 +72,7 @@ export default function MyBookingsPage() {
             <p className="text-sm text-slate-500 mt-1">Book your first sleeping pod or hotel room in seconds.</p>
             <Link
               href="/search"
-              className="inline-block mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold"
+              className="inline-block mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold"
             >
               Find a stay
             </Link>

@@ -91,7 +91,7 @@ export default function CareersPage() {
   return (
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="absolute inset-0">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-white/10 rounded-full blur-3xl" />
         </div>
@@ -133,7 +133,7 @@ export default function CareersPage() {
       </section>
 
       {/* Values */}
-      <section className="relative py-16 bg-violet-50/50">
+      <section className="relative py-16 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-slate-800 mb-4">Our Values</h2>
@@ -164,7 +164,7 @@ export default function CareersPage() {
             {openings.map((job) => (
               <div key={job.id} className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 hover:ring-2 hover:ring-primary-500/50 transition-all group">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-50 to-violet-50 flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-50 to-teal-50 flex items-center justify-center flex-shrink-0">
                     <job.icon className="w-6 h-6 text-primary-600" />
                   </div>
                   <div className="flex-1">
@@ -213,7 +213,7 @@ export default function CareersPage() {
 
       {/* CTA */}
       <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700" />
         
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-bold text-white mb-6">
@@ -224,7 +224,7 @@ export default function CareersPage() {
           </p>
           <a
             href={`mailto:${EMAILS.careers}`}
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-violet-600 text-white font-semibold rounded-xl hover:shadow-glow-lg transition-all"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-teal-600 text-white font-semibold rounded-xl hover:shadow-glow-lg transition-all"
           >
             Apply Now
             <ArrowRight className="w-5 h-5" />

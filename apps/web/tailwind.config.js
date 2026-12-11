@@ -12,7 +12,7 @@ module.exports = {
           200: '#c7d2fe',
           300: '#a5b4fc',
           400: '#818cf8',
-          500: '#6366f1',
+          500: '#14b8a6',
           600: '#4f46e5',
           700: '#4338ca',
           800: '#3730a3',
@@ -21,14 +21,14 @@ module.exports = {
         },
         naploo: {
           // Primary brand colors
-          primary: '#6366f1',
-          secondary: '#8b5cf6',
-          accent: '#06b6d4',
+          primary: '#14b8a6',
+          secondary: '#0f766e',
+          accent: '#f4b860',
           // Dark theme
           dark: {
-            DEFAULT: '#0f0f23',
-            50: '#1a1a2e',
-            100: '#16213e',
+            DEFAULT: '#0c1f24',
+            50: '#123038',
+            100: '#173b43',
             200: '#1f2937',
             300: '#374151',
           },
@@ -41,9 +41,9 @@ module.exports = {
           },
           // Gradients endpoints
           gradient: {
-            start: '#6366f1',
-            middle: '#8b5cf6',
-            end: '#06b6d4',
+            start: '#14b8a6',
+            middle: '#0f766e',
+            end: '#f4b860',
           },
           // Status colors
           success: '#10b981',

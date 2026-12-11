@@ -54,7 +54,7 @@ export function GlassButton({
   ...props
 }: GlassButtonProps) {
   const variantStyles = {
-    primary: 'bg-gradient-to-r from-primary-500 via-primary-600 to-violet-600 text-white hover:from-primary-600 hover:via-primary-700 hover:to-violet-700 shadow-md hover:shadow-lg',
+    primary: 'bg-gradient-to-r from-primary-500 via-primary-600 to-teal-600 text-white hover:from-primary-600 hover:via-primary-700 hover:to-teal-700 shadow-md hover:shadow-lg',
     secondary: 'bg-primary-50 text-primary-700 border border-primary-200 hover:bg-primary-100',
     outline: 'border-2 border-primary-500 text-primary-600 hover:bg-primary-500 hover:text-white',
     ghost: 'text-slate-700 hover:bg-gray-100',

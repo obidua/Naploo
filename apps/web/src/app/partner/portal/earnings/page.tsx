@@ -64,7 +64,7 @@ function Body() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat label="Total revenue" value={formatINR(earnings.totalRevenue)} icon={<IndianRupee />} color="from-green-500 to-emerald-500" />
-        <Stat label="Your share" value={formatINR(earnings.myShare)} icon={<TrendingUp />} color="from-violet-500 to-purple-500" />
+        <Stat label="Your share" value={formatINR(earnings.myShare)} icon={<TrendingUp />} color="from-teal-500 to-teal-500" />
         <Stat label="Last 30 days" value={formatINR(earnings.last30Share)} icon={<Calendar />} color="from-blue-500 to-cyan-500" />
         <Stat label="Bookings" value={String(earnings.revenueBookings)} icon={<Calendar />} color="from-amber-500 to-orange-500" />
       </div>

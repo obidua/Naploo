@@ -69,7 +69,7 @@ export function Navbar() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3 group">
               <div className="relative">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300">
                   <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                   </svg>
@@ -119,7 +119,7 @@ export function Navbar() {
                         : "bg-gray-50 hover:bg-gray-100 border-gray-200"
                     )}
                   >
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white text-sm font-semibold">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center text-white text-sm font-semibold">
                       {getInitials(displayName, user.phone)}
                     </div>
                     <div className="text-left hidden sm:block">
@@ -136,7 +136,7 @@ export function Navbar() {
                     <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
                       <div className="p-4 border-b border-gray-100 bg-gray-50/50">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white font-bold text-lg">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center text-white font-bold text-lg">
                             {getInitials(displayName, user.phone)}
                           </div>
                           <div>
@@ -215,7 +215,7 @@ export function Navbar() {
                   <Link href="/login" className={cn("px-5 py-2.5 text-sm font-medium transition-colors", useWhiteText ? "text-white/80 hover:text-white" : "text-slate-600 hover:text-slate-900")}>
                     Login
                   </Link>
-                  <Link href="/signup" className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-500 to-violet-600 rounded-xl hover:from-primary-600 hover:to-violet-700 transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105">
+                  <Link href="/signup" className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl hover:from-primary-600 hover:to-teal-700 transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105">
                     Get Started
                   </Link>
                 </>
@@ -250,7 +250,7 @@ export function Navbar() {
         <div className="relative flex flex-col items-center justify-center h-full gap-6 p-8">
           {isAuthenticated && user && (
             <div className="flex items-center gap-3 mb-4 px-4 py-3 bg-primary-50 rounded-xl">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white font-semibold">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center text-white font-semibold">
                 {getInitials(displayName, user.phone)}
               </div>
               <div>
@@ -278,13 +278,13 @@ export function Navbar() {
                 {(() => {
                   const role = user.role || 'customer';
                   if (role === 'admin' || role === 'super_admin') {
-                    return <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-violet-600 rounded-xl font-semibold">Admin Dashboard</Link>;
+                    return <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl font-semibold">Admin Dashboard</Link>;
                   }
                   if (role === 'partner') {
-                    return <Link href="/partner/portal" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-violet-600 rounded-xl font-semibold">Partner Portal</Link>;
+                    return <Link href="/partner/portal" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl font-semibold">Partner Portal</Link>;
                   }
                   if (role === 'investor') {
-                    return <Link href="/investor/portal" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-violet-600 rounded-xl font-semibold">Investor Dashboard</Link>;
+                    return <Link href="/investor/portal" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl font-semibold">Investor Dashboard</Link>;
                   }
                   return null;
                 })()}
@@ -303,7 +303,7 @@ export function Navbar() {
                 <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-slate-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors font-medium">
                   Login
                 </Link>
-                <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-violet-600 rounded-xl font-semibold">
+                <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl font-semibold">
                   Get Started
                 </Link>
               </>

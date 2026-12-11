@@ -35,9 +35,9 @@ function Body() {
           <p className="text-sm text-slate-500">Services menu + appointments — bookings charge directly to guest folio.</p>
         </div>
         {tab === 'services' ? (
-          <button onClick={() => setShowSvc(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold"><Plus className="w-4 h-4" /> New service</button>
+          <button onClick={() => setShowSvc(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"><Plus className="w-4 h-4" /> New service</button>
         ) : (
-          <button onClick={() => setShowAppt(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold"><Plus className="w-4 h-4" /> New appointment</button>
+          <button onClick={() => setShowAppt(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"><Plus className="w-4 h-4" /> New appointment</button>
         )}
       </div>
 
@@ -121,7 +121,7 @@ function SvcModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => vo
       <Field label="Category" value={category} onChange={setCategory} />
       <Field label="Duration (mins)" value={String(durationMins)} onChange={(v) => setDurationMins(Number(v) || 0)} type="number" />
       <Field label="Price (₹)" value={String(price)} onChange={(v) => setPrice(Number(v) || 0)} type="number" />
-      <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Save'}</button>
+      <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Save'}</button>
     </Modal>
   );
 }
@@ -156,7 +156,7 @@ function ApptModal({ services, onClose, onSaved }: { services: SpaService[]; onC
       <Field label="Guest phone" value={guestPhone} onChange={setGuestPhone} />
       <Field label="Scheduled at" value={scheduledAt} onChange={setScheduledAt} type="datetime-local" />
       <Field label="Notes" value={notes} onChange={setNotes} />
-      <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Book'}</button>
+      <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Book'}</button>
     </Modal>
   );
 }

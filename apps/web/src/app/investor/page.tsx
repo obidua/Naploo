@@ -61,7 +61,7 @@ export default function BuyPodsPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="pt-24 pb-16 bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="pt-24 pb-16 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <div className="inline-flex items-center bg-green-400/20 text-green-300 px-4 py-2 rounded-full text-sm mb-6">
@@ -84,7 +84,7 @@ export default function BuyPodsPage() {
       </section>
 
       {/* How It Works - Simple Steps */}
-      <section className="pb-16 border-t border-gray-100 pt-16 bg-violet-50/50">
+      <section className="pb-16 border-t border-gray-100 pt-16 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-slate-800 text-center mb-12">How Pod Ownership Works</h2>
           
@@ -99,10 +99,10 @@ export default function BuyPodsPage() {
             </div>
             
             <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-center">
-              <div className="w-14 h-14 bg-violet-50 border border-violet-200 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <MapPin className="w-7 h-7 text-violet-600" />
+              <div className="w-14 h-14 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-center mx-auto mb-4">
+                <MapPin className="w-7 h-7 text-teal-600" />
               </div>
-              <div className="text-3xl font-bold text-violet-600 mb-2">2</div>
+              <div className="text-3xl font-bold text-teal-600 mb-2">2</div>
               <h3 className="font-semibold text-slate-800 mb-2">We Deploy Pods</h3>
               <p className="text-slate-500 text-sm">Naploo finds prime locations (hotels, airports, malls) and deploys your pods on your behalf.</p>
             </div>
@@ -246,7 +246,7 @@ export default function BuyPodsPage() {
               <div className="mb-2.5">
                 <div className="flex justify-between items-center mb-1">
                   <label className="text-xs text-slate-600 font-medium">Daily Occupancy</label>
-                  <span className="text-sm font-bold text-violet-600">{occupancyHours}h</span>
+                  <span className="text-sm font-bold text-teal-600">{occupancyHours}h</span>
                 </div>
                 <input
                   type="range"
@@ -254,7 +254,7 @@ export default function BuyPodsPage() {
                   max="22"
                   value={occupancyHours}
                   onChange={(e) => setOccupancyHours(parseInt(e.target.value))}
-                  className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-violet-500"
+                  className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-500"
                 />
                 <div className="flex justify-between text-[9px] text-slate-400 mt-0.5">
                   <span>8h</span><span>15h</span><span>22h</span>
@@ -294,7 +294,7 @@ export default function BuyPodsPage() {
                   href="https://biduapods.com/products"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-primary-600 to-violet-600 text-white px-3 py-2 rounded-md text-xs font-semibold hover:from-primary-700 hover:to-violet-700 transition shadow-sm"
+                  className="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-primary-600 to-teal-600 text-white px-3 py-2 rounded-md text-xs font-semibold hover:from-primary-700 hover:to-teal-700 transition shadow-sm"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   Buy Pods on BIDUA Pods
@@ -349,7 +349,7 @@ export default function BuyPodsPage() {
                   <span className="text-[10px] text-slate-600 font-medium block leading-tight">Break-Even</span>
                   <span className="text-sm font-bold text-cyan-600">{calculations.breakEvenMonths} mo</span>
                 </div>
-                <div className="bg-gradient-to-br from-primary-50 to-violet-50 rounded-md p-2 border border-primary-100">
+                <div className="bg-gradient-to-br from-primary-50 to-teal-50 rounded-md p-2 border border-primary-100">
                   <span className="text-[10px] text-slate-600 font-medium block leading-tight">Total ROI</span>
                   <span className="text-sm font-bold text-primary-600">{calculations.roi.toFixed(0)}%</span>
                 </div>
@@ -383,7 +383,7 @@ export default function BuyPodsPage() {
       </section>
 
       {/* Revenue Split Explanation */}
-      <section className="py-16 border-t border-gray-100 bg-violet-50/50">
+      <section className="py-16 border-t border-gray-100 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white border border-gray-200 rounded-3xl shadow-sm p-8 lg:p-12">
             <h2 className="text-2xl font-bold text-slate-800 mb-8 text-center">Revenue Sharing Model</h2>
@@ -407,10 +407,10 @@ export default function BuyPodsPage() {
                 </ul>
               </div>
               
-              <div className="bg-violet-50 rounded-2xl p-6 border border-violet-200">
+              <div className="bg-teal-50 rounded-2xl p-6 border border-teal-200">
                 <div className="flex items-center gap-4 mb-4">
-                  <div className="w-20 h-16 bg-violet-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl font-bold text-violet-600">40-65%</span>
+                  <div className="w-20 h-16 bg-teal-100 rounded-xl flex items-center justify-center">
+                    <span className="text-2xl font-bold text-teal-600">40-65%</span>
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold text-slate-800">Naploo Operations</h3>
@@ -418,10 +418,10 @@ export default function BuyPodsPage() {
                   </div>
                 </div>
                 <ul className="space-y-2 text-slate-600 text-sm">
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-violet-600" /> Location rental and utilities</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-violet-600" /> Pod maintenance and cleaning</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-violet-600" /> Customer support 24/7</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-violet-600" /> Marketing and platform tech</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-teal-600" /> Location rental and utilities</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-teal-600" /> Pod maintenance and cleaning</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-teal-600" /> Customer support 24/7</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-teal-600" /> Marketing and platform tech</li>
                 </ul>
               </div>
             </div>
@@ -478,8 +478,8 @@ export default function BuyPodsPage() {
             </div>
             
             <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-              <div className="w-12 h-12 bg-violet-50 border border-violet-200 rounded-xl flex items-center justify-center mb-4">
-                <FileText className="w-6 h-6 text-violet-600" />
+              <div className="w-12 h-12 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-center mb-4">
+                <FileText className="w-6 h-6 text-teal-600" />
               </div>
               <h3 className="text-lg font-semibold text-slate-800 mb-2">Scrap Policy</h3>
               <p className="text-slate-500 text-sm">
@@ -488,7 +488,7 @@ export default function BuyPodsPage() {
             </div>
           </div>
           
-          <div className="mt-8 bg-gradient-to-r from-primary-50 to-violet-50 border border-primary-100 rounded-2xl p-6">
+          <div className="mt-8 bg-gradient-to-r from-primary-50 to-teal-50 border border-primary-100 rounded-2xl p-6">
             <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <FileText className="w-5 h-5 text-primary-600" />
               Key Agreement Points
@@ -524,7 +524,7 @@ export default function BuyPodsPage() {
       </section>
 
       {/* Pool Announcement Section */}
-      <section className="py-16 border-t border-gray-100 bg-violet-50/50">
+      <section className="py-16 border-t border-gray-100 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-gradient-to-br from-cyan-50 to-primary-50 border border-cyan-100 rounded-3xl p-8 lg:p-12">
             <div className="grid lg:grid-cols-2 gap-8 items-center">
@@ -625,9 +625,9 @@ export default function BuyPodsPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 border-t border-gray-100 bg-violet-50/50">
+      <section className="py-20 border-t border-gray-100 bg-teal-50/50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="bg-gradient-to-br from-primary-600 to-violet-700 rounded-3xl p-12">
+          <div className="bg-gradient-to-br from-primary-600 to-teal-700 rounded-3xl p-12">
             <h2 className="text-3xl lg:text-4xl font-bold mb-6 text-white">Ready to Own Pods?</h2>
             <p className="text-white/80 text-lg mb-8">
               Join our growing network of pod owners earning passive income. 

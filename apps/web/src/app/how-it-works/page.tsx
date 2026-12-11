@@ -127,7 +127,7 @@ export default function HowItWorksPage() {
   return (
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="absolute inset-0">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-white/10 rounded-full blur-3xl" />
           <div className="absolute inset-0 grid-pattern opacity-30" />
@@ -151,7 +151,7 @@ export default function HowItWorksPage() {
       <section className="relative py-12 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-            <div className="aspect-video relative bg-gradient-to-br from-primary-100 to-violet-100 flex items-center justify-center">
+            <div className="aspect-video relative bg-gradient-to-br from-primary-100 to-teal-100 flex items-center justify-center">
               <button className="w-20 h-20 rounded-full bg-primary-600/80 backdrop-blur-xl border border-primary-500 flex items-center justify-center hover:bg-primary-700 transition-colors group">
                 <svg className="w-8 h-8 text-white ml-1 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8 5v14l11-7z" />
@@ -164,7 +164,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* Steps Section */}
-      <section className="relative py-24 bg-violet-50/50">
+      <section className="relative py-24 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-12">
             {steps.map((step, index) => (
@@ -176,7 +176,7 @@ export default function HowItWorksPage() {
                 <div className="w-full lg:w-1/2">
                   <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-8 lg:p-12 text-center">
                     <div className="text-8xl mb-6">{step.icon}</div>
-                    <div className="inline-block px-4 py-2 bg-gradient-to-r from-primary-500 to-violet-500 rounded-full text-sm font-bold text-white mb-4">
+                    <div className="inline-block px-4 py-2 bg-gradient-to-r from-primary-500 to-teal-500 rounded-full text-sm font-bold text-white mb-4">
                       Step {step.number}
                     </div>
                     <h3 className="text-2xl font-display font-bold text-slate-800">
@@ -244,7 +244,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* FAQs Section */}
-      <section className="relative py-24 bg-violet-50/50">
+      <section className="relative py-24 bg-teal-50/50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <span className="inline-block px-4 py-2 bg-amber-50 border border-amber-200 rounded-full text-sm text-amber-600 mb-4">
@@ -283,7 +283,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl sm:text-5xl font-display font-bold text-white mb-6">
             Ready to Try?

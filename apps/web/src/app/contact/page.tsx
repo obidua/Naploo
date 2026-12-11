@@ -94,9 +94,9 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-violet-50/30 text-slate-800">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-teal-50/30 text-slate-800">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-b from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-b from-primary-600 via-primary-700 to-teal-700">
         {/* Background Effects */}
         <div className="absolute inset-0 mesh-gradient opacity-30" />
         <div className="absolute inset-0 grid-pattern opacity-10" />
@@ -126,7 +126,7 @@ export default function ContactPage() {
                 href={method.action}
                 className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:border-primary-300 transition-all duration-300 group"
               >
-                <div className="w-14 h-14 bg-gradient-to-br from-primary-50 to-violet-50 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                <div className="w-14 h-14 bg-gradient-to-br from-primary-50 to-teal-50 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
                   <method.icon className="w-7 h-7 text-primary-600" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-800 mb-1">{method.title}</h3>
@@ -146,7 +146,7 @@ export default function ContactPage() {
           <div className="grid lg:grid-cols-2 gap-12">
             {/* Form */}
             <div>
-              <span className="inline-block px-4 py-2 bg-violet-50 text-violet-600 border border-violet-200 rounded-full text-sm font-medium mb-4">
+              <span className="inline-block px-4 py-2 bg-teal-50 text-teal-600 border border-teal-200 rounded-full text-sm font-medium mb-4">
                 Send Message
               </span>
               <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
@@ -236,7 +236,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-gradient-to-r from-primary-500 to-violet-600 text-white py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full bg-gradient-to-r from-primary-500 to-teal-600 text-white py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>
@@ -256,7 +256,7 @@ export default function ContactPage() {
 
             {/* Office Locations */}
             <div>
-              <span className="inline-block px-4 py-2 bg-violet-50 text-violet-600 border border-violet-200 rounded-full text-sm font-medium mb-4">
+              <span className="inline-block px-4 py-2 bg-teal-50 text-teal-600 border border-teal-200 rounded-full text-sm font-medium mb-4">
                 Our Offices
               </span>
               <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-8">
@@ -269,7 +269,7 @@ export default function ContactPage() {
                     <div className="flex items-start gap-4">
                       <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
                         office.isPrimary 
-                          ? 'bg-gradient-to-br from-primary-500 to-violet-600' 
+                          ? 'bg-gradient-to-br from-primary-500 to-teal-600' 
                           : 'bg-gray-100'
                       }`}>
                         <MapPin className={`w-6 h-6 ${office.isPrimary ? 'text-white' : 'text-slate-500'}`} />
@@ -348,7 +348,7 @@ export default function ContactPage() {
             <p className="text-slate-500 mb-4">Can&apos;t find what you&apos;re looking for?</p>
             <a
               href="/help"
-              className="inline-flex items-center gap-2 text-primary-600 hover:text-violet-600 transition"
+              className="inline-flex items-center gap-2 text-primary-600 hover:text-teal-600 transition"
             >
               Visit our Help Center
               <ArrowRight className="w-4 h-4" />

@@ -28,7 +28,7 @@ const appTypes = [
     title: 'Become a Partner',
     desc: 'Host Naploo pods at your venue. Hotels, airports, railway stations, malls & more.',
     benefits: ['Revenue sharing model', 'Zero infrastructure cost', 'Full tech support', 'Marketing partnership'],
-    color: 'from-primary-500 to-violet-600',
+    color: 'from-primary-500 to-teal-600',
   },
   {
     type: 'investor' as AppType,
@@ -117,7 +117,7 @@ export default function ApplyPage() {
               <p className="text-slate-500 mb-2">Application ID: <span className="font-semibold text-primary-600">APP-3002</span></p>
               <p className="text-slate-400 text-sm mb-8">Our partnerships team will review your application and contact you within 3-5 business days.</p>
               <div className="flex gap-3 justify-center">
-                <button onClick={() => { setView('home'); setSubmitted(false); setCurrentStep(0); }} className="px-6 py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-violet-700 transition-all">
+                <button onClick={() => { setView('home'); setSubmitted(false); setCurrentStep(0); }} className="px-6 py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-teal-700 transition-all">
                   Back to Applications
                 </button>
               </div>
@@ -323,7 +323,7 @@ export default function ApplyPage() {
                   <button
                     type="button"
                     onClick={() => setCurrentStep(currentStep + 1)}
-                    className="px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-primary-500 to-violet-600 rounded-xl hover:from-primary-600 hover:to-violet-700 transition-all flex items-center gap-2"
+                    className="px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl hover:from-primary-600 hover:to-teal-700 transition-all flex items-center gap-2"
                   >
                     Next <ArrowRight className="w-4 h-4" />
                   </button>
@@ -360,7 +360,7 @@ export default function ApplyPage() {
               <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
               <p className="text-slate-500 font-medium">No applications yet</p>
               <p className="text-slate-400 text-sm mt-1">Start by choosing an application type</p>
-              <button onClick={() => setView('home')} className="mt-4 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl text-sm font-medium">
+              <button onClick={() => setView('home')} className="mt-4 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-xl text-sm font-medium">
                 Apply Now
               </button>
             </div>
@@ -419,14 +419,14 @@ export default function ApplyPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Hero */}
       <section className="relative pt-24 pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-violet-600 to-purple-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-teal-600 to-teal-700" />
         <div className="absolute inset-0 dot-pattern opacity-10" />
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-16">
           <span className="inline-block px-4 py-2 bg-white/10 border border-white/20 text-white rounded-full text-sm font-medium mb-6">
             Partner & Investment Applications
           </span>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Grow With <span className="text-violet-200">Naploo</span>
+            Grow With <span className="text-teal-200">Naploo</span>
           </h1>
           <p className="text-lg text-white/70 max-w-2xl mx-auto mb-8">
             Join India&apos;s fastest-growing sleep pod network. Whether you want to host pods, invest, or run a franchise — we&apos;ve got you covered.

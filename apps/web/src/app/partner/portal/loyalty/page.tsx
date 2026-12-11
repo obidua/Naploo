@@ -59,7 +59,7 @@ function Body() {
           <Field label="Redeem value (₹ per point)" value={String(program.redeem_value)} onChange={(v) => setProgram({ ...program, redeem_value: v })} type="number" />
           <Field label="Min redeem (points)" value={String(program.min_redeem)} onChange={(v) => setProgram({ ...program, min_redeem: Number(v) || 0 })} type="number" />
         </div>
-        <button onClick={save} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold disabled:opacity-60">
+        <button onClick={save} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold disabled:opacity-60">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
         </button>
       </section>

@@ -153,7 +153,7 @@ export default function TicketsPage() {
               <p className="text-slate-500 mb-2">Your ticket ID is <span className="font-semibold text-primary-600">TK-1005</span></p>
               <p className="text-slate-400 text-sm mb-8">Our support team will respond within 2-4 hours.</p>
               <div className="flex gap-3 justify-center">
-                <button onClick={() => { setSubmitted(false); setView('list'); setNewTicket({ category: '', subject: '', description: '', priority: 'medium', bookingId: '' }); }} className="px-6 py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-violet-700 transition-all">
+                <button onClick={() => { setSubmitted(false); setView('list'); setNewTicket({ category: '', subject: '', description: '', priority: 'medium', bookingId: '' }); }} className="px-6 py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-teal-700 transition-all">
                   View My Tickets
                 </button>
               </div>
@@ -266,7 +266,7 @@ export default function TicketsPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || !newTicket.category || !newTicket.subject}
-                className="w-full py-3.5 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-violet-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full py-3.5 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-teal-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>
@@ -321,7 +321,7 @@ export default function TicketsPage() {
             {/* User message */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white text-xs font-bold">U</div>
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center text-white text-xs font-bold">U</div>
                 <div>
                   <p className="text-sm font-medium text-slate-800">You</p>
                   <p className="text-xs text-slate-400">{new Date(selectedTicket.createdAt).toLocaleString('en-IN')}</p>
@@ -332,9 +332,9 @@ export default function TicketsPage() {
 
             {/* Support message */}
             {selectedTicket.messages > 1 && (
-              <div className="bg-violet-50/50 rounded-2xl border border-violet-100 p-6">
+              <div className="bg-teal-50/50 rounded-2xl border border-teal-100 p-6">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">N</div>
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center text-white text-xs font-bold">N</div>
                   <div>
                     <p className="text-sm font-medium text-slate-800">Naploo Support</p>
                     <p className="text-xs text-slate-400">{new Date(selectedTicket.updatedAt).toLocaleString('en-IN')}</p>
@@ -357,7 +357,7 @@ export default function TicketsPage() {
                 <button className="flex items-center gap-2 text-sm text-slate-400 hover:text-slate-600 transition-colors">
                   <Paperclip className="w-4 h-4" /> Attach File
                 </button>
-                <button className="px-5 py-2.5 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl text-sm font-medium hover:from-primary-600 hover:to-violet-700 transition-all flex items-center gap-2">
+                <button className="px-5 py-2.5 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-xl text-sm font-medium hover:from-primary-600 hover:to-teal-700 transition-all flex items-center gap-2">
                   <Send className="w-4 h-4" /> Send Reply
                 </button>
               </div>
@@ -380,7 +380,7 @@ export default function TicketsPage() {
           </div>
           <button
             onClick={() => setView('create')}
-            className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-violet-700 transition-all shadow-md hover:shadow-lg"
+            className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-teal-700 transition-all shadow-md hover:shadow-lg"
           >
             <Plus className="w-4 h-4" />
             New Ticket
@@ -485,7 +485,7 @@ export default function TicketsPage() {
         </div>
 
         {/* Help CTA */}
-        <div className="mt-12 bg-gradient-to-r from-primary-500/10 to-violet-500/10 rounded-2xl p-8 text-center border border-primary-200/50">
+        <div className="mt-12 bg-gradient-to-r from-primary-500/10 to-teal-500/10 rounded-2xl p-8 text-center border border-primary-200/50">
           <h3 className="text-lg font-bold text-slate-800 mb-2">Need Immediate Help?</h3>
           <p className="text-slate-500 text-sm mb-4">For urgent issues, reach us directly</p>
           <div className="flex flex-wrap justify-center gap-3">

@@ -25,7 +25,7 @@ export default function RefundPage() {
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
       <section className="relative pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700" />
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="inline-block px-4 py-2 bg-white/20 border border-white/30 rounded-full text-sm text-white mb-6">
@@ -102,7 +102,7 @@ export default function RefundPage() {
               </table>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">How to Cancel</h2>
               <ol className="list-decimal list-inside text-slate-600 space-y-3">
                 <li>Open the Naploo app or website</li>
@@ -134,7 +134,7 @@ export default function RefundPage() {
               </div>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">Special Circumstances</h2>
               <p className="text-slate-600 mb-4">
                 Full refunds may be issued regardless of timing for:
@@ -160,7 +160,7 @@ export default function RefundPage() {
               </ul>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">Disputes</h2>
               <p className="text-slate-600">
                 If you believe your refund was processed incorrectly, contact our support team within 30 days. Provide your booking ID, payment receipt, and details of your concern. We&apos;ll review and respond within 48 hours.
@@ -186,7 +186,7 @@ export default function RefundPage() {
           <p className="text-slate-500 mb-4">Need help with a refund?</p>
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-violet-600 text-white font-semibold rounded-xl hover:shadow-glow-lg transition-all"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-teal-600 text-white font-semibold rounded-xl hover:shadow-glow-lg transition-all"
           >
             Contact Support
           </Link>

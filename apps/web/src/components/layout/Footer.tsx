@@ -58,7 +58,7 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link href="/" className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center">
                 <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                 </svg>
@@ -191,7 +191,7 @@ export function Footer() {
               />
               <button
                 type="submit"
-                className="px-6 py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white font-semibold rounded-xl hover:from-primary-600 hover:to-violet-700 transition-all duration-300"
+                className="px-6 py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white font-semibold rounded-xl hover:from-primary-600 hover:to-teal-700 transition-all duration-300"
               >
                 Subscribe
               </button>

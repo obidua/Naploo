@@ -63,7 +63,7 @@ export default function AdminErpPage() {
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5" />
           <span className="text-slate-400">→</span>
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5" />
-          <Link href="/admin/erp/hq-employees" className="ml-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-violet-600 text-white text-sm">
+          <Link href="/admin/erp/hq-employees" className="ml-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 text-white text-sm">
             HQ employees <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
           <Link href="/admin/erp/hq-expenses" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm">
@@ -75,7 +75,7 @@ export default function AdminErpPage() {
       <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <Kpi label="Revenue" value={inr(totals.revenue)} sub={`Collected ${inr(totals.collected)}`} icon={<TrendingUp className="w-4 h-4 text-emerald-600" />} />
         <Kpi label="Expenses" value={inr(totals.expenses)} sub="All partners + HQ" icon={<IndianRupee className="w-4 h-4 text-rose-500" />} />
-        <Kpi label="Payroll paid" value={inr(totals.payroll)} sub={`${totals.active_employees ?? 0} active staff`} icon={<Wallet className="w-4 h-4 text-violet-600" />} />
+        <Kpi label="Payroll paid" value={inr(totals.payroll)} sub={`${totals.active_employees ?? 0} active staff`} icon={<Wallet className="w-4 h-4 text-teal-600" />} />
         <Kpi label="Net P&L" value={inr(net)} sub={net >= 0 ? 'Profit' : 'Loss'} accent={net >= 0 ? 'emerald' : 'rose'} icon={<Building2 className="w-4 h-4 text-slate-600" />} />
       </section>
 

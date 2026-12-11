@@ -74,7 +74,7 @@ function Body() {
         </div>
         <div className="flex items-center gap-2">
           <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-          <button onClick={generate} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+          <button onClick={generate} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Generate for {period}
           </button>
         </div>
@@ -122,7 +122,7 @@ function Body() {
                     p.status === 'approved' && 'bg-blue-50 text-blue-700',
                   )}>{p.status}</span></td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => openPayslip(p)} className="text-xs font-semibold text-violet-700 hover:underline mr-3">Payslip</button>
+                    <button onClick={() => openPayslip(p)} className="text-xs font-semibold text-teal-700 hover:underline mr-3">Payslip</button>
                     {p.status !== 'paid' && <button onClick={() => markPaid(p)} className="text-xs font-semibold text-emerald-700 hover:underline"><Check className="w-3 h-3 inline" /> Mark paid</button>}
                   </td>
                 </tr>

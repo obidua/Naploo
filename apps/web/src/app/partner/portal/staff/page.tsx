@@ -49,7 +49,7 @@ function Body() {
           <h1 className="text-xl font-bold text-slate-900">Staff</h1>
           <p className="text-sm text-slate-500">Manage who can access this hotel's PMS and what they can do.</p>
         </div>
-        <button onClick={() => setShowInvite(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowInvite(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           <UserPlus className="w-4 h-4" /> Invite staff
         </button>
       </div>
@@ -201,7 +201,7 @@ function InviteModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
           </Lbl>
         </div>
         {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
-        <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+        <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />} Add staff
         </button>
         <p className="text-[11px] text-slate-500 text-center mt-2">

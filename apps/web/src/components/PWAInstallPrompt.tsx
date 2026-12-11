@@ -75,7 +75,7 @@ export default function PWAInstallPrompt() {
         </button>
         
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center flex-shrink-0">
+          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center flex-shrink-0">
             <Smartphone className="w-7 h-7 text-white" />
           </div>
           
@@ -92,7 +92,7 @@ export default function PWAInstallPrompt() {
             ) : deferredPrompt ? (
               <button
                 onClick={handleInstall}
-                className="w-full py-2.5 bg-gradient-to-r from-primary-500 to-violet-600 text-white text-sm font-medium rounded-xl hover:from-primary-600 hover:to-violet-700 transition flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-gradient-to-r from-primary-500 to-teal-600 text-white text-sm font-medium rounded-xl hover:from-primary-600 hover:to-teal-700 transition flex items-center justify-center gap-2"
               >
                 <Download className="w-4 h-4" />
                 Install Now

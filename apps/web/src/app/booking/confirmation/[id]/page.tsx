@@ -144,7 +144,7 @@ export default function ConfirmationPage({ params }: { params: { id: string } })
         <div className="flex flex-wrap gap-3 mt-5">
           <Link
             href="/profile/bookings"
-            className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold"
+            className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold"
           >
             View my bookings
           </Link>

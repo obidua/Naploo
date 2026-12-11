@@ -43,7 +43,7 @@ export default function PartnerLoginPage() {
       <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-24">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
               <Building2 className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Partner Portal</h1>
@@ -65,7 +65,7 @@ export default function PartnerLoginPage() {
               </button>
               <Link
                 href="/partner"
-                className="block w-full px-4 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold"
+                className="block w-full px-4 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold"
               >
                 Apply to list your property
               </Link>
@@ -104,7 +104,7 @@ export default function PartnerLoginPage() {
     <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-24">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
             <Building2 className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Partner Portal</h1>
@@ -149,7 +149,7 @@ export default function PartnerLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold shadow-md disabled:opacity-60"
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md disabled:opacity-60"
           >
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in…</> : <>Sign in <ArrowRight className="w-4 h-4" /></>}
           </button>

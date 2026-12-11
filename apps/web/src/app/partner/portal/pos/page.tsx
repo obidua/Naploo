@@ -67,7 +67,7 @@ function Body() {
       <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
         <UtensilsCrossed className="w-10 h-10 text-slate-300 mx-auto mb-2" />
         <p className="text-sm text-slate-500 mb-3">No outlets configured. Go to Menu page to add one.</p>
-        <button onClick={() => router.push('/partner/portal/menu')} className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+        <button onClick={() => router.push('/partner/portal/menu')} className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           Set up menu
         </button>
       </div>
@@ -98,7 +98,7 @@ function Body() {
         <h2 className="text-sm font-semibold text-slate-900 mb-3">Open new order</h2>
         <div className="flex gap-2">
           <input value={tableNo} onChange={(e) => setTableNo(e.target.value)} placeholder="Table number (e.g. T-12, Take-away)" className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2" />
-          <button onClick={createOrder} disabled={creating || !tableNo.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold disabled:opacity-60">
+          <button onClick={createOrder} disabled={creating || !tableNo.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold disabled:opacity-60">
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Open
           </button>
         </div>

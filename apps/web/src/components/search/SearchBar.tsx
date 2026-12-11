@@ -319,7 +319,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         <div className="col-span-2 md:col-span-1 md:hidden">
           <button
             type="submit"
-            className="w-full mt-2 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold shadow-md"
+            className="w-full mt-2 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md"
           >
             <Search className="w-4 h-4" /> Search
           </button>
@@ -328,7 +328,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
           <button
             type="submit"
             aria-label="Search"
-            className="flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white shadow-md hover:shadow-lg transition-all"
+            className="flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white shadow-md hover:shadow-lg transition-all"
           >
             <Search className="w-5 h-5" />
           </button>

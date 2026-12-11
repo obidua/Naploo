@@ -96,7 +96,7 @@ function DashboardBody() {
       {/* KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard label="Rooms" value={String(hotel.rooms.length)} icon={<Hotel className="w-5 h-5" />} color="from-blue-500 to-cyan-500" />
-        <KpiCard label="Pods" value={String(totalUnits - hotel.rooms.length)} icon={<Bed className="w-5 h-5" />} color="from-violet-500 to-purple-500" />
+        <KpiCard label="Pods" value={String(totalUnits - hotel.rooms.length)} icon={<Bed className="w-5 h-5" />} color="from-teal-500 to-teal-500" />
         <KpiCard label="Active bookings" value={String(activeBookings.length)} icon={<Calendar className="w-5 h-5" />} color="from-amber-500 to-orange-500" />
         <KpiCard label="Total earnings" value={formatINR(earnings.myShare)} icon={<IndianRupee className="w-5 h-5" />} color="from-green-500 to-emerald-500" />
       </div>

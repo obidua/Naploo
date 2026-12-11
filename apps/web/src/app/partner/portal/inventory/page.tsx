@@ -83,7 +83,7 @@ function InventoryBody() {
           <div className="flex justify-end">
             <button
               onClick={() => setAdding(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"
             >
               <Plus className="w-4 h-4" /> Add {tab === 'rooms' ? 'room' : 'pod'}
             </button>
@@ -224,7 +224,7 @@ function RoomCard({ room, onSaved }: { room: PartnerRoom; onSaved: () => void })
           <button
             onClick={save}
             disabled={saving}
-            className="sm:col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold disabled:opacity-60"
+            className="sm:col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold disabled:opacity-60"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save changes
           </button>
@@ -318,7 +318,7 @@ function PodSetCard({ podSet, onSaved }: { podSet: PartnerPodSet; onSaved: () =>
           <button
             onClick={save}
             disabled={saving}
-            className="sm:col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold disabled:opacity-60"
+            className="sm:col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold disabled:opacity-60"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save changes
           </button>
@@ -330,12 +330,12 @@ function PodSetCard({ podSet, onSaved }: { podSet: PartnerPodSet; onSaved: () =>
 
 function StandalonePodCard({ pod }: { pod: PartnerPod }) {
   return (
-    <article className="border border-violet-200 bg-violet-50/30 rounded-2xl p-4">
+    <article className="border border-teal-200 bg-teal-50/30 rounded-2xl p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-slate-900">Single pod {pod.podNumber}{pod.displayName ? ` — ${pod.displayName}` : ''}</h3>
-            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-violet-100 text-violet-700">standalone</span>
+            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-teal-100 text-teal-700">standalone</span>
             <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">{pod.status}</span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
@@ -430,7 +430,7 @@ function AddRoomModal({ hotelId, onClose, onSaved }: { hotelId: string; onClose:
       <button
         onClick={save}
         disabled={saving || !draft.roomNumber || !draft.dailyRate}
-        className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60"
+        className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60"
       >
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Add room
       </button>
@@ -601,7 +601,7 @@ function AddPodSetModal({ hotelId, onClose, onSaved }: { hotelId: string; onClos
       <button
         onClick={save}
         disabled={saving || !draft.setNumber || !draft.hourlyRate || (draft.mode === 'single' && !draft.podNumber)}
-        className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60"
+        className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60"
       >
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Add {draft.mode === 'set' ? 'pod set' : 'single pod'}
       </button>

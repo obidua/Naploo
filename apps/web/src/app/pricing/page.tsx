@@ -39,7 +39,7 @@ const pricingPlans = [
       'Bluetooth speaker',
     ],
     popular: true,
-    color: 'from-primary-500 to-violet-600',
+    color: 'from-primary-500 to-teal-600',
   },
   {
     name: 'Luxury Pod',
@@ -84,7 +84,7 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="absolute inset-0">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-white/10 rounded-full blur-3xl" />
           <div className="absolute inset-0 grid-pattern opacity-30" />
@@ -98,7 +98,7 @@ export default function PricingPage() {
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
             Pay Only For
             <br />
-            <span className="text-violet-200">What You Use</span>
+            <span className="text-teal-200">What You Use</span>
           </h1>
           <p className="text-lg sm:text-xl text-white/80 max-w-2xl mx-auto">
             No hidden fees. No minimum night stays. Just comfortable rest at prices that make sense.
@@ -122,7 +122,7 @@ export default function PricingPage() {
               >
                 {plan.popular && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                    <span className="px-4 py-1 bg-gradient-to-r from-primary-500 to-violet-600 rounded-full text-sm font-semibold text-white">
+                    <span className="px-4 py-1 bg-gradient-to-r from-primary-500 to-teal-600 rounded-full text-sm font-semibold text-white">
                       Most Popular
                     </span>
                   </div>
@@ -154,7 +154,7 @@ export default function PricingPage() {
                   href="/pods"
                   className={`block w-full py-3 rounded-xl font-semibold text-center transition-all ${
                     plan.popular
-                      ? 'bg-gradient-to-r from-primary-500 to-violet-600 text-white hover:shadow-glow'
+                      ? 'bg-gradient-to-r from-primary-500 to-teal-600 text-white hover:shadow-glow'
                       : 'bg-gray-50 border border-gray-200 text-slate-700 hover:bg-gray-100'
                   }`}
                 >
@@ -167,7 +167,7 @@ export default function PricingPage() {
       </section>
 
       {/* Add-ons */}
-      <section className="relative py-16 bg-violet-50/50">
+      <section className="relative py-16 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-slate-800 mb-4">Optional Add-ons</h2>
@@ -226,7 +226,7 @@ export default function PricingPage() {
       </section>
 
       {/* FAQ */}
-      <section className="relative py-16 bg-violet-50/50">
+      <section className="relative py-16 bg-teal-50/50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-slate-800 mb-4">Pricing FAQs</h2>
@@ -250,7 +250,7 @@ export default function PricingPage() {
       </section>
 
       {/* CTA */}
-      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-bold text-white mb-6">
             Ready to Experience Naploo?

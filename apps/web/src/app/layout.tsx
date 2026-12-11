@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     default: 'Naploo - Premium Sleep Pods in India | Book Hourly Rest Spaces',
     template: '%s | Naploo',
   },
-  description: "India's first premium sleep pod network. Book futuristic sleeping pods by the hour at airports, railway stations, hotels & malls. Starting ₹99/hour. WiFi, AC, privacy guaranteed.",
+  description: "Naploo helps travelers book clean, private rest spaces by the hour at airports, railway stations, hotels, and partner locations.",
   keywords: [
     'sleep pods India',
     'pod hotels',
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Naploo - Premium Sleep Pods in India',
-    description: "India's first premium sleep pod network. Book futuristic pods by the hour. Starting ₹99/hour.",
+    description: 'Book clean, private sleep pods and hourly rest spaces across partner locations in India.',
     url: 'https://naploo.com',
     siteName: 'Naploo',
     locale: 'en_IN',
@@ -84,13 +84,13 @@ export const metadata: Metadata = {
       url: '/Pods_Images/For Website main images/Main Pods Image.png',
       width: 1200,
       height: 630,
-      alt: 'Naploo Premium Sleep Pod - Futuristic Rest Solution',
+      alt: 'Naploo premium private sleep pod',
     }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Naploo - Premium Sleep Pods in India',
-    description: "Book futuristic sleeping pods by the hour. Starting ₹99/hour.",
+    description: 'Book clean, private sleep pods and hourly rest spaces by the hour.',
     images: ['/Pods_Images/For Website main images/Main Pods Image.png'],
     creator: '@biduaind',
     site: '@biduaind',
@@ -156,11 +156,6 @@ const localBusinessJsonLd = {
   address: {
     '@type': 'PostalAddress',
     addressCountry: 'IN',
-  },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '4.8',
-    reviewCount: '1250',
   },
   amenityFeature: [
     { '@type': 'LocationFeatureSpecification', name: 'Air Conditioning', value: true },

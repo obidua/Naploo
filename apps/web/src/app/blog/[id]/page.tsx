@@ -126,7 +126,7 @@ export default function BlogPostPage() {
       {/* Hero Section */}
       <section className="relative pt-24 pb-16 overflow-hidden">
         <div className="absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-violet-500/5 rounded-full blur-3xl" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-teal-500/5 rounded-full blur-3xl" />
         </div>
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -219,7 +219,7 @@ export default function BlogPostPage() {
       {/* CTA */}
       <section className="relative py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-violet-50 border border-violet-100 rounded-2xl p-8 text-center">
+          <div className="bg-teal-50 border border-teal-100 rounded-2xl p-8 text-center">
             <h2 className="text-2xl font-bold text-slate-800 mb-4">
               Ready to Experience Naploo?
             </h2>
@@ -228,7 +228,7 @@ export default function BlogPostPage() {
             </p>
             <Link
               href="/pods"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-violet-600 text-white font-semibold rounded-xl hover:shadow-glow-lg transition-all"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-teal-600 text-white font-semibold rounded-xl hover:shadow-glow-lg transition-all"
             >
               Find Pods Near You
             </Link>

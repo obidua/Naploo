@@ -61,7 +61,7 @@ function Body() {
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
           <span className="text-slate-400">→</span>
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-          <button onClick={() => setShowJv(true)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-600 text-white text-sm font-semibold"><Plus className="w-4 h-4" /> Journal voucher</button>
+          <button onClick={() => setShowJv(true)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-teal-600 text-white text-sm font-semibold"><Plus className="w-4 h-4" /> Journal voucher</button>
         </div>
       </div>
 
@@ -174,7 +174,7 @@ function Body() {
 
 function Tab({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: React.ReactNode }) {
   return (
-    <button onClick={onClick} className={cn('px-5 py-3 inline-flex items-center gap-1.5', active ? 'border-b-2 border-violet-500 text-violet-700' : 'text-slate-500')}>
+    <button onClick={onClick} className={cn('px-5 py-3 inline-flex items-center gap-1.5', active ? 'border-b-2 border-teal-500 text-teal-700' : 'text-slate-500')}>
       {icon}{label}
     </button>
   );
@@ -190,8 +190,8 @@ function Kpi({ label, value, color, bold }: { label: string; value: string; colo
 }
 
 function GstCard({ label, value, note, accent, big }: { label: string; value: string; note?: string; accent: 'emerald' | 'violet' | 'rose' | 'amber'; big?: boolean }) {
-  const ring = { emerald: 'border-emerald-200 bg-emerald-50', violet: 'border-violet-200 bg-violet-50', rose: 'border-rose-200 bg-rose-50', amber: 'border-amber-200 bg-amber-50' }[accent];
-  const text = { emerald: 'text-emerald-800', violet: 'text-violet-800', rose: 'text-rose-700', amber: 'text-amber-800' }[accent];
+  const ring = { emerald: 'border-emerald-200 bg-emerald-50', violet: 'border-teal-200 bg-teal-50', rose: 'border-rose-200 bg-rose-50', amber: 'border-amber-200 bg-amber-50' }[accent];
+  const text = { emerald: 'text-emerald-800', violet: 'text-teal-800', rose: 'text-rose-700', amber: 'text-amber-800' }[accent];
   return (
     <div className={`border ${ring} rounded-2xl p-4`}>
       <div className={`text-xs uppercase font-semibold ${text}`}>{label}</div>
@@ -263,7 +263,7 @@ function JvModal({ accounts, onClose, onSaved }: { accounts: Account[]; onClose:
               <button onClick={() => removeLine(i)} className="text-slate-400 hover:text-rose-600" disabled={lines.length <= 2}><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
-          <button onClick={addLine} className="text-xs font-semibold text-violet-700 mt-1">+ Add line</button>
+          <button onClick={addLine} className="text-xs font-semibold text-teal-700 mt-1">+ Add line</button>
           <div className="grid grid-cols-[1fr_120px_120px_30px] gap-2 mt-2 pt-2 border-t border-gray-100 font-bold">
             <div className="text-right text-slate-500 text-xs uppercase">Totals</div>
             <div className="text-right tabular-nums">{fmtINR(totDr)}</div>
@@ -277,7 +277,7 @@ function JvModal({ accounts, onClose, onSaved }: { accounts: Account[]; onClose:
         {err && <div className="text-sm text-rose-600 mt-2">{err}</div>}
         <div className="flex justify-end gap-2 mt-4">
           <button onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-200 text-sm">Cancel</button>
-          <button onClick={save} disabled={busy || !balanced} className="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-semibold disabled:opacity-50">
+          <button onClick={save} disabled={busy || !balanced} className="px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-semibold disabled:opacity-50">
             {busy ? 'Posting…' : 'Post voucher'}
           </button>
         </div>

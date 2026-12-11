@@ -85,7 +85,7 @@ function Body() {
         <div className="flex gap-2">
           <Link
             href="/partner/portal/walk-in"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"
           >
             <Plus className="w-4 h-4" /> Walk-in
           </Link>
@@ -103,8 +103,8 @@ function Body() {
         <Kpi label="Arrivals today" value={String(summary.arrivalsToday)} icon={<LogIn className="w-5 h-5" />} color="from-blue-500 to-cyan-500" />
         <Kpi label="Departures today" value={String(summary.departuresToday)} icon={<LogOut className="w-5 h-5" />} color="from-amber-500 to-orange-500" />
         <Kpi label="In-house" value={String(summary.inHouse)} icon={<Bed className="w-5 h-5" />} color="from-emerald-500 to-teal-500" />
-        <Kpi label="Open folios" value={String(summary.openFolios)} icon={<AlertCircle className="w-5 h-5" />} color="from-violet-500 to-purple-500" />
-        <Kpi label="Outstanding dues" value={formatMoney(summary.totalDues)} icon={<IndianRupee className="w-5 h-5" />} color="from-red-500 to-pink-500" />
+        <Kpi label="Open folios" value={String(summary.openFolios)} icon={<AlertCircle className="w-5 h-5" />} color="from-teal-500 to-teal-500" />
+        <Kpi label="Outstanding dues" value={formatMoney(summary.totalDues)} icon={<IndianRupee className="w-5 h-5" />} color="from-red-500 to-amber-500" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">

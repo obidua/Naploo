@@ -24,7 +24,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
       <section className="relative pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700" />
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="inline-block px-4 py-2 bg-white/20 border border-white/30 rounded-full text-sm text-white mb-6">
@@ -55,7 +55,7 @@ export default function TermsPage() {
               </p>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">2. Description of Service</h2>
               <p className="text-slate-600 mb-4">
                 Naploo provides a platform for booking private sleeping pods at various locations across India. Our services include:
@@ -81,7 +81,7 @@ export default function TermsPage() {
               </ul>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">4. Booking & Cancellation</h2>
               <p className="text-slate-600 mb-4">
                 <strong className="text-slate-800">Booking:</strong> All bookings are subject to availability and confirmation. Prices are displayed inclusive of applicable taxes.
@@ -111,7 +111,7 @@ export default function TermsPage() {
               </ul>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">6. Liability</h2>
               <p className="text-slate-600 mb-4">
                 Naploo strives to provide safe and comfortable pods. However:
@@ -131,7 +131,7 @@ export default function TermsPage() {
               </p>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">8. Governing Law</h2>
               <p className="text-slate-600">
                 These terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of competent courts in Noida, Uttar Pradesh, India. All prices and transactions on this platform are denominated in Indian Rupees (INR / ₹).

@@ -41,7 +41,7 @@ const quickActions = [
   { icon: Calendar, label: 'Bookings', href: '/profile', color: 'from-blue-500 to-cyan-500' },
   { icon: Wallet, label: 'Wallet', href: '/profile', color: 'from-green-500 to-emerald-500' },
   { icon: Gift, label: 'Rewards', href: '/profile', color: 'from-amber-500 to-orange-500' },
-  { icon: Bell, label: 'Alerts', href: '/profile', color: 'from-purple-500 to-pink-500' },
+  { icon: Bell, label: 'Alerts', href: '/profile', color: 'from-teal-500 to-amber-500' },
 ];
 
 // Menu items
@@ -129,7 +129,7 @@ export default function ProfilePage() {
       {/* Background Effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] bg-primary-500/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-1/4 w-[200px] sm:w-[300px] h-[200px] sm:h-[300px] bg-violet-500/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-1/4 w-[200px] sm:w-[300px] h-[200px] sm:h-[300px] bg-teal-500/5 rounded-full blur-3xl" />
       </div>
 
       <div className="relative z-10 max-w-4xl mx-auto px-3 sm:px-6">
@@ -137,7 +137,7 @@ export default function ProfilePage() {
         <div className="bg-white border border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3 sm:gap-4">
-              <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white text-lg sm:text-2xl font-bold shadow-glow">
+              <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center text-white text-lg sm:text-2xl font-bold shadow-glow">
                 {getInitials(user?.firstName, user?.lastName, user?.phone)}
               </div>
               <div>
@@ -210,7 +210,7 @@ export default function ProfilePage() {
                 key={booking.id}
                 className="flex items-center gap-3 sm:gap-4 p-2 sm:p-3 bg-gray-50 rounded-lg sm:rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
               >
-                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl overflow-hidden relative flex-shrink-0 bg-gradient-to-br from-primary-100 to-violet-100 flex items-center justify-center">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl overflow-hidden relative flex-shrink-0 bg-gradient-to-br from-primary-100 to-teal-100 flex items-center justify-center">
                   <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600" />
                 </div>
                 <div className="flex-1 min-w-0">

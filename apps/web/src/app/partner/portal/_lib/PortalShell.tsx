@@ -116,7 +116,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
         <aside className="lg:sticky lg:top-24 lg:self-start space-y-3">
           <div className="bg-white border border-gray-200 rounded-2xl p-4">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center">
                 <Building2 className="w-5 h-5 text-white" />
               </div>
               <div className="min-w-0">
@@ -139,7 +139,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
                     className={cn(
                       'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
                       active && 'bg-primary-50 text-primary-700',
-                      !active && item.highlight && 'bg-gradient-to-r from-primary-50 to-violet-50 text-primary-700 hover:from-primary-100 hover:to-violet-100',
+                      !active && item.highlight && 'bg-gradient-to-r from-primary-50 to-teal-50 text-primary-700 hover:from-primary-100 hover:to-teal-100',
                       !active && !item.highlight && 'text-slate-600 hover:bg-slate-50'
                     )}
                   >

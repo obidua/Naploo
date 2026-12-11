@@ -122,7 +122,7 @@ function Body({ orderId }: { orderId: string }) {
                 <span className="text-sm text-slate-500">Total</span>
                 <span className="text-2xl font-bold text-slate-900">{formatMoney(order.totalCharges)}</span>
               </div>
-              <button onClick={() => setShowClose(true)} disabled={items.length === 0} className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+              <button onClick={() => setShowClose(true)} disabled={items.length === 0} className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
                 <Lock className="w-4 h-4" /> Close order
               </button>
             </div>
@@ -158,7 +158,7 @@ function CloseOrderModal({ orderId, onClose, onClosed }: { orderId: string; onCl
         <label className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">Folio ID (optional)</label>
         <input value={folioId} onChange={(e) => setFolioId(e.target.value)} placeholder="Paste folio ID from Today page" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 font-mono" />
         <p className="text-[11px] text-slate-500 mt-2">Leave empty for take-away / cash settlement at counter.</p>
-        <button onClick={settle} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+        <button onClick={settle} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />} Close order
         </button>
       </div>

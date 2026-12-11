@@ -42,7 +42,7 @@ function Body() {
       </div>
 
       {summary && (
-        <div className="bg-gradient-to-br from-primary-500 to-violet-600 text-white rounded-2xl p-5 flex items-center justify-between">
+        <div className="bg-gradient-to-br from-primary-500 to-teal-600 text-white rounded-2xl p-5 flex items-center justify-between">
           <div>
             <div className="text-xs uppercase tracking-wide text-white/80">Average rating</div>
             <div className="text-4xl font-bold flex items-baseline gap-2">

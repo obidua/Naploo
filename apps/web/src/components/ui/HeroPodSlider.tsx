@@ -46,6 +46,7 @@ export default function HeroPodSlider({
   }, [autoPlay, isPaused, interval, goToNext, slides.length]);
 
   const currentSlide = slides[currentIndex];
+  if (!currentSlide) return null;
 
   return (
     <div 
@@ -54,7 +55,7 @@ export default function HeroPodSlider({
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Main Card */}
-      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl shadow-primary-500/20 border border-white/10">
+      <div className="relative rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl shadow-slate-950/30 border border-white/10">
         <div className="aspect-[4/3] relative">
           <Image
             src={currentSlide.image}
@@ -69,9 +70,8 @@ export default function HeroPodSlider({
         {/* Overlay Content with Amenities */}
         <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 md:p-6 bg-gradient-to-t from-black/90 via-black/70 to-transparent">
           {/* Bed Type Badge */}
-          <div className="inline-flex items-center gap-1.5 px-2 py-1 bg-primary-500/20 backdrop-blur-sm border border-primary-500/30 rounded-full mb-2">
-            <span className="text-xs">🛏️</span>
-            <span className="text-[10px] sm:text-xs text-primary-300 font-medium">{currentSlide.bedType}</span>
+          <div className="inline-flex items-center gap-1.5 px-2 py-1 bg-white/10 backdrop-blur-sm border border-white/15 rounded-md mb-2">
+            <span className="text-[10px] sm:text-xs text-teal-100 font-medium">{currentSlide.bedType}</span>
           </div>
           
           {/* Amenities Grid */}
@@ -92,7 +92,7 @@ export default function HeroPodSlider({
             </div>
             <div className="sm:text-right flex-shrink-0">
               <p className="text-white/60 text-xs sm:text-sm">Starting from</p>
-              <p className="text-xl sm:text-2xl font-bold gradient-text">{currentSlide.price}<span className="text-sm sm:text-base">/hr</span></p>
+              <p className="text-xl sm:text-2xl font-bold text-teal-100">{currentSlide.price}<span className="text-sm sm:text-base">/hr</span></p>
             </div>
           </div>
         </div>
@@ -125,7 +125,7 @@ export default function HeroPodSlider({
               onClick={() => goToSlide(idx)}
               className={`h-1.5 rounded-full transition-all ${
                 idx === currentIndex 
-                  ? 'w-6 bg-primary-500' 
+                  ? 'w-6 bg-teal-400' 
                   : 'w-1.5 bg-white/40 hover:bg-white/60'
               }`}
             />
@@ -138,30 +138,6 @@ export default function HeroPodSlider({
         </div>
       </div>
 
-      {/* Floating Cards */}
-      <div className="absolute -top-2 -left-2 sm:-top-4 sm:-left-4 bg-slate-900/90 backdrop-blur-xl border border-white/15 px-3 py-2 sm:px-4 sm:py-3 rounded-lg sm:rounded-xl animate-float hidden sm:block">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-white text-sm sm:text-base">
-            ✓
-          </div>
-          <div>
-            <p className="text-[10px] sm:text-xs text-white/50">Available Now</p>
-            <p className="text-xs sm:text-sm font-semibold text-white">156 Pods</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="absolute -bottom-2 -right-2 sm:-bottom-4 sm:-right-4 bg-slate-900/90 backdrop-blur-xl border border-white/15 px-3 py-2 sm:px-4 sm:py-3 rounded-lg sm:rounded-xl animate-float-slow hidden sm:block">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-sm sm:text-base">
-            ★
-          </div>
-          <div>
-            <p className="text-[10px] sm:text-xs text-white/50">User Rating</p>
-            <p className="text-xs sm:text-sm font-semibold text-white">4.9/5.0</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

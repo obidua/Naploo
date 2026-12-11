@@ -30,16 +30,16 @@ export default function HqEmployeesPage() {
       <Link href="/admin/erp" className="inline-flex items-center gap-1 text-sm text-slate-500 mb-2 hover:text-slate-800"><ArrowLeft className="w-4 h-4" /> ERP rollup</Link>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><Users className="w-6 h-6 text-violet-600" /> HQ employees</h1>
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><Users className="w-6 h-6 text-teal-600" /> HQ employees</h1>
           <p className="text-sm text-slate-500">Naploo head-office team. Salary, attendance and payroll are managed here separately from partner staff.</p>
         </div>
-        <button onClick={() => setShowAdd(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold">
+        <button onClick={() => setShowAdd(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-teal-600 text-white font-semibold">
           <Plus className="w-4 h-4" /> Add employee
         </button>
       </div>
 
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-        {loading ? <div className="p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-violet-600 mx-auto" /></div> :
+        {loading ? <div className="p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-teal-600 mx-auto" /></div> :
           list.length === 0 ? <div className="p-10 text-center text-sm text-slate-500">No HQ employees yet. Add your first head-office team member.</div> :
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
@@ -112,7 +112,7 @@ function AddModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => vo
         </div>
         <div className="flex justify-end gap-2 mt-5">
           <button onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-200 text-sm">Cancel</button>
-          <button onClick={save} disabled={busy} className="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-semibold">
+          <button onClick={save} disabled={busy} className="px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-semibold">
             {busy ? 'Saving…' : 'Add employee'}
           </button>
         </div>

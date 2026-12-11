@@ -30,7 +30,7 @@ function Body() {
           <h1 className="text-xl font-bold text-slate-900">Promotions & coupons</h1>
           <p className="text-sm text-slate-500">Create discount codes that apply at your property only.</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowModal(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           <Plus className="w-4 h-4" /> New promo
         </button>
       </div>
@@ -135,7 +135,7 @@ function PromoModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
           <Input label="Min order amount (₹)" value={String(minAmount)} onChange={(v) => setMinAmount(Number(v) || 0)} type="number" />
           {error && <p className="text-xs text-red-600">{error}</p>}
         </div>
-        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? 'Saving…' : 'Create promo'}
         </button>
       </div>

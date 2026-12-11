@@ -106,7 +106,7 @@ function Body() {
 function Kpi({ label, value, icon }: { label: string; value: string | number; icon: React.ReactNode }) {
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-4">
-      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white mb-2">{icon}</div>
+      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center text-white mb-2">{icon}</div>
       <div className="text-[11px] uppercase text-slate-500 tracking-wide font-semibold">{label}</div>
       <div className="text-xl font-bold text-slate-900 mt-1">{value}</div>
     </div>

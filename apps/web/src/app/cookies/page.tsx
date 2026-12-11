@@ -23,7 +23,7 @@ export default function CookiesPage() {
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
       <section className="relative pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700" />
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="inline-block px-4 py-2 bg-white/20 border border-white/30 rounded-full text-sm text-white mb-6">
@@ -51,7 +51,7 @@ export default function CookiesPage() {
               </p>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">Types of Cookies We Use</h2>
               
               <div className="space-y-6">
@@ -97,7 +97,7 @@ export default function CookiesPage() {
               </ul>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-3">
                 <Settings className="w-6 h-6" />
                 Managing Cookies
@@ -125,7 +125,7 @@ export default function CookiesPage() {
               </ul>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">Contact Us</h2>
               <p className="text-slate-600">
                 For questions about our Cookie Policy, contact us at:<br />

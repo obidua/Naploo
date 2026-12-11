@@ -206,7 +206,7 @@ export default function SearchPageClient() {
                           className={cn(
                             'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium text-white',
                             p.type === 'hotel'
-                              ? 'bg-gradient-to-r from-primary-500 to-violet-600'
+                              ? 'bg-gradient-to-r from-primary-500 to-teal-600'
                               : 'bg-gradient-to-r from-emerald-500 to-teal-600'
                           )}
                         >
@@ -290,7 +290,7 @@ export default function SearchPageClient() {
             />
             <button
               onClick={() => setFiltersOpen(false)}
-              className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold"
+              className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold"
             >
               Show {results.length} stays
             </button>

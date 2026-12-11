@@ -119,11 +119,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-violet-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-teal-50">
       {/* Background Effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[400px] h-[400px] bg-primary-500/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] bg-violet-500/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] bg-teal-500/5 rounded-full blur-3xl" />
         <div className="absolute inset-0 grid-pattern opacity-10" />
       </div>
 
@@ -133,7 +133,7 @@ export default function LoginPage() {
           {/* Header */}
           <header className="p-4 sm:p-6 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2 sm:gap-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-primary-500 to-violet-600 rounded-xl flex items-center justify-center shadow-glow">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-primary-500 to-teal-600 rounded-xl flex items-center justify-center shadow-glow">
                 <span className="text-xl sm:text-2xl font-bold text-white">N</span>
               </div>
               <span className="text-xl sm:text-2xl font-bold gradient-text">Naploo</span>
@@ -184,7 +184,7 @@ export default function LoginPage() {
                     <button
                       type="submit"
                       disabled={phone.length < 10 || isLoading}
-                      className="w-full bg-gradient-to-r from-primary-500 to-violet-600 text-white py-3.5 sm:py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+                      className="w-full bg-gradient-to-r from-primary-500 to-teal-600 text-white py-3.5 sm:py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
                     >
                       {isLoading ? (
                         <>
@@ -278,7 +278,7 @@ export default function LoginPage() {
                     <button
                       type="submit"
                       disabled={otp.join('').length < 6 || isLoading}
-                      className="w-full bg-gradient-to-r from-primary-500 to-violet-600 text-white py-3.5 sm:py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+                      className="w-full bg-gradient-to-r from-primary-500 to-teal-600 text-white py-3.5 sm:py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
                     >
                       {isLoading ? (
                         <>

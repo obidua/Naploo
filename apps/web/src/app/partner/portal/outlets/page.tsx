@@ -42,7 +42,7 @@ function Body() {
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><Store className="w-5 h-5 text-primary-600" /> Multi-outlet</h1>
           <p className="text-sm text-slate-500">Multiple F&B / bar / spa points-of-sale at this property. Each has its own menu and charges to guest folio.</p>
         </div>
-        <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           <Plus className="w-4 h-4" /> New outlet
         </button>
       </div>
@@ -119,7 +119,7 @@ function NewOutletModal({ onClose, onSaved }: { onClose: () => void; onSaved: ()
             </select>
           </label>
         </div>
-        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">{busy ? 'Creating…' : 'Create'}</button>
+        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">{busy ? 'Creating…' : 'Create'}</button>
       </div>
     </div>
   );

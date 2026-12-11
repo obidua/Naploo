@@ -64,7 +64,7 @@ function Body() {
           <h1 className="text-xl font-bold text-slate-900">Menu & outlets</h1>
           <p className="text-sm text-slate-500">F&B outlets, menu categories, items.</p>
         </div>
-        <button onClick={() => setShowOutlet(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowOutlet(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           <Plus className="w-4 h-4" /> New outlet
         </button>
       </div>
@@ -99,7 +99,7 @@ function Body() {
                   <button onClick={() => setShowCategory(true)} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-gray-200 hover:border-primary-300">
                     <Plus className="w-3 h-3" /> Category
                   </button>
-                  <button onClick={() => setShowItem(true)} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-primary-600 to-violet-600 text-white">
+                  <button onClick={() => setShowItem(true)} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-primary-600 to-teal-600 text-white">
                     <Plus className="w-3 h-3" /> Menu item
                   </button>
                 </div>
@@ -197,7 +197,7 @@ function OutletModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
         </Lbl>
       </div>
       {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
-      <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+      <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Create outlet
       </button>
     </Modal>
@@ -219,7 +219,7 @@ function CategoryModal({ outletId, onClose, onSaved }: { outletId: string; onClo
   return (
     <Modal title="New category" onClose={onClose}>
       <Lbl label="Category name *"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Starters / Mains / Drinks" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" /></Lbl>
-      <button onClick={save} disabled={busy || !name.trim()} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+      <button onClick={save} disabled={busy || !name.trim()} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
       </button>
     </Modal>
@@ -259,7 +259,7 @@ function ItemModal({ outletId, categories, onClose, onSaved }: { outletId: strin
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={taxable} onChange={(e) => setTaxable(e.target.checked)} /> Taxable</label>
       </div>
       {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
-      <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+      <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save item
       </button>
     </Modal>

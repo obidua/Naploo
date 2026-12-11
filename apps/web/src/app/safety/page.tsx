@@ -74,7 +74,7 @@ export default function SafetyPage() {
   return (
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="inline-block px-4 py-2 bg-emerald-500/20 border border-emerald-400/30 rounded-full text-sm text-white mb-6">
             <Shield className="w-4 h-4 inline mr-2" />
@@ -92,7 +92,7 @@ export default function SafetyPage() {
       </section>
 
       {/* Safety Features */}
-      <section className="relative py-16 bg-violet-50/50">
+      <section className="relative py-16 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-slate-800 mb-4">Safety Features</h2>
@@ -135,7 +135,7 @@ export default function SafetyPage() {
       </section>
 
       {/* Emergency Contacts */}
-      <section className="relative py-16 bg-violet-50/50">
+      <section className="relative py-16 bg-teal-50/50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-slate-800 mb-4">Emergency Contacts</h2>
@@ -163,7 +163,7 @@ export default function SafetyPage() {
       </section>
 
       {/* CTA */}
-      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
             Have a Safety Concern?

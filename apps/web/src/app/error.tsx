@@ -25,7 +25,7 @@ export default function GlobalError({
       <div className="mt-6 flex flex-wrap gap-3 justify-center">
         <button
           onClick={() => reset()}
-          className="px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold shadow-md hover:shadow-lg"
+          className="px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg"
         >
           Try again
         </button>

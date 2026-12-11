@@ -46,7 +46,7 @@ function AdminLogin({ onLogin }: { onLogin: (email: string, pass: string) => Pro
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary-500/25">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary-500/25">
             <Shield className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-white">Naploo Admin</h1>
@@ -85,7 +85,7 @@ function AdminLogin({ onLogin }: { onLogin: (email: string, pass: string) => Pro
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white font-semibold rounded-xl hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white font-semibold rounded-xl hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
             {loading ? 'Authenticating...' : 'Access Dashboard'}
@@ -228,7 +228,7 @@ function DataTable({ headers, children }: { headers: { label: string; align?: st
 function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' }) {
   const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
   const s = size === 'sm' ? 'w-7 h-7 text-[10px]' : 'w-9 h-9 text-xs';
-  return <div className={`${s} rounded-full bg-gradient-to-br from-primary-100 to-violet-100 flex items-center justify-center text-primary-600 font-bold`}>{initials}</div>;
+  return <div className={`${s} rounded-full bg-gradient-to-br from-primary-100 to-teal-100 flex items-center justify-center text-primary-600 font-bold`}>{initials}</div>;
 }
 
 function FilterBtn() {
@@ -240,7 +240,7 @@ function ExportBtn() {
 }
 
 function AddBtn({ label, onClick }: { label: string; onClick?: () => void }) {
-  return <button onClick={onClick} className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-primary-500 to-violet-600 rounded-xl hover:opacity-90 transition"><Plus className="w-4 h-4" /> {label}</button>;
+  return <button onClick={onClick} className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl hover:opacity-90 transition"><Plus className="w-4 h-4" /> {label}</button>;
 }
 
 const statusColors: Record<string, string> = {
@@ -251,7 +251,7 @@ const statusColors: Record<string, string> = {
   approved: 'bg-green-50 text-green-600', rejected: 'bg-red-50 text-red-600', 'under-review': 'bg-amber-50 text-amber-600',
   submitted: 'bg-blue-50 text-blue-600', open: 'bg-blue-50 text-blue-600', 'in-progress': 'bg-amber-50 text-amber-600',
   resolved: 'bg-green-50 text-green-600', closed: 'bg-slate-50 text-slate-500',
-  processing: 'bg-amber-50 text-amber-600', failed: 'bg-red-50 text-red-600', refunded: 'bg-violet-50 text-violet-600',
+  processing: 'bg-amber-50 text-amber-600', failed: 'bg-red-50 text-red-600', refunded: 'bg-teal-50 text-teal-600',
   available: 'bg-green-50 text-green-600', occupied: 'bg-blue-50 text-blue-600', maintenance: 'bg-amber-50 text-amber-600',
   blocked: 'bg-red-50 text-red-600', offline: 'bg-slate-50 text-slate-500', setup: 'bg-cyan-50 text-cyan-600',
   'kyc_pending': 'bg-amber-50 text-amber-600', verified: 'bg-green-50 text-green-600', 'not_started': 'bg-slate-50 text-slate-500',
@@ -358,7 +358,7 @@ export default function AdminDashboard() {
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
           {sidebarOpen && (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center">
                 <span className="text-white font-bold text-sm">N</span>
               </div>
               <div>
@@ -381,7 +381,7 @@ export default function AdminDashboard() {
                   const isActive = activePage === item.id;
                   return (
                     <button key={item.id} onClick={() => { setActivePage(item.id); setMobileMenuOpen(false); }} title={!sidebarOpen ? item.label : undefined}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${isActive ? 'bg-gradient-to-r from-primary-500/20 to-violet-600/20 text-white border border-primary-500/30' : 'text-white/50 hover:text-white hover:bg-white/5'}`}>
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${isActive ? 'bg-gradient-to-r from-primary-500/20 to-teal-600/20 text-white border border-primary-500/30' : 'text-white/50 hover:text-white hover:bg-white/5'}`}>
                       <item.icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-primary-400' : ''}`} />
                       {sidebarOpen && (
                         <>
@@ -399,7 +399,7 @@ export default function AdminDashboard() {
         {sidebarOpen && (
           <div className="p-4 border-t border-white/10">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white text-xs font-bold">AD</div>
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center text-white text-xs font-bold">AD</div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-white truncate">Admin</p>
                 <p className="text-[10px] text-white/40">Super Admin</p>
@@ -470,14 +470,14 @@ function DashboardView() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total Users" value={stats.totalUsers} change="+12.5%" trend="up" icon={Users} color="from-blue-500 to-cyan-500" />
-        <StatCard label="Active Bookings" value={stats.activeBookings} change="+8.2%" trend="up" icon={Calendar} color="from-violet-500 to-purple-500" />
+        <StatCard label="Active Bookings" value={stats.activeBookings} change="+8.2%" trend="up" icon={Calendar} color="from-teal-500 to-teal-500" />
         <StatCard label="Revenue (MTD)" value={stats.monthRevenue} change="+23.1%" trend="up" icon={IndianRupee} color="from-green-500 to-emerald-500" />
         <StatCard label="Open Tickets" value={stats.openTickets} change="-5.3%" trend="down" icon={Ticket} color="from-amber-500 to-orange-500" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Active Partners" value={stats.totalPartners} icon={Hotel} color="from-indigo-500 to-blue-500" />
         <StatCard label="Active Investors" value={stats.activeInvestors} icon={Wallet} color="from-emerald-500 to-teal-500" />
-        <StatCard label="Total Pods" value={stats.totalPods} icon={Building2} color="from-pink-500 to-rose-500" />
+        <StatCard label="Total Pods" value={stats.totalPods} icon={Building2} color="from-amber-500 to-rose-500" />
         <StatCard label="Avg Occupancy" value={stats.avgOccupancy} icon={BarChart3} color="from-cyan-500 to-blue-500" />
       </div>
       <div className="grid lg:grid-cols-3 gap-6">
@@ -602,7 +602,7 @@ function UsersView() {
           <tr key={u.id} className="hover:bg-gray-50/50 transition">
             <td className="px-5 py-4"><div className="flex items-center gap-3"><Avatar name={`${u.firstName} ${u.lastName}`} /><div><p className="text-sm font-medium text-slate-700">{u.firstName} {u.lastName}</p><p className="text-[10px] text-slate-400">{u.id} · Joined {u.createdAt}</p></div></div></td>
             <td className="px-5 py-4"><p className="text-sm text-slate-600">{u.phone}</p><p className="text-[10px] text-slate-400">{u.email}</p></td>
-            <td className="text-center"><StatusBadge status={u.role} map={{ customer: 'bg-blue-50 text-blue-600', partner: 'bg-violet-50 text-violet-600', investor: 'bg-emerald-50 text-emerald-600', associate: 'bg-orange-50 text-orange-600', admin: 'bg-slate-100 text-slate-700', super_admin: 'bg-red-50 text-red-600' }} /></td>
+            <td className="text-center"><StatusBadge status={u.role} map={{ customer: 'bg-blue-50 text-blue-600', partner: 'bg-teal-50 text-teal-600', investor: 'bg-emerald-50 text-emerald-600', associate: 'bg-orange-50 text-orange-600', admin: 'bg-slate-100 text-slate-700', super_admin: 'bg-red-50 text-red-600' }} /></td>
             <td className="text-center"><StatusBadge status={u.kycStatus} map={statusColors} /></td>
             <td className="text-center text-sm font-medium text-slate-700">{u.totalBookings}</td>
             <td className="text-center"><StatusBadge status={u.status} map={statusColors} /></td>
@@ -625,7 +625,7 @@ function PartnersView() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <StatCard label="Active Partners" value={String(D.mockPartners.filter(p => p.status === 'active').length)} icon={Hotel} color="from-violet-500 to-purple-500" />
+        <StatCard label="Active Partners" value={String(D.mockPartners.filter(p => p.status === 'active').length)} icon={Hotel} color="from-teal-500 to-teal-500" />
         <StatCard label="Pending Onboarding" value={String(D.mockPartners.filter(p => p.status === 'pending').length)} icon={Clock} color="from-amber-500 to-orange-500" />
         <StatCard label="Total Revenue Share" value={`₹${(D.mockPartners.reduce((s, p) => s + p.monthlyRevenue, 0) / 100000).toFixed(1)}L`} icon={IndianRupee} color="from-green-500 to-emerald-500" />
         <StatCard label="Avg Commission" value={`${(D.mockPartners.filter(p => p.status === 'active').reduce((s, p) => s + p.commissionPercent, 0) / D.mockPartners.filter(p => p.status === 'active').length).toFixed(0)}%`} icon={Percent} color="from-blue-500 to-cyan-500" />
@@ -692,8 +692,8 @@ function InvestorsView() {
                   <td className="px-5 py-3 text-sm font-mono text-primary-600">{i.invoiceNumber}</td>
                   <td className="px-5 py-3 text-sm text-slate-600">{inv.userName}</td>
                   <td className="text-center text-sm font-semibold text-slate-700">₹{(i.totalAmount / 100000).toFixed(1)}L</td>
-                  <td className="text-center"><StatusBadge status={i.deliveryOption} map={{ doorstep: 'bg-blue-50 text-blue-600', leaseback: 'bg-violet-50 text-violet-600' }} /></td>
-                  <td className="px-5 py-3 text-center"><div className="flex items-center justify-center gap-2"><div className="w-20 h-2 bg-gray-200 rounded-full overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-primary-500 to-violet-600" style={{ width: `${i.guaranteeProgress}%` }} /></div><span className="text-[10px] text-slate-500">{i.guaranteeProgress}%</span></div></td>
+                  <td className="text-center"><StatusBadge status={i.deliveryOption} map={{ doorstep: 'bg-blue-50 text-blue-600', leaseback: 'bg-teal-50 text-teal-600' }} /></td>
+                  <td className="px-5 py-3 text-center"><div className="flex items-center justify-center gap-2"><div className="w-20 h-2 bg-gray-200 rounded-full overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-primary-500 to-teal-600" style={{ width: `${i.guaranteeProgress}%` }} /></div><span className="text-[10px] text-slate-500">{i.guaranteeProgress}%</span></div></td>
                   <td className="text-center text-sm text-green-600 font-medium">₹{(i.monthlyEarnings / 1000).toFixed(1)}K</td>
                   <td className="text-center text-[10px] text-slate-400">{i.contractStart} — {i.contractEnd}</td>
                 </tr>
@@ -769,7 +769,7 @@ function PodsView() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <StatCard label="Total Pod Sets" value={String(D.mockPodSets.length)} icon={Layers} color="from-violet-500 to-purple-500" />
+        <StatCard label="Total Pod Sets" value={String(D.mockPodSets.length)} icon={Layers} color="from-teal-500 to-teal-500" />
         <StatCard label="Total Pods" value={String(D.mockPodSets.reduce((s, ps) => s + ps.totalPods, 0))} icon={Building2} color="from-blue-500 to-cyan-500" />
         <StatCard label="Available Now" value={String(D.mockPodSets.reduce((s, ps) => s + ps.availablePods, 0))} icon={CheckCircle} color="from-green-500 to-emerald-500" />
         <StatCard label="Avg Hourly Rate" value={`₹${Math.round(D.mockPodSets.reduce((s, ps) => s + ps.hourlyRate, 0) / D.mockPodSets.length)}`} icon={IndianRupee} color="from-amber-500 to-orange-500" />
@@ -791,7 +791,7 @@ function PodsView() {
               {models.map(model => (
                 <tr key={model.key} className="hover:bg-gray-50/50 transition">
                   <td className="px-4 py-3"><p className="text-sm font-medium text-slate-700">{model.name}</p><p className="text-[10px] text-slate-400">{model.code} · {model.series}</p></td>
-                  <td className="text-center"><StatusBadge status={model.podType} map={{ single: 'bg-blue-50 text-blue-600', double: 'bg-violet-50 text-violet-600', king: 'bg-amber-50 text-amber-600' }} /></td>
+                  <td className="text-center"><StatusBadge status={model.podType} map={{ single: 'bg-blue-50 text-blue-600', double: 'bg-teal-50 text-teal-600', king: 'bg-amber-50 text-amber-600' }} /></td>
                   <td className="text-center"><StatusBadge status={model.layout} map={{ horizontal: 'bg-emerald-50 text-emerald-600', vertical: 'bg-cyan-50 text-cyan-600' }} /></td>
                   <td className="px-4 py-3 text-xs text-slate-600 max-w-[210px]">{model.dimensions}</td>
                   <td className="px-4 py-3 text-xs text-slate-600 max-w-[240px]">{model.material}</td>
@@ -810,7 +810,7 @@ function PodsView() {
           <tr key={ps.id} className="hover:bg-gray-50/50 transition">
             <td className="px-5 py-4"><p className="text-sm font-medium text-slate-700">Set #{ps.setNumber} · Floor {ps.floor} · Sec {ps.section}</p><p className="text-[10px] text-slate-400">{ps.id} · {ps.partnerName}</p></td>
             <td className="px-5 py-4 text-sm text-slate-600">{ps.location}</td>
-            <td className="text-center"><StatusBadge status={ps.ownership} map={{ naploo: 'bg-primary-50 text-primary-600', investor: 'bg-emerald-50 text-emerald-600', partner: 'bg-violet-50 text-violet-600' }} /><br /><span className="text-[10px] text-slate-400">{ps.ownerName || '—'}</span></td>
+            <td className="text-center"><StatusBadge status={ps.ownership} map={{ naploo: 'bg-primary-50 text-primary-600', investor: 'bg-emerald-50 text-emerald-600', partner: 'bg-teal-50 text-teal-600' }} /><br /><span className="text-[10px] text-slate-400">{ps.ownerName || '—'}</span></td>
             <td className="text-center text-sm font-medium text-slate-700">{ps.series}</td>
             <td className="text-center text-sm text-slate-600">{ps.totalPods}</td>
             <td className="text-center text-sm font-medium text-green-600">{ps.availablePods}</td>
@@ -910,7 +910,7 @@ function RoomsView() {
           <tr key={r.id} className="hover:bg-gray-50/50 transition">
             <td className="px-5 py-4"><p className="text-sm font-medium text-slate-700">{r.name}</p><p className="text-[10px] text-slate-400">#{r.roomNumber} · Floor {r.floor} · {r.areaSqFt} sqft</p></td>
             <td className="px-5 py-4"><p className="text-sm text-slate-600">{r.partnerName}</p><p className="text-[10px] text-slate-400">{r.location}</p></td>
-            <td className="text-center"><StatusBadge status={r.roomType} map={{ standard: 'bg-slate-50 text-slate-600', deluxe: 'bg-blue-50 text-blue-600', suite: 'bg-violet-50 text-violet-600', family: 'bg-green-50 text-green-600', dormitory: 'bg-amber-50 text-amber-600' }} /></td>
+            <td className="text-center"><StatusBadge status={r.roomType} map={{ standard: 'bg-slate-50 text-slate-600', deluxe: 'bg-blue-50 text-blue-600', suite: 'bg-teal-50 text-teal-600', family: 'bg-green-50 text-green-600', dormitory: 'bg-amber-50 text-amber-600' }} /></td>
             <td className="text-center text-sm text-slate-500 capitalize">{r.bedType} × {r.numBeds}</td>
             <td className="text-center text-sm text-slate-600">{r.maxGuests}</td>
             <td className="text-right text-sm font-semibold text-slate-700 px-5">₹{r.dailyRate.toLocaleString()}</td>
@@ -943,7 +943,7 @@ function BookingsView() {
         <StatCard label="Today's Bookings" value={String(D.mockBookings.filter(b => b.createdAt.startsWith('2026-03-18')).length)} icon={Calendar} color="from-blue-500 to-cyan-500" />
         <StatCard label="Checked In" value={String(D.mockBookings.filter(b => b.status === 'checked_in').length)} icon={CheckCircle} color="from-green-500 to-emerald-500" />
         <StatCard label="Revenue Today" value={`₹${D.mockBookings.filter(b => b.createdAt.startsWith('2026-03-18') && b.status !== 'cancelled').reduce((s, b) => s + b.totalAmount, 0).toLocaleString()}`} icon={IndianRupee} color="from-emerald-500 to-green-500" />
-        <StatCard label="Cancellations" value={String(D.mockBookings.filter(b => b.status === 'cancelled').length)} icon={Ban} color="from-red-500 to-pink-500" />
+        <StatCard label="Cancellations" value={String(D.mockBookings.filter(b => b.status === 'cancelled').length)} icon={Ban} color="from-red-500 to-amber-500" />
       </div>
       <PageHeader>
         <SearchInput value={search} onChange={setSearch} placeholder="Search bookings..." />
@@ -959,9 +959,9 @@ function BookingsView() {
             <td className="px-5 py-3"><p className="text-sm font-mono text-primary-600">{b.bookingNumber}</p><p className="text-[10px] text-slate-400">{b.createdAt.split(' ')[0]}</p></td>
             <td className="px-5 py-3"><div className="flex items-center gap-2"><Avatar name={b.userName} size="sm" /><div><p className="text-sm text-slate-700">{b.userName}</p><p className="text-[10px] text-slate-400">{b.userPhone}</p></div></div></td>
             <td className="px-5 py-3"><p className="text-sm text-slate-600">{b.propertyName}</p><p className="text-[10px] text-slate-400">{b.location}</p></td>
-            <td className="text-center"><StatusBadge status={b.bookingType} map={{ pod: 'bg-violet-50 text-violet-600', room: 'bg-blue-50 text-blue-600' }} /></td>
+            <td className="text-center"><StatusBadge status={b.bookingType} map={{ pod: 'bg-teal-50 text-teal-600', room: 'bg-blue-50 text-blue-600' }} /></td>
             <td className="px-5 py-3 text-[10px] text-slate-500">{b.checkIn.split(' ')[1]} — {b.checkOut.split(' ')[1]}<br/>{b.hours ? `${b.hours}h` : `${b.nights}N`}</td>
-            <td className="text-right px-5"><p className="text-sm font-semibold text-slate-700">₹{b.totalAmount.toLocaleString()}</p>{b.couponCode && <p className="text-[10px] text-violet-500">{b.couponCode} (-₹{b.discount})</p>}</td>
+            <td className="text-right px-5"><p className="text-sm font-semibold text-slate-700">₹{b.totalAmount.toLocaleString()}</p>{b.couponCode && <p className="text-[10px] text-teal-500">{b.couponCode} (-₹{b.discount})</p>}</td>
             <td className="text-right px-5 text-[10px]"><p className="text-green-600">Owner: ₹{b.ownerShare}</p><p className="text-primary-600">Naploo: ₹{b.naplooShare}</p><p className="text-slate-400">Comm: ₹{b.partnerCommission}</p></td>
             <td className="text-center"><StatusBadge status={b.status} map={statusColors} /></td>
             <td className="text-right px-5"><button className="px-2.5 py-1 text-[10px] font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100">View</button></td>
@@ -992,9 +992,9 @@ function PaymentsView() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <StatCard label="Total Collected" value={`₹${(D.mockPayments.filter(p => p.status === 'completed').reduce((s, p) => s + p.amount, 0) / 1000).toFixed(0)}K`} icon={CreditCard} color="from-green-500 to-emerald-500" />
-        <StatCard label="Refunded" value={`₹${(D.mockPayments.filter(p => p.status === 'refunded').reduce((s, p) => s + (p.refundAmount || 0), 0))}`} icon={ArrowDownRight} color="from-red-500 to-pink-500" />
+        <StatCard label="Refunded" value={`₹${(D.mockPayments.filter(p => p.status === 'refunded').reduce((s, p) => s + (p.refundAmount || 0), 0))}`} icon={ArrowDownRight} color="from-red-500 to-amber-500" />
         <StatCard label="UPI Payments" value={String(D.mockPayments.filter(p => p.paymentMethod === 'upi').length)} icon={IndianRupee} color="from-blue-500 to-cyan-500" />
-        <StatCard label="Card Payments" value={String(D.mockPayments.filter(p => p.paymentMethod === 'card').length)} icon={CreditCard} color="from-violet-500 to-purple-500" />
+        <StatCard label="Card Payments" value={String(D.mockPayments.filter(p => p.paymentMethod === 'card').length)} icon={CreditCard} color="from-teal-500 to-teal-500" />
       </div>
       <DataTable headers={[{ label: 'Transaction' }, { label: 'User' }, { label: 'Booking' }, { label: 'Method', align: 'center' }, { label: 'Gateway ID', align: 'center' }, { label: 'Amount', align: 'right' }, { label: 'Status', align: 'center' }, { label: 'Actions', align: 'right' }]}>
         {D.mockPayments.map(p => (
@@ -1002,7 +1002,7 @@ function PaymentsView() {
             <td className="px-5 py-3"><p className="text-sm font-mono text-slate-600">{p.id}</p><p className="text-[10px] text-slate-400">{p.createdAt}</p></td>
             <td className="px-5 py-3 text-sm text-slate-600">{p.userName}</td>
             <td className="px-5 py-3 text-sm font-mono text-primary-600">{p.bookingNumber}</td>
-            <td className="text-center"><StatusBadge status={p.paymentMethod} map={{ cashfree: 'bg-emerald-50 text-emerald-600', razorpay: 'bg-blue-50 text-blue-600', upi: 'bg-green-50 text-green-600', card: 'bg-blue-50 text-blue-600', wallet: 'bg-violet-50 text-violet-600', netbanking: 'bg-amber-50 text-amber-600', cash: 'bg-slate-50 text-slate-600' }} /></td>
+            <td className="text-center"><StatusBadge status={p.paymentMethod} map={{ cashfree: 'bg-emerald-50 text-emerald-600', razorpay: 'bg-blue-50 text-blue-600', upi: 'bg-green-50 text-green-600', card: 'bg-blue-50 text-blue-600', wallet: 'bg-teal-50 text-teal-600', netbanking: 'bg-amber-50 text-amber-600', cash: 'bg-slate-50 text-slate-600' }} /></td>
             <td className="text-center text-[10px] text-slate-400 font-mono">{p.razorpayPaymentId || '—'}</td>
             <td className={`text-right px-5 text-sm font-semibold ${p.status === 'refunded' ? 'text-red-600' : 'text-green-600'}`}>{p.status === 'refunded' ? '-' : '+'}₹{p.amount.toLocaleString()}</td>
             <td className="text-center"><StatusBadge status={p.status} map={statusColors} /></td>
@@ -1042,7 +1042,7 @@ function PayoutsView() {
         <StatCard label="Total Payouts" value={`₹${(D.mockPayouts.reduce((s, p) => s + p.netAmount, 0) / 100000).toFixed(1)}L`} icon={IndianRupee} color="from-green-500 to-emerald-500" />
         <StatCard label="TDS Deducted" value={`₹${(D.mockPayouts.reduce((s, p) => s + p.tdsAmount, 0) / 1000).toFixed(0)}K`} icon={Percent} color="from-amber-500 to-orange-500" />
         <StatCard label="Pending" value={String(D.mockPayouts.filter(p => p.status === 'pending').length)} icon={Clock} color="from-blue-500 to-cyan-500" />
-        <StatCard label="Processing" value={String(D.mockPayouts.filter(p => p.status === 'processing').length)} icon={RefreshCw} color="from-violet-500 to-purple-500" />
+        <StatCard label="Processing" value={String(D.mockPayouts.filter(p => p.status === 'processing').length)} icon={RefreshCw} color="from-teal-500 to-teal-500" />
       </div>
       <PageHeader><AddBtn label="Generate partner settlements" onClick={generatePartnerSettlements} /><FilterBtn /><ExportBtn /></PageHeader>
       <DataTable headers={[{ label: 'Payout' }, { label: 'Recipient' }, { label: 'Type', align: 'center' }, { label: 'Amount' }, { label: 'TDS' }, { label: 'Net Amount' }, { label: 'Bank' }, { label: 'Period' }, { label: 'Status', align: 'center' }, { label: 'Actions', align: 'right' }]}>
@@ -1050,7 +1050,7 @@ function PayoutsView() {
           <tr key={p.id} className="hover:bg-gray-50/50 transition">
             <td className="px-5 py-3"><p className="text-sm font-mono text-slate-600">{p.id}</p><p className="text-[10px] text-slate-400">{p.createdAt}</p></td>
             <td className="px-5 py-3 text-sm text-slate-700">{p.userName}</td>
-            <td className="text-center"><StatusBadge status={p.payoutType} map={{ partner: 'bg-violet-50 text-violet-600', investor: 'bg-emerald-50 text-emerald-600', associate: 'bg-orange-50 text-orange-600' }} /></td>
+            <td className="text-center"><StatusBadge status={p.payoutType} map={{ partner: 'bg-teal-50 text-teal-600', investor: 'bg-emerald-50 text-emerald-600', associate: 'bg-orange-50 text-orange-600' }} /></td>
             <td className="px-5 py-3 text-sm text-slate-700">₹{p.amount.toLocaleString()}</td>
             <td className="px-5 py-3 text-sm text-red-500">-₹{p.tdsAmount.toLocaleString()}</td>
             <td className="px-5 py-3 text-sm font-semibold text-green-600">₹{p.netAmount.toLocaleString()}</td>
@@ -1077,7 +1077,7 @@ function CouponsView() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <StatCard label="Active Coupons" value={String(D.mockCoupons.filter(c => c.status === 'active').length)} icon={Tag} color="from-violet-500 to-purple-500" />
+        <StatCard label="Active Coupons" value={String(D.mockCoupons.filter(c => c.status === 'active').length)} icon={Tag} color="from-teal-500 to-teal-500" />
         <StatCard label="Total Redemptions" value={D.mockCoupons.reduce((s, c) => s + c.usedCount, 0).toLocaleString()} icon={Gift} color="from-green-500 to-emerald-500" />
         <StatCard label="Expired" value={String(D.mockCoupons.filter(c => c.status === 'expired').length)} icon={Clock} color="from-slate-500 to-gray-500" />
         <StatCard label="Est. Discount Given" value="₹4.2L" icon={IndianRupee} color="from-amber-500 to-orange-500" />
@@ -1092,7 +1092,7 @@ function CouponsView() {
             <td className="px-5 py-3 text-[10px] text-slate-400">Min ₹{c.minBookingAmount}<br/>Max ₹{c.maxDiscount}</td>
             <td className="text-center"><p className="text-sm text-slate-700">{c.usedCount.toLocaleString()}</p><p className="text-[10px] text-slate-400">{c.usageLimit}/user</p></td>
             <td className="px-5 py-3 text-[10px] text-slate-400">{c.validFrom}<br/>{c.validTo}</td>
-            <td className="text-center">{c.applicableTypes.map(t => <StatusBadge key={t} status={t} map={{ pod: 'bg-violet-50 text-violet-600', room: 'bg-blue-50 text-blue-600' }} />)}</td>
+            <td className="text-center">{c.applicableTypes.map(t => <StatusBadge key={t} status={t} map={{ pod: 'bg-teal-50 text-teal-600', room: 'bg-blue-50 text-blue-600' }} />)}</td>
             <td className="text-center"><StatusBadge status={c.status} map={statusColors} /></td>
             <td className="text-right px-5"><div className="flex items-center justify-end gap-1"><button className="p-1.5 hover:bg-gray-100 rounded-lg"><Edit className="w-4 h-4 text-slate-400" /></button><button className="p-1.5 hover:bg-red-50 rounded-lg"><Trash2 className="w-4 h-4 text-slate-400" /></button></div></td>
           </tr>
@@ -1115,7 +1115,7 @@ function TicketsView() {
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <StatCard label="Open" value={String(D.mockTickets.filter(t => t.status === 'open').length)} icon={AlertCircle} color="from-blue-500 to-cyan-500" />
         <StatCard label="In Progress" value={String(D.mockTickets.filter(t => t.status === 'in-progress').length)} icon={Clock} color="from-amber-500 to-orange-500" />
-        <StatCard label="Urgent" value={String(D.mockTickets.filter(t => t.priority === 'urgent').length)} icon={AlertCircle} color="from-red-500 to-pink-500" />
+        <StatCard label="Urgent" value={String(D.mockTickets.filter(t => t.priority === 'urgent').length)} icon={AlertCircle} color="from-red-500 to-amber-500" />
         <StatCard label="Avg Resolution" value="4.2h" icon={CheckCircle} color="from-green-500 to-emerald-500" />
       </div>
       <PageHeader>
@@ -1130,7 +1130,7 @@ function TicketsView() {
           <tr key={t.id} className="hover:bg-gray-50/50 transition">
             <td className="px-5 py-3"><p className="text-sm font-mono text-primary-600">{t.ticketNumber}</p><p className="text-[10px] text-slate-400">{t.userName} · {t.createdAt.split(' ')[0]}</p></td>
             <td className="px-5 py-3 text-sm text-slate-700 max-w-xs truncate">{t.subject}</td>
-            <td className="text-center"><StatusBadge status={t.category} map={{ booking: 'bg-blue-50 text-blue-600', pod: 'bg-violet-50 text-violet-600', account: 'bg-slate-50 text-slate-600', safety: 'bg-red-50 text-red-600', general: 'bg-gray-50 text-gray-600', technical: 'bg-amber-50 text-amber-600' }} /></td>
+            <td className="text-center"><StatusBadge status={t.category} map={{ booking: 'bg-blue-50 text-blue-600', pod: 'bg-teal-50 text-teal-600', account: 'bg-slate-50 text-slate-600', safety: 'bg-red-50 text-red-600', general: 'bg-gray-50 text-gray-600', technical: 'bg-amber-50 text-amber-600' }} /></td>
             <td className="text-center"><StatusBadge status={t.priority} map={{ urgent: 'bg-red-50 text-red-600', high: 'bg-amber-50 text-amber-600', medium: 'bg-blue-50 text-blue-600', low: 'bg-slate-50 text-slate-500' }} /></td>
             <td className="text-center"><StatusBadge status={t.status} map={statusColors} /></td>
             <td className="px-5 py-3 text-sm text-slate-500">{t.assignee || <span className="text-amber-500 font-medium">Unassigned</span>}</td>
@@ -1345,7 +1345,7 @@ function ApplicationsView() {
           />
           <button
             type="submit"
-            className="w-full py-2.5 bg-gradient-to-r from-primary-500 to-violet-600 text-white text-sm font-semibold rounded-lg hover:opacity-90 transition"
+            className="w-full py-2.5 bg-gradient-to-r from-primary-500 to-teal-600 text-white text-sm font-semibold rounded-lg hover:opacity-90 transition"
           >
             Unlock
           </button>
@@ -1361,7 +1361,7 @@ function ApplicationsView() {
         <StatCard label="Total Applications" value={String(apps.length)} icon={FileText} color="from-slate-500 to-gray-600" />
         <StatCard label="Pending Review" value={String(apps.filter(a => a.status === 'submitted' || a.status === 'under-review').length)} icon={Clock} color="from-amber-500 to-orange-500" />
         <StatCard label="Approved" value={String(apps.filter(a => a.status === 'approved').length)} icon={CheckCircle} color="from-green-500 to-emerald-500" />
-        <StatCard label="This Month" value={String(apps.filter(a => a.createdAt.startsWith(thisMonthPrefix)).length)} icon={Calendar} color="from-primary-500 to-violet-500" />
+        <StatCard label="This Month" value={String(apps.filter(a => a.createdAt.startsWith(thisMonthPrefix)).length)} icon={Calendar} color="from-primary-500 to-teal-500" />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -1592,7 +1592,7 @@ function ApplicationsView() {
                     );
                     setSelected(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg"
                 >
                   <Calculator className="w-3.5 h-3.5" /> Calculate Offer
                 </button>
@@ -1637,7 +1637,7 @@ function ReviewsView() {
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <StatCard label="Avg Rating" value="4.6★" icon={Star} color="from-amber-500 to-orange-500" />
         <StatCard label="Total Reviews" value={String(D.mockReviews.length)} icon={MessageSquare} color="from-blue-500 to-cyan-500" />
-        <StatCard label="Flagged" value={String(D.mockReviews.filter(r => r.status === 'flagged').length)} icon={AlertCircle} color="from-red-500 to-pink-500" />
+        <StatCard label="Flagged" value={String(D.mockReviews.filter(r => r.status === 'flagged').length)} icon={AlertCircle} color="from-red-500 to-amber-500" />
         <StatCard label="Published" value={String(D.mockReviews.filter(r => r.status === 'published').length)} icon={CheckCircle} color="from-green-500 to-emerald-500" />
       </div>
       <div className="space-y-3">
@@ -1675,7 +1675,7 @@ function LocationsView() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <StatCard label="Active Locations" value={String(D.mockLocations.filter(l => l.status === 'active').length)} icon={MapPin} color="from-blue-500 to-cyan-500" />
-        <StatCard label="Cities Covered" value={String(new Set(D.mockLocations.map(l => l.city)).size)} icon={MapPin} color="from-violet-500 to-purple-500" />
+        <StatCard label="Cities Covered" value={String(new Set(D.mockLocations.map(l => l.city)).size)} icon={MapPin} color="from-teal-500 to-teal-500" />
         <StatCard label="Setting Up" value={String(D.mockLocations.filter(l => l.status === 'setup').length)} icon={Clock} color="from-amber-500 to-orange-500" />
         <StatCard label="Avg Occupancy" value={`${Math.round(D.mockLocations.filter(l => l.status === 'active').reduce((s, l) => s + l.occupancyRate, 0) / D.mockLocations.filter(l => l.status === 'active').length)}%`} icon={BarChart3} color="from-green-500 to-emerald-500" />
       </div>
@@ -1684,7 +1684,7 @@ function LocationsView() {
         {D.mockLocations.map(l => (
           <tr key={l.id} className="hover:bg-gray-50/50 transition">
             <td className="px-5 py-3"><p className="text-sm font-medium text-slate-700">{l.name}</p><p className="text-[10px] text-slate-400">{l.city}, {l.state}</p></td>
-            <td className="text-center"><StatusBadge status={l.type} map={{ airport: 'bg-blue-50 text-blue-600', railway: 'bg-amber-50 text-amber-600', mall: 'bg-violet-50 text-violet-600', bus_stand: 'bg-green-50 text-green-600', hospital: 'bg-red-50 text-red-600', tourist: 'bg-cyan-50 text-cyan-600', it_park: 'bg-slate-50 text-slate-600', highway: 'bg-orange-50 text-orange-600' }} /></td>
+            <td className="text-center"><StatusBadge status={l.type} map={{ airport: 'bg-blue-50 text-blue-600', railway: 'bg-amber-50 text-amber-600', mall: 'bg-teal-50 text-teal-600', bus_stand: 'bg-green-50 text-green-600', hospital: 'bg-red-50 text-red-600', tourist: 'bg-cyan-50 text-cyan-600', it_park: 'bg-slate-50 text-slate-600', highway: 'bg-orange-50 text-orange-600' }} /></td>
             <td className="px-5 py-3 text-sm text-slate-600">{l.partnerName}</td>
             <td className="text-center text-sm text-slate-600">{l.totalPods}</td>
             <td className="text-center text-sm text-slate-600">{l.totalRooms}</td>
@@ -1717,7 +1717,7 @@ function CommissionsView() {
                 <tr key={c.id} className="hover:bg-gray-50/50 transition">
                   <td className="px-4 py-3"><span className="text-sm font-medium text-slate-700 capitalize">{c.referralType}</span></td>
                   <td className="text-center"><span className="px-3 py-1 bg-primary-50 text-primary-600 rounded-lg text-sm font-medium">{c.level1Percent}%</span></td>
-                  <td className="text-center"><span className="px-3 py-1 bg-violet-50 text-violet-600 rounded-lg text-sm font-medium">{c.level2Percent}%</span></td>
+                  <td className="text-center"><span className="px-3 py-1 bg-teal-50 text-teal-600 rounded-lg text-sm font-medium">{c.level2Percent}%</span></td>
                   <td className="text-center"><span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-sm font-medium">{c.level3Percent}%</span></td>
                   <td className="text-center"><span className="px-3 py-1 bg-cyan-50 text-cyan-600 rounded-lg text-sm font-medium">{c.level4Percent}%</span></td>
                   <td className="text-center"><span className="px-3 py-1 bg-slate-50 text-slate-600 rounded-lg text-sm font-medium">{c.level5Percent}%</span></td>
@@ -1771,9 +1771,9 @@ function AnalyticsView() {
         {[
           { title: 'Revenue Report', desc: 'Monthly breakdown, trends & forecasts', icon: IndianRupee, color: 'from-green-500 to-emerald-500', value: stats.monthRevenue },
           { title: 'Occupancy Report', desc: 'Pod & room utilization across locations', icon: Building2, color: 'from-blue-500 to-cyan-500', value: stats.avgOccupancy },
-          { title: 'User Growth', desc: 'Registrations, retention & activity', icon: Users, color: 'from-violet-500 to-purple-500', value: stats.totalUsers },
+          { title: 'User Growth', desc: 'Registrations, retention & activity', icon: Users, color: 'from-teal-500 to-teal-500', value: stats.totalUsers },
           { title: 'Booking Analytics', desc: 'Trends, peak hours & cancellations', icon: Calendar, color: 'from-amber-500 to-orange-500', value: stats.activeBookings },
-          { title: 'Support Metrics', desc: 'Resolution times & satisfaction', icon: Ticket, color: 'from-pink-500 to-rose-500', value: '4.2h avg' },
+          { title: 'Support Metrics', desc: 'Resolution times & satisfaction', icon: Ticket, color: 'from-amber-500 to-rose-500', value: '4.2h avg' },
           { title: 'Partner Performance', desc: 'Revenue, ratings & compliance', icon: Hotel, color: 'from-teal-500 to-cyan-500', value: stats.totalPartners },
         ].map(r => (
           <div key={r.title} className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition cursor-pointer group">
@@ -1789,11 +1789,11 @@ function AnalyticsView() {
       </div>
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
         <h3 className="font-semibold text-slate-800 mb-4">Revenue Trend (Last 6 Months)</h3>
-        <div className="h-48 bg-gradient-to-r from-primary-50 to-violet-50 rounded-xl flex items-end justify-around px-8 py-4">
+        <div className="h-48 bg-gradient-to-r from-primary-50 to-teal-50 rounded-xl flex items-end justify-around px-8 py-4">
           {[45, 62, 78, 85, 120, 184].map((v, i) => (
             <div key={i} className="flex flex-col items-center gap-1">
               <span className="text-[10px] font-medium text-slate-500">₹{v / 10}L</span>
-              <div className="w-12 bg-gradient-to-t from-primary-500 to-violet-500 rounded-t-lg" style={{ height: `${(v / 184) * 120}px` }} />
+              <div className="w-12 bg-gradient-to-t from-primary-500 to-teal-500 rounded-t-lg" style={{ height: `${(v / 184) * 120}px` }} />
               <span className="text-[10px] text-slate-400">{['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'][i]}</span>
             </div>
           ))}
@@ -1812,7 +1812,7 @@ function MarketingView() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <StatCard label="Active Campaigns" value="3" icon={Megaphone} color="from-violet-500 to-purple-500" />
+        <StatCard label="Active Campaigns" value="3" icon={Megaphone} color="from-teal-500 to-teal-500" />
         <StatCard label="Total Reach" value="45.2K" icon={Users} color="from-blue-500 to-cyan-500" />
         <StatCard label="Conversion Rate" value="3.8%" icon={ArrowUpRight} color="from-green-500 to-emerald-500" />
         <StatCard label="Ad Spend (MTD)" value="₹1.2L" icon={IndianRupee} color="from-amber-500 to-orange-500" />
@@ -1849,7 +1849,7 @@ function ContentView() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { title: 'Blog Posts', count: 12, icon: BookOpen, color: 'from-blue-500 to-cyan-500' },
-          { title: 'FAQs', count: 24, icon: MessageSquare, color: 'from-violet-500 to-purple-500' },
+          { title: 'FAQs', count: 24, icon: MessageSquare, color: 'from-teal-500 to-teal-500' },
           { title: 'Website Pages', count: 29, icon: MapPin, color: 'from-green-500 to-emerald-500' },
         ].map(c => (
           <div key={c.title} className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition cursor-pointer group">
@@ -2163,10 +2163,10 @@ function DealCalculatorView() {
   return (
     <div className="max-w-7xl space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-br from-violet-50 via-white to-primary-50 border border-primary-100 rounded-2xl p-6">
+      <div className="bg-gradient-to-br from-teal-50 via-white to-primary-50 border border-primary-100 rounded-2xl p-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-primary-600 flex items-center justify-center shadow-lg shadow-violet-500/20">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-primary-600 flex items-center justify-center shadow-lg shadow-teal-500/20">
               <Calculator className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -2205,7 +2205,7 @@ function DealCalculatorView() {
       {/* Top stats: gross revenue snapshot */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <StatCard label="Daily Gross Revenue" value={fmtINR(calc.dailyGross)} icon={IndianRupee} color="from-blue-500 to-indigo-600" />
-        <StatCard label="Monthly Gross Revenue" value={fmtINR(calc.monthlyGross)} icon={IndianRupee} color="from-violet-500 to-purple-600" />
+        <StatCard label="Monthly Gross Revenue" value={fmtINR(calc.monthlyGross)} icon={IndianRupee} color="from-teal-500 to-teal-600" />
         <StatCard label={`Investor Payout (${investorSharePct}%)`} value={fmtINR(calc.monthlyInvestor)} icon={Wallet} color="from-amber-500 to-orange-600" />
         <StatCard label={`Naploo Gross (${naplooGrossSharePct}%)`} value={fmtINR(calc.monthlyNaplooGross)} icon={TrendingUp} color="from-emerald-500 to-green-600" />
       </div>
@@ -2278,7 +2278,7 @@ function DealCalculatorView() {
                   onClick={() => setOfferMode(mode)}
                 >
                   {isBest && (
-                    <span className="absolute -top-2 left-4 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-gradient-to-r from-violet-500 to-primary-600 text-white shadow">
+                    <span className="absolute -top-2 left-4 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-gradient-to-r from-teal-500 to-primary-600 text-white shadow">
                       Best Net
                     </span>
                   )}
@@ -2356,7 +2356,7 @@ function DealCalculatorView() {
               <button
                 onClick={saveOffer}
                 disabled={!seed?.applicationId || saving}
-                className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-500 to-primary-600 rounded-lg hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-teal-500 to-primary-600 rounded-lg hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
               >
                 {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
                 {saving ? 'Saving...' : 'Save Offer to Application'}

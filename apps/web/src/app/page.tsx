@@ -1,185 +1,56 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { GlassCard } from '@/components/ui/GlassCard';
 import ImageSlider from '@/components/ui/ImageSlider';
 import HeroPodSlider from '@/components/ui/HeroPodSlider';
 import SearchBar from '@/components/search/SearchBar';
-import { properties } from '@/data/properties';
+import { api } from '@/lib/api';
+import { searchHotels } from '@/lib/naploo';
+import type { Property } from '@/components/pods/PropertyCard';
 
-// Partner Hotels & Homestays Data — derived from canonical /data/properties.ts so
-// the IDs here match the IDs the /property/[id] page resolves via getPropertyById.
-const partnerProperties = properties.map((p) => ({
+type PartnerProperty = {
+  id: string;
+  name: string;
+  type: 'hotel' | 'homestay';
+  city: string;
+  rating: number;
+  pods: number;
+  rooms: number;
+  podPrice: number;
+  roomPrice: number;
+  images: string[];
+};
+
+type CityLocation = {
+  name: string;
+  city: string;
+  state?: string;
+  pods: number;
+  rating: number;
+};
+
+const toPartnerProperty = (p: Property): PartnerProperty => ({
   id: p.id,
   name: p.name,
   type: p.type,
   city: p.city,
-  rating: p.rating,
-  pods: p.podsCount,
-  rooms: p.roomsCount,
-  podPrice: p.podStartPrice,
-  roomPrice: p.roomStartPrice,
+  rating: p.rating || 0,
+  pods: p.podsCount || 0,
+  rooms: p.roomsCount || 0,
+  podPrice: p.podStartPrice || 0,
+  roomPrice: p.roomStartPrice || 0,
   images: p.images,
-}));
-
-// Legacy hardcoded list (kept commented for reference) — replaced June 2026
-// because IDs '1'..'8' did not exist in /data/properties.ts and clicking
-// a card produced a 404 on /property/[id].
-const _legacyPartnerProperties = [
-  {
-    id: '1',
-    name: 'Hotel Grand Imperial',
-    type: 'hotel',
-    city: 'New Delhi',
-    rating: 4.5,
-    pods: 12,
-    rooms: 14,
-    podPrice: 149,
-    roomPrice: 1698,
-    images: [
-      '/Pods_Images/For Website main images/Main Pods Image.png',
-      '/Pods_Images/ABS Flagship Series/ABS Single Vertical.png',
-      '/Pods_Images/Space Series/"SPACE"series -Horizontal single:double bed.png',
-      '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
-      '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
-    ],
-  },
-  {
-    id: '2',
-    name: 'Budget Stay Express',
-    type: 'hotel',
-    city: 'New Delhi',
-    rating: 4.2,
-    pods: 8,
-    rooms: 12,
-    podPrice: 99,
-    roomPrice: 1729,
-    images: [
-      '/Pods_Images/Space Series/"SPACE"series -Horizontal single:double bed.png',
-      '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
-      '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
-      '/Pods_Images/E-sports series/"E-sports"series -Horizontal single bed main.png',
-      '/Pods_Images/Made in India T1/Main.jpg',
-    ],
-  },
-  {
-    id: '3',
-    name: 'Travel Hub Mumbai',
-    type: 'hotel',
-    city: 'Mumbai',
-    rating: 4.7,
-    pods: 16,
-    rooms: 8,
-    podPrice: 199,
-    roomPrice: 1952,
-    images: [
-      '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
-      '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
-      '/Pods_Images/BACK TO FUTURE 2047 series/"BACK TO FUTURE 2047"series -Horizontal:Verticalsingle bed main.png',
-      '/Pods_Images/wooden series/"wooden"series -Horizontal single bed:Vertical single bed main.png',
-      '/Pods_Images/For Website main images/Main Pods Image.png',
-    ],
-  },
-  {
-    id: '4',
-    name: 'Urban Rest Co-Living',
-    type: 'hotel',
-    city: 'Mumbai',
-    rating: 4.4,
-    pods: 10,
-    rooms: 12,
-    podPrice: 149,
-    roomPrice: 2739,
-    images: [
-      '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
-      '/Pods_Images/E-sports series/"E-sports"series -Horizontal single bed main.png',
-      '/Pods_Images/ABS Flagship Series/ABS Single Vertical.png',
-      '/Pods_Images/Space Series/"SPACE"series -Horizontal single:double bed.png',
-      '/Pods_Images/Made in India T1/Main.jpg',
-    ],
-  },
-  {
-    id: '5',
-    name: 'Airport Inn Bangalore',
-    type: 'hotel',
-    city: 'Bangalore',
-    rating: 4.6,
-    pods: 24,
-    rooms: 8,
-    podPrice: 199,
-    roomPrice: 1556,
-    images: [
-      '/Pods_Images/E-sports series/"E-sports"series -Horizontal single bed main.png',
-      '/Pods_Images/BACK TO FUTURE 2047 series/"BACK TO FUTURE 2047"series -Horizontal:Verticalsingle bed main.png',
-      '/Pods_Images/wooden series/"wooden"series -Horizontal single bed:Vertical single bed main.png',
-      '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
-      '/Pods_Images/For Website main images/Main Pods Image.png',
-    ],
-  },
-  {
-    id: '6',
-    name: 'Comfy Home Stay',
-    type: 'homestay',
-    city: 'Bangalore',
-    rating: 4.8,
-    pods: 6,
-    rooms: 0,
-    podPrice: 199,
-    roomPrice: 0,
-    images: [
-      '/Pods_Images/wooden series/"wooden"series -Horizontal single bed:Vertical single bed main.png',
-      '/Pods_Images/Made in India T1/Main.jpg',
-      '/Pods_Images/Space Series/"SPACE"series -Horizontal single:double bed.png',
-      '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
-      '/Pods_Images/ABS Flagship Series/ABS Single Vertical.png',
-    ],
-  },
-  {
-    id: '7',
-    name: 'Sea View Homestay',
-    type: 'homestay',
-    city: 'Goa',
-    rating: 4.9,
-    pods: 4,
-    rooms: 0,
-    podPrice: 249,
-    roomPrice: 0,
-    images: [
-      '/Pods_Images/BACK TO FUTURE 2047 series/"BACK TO FUTURE 2047"series -Horizontal:Verticalsingle bed main.png',
-      '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
-      '/Pods_Images/E-sports series/"E-sports"series -Horizontal single bed main.png',
-      '/Pods_Images/wooden series/"wooden"series -Horizontal single bed:Vertical single bed main.png',
-      '/Pods_Images/For Website main images/Main Pods Image.png',
-    ],
-  },
-  {
-    id: '8',
-    name: 'Hill Station Retreat',
-    type: 'homestay',
-    city: 'Mussoorie',
-    rating: 4.7,
-    pods: 4,
-    rooms: 0,
-    podPrice: 299,
-    roomPrice: 0,
-    images: [
-      '/Pods_Images/Made in India T1/Main.jpg',
-      '/Pods_Images/wooden series/"wooden"series -Horizontal single bed:Vertical single bed main.png',
-      '/Pods_Images/Space Series/"SPACE"series -Horizontal single:double bed.png',
-      '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
-      '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
-    ],
-  },
-];
+});
 
 // Pod Series Data with actual images
 const podSeries = [
   {
     name: 'Space Series',
-    tagline: 'Experience Zero Gravity Rest',
-    description: 'Futuristic capsule design inspired by space stations. Premium single & double bed options.',
+    tagline: 'Quiet hourly rest',
+    description: 'Private capsule design with clean bedding, controlled air flow, and secure access.',
     price: '₹150',
     images: [
       '/Pods_Images/Space Series/"SPACE"series -Horizontal single:double bed.png',
@@ -187,13 +58,13 @@ const podSeries = [
       '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
       '/Pods_Images/For Website main images/Main Pods Image.png',
     ],
-    gradient: 'from-indigo-600 via-purple-600 to-pink-600',
+    gradient: 'from-slate-700 via-teal-700 to-emerald-700',
     features: ['Climate Control', 'LED Ambient', 'USB-C Ports', 'Smart Lock'],
   },
   {
     name: 'Galaxy Series',
-    tagline: 'Sleep Among the Stars',
-    description: 'Elegant horizontal pods with cosmic-inspired interiors. Perfect for travelers.',
+    tagline: 'Comfort for longer halts',
+    description: 'Horizontal pods with more room to stretch, charge devices, and reset between trips.',
     price: '₹180',
     images: [
       '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
@@ -201,13 +72,13 @@ const podSeries = [
       '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
       '/Pods_Images/E-sports series/"E-sports"series -Horizontal single bed main.png',
     ],
-    gradient: 'from-violet-600 via-purple-600 to-indigo-600',
+    gradient: 'from-teal-700 via-cyan-700 to-slate-700',
     features: ['HD Display', 'WiFi 6', 'Air Purifier', 'Premium Bedding'],
   },
   {
     name: 'Cosmos Series',
-    tagline: 'Infinite Comfort Awaits',
-    description: 'Modern minimalist design with maximum functionality. Vertical & horizontal options.',
+    tagline: 'Simple, private, dependable',
+    description: 'Minimal pod layouts for solo travelers who need privacy without a full hotel booking.',
     price: '₹200',
     images: [
       '/Pods_Images/COSMOS series/"COSMOS"series -Horizontal:Verticalsingle bed main.png',
@@ -220,8 +91,8 @@ const podSeries = [
   },
   {
     name: 'Back to Future 2047',
-    tagline: 'Tomorrow\'s Rest, Today',
-    description: 'Revolutionary pod design from the future. Cutting-edge technology meets comfort.',
+    tagline: 'Premium private capsule',
+    description: 'A stronger capsule setup for travelers who need a longer, quieter rest window.',
     price: '₹250',
     images: [
       '/Pods_Images/BACK TO FUTURE 2047 series/"BACK TO FUTURE 2047"series -Horizontal:Verticalsingle bed main.png',
@@ -230,18 +101,8 @@ const podSeries = [
       '/Pods_Images/ABS Flagship Series/ABS Single Vertical.png',
     ],
     gradient: 'from-emerald-600 via-teal-600 to-cyan-600',
-    features: ['AI Assistant', 'Biometric Lock', '4K Display', 'Massage Mode'],
+    features: ['Secure Lock', 'Private Ventilation', 'Display Panel', 'Reading Light'],
   },
-];
-
-// Featured Locations
-const locations = [
-  { name: 'Mumbai Airport', city: 'Mumbai', pods: 24, rating: 4.9 },
-  { name: 'New Delhi Railway', city: 'Delhi', pods: 18, rating: 4.8 },
-  { name: 'Bangalore Tech Park', city: 'Bangalore', pods: 32, rating: 4.9 },
-  { name: 'Chennai Central', city: 'Chennai', pods: 15, rating: 4.7 },
-  { name: 'Hyderabad Hub', city: 'Hyderabad', pods: 20, rating: 4.8 },
-  { name: 'Pune Station', city: 'Pune', pods: 12, rating: 4.6 },
 ];
 
 // How It Works
@@ -272,20 +133,12 @@ const steps = [
   },
 ];
 
-// Stats
-const stats = [
-  { value: '10,000+', label: 'Happy Guests', icon: '😊' },
-  { value: '150+', label: 'Pod Locations', icon: '📍' },
-  { value: '25+', label: 'Cities', icon: '🏙️' },
-  { value: '4.9★', label: 'Average Rating', icon: '⭐' },
-];
-
 // Testimonials
 const testimonials = [
   {
     name: 'Vikram Mehta',
     role: 'Business Consultant',
-    text: 'The Space Series pod at Mumbai Airport was incredible! Clean, futuristic, and exactly what I needed during my 6-hour layover.',
+    text: 'The Space Series pod at Mumbai Airport was clean, private, and exactly what I needed during my 6-hour layover.',
     rating: 5,
   },
   {
@@ -348,18 +201,83 @@ const heroPodSlides = [
 ];
 
 export default function HomePage() {
+  const [partnerProperties, setPartnerProperties] = useState<PartnerProperty[]>([]);
+  const [locations, setLocations] = useState<CityLocation[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadHomepageData() {
+      setIsLoading(true);
+      const [propertiesResult, citiesResult] = await Promise.all([
+        searchHotels({ sortBy: 'rating' }),
+        api.get<{ success: boolean; cities: Array<{ city: string; state?: string; count: number }> }>('/api/v1/cities'),
+      ]);
+
+      if (!mounted) return;
+
+      const nextProperties = propertiesResult.slice(0, 8).map(toPartnerProperty);
+      setPartnerProperties(nextProperties);
+
+      const cityRows = citiesResult.data?.cities ?? [];
+      const podCountByCity = new Map<string, number>();
+      const ratingByCity = new Map<string, { sum: number; count: number }>();
+
+      for (const property of nextProperties) {
+        podCountByCity.set(property.city, (podCountByCity.get(property.city) ?? 0) + property.pods);
+        const rating = ratingByCity.get(property.city) ?? { sum: 0, count: 0 };
+        if (property.rating > 0) {
+          rating.sum += property.rating;
+          rating.count += 1;
+        }
+        ratingByCity.set(property.city, rating);
+      }
+
+      setLocations(
+        cityRows.slice(0, 6).map((city) => {
+          const rating = ratingByCity.get(city.city);
+          return {
+            name: city.city,
+            city: city.state ? `${city.city}, ${city.state}` : city.city,
+            state: city.state,
+            pods: podCountByCity.get(city.city) ?? 0,
+            rating: rating?.count ? Math.round((rating.sum / rating.count) * 10) / 10 : 0,
+          };
+        })
+      );
+      setIsLoading(false);
+    }
+
+    loadHomepageData();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const totalPods = partnerProperties.reduce((sum, property) => sum + property.pods, 0);
+  const averageRating = partnerProperties.filter((property) => property.rating > 0);
+  const platformStats = [
+    { value: isLoading ? '...' : `${partnerProperties.length}+`, label: 'Active Partners', icon: '•' },
+    { value: isLoading ? '...' : `${totalPods}+`, label: 'Pods Listed', icon: '•' },
+    { value: isLoading ? '...' : `${locations.length}+`, label: 'Cities', icon: '•' },
+    {
+      value: isLoading || !averageRating.length
+        ? '...'
+        : `${(averageRating.reduce((sum, property) => sum + property.rating, 0) / averageRating.length).toFixed(1)}`,
+      label: 'Average Rating',
+      icon: '•',
+    },
+  ];
+
   return (
     <main className="min-h-screen bg-white text-slate-800 overflow-x-hidden">
 
-      {/* Hero Section - Dark purple gradient for impact */}
-      <section className="relative min-h-screen flex items-center pt-20 bg-gradient-to-br from-slate-900 via-primary-950 to-slate-900 text-white">
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex items-center pt-20 bg-[linear-gradient(135deg,#0f172a_0%,#164e63_50%,#134e4a_100%)] text-white">
         {/* Background Effects */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] sm:w-[1000px] h-[600px] sm:h-[1000px] bg-primary-500/15 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-violet-500/10 rounded-full blur-3xl" />
-          <div className="absolute top-1/3 right-0 w-[200px] sm:w-[400px] h-[200px] sm:h-[400px] bg-cyan-500/10 rounded-full blur-3xl" />
-          {/* Grid Pattern */}
-          <div className="absolute inset-0 grid-pattern opacity-20" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(45,212,191,0.16),transparent_34%),linear-gradient(180deg,rgba(15,23,42,0)_0%,rgba(15,23,42,0.35)_100%)]" />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-20">
@@ -372,29 +290,28 @@ export default function HomePage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span className="text-xs sm:text-sm text-white/70">India&apos;s First Smart Sleeping Pod Network</span>
+                <span className="text-xs sm:text-sm text-white/70">Private rest spaces, available when you need them</span>
               </div>
 
               {/* Headline */}
               <h1 className="text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-display font-bold leading-[1.1] mb-4 sm:mb-6">
-                <span className="text-white">The Future of</span>
+                <span className="text-white">Rest well, wherever</span>
                 <br />
-                <span className="gradient-text">Rest is Here</span>
+                <span className="text-teal-200">your journey takes you.</span>
               </h1>
 
               {/* Subheadline */}
               <p className="text-base sm:text-lg lg:text-xl text-white/60 max-w-xl mx-auto lg:mx-0 mb-6 sm:mb-8">
-                Premium futuristic sleeping pods at airports, railway stations & hotels. 
-                Pay only for the hours you rest. Starting at just <span className="text-white font-semibold">₹150/hour</span>.
+                A quiet, clean space to recharge at airports, railway stations and partner hotels. Book by the hour, with privacy and comfort built in.
               </p>
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start mb-8 sm:mb-10">
                 <Link
                   href="/search"
-                  className="group px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-primary-500 via-violet-500 to-primary-600 text-white font-semibold rounded-xl sm:rounded-2xl hover:shadow-glow-lg transition-all duration-500 flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
+                  className="group px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl sm:rounded-2xl hover:shadow-glow-lg transition-all duration-500 flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
                 >
-                  <span>Find Pods Near You</span>
+                  <span>Check availability</span>
                   <svg className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
@@ -414,9 +331,9 @@ export default function HomePage() {
               {/* Trust Indicators */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6">
                 {[
-                  { icon: '🛡️', text: 'Sanitized Pods' },
-                  { icon: '⚡', text: '24/7 Available' },
-                  { icon: '🔒', text: 'Smart Lock' },
+                  { icon: '•', text: 'Freshly prepared' },
+                  { icon: '•', text: 'Open 24/7' },
+                  { icon: '•', text: 'Private access' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-2 text-white/50">
                     <span className="text-base sm:text-lg">{item.icon}</span>
@@ -471,10 +388,10 @@ export default function HomePage() {
       <section className="relative py-8 sm:py-12 border-y border-gray-100 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
-            {stats.map((stat, i) => (
+            {platformStats.map((stat, i) => (
               <div key={i} className="text-center">
-                <div className="text-2xl sm:text-3xl mb-1 sm:mb-2">{stat.icon}</div>
-                <p className="text-2xl sm:text-3xl md:text-4xl font-display font-bold gradient-text mb-1">{stat.value}</p>
+                <div className="text-2xl sm:text-3xl mb-1 sm:mb-2 text-teal-600">{stat.icon}</div>
+                <p className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-slate-900 mb-1">{stat.value}</p>
                 <p className="text-slate-500 text-xs sm:text-sm">{stat.label}</p>
               </div>
             ))}
@@ -482,17 +399,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Partner Hotels & Homestays Section */}
-      <section className="relative py-16 sm:py-24 overflow-hidden bg-violet-50/50">
+      {/* Partner Rest, close to where you are Section */}
+      <section className="relative py-16 sm:py-24 overflow-hidden bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
             <div>
               <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-emerald-50 border border-emerald-200 rounded-full text-xs sm:text-sm text-emerald-600 mb-3 sm:mb-4">
-                Our Partner Properties
+                Places to rest
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800">
-                Hotels & Homestays
+                Rest, close to where you are
               </h2>
               <p className="text-slate-500 mt-2 text-sm sm:text-base">Book pods hourly or rooms for your stay</p>
             </div>
@@ -510,7 +427,15 @@ export default function HomePage() {
           {/* Horizontal Scrolling Properties */}
           <div className="relative">
             <div className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 sm:pb-6 scrollbar-hide snap-x snap-mandatory">
-              {partnerProperties.map((property) => (
+              {isLoading && Array.from({ length: 4 }).map((_, index) => (
+                <GlassCard key={index} className="flex-shrink-0 w-[280px] sm:w-[350px] h-[360px] animate-pulse" />
+              ))}
+              {!isLoading && partnerProperties.length === 0 && (
+                <GlassCard className="w-full p-6 text-center text-slate-500">
+                  Live partner data is not available right now.
+                </GlassCard>
+              )}
+              {!isLoading && partnerProperties.map((property) => (
                 <Link
                   key={property.id}
                   href={`/property/${property.id}`}
@@ -530,7 +455,7 @@ export default function HomePage() {
                       {/* Type Badge */}
                       <div className={`absolute top-3 sm:top-4 left-3 sm:left-4 px-2 sm:px-3 py-1 rounded-full text-white text-xs sm:text-sm font-medium ${
                         property.type === 'hotel' 
-                          ? 'bg-gradient-to-r from-primary-500 to-violet-600' 
+                          ? 'bg-gradient-to-r from-teal-600 to-teal-700' 
                           : 'bg-gradient-to-r from-emerald-500 to-teal-600'
                       }`}>
                         {property.type === 'hotel' ? '🏨 Hotel' : '🏡 Homestay'}
@@ -558,11 +483,11 @@ export default function HomePage() {
                       {/* Availability Badges */}
                       <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-2 sm:mb-3">
                         <span className="px-2 py-0.5 sm:py-1 bg-primary-50 text-primary-600 rounded text-[10px] sm:text-xs font-medium">
-                          🛏️ {property.pods} Pods • ₹{property.podPrice}/hr
+                          {property.pods} Pods{property.podPrice > 0 ? ` • ₹${property.podPrice}/hr` : ''}
                         </span>
                         {property.rooms > 0 && (
-                          <span className="px-2 py-0.5 sm:py-1 bg-violet-50 text-violet-600 rounded text-[10px] sm:text-xs font-medium">
-                            🚪 {property.rooms} Rooms
+                          <span className="px-2 py-0.5 sm:py-1 bg-teal-50 text-teal-600 rounded text-[10px] sm:text-xs font-medium">
+                            {property.rooms} Rooms{property.roomPrice > 0 ? ` • ₹${property.roomPrice}/night` : ''}
                           </span>
                         )}
                       </div>
@@ -592,10 +517,10 @@ export default function HomePage() {
               Premium Collection
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-3 sm:mb-4">
-              Choose Your Pod Series
+              Choose a pod that fits your journey
             </h2>
             <p className="text-sm sm:text-base lg:text-lg text-slate-500 max-w-2xl mx-auto px-4">
-              From futuristic capsules to elegant lounges, find the perfect pod for your rest.
+              Choose a pod designed around the rest you need, for as long as you need it.
             </p>
           </div>
 
@@ -677,7 +602,7 @@ export default function HomePage() {
       </section>
 
       {/* Pod Interior Showcase */}
-      <section className="relative py-16 sm:py-24 bg-violet-50/50">
+      <section className="relative py-16 sm:py-24 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
             {/* Image Grid */}
@@ -782,7 +707,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-10 sm:mb-16">
-            <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-violet-50 border border-violet-200 rounded-full text-xs sm:text-sm text-violet-600 mb-3 sm:mb-4">
+            <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-teal-50 border border-teal-200 rounded-full text-xs sm:text-sm text-teal-600 mb-3 sm:mb-4">
               Simple Process
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-3 sm:mb-4">
@@ -804,7 +729,7 @@ export default function HomePage() {
                 
                 <GlassCard className="p-4 sm:p-5 lg:p-6 text-center h-full relative z-10">
                   {/* Step Number */}
-                  <div className="absolute -top-2 sm:-top-3 left-1/2 -translate-x-1/2 px-2 sm:px-3 py-0.5 sm:py-1 bg-gradient-to-r from-primary-500 to-violet-500 rounded-full text-[10px] sm:text-xs font-bold text-white">
+                  <div className="absolute -top-2 sm:-top-3 left-1/2 -translate-x-1/2 px-2 sm:px-3 py-0.5 sm:py-1 bg-gradient-to-r from-primary-500 to-teal-500 rounded-full text-[10px] sm:text-xs font-bold text-white">
                     Step {step.step}
                   </div>
                   
@@ -826,7 +751,7 @@ export default function HomePage() {
       </section>
 
       {/* Locations Section */}
-      <section className="relative py-16 sm:py-24 bg-violet-50/50">
+      <section className="relative py-16 sm:py-24 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
@@ -851,7 +776,15 @@ export default function HomePage() {
 
           {/* Locations Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
-            {locations.map((location) => (
+            {isLoading && Array.from({ length: 6 }).map((_, index) => (
+              <GlassCard key={index} className="h-32 animate-pulse" />
+            ))}
+            {!isLoading && locations.length === 0 && (
+              <GlassCard className="col-span-2 lg:col-span-3 p-6 text-center text-slate-500">
+                Live city data is not available right now.
+              </GlassCard>
+            )}
+            {!isLoading && locations.map((location) => (
               <Link
                 key={location.name}
                 href={`/pods?location=${location.name.toLowerCase().replace(/\s+/g, '-')}`}
@@ -864,13 +797,17 @@ export default function HomePage() {
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-400">{location.city}</p>
                     </div>
-                    <div className="flex items-center gap-1 text-amber-500 flex-shrink-0">
-                      <span className="text-xs sm:text-sm">★</span>
-                      <span className="text-slate-700 font-medium text-xs sm:text-sm">{location.rating}</span>
-                    </div>
+                    {location.rating > 0 && (
+                      <div className="flex items-center gap-1 text-amber-500 flex-shrink-0">
+                        <span className="text-xs sm:text-sm">★</span>
+                        <span className="text-slate-700 font-medium text-xs sm:text-sm">{location.rating}</span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] sm:text-xs lg:text-sm text-slate-400">{location.pods} pods available</span>
+                    <span className="text-[10px] sm:text-xs lg:text-sm text-slate-400">
+                      {location.pods > 0 ? `${location.pods} pods available` : 'Partner locations available'}
+                    </span>
                     <svg className="w-4 h-4 sm:w-5 sm:h-5 text-slate-300 group-hover:text-primary-600 group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>
@@ -916,7 +853,7 @@ export default function HomePage() {
                 
                 {/* Author */}
                 <div className="flex items-center gap-3 sm:gap-4">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white font-bold text-sm sm:text-base">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-primary-500 to-teal-500 flex items-center justify-center text-white font-bold text-sm sm:text-base">
                     {t.name.charAt(0)}
                   </div>
                   <div>
@@ -931,16 +868,14 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section */}
-      <section className="relative py-16 sm:py-24 overflow-hidden bg-gradient-to-br from-slate-900 via-primary-950 to-slate-900 text-white">
+      <section className="relative py-16 sm:py-24 overflow-hidden bg-[linear-gradient(135deg,#0f172a_0%,#164e63_55%,#134e4a_100%)] text-white">
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary-600/10 via-violet-600/10 to-cyan-600/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary-600/10 via-teal-600/10 to-cyan-600/10" />
         </div>
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-display font-bold text-white mb-4 sm:mb-6">
-            Ready to Experience
-            <br />
-            <span className="gradient-text">The Future of Rest?</span>
+            Ready to rest better?
           </h2>
           <p className="text-sm sm:text-base lg:text-lg text-white/60 max-w-2xl mx-auto mb-8 sm:mb-10">
             Book your first pod today and discover why thousands of travelers 
@@ -950,9 +885,9 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
             <Link
               href="/pods"
-              className="px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-primary-500 via-violet-500 to-primary-600 text-white font-semibold rounded-xl sm:rounded-2xl hover:shadow-glow-lg transition-all duration-300 text-sm sm:text-base"
+              className="px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl sm:rounded-2xl hover:shadow-glow-lg transition-all duration-300 text-sm sm:text-base"
             >
-              Find Pods Near You
+              Check availability
             </Link>
             <Link
               href="/signup"
@@ -964,14 +899,14 @@ export default function HomePage() {
 
           {/* App Download Badges */}
           <div className="flex flex-wrap gap-3 sm:gap-4 justify-center mt-8 sm:mt-10">
-            <a href="/downloads/naploo-customer.apk" className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 bg-gradient-to-r from-primary-500/20 to-violet-500/20 backdrop-blur-xl border border-primary-500/30 rounded-lg sm:rounded-xl hover:from-primary-500/30 hover:to-violet-500/30 transition-all">
+            <a href="/downloads/naploo-customer.apk" className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 bg-gradient-to-r from-primary-500/20 to-teal-500/20 backdrop-blur-xl border border-primary-500/30 rounded-lg sm:rounded-xl hover:from-primary-500/30 hover:to-teal-500/30 transition-all">
               <span className="text-xl sm:text-2xl">📥</span>
               <div className="text-left">
                 <p className="text-[10px] sm:text-xs text-white/50">Download APK</p>
                 <p className="text-xs sm:text-sm font-semibold text-white">Customer App</p>
               </div>
             </a>
-            <a href="/downloads/naploo-partner.apk" className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 bg-gradient-to-r from-violet-500/20 to-primary-500/20 backdrop-blur-xl border border-violet-500/30 rounded-lg sm:rounded-xl hover:from-violet-500/30 hover:to-primary-500/30 transition-all">
+            <a href="/downloads/naploo-partner.apk" className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 bg-gradient-to-r from-teal-500/20 to-primary-500/20 backdrop-blur-xl border border-teal-500/30 rounded-lg sm:rounded-xl hover:from-teal-500/30 hover:to-primary-500/30 transition-all">
               <span className="text-xl sm:text-2xl">📥</span>
               <div className="text-left">
                 <p className="text-[10px] sm:text-xs text-white/50">Download APK</p>

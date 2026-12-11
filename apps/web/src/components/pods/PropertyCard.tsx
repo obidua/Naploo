@@ -48,7 +48,7 @@ export function PropertyCard({ property, variant = 'grid' }: PropertyCardProps) 
               {/* Type Badge */}
               <div className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium z-20 ${
                 property.type === 'hotel' 
-                  ? 'bg-gradient-to-r from-primary-500 to-violet-600 text-white' 
+                  ? 'bg-gradient-to-r from-primary-500 to-teal-600 text-white' 
                   : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white'
               }`}>
                 {property.type === 'hotel' ? '🏨 Hotel' : '🏡 Homestay'}
@@ -82,10 +82,10 @@ export function PropertyCard({ property, variant = 'grid' }: PropertyCardProps) 
                   <span className="text-xs text-primary-600">₹{property.podStartPrice}/hr</span>
                 </div>
                 {property.roomsCount > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 bg-violet-50 rounded-lg">
-                    <span className="text-violet-600">🚪</span>
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-teal-50 rounded-lg">
+                    <span className="text-teal-600">🚪</span>
                     <span className="text-sm text-slate-700">{property.roomsCount} Rooms</span>
-                    <span className="text-xs text-violet-600">₹{property.roomStartPrice}/night</span>
+                    <span className="text-xs text-teal-600">₹{property.roomStartPrice}/night</span>
                   </div>
                 )}
               </div>
@@ -127,7 +127,7 @@ export function PropertyCard({ property, variant = 'grid' }: PropertyCardProps) 
           {/* Type Badge */}
           <div className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium z-20 ${
             property.type === 'hotel' 
-              ? 'bg-gradient-to-r from-primary-500 to-violet-600 text-white' 
+              ? 'bg-gradient-to-r from-primary-500 to-teal-600 text-white' 
               : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white'
           }`}>
             {property.type === 'hotel' ? '🏨 Hotel' : '🏡 Homestay'}
@@ -157,7 +157,7 @@ export function PropertyCard({ property, variant = 'grid' }: PropertyCardProps) 
               🛏️ {property.podsCount} Pods • ₹{property.podStartPrice}/hr
             </span>
             {property.roomsCount > 0 && (
-              <span className="px-2 py-1 bg-violet-50 text-violet-600 rounded text-xs font-medium">
+              <span className="px-2 py-1 bg-teal-50 text-teal-600 rounded text-xs font-medium">
                 🚪 {property.roomsCount} Rooms • ₹{property.roomStartPrice}/night
               </span>
             )}

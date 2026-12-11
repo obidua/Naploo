@@ -47,7 +47,7 @@ function Body() {
           <h1 className="text-xl font-bold text-slate-900">OTA API keys</h1>
           <p className="text-sm text-slate-500">Issue API keys to Yatra / MMT / Goibibo / etc. so they can sync inventory and bookings.</p>
         </div>
-        <button onClick={() => setShow(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+        <button onClick={() => setShow(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           <Plus className="w-4 h-4" /> Issue key
         </button>
       </div>
@@ -153,7 +153,7 @@ function IssueKeyModal({ onClose, onIssued }: { onClose: () => void; onIssued: (
         </div>
       </div>
       {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
-      <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+      <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Key className="w-4 h-4" />} Issue key
       </button>
     </Modal>
@@ -179,7 +179,7 @@ function ShowKeyModal({ apiKey, onClose }: { apiKey: string; onClose: () => void
         >
           <Copy className="w-4 h-4" /> {copied ? 'Copied!' : 'Copy to clipboard'}
         </button>
-        <button onClick={onClose} className="w-full mt-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold">
+        <button onClick={onClose} className="w-full mt-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold">
           I've saved it — close
         </button>
       </div>

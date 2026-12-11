@@ -23,7 +23,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
       <section className="relative pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700" />
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="inline-block px-4 py-2 bg-white/20 border border-white/30 rounded-full text-sm text-white mb-6">
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">Information We Collect</h2>
               <p className="text-slate-600 mb-4"><strong className="text-slate-800">Personal Information:</strong></p>
               <ul className="list-disc list-inside text-slate-600 space-y-2 mb-4">
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
               </ul>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">Information Sharing</h2>
               <p className="text-slate-600 mb-4">We may share your information with:</p>
               <ul className="list-disc list-inside text-slate-600 space-y-2">
@@ -103,7 +103,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">Your Rights</h2>
               <p className="text-slate-600 mb-4">You have the right to:</p>
               <ul className="list-disc list-inside text-slate-600 space-y-2">
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-violet-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm">
+            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm">
               <h2 className="text-2xl font-bold text-slate-800 mb-4">Contact Us</h2>
               <p className="text-slate-600">
                 For privacy-related questions or to exercise your rights, contact us at:<br />

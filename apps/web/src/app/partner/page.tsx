@@ -227,7 +227,7 @@ export default function PartnerPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         {/* Background Effects */}
         <div className="absolute inset-0 mesh-gradient opacity-30" />
         <div className="absolute inset-0 grid-pattern opacity-10" />
@@ -316,10 +316,10 @@ export default function PartnerPage() {
       </section>
 
       {/* Partner Types Section */}
-      <section className="py-20 relative bg-violet-50/50">
+      <section className="py-20 relative bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <span className="inline-block px-4 py-2 bg-violet-50 border border-violet-200 text-violet-600 rounded-full text-sm font-medium mb-4">
+            <span className="inline-block px-4 py-2 bg-teal-50 border border-teal-200 text-teal-600 rounded-full text-sm font-medium mb-4">
               Partner Types
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
@@ -388,7 +388,7 @@ export default function PartnerPage() {
             {benefits.map((benefit, index) => (
               <div key={index} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 hover:border-primary-500/50 transition-all duration-300 group">
                 <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-primary-50 to-violet-50 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+                  <div className="w-14 h-14 bg-gradient-to-br from-primary-50 to-teal-50 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
                     <benefit.icon className="w-7 h-7 text-primary-600" />
                   </div>
                   <div>
@@ -404,10 +404,10 @@ export default function PartnerPage() {
       </section>
 
       {/* How It Works Section */}
-      <section id="how-it-works" className="py-20 relative bg-violet-50/50">
+      <section id="how-it-works" className="py-20 relative bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <span className="inline-block px-4 py-2 bg-violet-50 border border-violet-200 text-violet-600 rounded-full text-sm font-medium mb-4">
+            <span className="inline-block px-4 py-2 bg-teal-50 border border-teal-200 text-teal-600 rounded-full text-sm font-medium mb-4">
               Partnership Process
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
@@ -423,11 +423,11 @@ export default function PartnerPage() {
               <div key={index} className="relative">
                 {/* Connector Line */}
                 {index < steps.length - 1 && (
-                  <div className="hidden md:block absolute top-12 left-1/2 w-full h-px bg-gradient-to-r from-primary-300 to-violet-300" />
+                  <div className="hidden md:block absolute top-12 left-1/2 w-full h-px bg-gradient-to-r from-primary-300 to-teal-300" />
                 )}
                 
                 <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-center relative z-10">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-500 to-violet-600 rounded-2xl flex items-center justify-center">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-500 to-teal-600 rounded-2xl flex items-center justify-center">
                     <span className="text-2xl font-bold text-white">{step.step}</span>
                   </div>
                   <h3 className="text-lg font-bold text-slate-800 mb-2">{step.title}</h3>
@@ -443,7 +443,7 @@ export default function PartnerPage() {
       <section className="py-20 relative overflow-hidden bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <span className="inline-block px-4 py-2 bg-violet-50 border border-violet-200 text-violet-600 rounded-full text-sm font-medium mb-4">
+            <span className="inline-block px-4 py-2 bg-teal-50 border border-teal-200 text-teal-600 rounded-full text-sm font-medium mb-4">
               Partner Stories
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
@@ -483,7 +483,7 @@ export default function PartnerPage() {
       </section>
 
       {/* Partner Form Section */}
-      <section id="partner-form" className="py-20 relative bg-violet-50/50">
+      <section id="partner-form" className="py-20 relative bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid lg:grid-cols-5 gap-12">
             <div className="lg:col-span-2">
@@ -517,8 +517,8 @@ export default function PartnerPage() {
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-violet-50 border border-violet-200 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-5 h-5 text-violet-600" />
+                  <div className="w-10 h-10 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <CheckCircle className="w-5 h-5 text-teal-600" />
                   </div>
                   <div>
                     <p className="text-slate-800 font-semibold text-sm">Live within 14 days</p>
@@ -620,7 +620,7 @@ export default function PartnerPage() {
                 {/* Section 2: Property */}
                 <div>
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 text-xs font-bold flex items-center justify-center">2</div>
+                    <div className="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 text-xs font-bold flex items-center justify-center">2</div>
                     <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wide">Property Information</h3>
                   </div>
                   <div className="grid md:grid-cols-2 gap-4">
@@ -1014,7 +1014,7 @@ export default function PartnerPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-gradient-to-r from-primary-500 to-violet-600 text-white py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full bg-gradient-to-r from-primary-500 to-teal-600 text-white py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {submitting ? 'Submitting…' : 'Submit Property Details'}
                   {!submitting && <ArrowRight className="w-5 h-5" />}

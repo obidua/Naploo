@@ -82,14 +82,14 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
     <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
         {/* Header with stepper */}
-        <div className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-primary-50 to-violet-50">
+        <div className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-primary-50 to-teal-50">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-bold text-slate-900">Welcome to Naploo PMS</h2>
             <span className="text-xs text-slate-500">Step {step + 1} of {steps.length}</span>
           </div>
           <div className="flex items-center gap-1">
             {steps.map((s, i) => (
-              <div key={i} className={cn('flex-1 h-1.5 rounded-full', i <= step ? 'bg-gradient-to-r from-primary-500 to-violet-500' : 'bg-slate-200')} />
+              <div key={i} className={cn('flex-1 h-1.5 rounded-full', i <= step ? 'bg-gradient-to-r from-primary-500 to-teal-500' : 'bg-slate-200')} />
             ))}
           </div>
           <div className="flex items-center gap-2 mt-2 text-xs text-slate-600">
@@ -111,7 +111,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
         <div className="px-6 py-4 border-t border-gray-100 bg-slate-50 flex items-center justify-between">
           <button onClick={prev} disabled={step === 0 || busy} className="text-sm text-slate-500 disabled:opacity-30">← Back</button>
           {step < steps.length - 1 ? (
-            <button onClick={next} disabled={(step === 1 && !tier) || busy} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-50">
+            <button onClick={next} disabled={(step === 1 && !tier) || busy} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-50">
               Next <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
@@ -128,7 +128,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
 function Welcome() {
   return (
     <div className="text-center py-6">
-      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-violet-600 mx-auto mb-4 flex items-center justify-center">
+      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-teal-600 mx-auto mb-4 flex items-center justify-center">
         <Sparkles className="w-8 h-8 text-white" />
       </div>
       <h3 className="text-xl font-bold text-slate-900">Let's set up your property in 4 quick steps.</h3>

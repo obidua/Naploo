@@ -35,7 +35,7 @@ function Body() {
           <h1 className="text-xl font-bold text-slate-900">Image gallery</h1>
           <p className="text-sm text-slate-500">Photos shown on your property page. Star one as the cover image.</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowModal(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           <Plus className="w-4 h-4" /> Add image
         </button>
       </div>
@@ -138,7 +138,7 @@ function UploadModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
           )}
           {error && <p className="text-xs text-red-600">{error}</p>}
         </div>
-        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">
+        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? 'Adding…' : 'Add image'}
         </button>
       </div>

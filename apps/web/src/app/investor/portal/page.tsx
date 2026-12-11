@@ -99,7 +99,7 @@ function Body() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Total invested" value={formatMoney(investor.totalInvested)} icon={<IndianRupee className="w-5 h-5" />} color="from-blue-500 to-cyan-500" />
         <Kpi label="Total earned" value={formatMoney(investor.totalEarned)} icon={<TrendingUp className="w-5 h-5" />} color="from-emerald-500 to-teal-500" />
-        <Kpi label="Pod sets owned" value={String(investor.totalPodSets || 0)} icon={<Package className="w-5 h-5" />} color="from-violet-500 to-purple-500" />
+        <Kpi label="Pod sets owned" value={String(investor.totalPodSets || 0)} icon={<Package className="w-5 h-5" />} color="from-teal-500 to-teal-500" />
         <Kpi label="3× guarantee" value={formatMoney(totalGuarantee)} icon={<Wallet className="w-5 h-5" />} color="from-amber-500 to-orange-500" />
       </div>
 

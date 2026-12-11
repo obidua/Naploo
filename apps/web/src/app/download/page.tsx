@@ -94,7 +94,7 @@ export default function DownloadPage() {
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
             Download the
             <br />
-            <span className="bg-gradient-to-r from-primary-400 via-violet-400 to-primary-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-primary-400 via-teal-400 to-primary-300 bg-clip-text text-transparent">
               Naploo App
             </span>
           </h1>
@@ -108,7 +108,7 @@ export default function DownloadPage() {
           <div className="flex flex-wrap gap-4 justify-center mb-6">
             <a
               href={customerApkPath}
-              className="flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-primary-500 to-violet-500 text-white rounded-xl hover:from-primary-600 hover:to-violet-600 transition-all shadow-lg"
+              className="flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-primary-500 to-teal-500 text-white rounded-xl hover:from-primary-600 hover:to-teal-600 transition-all shadow-lg"
             >
               <span className="text-2xl">📥</span>
               <div className="text-left">
@@ -118,7 +118,7 @@ export default function DownloadPage() {
             </a>
             <a
               href={partnerApkPath}
-              className="flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-violet-500 to-primary-500 text-white rounded-xl hover:from-violet-600 hover:to-primary-600 transition-all shadow-lg"
+              className="flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-teal-500 to-primary-500 text-white rounded-xl hover:from-teal-600 hover:to-primary-600 transition-all shadow-lg"
             >
               <span className="text-2xl">📥</span>
               <div className="text-left">
@@ -173,7 +173,7 @@ export default function DownloadPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-4">
-              Naploo for <span className="bg-gradient-to-r from-primary-400 to-violet-400 bg-clip-text text-transparent">Travelers</span>
+              Naploo for <span className="bg-gradient-to-r from-primary-400 to-teal-400 bg-clip-text text-transparent">Travelers</span>
             </h2>
             <p className="text-white/50 max-w-xl mx-auto">
               Everything you need to find, book, and enjoy premium sleep pods across India.
@@ -200,12 +200,12 @@ export default function DownloadPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary-500/5 to-transparent" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-medium mb-6">
               <span>🏢</span>
               <span>For Property Owners</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-4">
-              Naploo <span className="bg-gradient-to-r from-violet-400 to-primary-400 bg-clip-text text-transparent">Partner App</span>
+              Naploo <span className="bg-gradient-to-r from-teal-400 to-primary-400 bg-clip-text text-transparent">Partner App</span>
             </h2>
             <p className="text-white/50 max-w-xl mx-auto">
               Manage your pods, track bookings, and grow your business with our dedicated partner app.
@@ -216,7 +216,7 @@ export default function DownloadPage() {
             {partnerFeatures.map((f) => (
               <div
                 key={f.title}
-                className="p-6 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-violet-500/30 hover:bg-white/[0.08] transition-all duration-300"
+                className="p-6 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-teal-500/30 hover:bg-white/[0.08] transition-all duration-300"
               >
                 <div className="text-3xl mb-4">{f.icon}</div>
                 <h3 className="text-lg font-semibold text-white mb-2">{f.title}</h3>
@@ -229,7 +229,7 @@ export default function DownloadPage() {
           <div className="flex flex-wrap gap-4 justify-center mt-10">
             <a
               href={partnerApkPath}
-              className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-violet-500 to-primary-500 text-white rounded-xl hover:from-violet-600 hover:to-primary-600 transition-all shadow-lg"
+              className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-teal-500 to-primary-500 text-white rounded-xl hover:from-teal-600 hover:to-primary-600 transition-all shadow-lg"
             >
               <span className="text-xl">📥</span>
               <div className="text-left">
@@ -253,7 +253,7 @@ export default function DownloadPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/pods"
-              className="px-8 py-4 bg-gradient-to-r from-primary-500 via-violet-500 to-primary-600 text-white font-semibold rounded-2xl hover:shadow-glow-lg transition-all duration-300"
+              className="px-8 py-4 bg-gradient-to-r from-primary-500 via-teal-500 to-primary-600 text-white font-semibold rounded-2xl hover:shadow-glow-lg transition-all duration-300"
             >
               Find Pods Near You
             </Link>

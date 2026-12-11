@@ -43,7 +43,7 @@ function Body() {
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
           <span className="text-slate-400">→</span>
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-          <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+          <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
             <Plus className="w-4 h-4" /> Add expense
           </button>
         </div>
@@ -149,7 +149,7 @@ function NewExpenseModal({ categories, onClose, onSaved }: { categories: Expense
           <Field label="Date" value={expenseDate} onChange={setExpenseDate} type="date" />
         </div>
         {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
-        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Add expense'}</button>
+        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Add expense'}</button>
       </div>
     </div>
   );

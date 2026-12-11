@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About Naploo | India's Leading Sleep Pod Company",
-  description: "Learn about Naploo's mission to revolutionize rest in India. Our futuristic sleep pods offer affordable, hygienic, and comfortable hourly stays at prime locations across India.",
+  description: "Learn about Naploo's mission to make clean, private hourly rest spaces available at prime locations across India.",
   keywords: "about naploo, sleep pod company India, pod hotel startup, naploo story, rest revolution India",
   openGraph: {
     title: "About Naploo - Revolutionizing Rest in India",
@@ -36,7 +36,7 @@ const stats = [
   { value: '10,000+', label: 'Happy Customers' },
   { value: '500+', label: 'Active Pods' },
   { value: '25+', label: 'Cities' },
-  { value: '4.8/5', label: 'Rating' },
+  { value: '24/7', label: 'Support' },
 ];
 
 const team = [
@@ -68,7 +68,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="absolute inset-0">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-white/10 rounded-full blur-3xl" />
           <div className="absolute inset-0 grid-pattern opacity-30" />
@@ -81,7 +81,7 @@ export default function AboutPage() {
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
             Redefining Rest
             <br />
-            <span className="text-violet-200">For Modern Travelers</span>
+            <span className="text-teal-200">For Modern Travelers</span>
           </h1>
           <p className="text-lg sm:text-xl text-white/80 max-w-2xl mx-auto">
             Born from a simple idea: everyone deserves a comfortable place to rest, 
@@ -131,7 +131,7 @@ export default function AboutPage() {
       </section>
 
       {/* Timeline Section */}
-      <section className="relative py-24 overflow-hidden bg-violet-50/50">
+      <section className="relative py-24 overflow-hidden bg-teal-50/50">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <span className="inline-block px-4 py-2 bg-cyan-50 border border-cyan-200 rounded-full text-sm text-cyan-600 mb-6">
@@ -144,14 +144,14 @@ export default function AboutPage() {
 
           <div className="relative">
             {/* Timeline Line */}
-            <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary-500 via-violet-500 to-cyan-500" />
+            <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary-500 via-teal-500 to-cyan-500" />
             
             {/* Timeline Items */}
             <div className="space-y-12">
               {milestones.map((milestone, index) => (
                 <div key={index} className={`relative flex items-center ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
                   {/* Dot */}
-                  <div className="absolute left-4 md:left-1/2 -translate-x-1/2 w-4 h-4 bg-gradient-to-r from-primary-500 to-violet-500 rounded-full ring-4 ring-violet-50" />
+                  <div className="absolute left-4 md:left-1/2 -translate-x-1/2 w-4 h-4 bg-gradient-to-r from-primary-500 to-teal-500 rounded-full ring-4 ring-teal-50" />
                   
                   {/* Content */}
                   <div className={`ml-12 md:ml-0 md:w-1/2 ${index % 2 === 0 ? 'md:pr-12 md:text-right' : 'md:pl-12'}`}>
@@ -172,7 +172,7 @@ export default function AboutPage() {
       <section className="relative py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <span className="inline-block px-4 py-2 bg-violet-50 border border-violet-200 rounded-full text-sm text-violet-600 mb-6">
+            <span className="inline-block px-4 py-2 bg-teal-50 border border-teal-200 rounded-full text-sm text-teal-600 mb-6">
               Our Values
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-800">
@@ -183,7 +183,7 @@ export default function AboutPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {values.map((value, index) => (
               <div key={index} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-center group hover:border-primary-500/50 transition-all">
-                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-50 to-violet-50 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-50 to-teal-50 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
                   <span className="text-2xl font-bold text-primary-600">{index + 1}</span>
                 </div>
                 <h3 className="text-lg font-bold text-slate-800 mb-2">{value.title}</h3>
@@ -195,7 +195,7 @@ export default function AboutPage() {
       </section>
 
       {/* Pod Gallery */}
-      <section className="relative py-24 overflow-hidden bg-violet-50/50">
+      <section className="relative py-24 overflow-hidden bg-teal-50/50">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <span className="inline-block px-4 py-2 bg-primary-50 border border-primary-200 rounded-full text-sm text-primary-600 mb-6">
@@ -233,7 +233,7 @@ export default function AboutPage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4">
                   <p className="text-white font-semibold">Space Series</p>
-                  <p className="text-white/70 text-sm">Futuristic design</p>
+                  <p className="text-white/70 text-sm">Private rest layout</p>
                 </div>
               </div>
             </div>
@@ -290,7 +290,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl sm:text-5xl font-bold text-white mb-6">
             Join the Naploo Family

@@ -67,7 +67,7 @@ function Body() {
       {/* KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Total revenue" value={formatMoney(revenue?.totalRevenue || 0)} icon={<TrendingUp className="w-5 h-5" />} color="from-emerald-500 to-teal-500" />
-        <Kpi label="Your share" value={formatMoney(revenue?.totalShare || 0)} icon={<TrendingUp className="w-5 h-5" />} color="from-violet-500 to-purple-500" />
+        <Kpi label="Your share" value={formatMoney(revenue?.totalShare || 0)} icon={<TrendingUp className="w-5 h-5" />} color="from-teal-500 to-teal-500" />
         <Kpi label="Bookings" value={String(revenue?.totalBookings || 0)} icon={<BarChart3 className="w-5 h-5" />} color="from-blue-500 to-cyan-500" />
         <Kpi label="Avg occupancy 30d" value={`${occupancy?.avgOccupancy30d || 0}%`} icon={<Building2 className="w-5 h-5" />} color="from-amber-500 to-orange-500" />
       </div>

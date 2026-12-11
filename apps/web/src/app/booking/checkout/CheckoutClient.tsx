@@ -353,7 +353,7 @@ export default function CheckoutClient() {
                 <button
                   onClick={handlePay}
                   disabled={submitting || quoting}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold shadow-md hover:shadow-lg disabled:opacity-60"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg disabled:opacity-60"
                 >
                   {submitting ? (
                     <>

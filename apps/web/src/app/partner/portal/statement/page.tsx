@@ -62,7 +62,7 @@ function Body() {
         <Kpi label="Total revenue" value={fmtINR(stmt.total_revenue)} color="from-blue-500 to-cyan-500" icon={<ArrowUpRight className="w-5 h-5" />} />
         <Kpi label="Total collected" value={fmtINR(stmt.total_collected)} color="from-emerald-500 to-teal-500" icon={<Banknote className="w-5 h-5" />} />
         <Kpi label="Total expenses" value={fmtINR(stmt.total_expenses)} color="from-amber-500 to-orange-500" icon={<ArrowDownRight className="w-5 h-5" />} />
-        <Kpi label="Net profit" value={fmtINR(stmt.net_profit)} color={stmt.net_profit >= 0 ? 'from-emerald-500 to-teal-500' : 'from-red-500 to-pink-500'} icon={<IndianRupee className="w-5 h-5" />} />
+        <Kpi label="Net profit" value={fmtINR(stmt.net_profit)} color={stmt.net_profit >= 0 ? 'from-emerald-500 to-teal-500' : 'from-red-500 to-amber-500'} icon={<IndianRupee className="w-5 h-5" />} />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">

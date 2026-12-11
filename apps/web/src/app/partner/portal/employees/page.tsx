@@ -38,7 +38,7 @@ function Body() {
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><Users2 className="w-5 h-5 text-primary-600" /> Employees</h1>
           <p className="text-sm text-slate-500">{emps.length} total · {emps.filter(e => e.status === 'active').length} active</p>
         </div>
-        <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           <Plus className="w-4 h-4" /> Add employee
         </button>
       </div>
@@ -149,7 +149,7 @@ function EmpModal({ initial, onClose, onSaved }: { initial: Employee | null; onC
           <Field label="Emergency phone" value={emergencyPhone} onChange={setEmergencyPhone} />
         </div>
         {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
-        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-violet-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Save'}</button>
+        <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">{busy ? 'Saving…' : 'Save'}</button>
       </div>
     </div>
   );

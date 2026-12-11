@@ -70,7 +70,7 @@ export default function HelpPage() {
   return (
     <div className="min-h-screen bg-white text-slate-800">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-16 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative pt-32 pb-16 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="inline-block px-4 py-2 bg-emerald-500/20 border border-emerald-400/30 rounded-full text-sm text-white mb-6">
             <HelpCircle className="w-4 h-4 inline mr-2" />
@@ -120,14 +120,14 @@ export default function HelpPage() {
       </section>
 
       {/* Help Categories */}
-      <section className="relative py-16 bg-violet-50/50">
+      <section className="relative py-16 bg-teal-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-slate-800 mb-8">Browse by Topic</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {helpCategories.map((category) => (
               <div key={category.title} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500/10 to-violet-500/10 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500/10 to-teal-500/10 flex items-center justify-center">
                     <category.icon className="w-5 h-5 text-primary-600" />
                   </div>
                   <div>
@@ -172,7 +172,7 @@ export default function HelpPage() {
       </section>
 
       {/* Contact CTA */}
-      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-violet-700">
+      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
             Still Need Help?
