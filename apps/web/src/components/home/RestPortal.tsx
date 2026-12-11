@@ -160,6 +160,7 @@ export default function RestPortal() {
   }
   return (
     <div className={styles.page}>
+      <div className={styles.stickyBar}>
       <header className={styles.header}>
         <Link href="/" className={styles.logo}>
           NAPLOO<sup>®</sup>
@@ -199,6 +200,7 @@ export default function RestPortal() {
           {menu ? <X /> : <Menu />}
         </button>
       </header>
+      </div>
       <section
         className={styles.hero}
         style={{

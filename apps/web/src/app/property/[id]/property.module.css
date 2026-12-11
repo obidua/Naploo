@@ -1,4 +1,4 @@
-.page { background: #faf8f5; font-family: Arial, Helvetica, sans-serif; color: #141c18; overflow-x: hidden; }
+.page { background: #faf8f5; font-family: Arial, Helvetica, sans-serif; color: #141c18; overflow-x: clip; }
 .page a:focus-visible, .page button:focus-visible, .page input:focus-visible, .page select:focus-visible {
   outline: 3px solid #c9a227; outline-offset: 2px;
 }
@@ -63,7 +63,7 @@
 .rules ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rules li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #3a463e; }
 .rules li svg { color: #004d3b; flex-shrink: 0; margin-top: 2px; }
-.side { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 18px; }
+.side { position: sticky; top: 82px; display: flex; flex-direction: column; gap: 18px; }
 .book { background: #fff; border: 1px solid #e7e1d4; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(23, 48, 31, .08); }
 .bookHead { background: #004d3b; color: #fff; padding: 14px 20px; }
 .bookHead h2 { font-family: Georgia, "Times New Roman", serif; font-size: 22px; margin: 0; }

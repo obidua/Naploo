@@ -29,7 +29,7 @@
 .pay strong { display: block; font-size: 16px; color: #17301f; }
 .pay small { display: block; font-size: 15px; color: #4a554d; margin-top: 2px; }
 .note { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #4a554d; margin-top: 12px; }
-.summary { position: sticky; top: 96px; background: #fff; border: 1px solid #e7e1d4; border-radius: 12px; overflow: hidden; }
+.summary { position: sticky; top: 82px; background: #fff; border: 1px solid #e7e1d4; border-radius: 12px; overflow: hidden; }
 .item { display: flex; gap: 14px; padding: 16px; border-bottom: 1px solid #e7e1d4; }
 .thumb { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; flex: 0 0 auto; }
 .item .sm { font-size: 15px; color: #4a554d; }

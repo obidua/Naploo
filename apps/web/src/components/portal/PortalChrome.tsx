@@ -17,7 +17,7 @@ export function PortalHeader() {
   useEffect(() => setReady(true), []);
   useEffect(() => setMenu(false), [pathname]);
   return (
-    <div className={styles.page} style={{ minHeight: "auto" }}>
+    <div className={`${styles.page} ${styles.stickyBar}`} style={{ minHeight: "auto" }}>
       <header className={styles.header}>
         <Link href="/" className={styles.logo}>
           NAPLOO<sup>®</sup>
