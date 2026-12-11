@@ -9,6 +9,7 @@ import SearchBar from '@/components/search/SearchBar';
 import { api } from '@/lib/api';
 import { searchHotels } from '@/lib/naploo';
 import type { Property } from '@/components/pods/PropertyCard';
+import { Search, Smartphone, KeyRound, Moon, Snowflake, Tv, Plug, VolumeX, BedDouble, Download, Users, MapPin, Star } from 'lucide-react';
 
 type PartnerProperty = {
   id: string;
@@ -110,25 +111,25 @@ const steps = [
     step: '01',
     title: 'Find Your Pod',
     description: 'Search pods near airports, railway stations, or city centers.',
-    icon: '🔍',
+    Icon: Search,
   },
   {
     step: '02',
     title: 'Book Instantly',
     description: 'Select your duration - 1 hour to 12 hours. Book on the go.',
-    icon: '📱',
+    Icon: Smartphone,
   },
   {
     step: '03',
     title: 'Get Access Code',
     description: 'Receive a unique OTP on your phone to unlock your pod.',
-    icon: '🔐',
+    Icon: KeyRound,
   },
   {
     step: '04',
     title: 'Rest & Recharge',
     description: 'Enjoy premium amenities. Extend anytime with one tap.',
-    icon: '😴',
+    Icon: Moon,
   },
 ];
 
@@ -213,15 +214,15 @@ export default function HomePage() {
   const totalPods = partnerProperties.reduce((sum, property) => sum + property.pods, 0);
   const averageRating = partnerProperties.filter((property) => property.rating > 0);
   const platformStats = [
-    { value: isLoading ? '...' : `${partnerProperties.length}+`, label: 'Active Partners', icon: '•' },
-    { value: isLoading ? '...' : `${totalPods}+`, label: 'Pods Listed', icon: '•' },
-    { value: isLoading ? '...' : `${locations.length}+`, label: 'Cities', icon: '•' },
+    { value: isLoading ? '...' : `${partnerProperties.length}+`, label: 'Active Partners', Icon: Users },
+    { value: isLoading ? '...' : `${totalPods}+`, label: 'Pods Listed', Icon: BedDouble },
+    { value: isLoading ? '...' : `${locations.length}+`, label: 'Cities', Icon: MapPin },
     {
       value: isLoading || !averageRating.length
         ? '...'
         : `${(averageRating.reduce((sum, property) => sum + property.rating, 0) / averageRating.length).toFixed(1)}`,
       label: 'Average Rating',
-      icon: '•',
+      Icon: Star,
     },
   ];
 
@@ -301,8 +302,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
             {platformStats.map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="text-2xl sm:text-3xl mb-1 sm:mb-2 text-teal-600">{stat.icon}</div>
+              <div key={i} className="flex flex-col items-center text-center">
+                <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-50 text-primary-600 mb-2 sm:mb-3">
+                  <stat.Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                </div>
                 <p className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-slate-900 mb-1">{stat.value}</p>
                 <p className="text-slate-500 text-xs sm:text-sm">{stat.label}</p>
               </div>
@@ -365,18 +368,20 @@ export default function HomePage() {
                       />
                       
                       {/* Type Badge */}
-                      <div className={`absolute top-3 sm:top-4 left-3 sm:left-4 px-2 sm:px-3 py-1 rounded-full text-white text-xs sm:text-sm font-medium ${
-                        property.type === 'hotel' 
-                          ? 'bg-gradient-to-r from-teal-600 to-teal-700' 
-                          : 'bg-gradient-to-r from-emerald-500 to-teal-600'
+                      <div className={`absolute top-3 sm:top-4 left-3 sm:left-4 px-2.5 py-1 rounded-md text-white text-[11px] sm:text-xs font-semibold shadow-sm ${
+                        property.type === 'hotel'
+                          ? 'bg-primary-600'
+                          : 'bg-emerald-600'
                       }`}>
-                        {property.type === 'hotel' ? '🏨 Hotel' : '🏡 Homestay'}
+                        {property.type === 'hotel' ? 'Hotel' : 'Homestay'}
                       </div>
 
                       {/* Rating */}
-                      <div className="absolute top-3 sm:top-4 right-3 sm:right-4 px-2 py-1 rounded-full bg-black/50 backdrop-blur text-white text-xs sm:text-sm flex items-center gap-1">
-                        ⭐ {property.rating}
-                      </div>
+                      {property.rating > 0 && (
+                        <div className="absolute top-3 sm:top-4 right-3 sm:right-4 px-2 py-1 rounded-md bg-emerald-600 text-white text-[11px] sm:text-xs font-semibold flex items-center gap-1 shadow-sm">
+                          <Star className="w-3 h-3 fill-current" /> {property.rating}
+                        </div>
+                      )}
                     </div>
 
                     {/* Details */}
@@ -583,15 +588,17 @@ export default function HomePage() {
               {/* Amenities List */}
               <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:gap-4 mb-6 sm:mb-8">
                 {[
-                  { icon: '❄️', name: 'Climate Control', desc: 'Perfect temperature' },
-                  { icon: '📺', name: 'Smart Display', desc: 'Entertainment ready' },
-                  { icon: '🔌', name: 'USB-C Charging', desc: 'Fast power delivery' },
-                  { icon: '🌙', name: 'Ambient Lighting', desc: 'Mood settings' },
-                  { icon: '🔇', name: 'Sound Insulated', desc: 'Peaceful quiet' },
-                  { icon: '🛏️', name: 'Premium Bedding', desc: 'Fresh linens always' },
+                  { Icon: Snowflake, name: 'Climate Control', desc: 'Perfect temperature' },
+                  { Icon: Tv, name: 'Smart Display', desc: 'Entertainment ready' },
+                  { Icon: Plug, name: 'USB-C Charging', desc: 'Fast power delivery' },
+                  { Icon: Moon, name: 'Ambient Lighting', desc: 'Mood settings' },
+                  { Icon: VolumeX, name: 'Sound Insulated', desc: 'Peaceful quiet' },
+                  { Icon: BedDouble, name: 'Premium Bedding', desc: 'Fresh linens always' },
                 ].map((amenity) => (
                   <div key={amenity.name} className="flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 lg:p-4 bg-white rounded-lg sm:rounded-xl border border-gray-200 shadow-sm">
-                    <span className="text-lg sm:text-xl lg:text-2xl">{amenity.icon}</span>
+                    <span className="inline-flex items-center justify-center w-9 h-9 lg:w-10 lg:h-10 rounded-lg bg-primary-50 text-primary-600 shrink-0">
+                      <amenity.Icon className="w-4 h-4 lg:w-5 lg:h-5" />
+                    </span>
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-800 text-xs sm:text-sm lg:text-base truncate">{amenity.name}</p>
                       <p className="text-[10px] sm:text-xs lg:text-sm text-slate-400 truncate">{amenity.desc}</p>
@@ -646,7 +653,9 @@ export default function HomePage() {
                   </div>
                   
                   {/* Icon */}
-                  <div className="text-3xl sm:text-4xl lg:text-5xl mb-2 sm:mb-3 lg:mb-4 mt-3 sm:mt-4">{step.icon}</div>
+                  <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-primary-500 to-teal-600 text-white mb-2 sm:mb-3 lg:mb-4 mt-3 sm:mt-4">
+                    <step.Icon className="w-6 h-6 sm:w-7 sm:h-7" />
+                  </div>
                   
                   {/* Content */}
                   <h3 className="text-sm sm:text-base lg:text-lg font-display font-bold text-slate-800 mb-1 sm:mb-2">
@@ -812,14 +821,14 @@ export default function HomePage() {
           {/* App Download Badges */}
           <div className="flex flex-wrap gap-3 sm:gap-4 justify-center mt-8 sm:mt-10">
             <a href="/downloads/naploo-customer.apk" className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 bg-gradient-to-r from-primary-500/20 to-teal-500/20 backdrop-blur-xl border border-primary-500/30 rounded-lg sm:rounded-xl hover:from-primary-500/30 hover:to-teal-500/30 transition-all">
-              <span className="text-xl sm:text-2xl">📥</span>
+              <Download className="w-5 h-5 sm:w-6 sm:h-6 text-white/80 shrink-0" />
               <div className="text-left">
                 <p className="text-[10px] sm:text-xs text-white/50">Download APK</p>
                 <p className="text-xs sm:text-sm font-semibold text-white">Customer App</p>
               </div>
             </a>
             <a href="/downloads/naploo-partner.apk" className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 bg-gradient-to-r from-teal-500/20 to-primary-500/20 backdrop-blur-xl border border-teal-500/30 rounded-lg sm:rounded-xl hover:from-teal-500/30 hover:to-primary-500/30 transition-all">
-              <span className="text-xl sm:text-2xl">📥</span>
+              <Download className="w-5 h-5 sm:w-6 sm:h-6 text-white/80 shrink-0" />
               <div className="text-left">
                 <p className="text-[10px] sm:text-xs text-white/50">Download APK</p>
                 <p className="text-xs sm:text-sm font-semibold text-white">Partner App</p>
