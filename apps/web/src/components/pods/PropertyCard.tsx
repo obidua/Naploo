@@ -51,7 +51,7 @@ export function PropertyCard({ property, variant = 'grid' }: PropertyCardProps) 
                   ? 'bg-gradient-to-r from-primary-500 to-teal-600 text-white' 
                   : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white'
               }`}>
-                {property.type === 'hotel' ? '🏨 Hotel' : '🏡 Homestay'}
+                Pod stay
               </div>
             </div>
 
@@ -130,7 +130,7 @@ export function PropertyCard({ property, variant = 'grid' }: PropertyCardProps) 
               ? 'bg-gradient-to-r from-primary-500 to-teal-600 text-white' 
               : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white'
           }`}>
-            {property.type === 'hotel' ? '🏨 Hotel' : '🏡 Homestay'}
+            Pod stay
           </div>
 
           {/* Rating */}

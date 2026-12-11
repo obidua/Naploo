@@ -68,7 +68,7 @@ export function PodCard({ pod }: PodCardProps) {
               ? 'bg-primary-50 text-primary-600' 
               : 'bg-emerald-50 text-emerald-600'
           }`}>
-            {pod.hotelType === 'hotel' ? '🏨' : '🏡'} {pod.hotelName}
+            {pod.hotelName}
           </div>
 
           <h3 className="font-semibold text-slate-800 mb-1 group-hover:text-primary-600 transition-colors">

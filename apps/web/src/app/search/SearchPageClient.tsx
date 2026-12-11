@@ -230,7 +230,7 @@ export default function SearchPageClient() {
                             p.type === 'hotel' ? 'bg-primary-600' : 'bg-emerald-600'
                           )}
                         >
-                          {p.type === 'hotel' ? '🏨 Hotel' : '🏡 Homestay'}
+                          Pod stay
                         </div>
                         {off > 0 && (
                           <div className="absolute top-3 right-3 px-2 py-1 rounded-md text-[11px] font-bold text-white bg-amber-500 shadow-sm">
@@ -363,9 +363,9 @@ function FilterPanel({
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-5">
       <div>
-        <h4 className="text-sm font-semibold text-slate-800 mb-2">Property Type</h4>
-        <div className="grid grid-cols-3 gap-2">
-          {(['', 'hotel', 'homestay'] as const).map((t) => (
+        <h4 className="text-sm font-semibold text-slate-800 mb-2">Stay type</h4>
+        <div className="grid grid-cols-2 gap-2">
+          {(['', 'hotel'] as const).map((t) => (
             <button
               key={t || 'all'}
               onClick={() => setPropType(t)}
@@ -376,7 +376,7 @@ function FilterPanel({
                   : 'bg-white text-slate-700 border-gray-200 hover:border-primary-300'
               )}
             >
-              {t === '' ? 'All' : t === 'hotel' ? 'Hotels' : 'Homestays'}
+              {t === '' ? 'All pods' : 'Pod hotels'}
             </button>
           ))}
         </div>
