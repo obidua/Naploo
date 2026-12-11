@@ -230,7 +230,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-cream-50 text-slate-800 overflow-x-hidden">
 
       {/* Hero Section: full-bleed pod photo, search card on top */}
-      <section className="relative isolate overflow-hidden pt-28 sm:pt-32 pb-8 sm:pb-12 text-white bg-[#041c1b]">
+      <section className="relative isolate overflow-hidden pt-28 sm:pt-32 pb-8 sm:pb-12 text-white bg-[#03231a]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/pods/home/pod-corridor.jpg"
@@ -239,9 +239,9 @@ export default function HomePage() {
           className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_center]"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 -z-10 bg-[#041c1b]/80 lg:hidden" />
-        <div className="absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-[#041c1b]/85 to-transparent" />
-        <div className="absolute inset-0 -z-10 hidden lg:block bg-[linear-gradient(90deg,rgba(4,28,27,0.94)_0%,rgba(4,28,27,0.78)_38%,rgba(4,28,27,0.1)_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[#03231a]/80 lg:hidden" />
+        <div className="absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-[#03231a]/85 to-transparent" />
+        <div className="absolute inset-0 -z-10 hidden lg:block bg-[linear-gradient(90deg,rgba(3,35,26,0.94)_0%,rgba(3,35,26,0.78)_38%,rgba(3,35,26,0.1)_100%)]" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="font-display text-[2.4rem] sm:text-6xl xl:text-[4.25rem] font-extrabold leading-[1.02] tracking-tight max-w-3xl text-balance">
@@ -496,7 +496,7 @@ export default function HomePage() {
               <li key={label}>
                 <Link
                   href={href}
-                  className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#06302e] px-3 py-6 text-center text-white transition-colors hover:bg-[#0b4643]"
+                  className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#073a26] px-3 py-6 text-center text-white transition-colors hover:bg-[#0b5d3b]"
                 >
                   <Icon className="h-8 w-8 text-teal-200" aria-hidden="true" />
                   <span className="text-base font-semibold">{label}</span>
@@ -806,7 +806,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="relative py-16 sm:py-24 overflow-hidden bg-[linear-gradient(135deg,#0f172a_0%,#164e63_55%,#134e4a_100%)] text-white">
+      <section className="relative py-16 sm:py-24 overflow-hidden bg-[linear-gradient(135deg,#0f172a_0%,#0b5d3b_55%,#073a26_100%)] text-white">
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-gradient-to-r from-primary-600/10 via-teal-600/10 to-cyan-600/10" />
         </div>

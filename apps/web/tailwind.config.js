@@ -6,18 +6,31 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        teal: {
+          50: '#effaf4',
+          100: '#d6f3e3',
+          200: '#aee6c8',
+          300: '#78d3a6',
+          400: '#3dba80',
+          500: '#17996a',
+          600: '#0e7a4e',
+          700: '#0b5d3b',
+          800: '#094a30',
+          900: '#073a26',
+          950: '#03231a',
+        },
         primary: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          200: '#99f6e4',
-          300: '#5eead4',
-          400: '#2dd4bf',
-          500: '#14b8a6',
-          600: '#0d9488',
-          700: '#0f766e',
-          800: '#115e59',
-          900: '#134e4a',
-          950: '#042f2e',
+          50: '#effaf4',
+          100: '#d6f3e3',
+          200: '#aee6c8',
+          300: '#78d3a6',
+          400: '#3dba80',
+          500: '#17996a',
+          600: '#0e7a4e',
+          700: '#0b5d3b',
+          800: '#094a30',
+          900: '#073a26',
+          950: '#03231a',
         },
         // Numerology palette: gold = 1 (Surya), cream = 2 (Chandra)
         gold: {
@@ -35,8 +48,8 @@ module.exports = {
         },
         naploo: {
           // Primary brand colors
-          primary: '#14b8a6',
-          secondary: '#0f766e',
+          primary: '#17996a',
+          secondary: '#0b5d3b',
           accent: '#f4b860',
           // Dark theme
           dark: {
