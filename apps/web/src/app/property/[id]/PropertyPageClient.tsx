@@ -390,17 +390,6 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
 
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
-                  {rooms.length > 0 && (
-                    <button
-                      onClick={() => setActiveTab('rooms')}
-                      className={cn(
-                        'flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium',
-                        activeTab === 'rooms' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500'
-                      )}
-                    >
-                      <Bed className="w-4 h-4" /> Rooms
-                    </button>
-                  )}
                   {pods.length > 0 && (
                     <button
                       onClick={() => setActiveTab('pods')}
@@ -410,6 +399,17 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                       )}
                     >
                       <Clock className="w-4 h-4" /> Pods
+                    </button>
+                  )}
+                  {rooms.length > 0 && (
+                    <button
+                      onClick={() => setActiveTab('rooms')}
+                      className={cn(
+                        'flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium',
+                        activeTab === 'rooms' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500'
+                      )}
+                    >
+                      <Bed className="w-4 h-4" /> Rooms
                     </button>
                   )}
                 </div>
