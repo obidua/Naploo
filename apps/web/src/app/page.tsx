@@ -230,16 +230,16 @@ export default function HomePage() {
     <main className="min-h-screen bg-white text-slate-800 overflow-x-hidden">
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center pt-20 bg-[linear-gradient(135deg,#0f172a_0%,#164e63_50%,#134e4a_100%)] text-white">
+      <section className="relative pt-24 sm:pt-28 pb-10 sm:pb-14 bg-[linear-gradient(135deg,#0f172a_0%,#164e63_50%,#134e4a_100%)] text-white">
         {/* Background Effects */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(45,212,191,0.16),transparent_34%),linear-gradient(180deg,rgba(15,23,42,0)_0%,rgba(15,23,42,0.35)_100%)]" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-20">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
           <div className="max-w-3xl mx-auto text-center">
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-5 sm:mb-6">
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-4 sm:mb-5">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -248,19 +248,19 @@ export default function HomePage() {
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-display font-bold leading-[1.1] mb-5 sm:mb-6">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold leading-[1.1] mb-3 sm:mb-4">
               <span className="text-white">Rest well, wherever</span>
               <br />
               <span className="text-teal-200">your journey takes you.</span>
             </h1>
 
             {/* Subheadline */}
-            <p className="text-base sm:text-lg lg:text-xl text-white/60 max-w-2xl mx-auto mb-7 sm:mb-8">
+            <p className="text-sm sm:text-base lg:text-lg text-white/60 max-w-2xl mx-auto mb-4 sm:mb-5">
               A quiet, clean space to recharge at airports, railway stations and partner hotels. Book by the hour, with privacy and comfort built in.
             </p>
 
             {/* Trust Indicators */}
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-8 sm:mb-10">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-6 sm:mb-7">
               {[
                 'Book by the hour or night',
                 'Open 24/7',
