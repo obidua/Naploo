@@ -4,3 +4,6 @@
 
 expo-env.d.ts
 # @end expo-cli
+# EAS signing secrets (keep local, back up safely)
+credentials.json
+credentials/
