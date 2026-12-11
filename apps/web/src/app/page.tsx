@@ -9,7 +9,7 @@ import SearchBar from '@/components/search/SearchBar';
 import { api } from '@/lib/api';
 import { searchHotels } from '@/lib/naploo';
 import type { Property } from '@/components/pods/PropertyCard';
-import { Search, Smartphone, KeyRound, Moon, Snowflake, Tv, Plug, VolumeX, BedDouble, Download, Users, MapPin, Star, Clock, ShieldCheck, Zap, Check, Plane, TrainFront, Hospital, ShoppingBag, Building2, GraduationCap } from 'lucide-react';
+import { Search, Smartphone, KeyRound, Moon, Snowflake, Tv, Plug, VolumeX, BedDouble, Download, Star, Bus, Route, Landmark, Clock, ShieldCheck, Zap, Check, Plane, TrainFront, Hospital, ShoppingBag, Building2, GraduationCap } from 'lucide-react';
 
 type PartnerProperty = {
   id: string;
@@ -211,20 +211,6 @@ export default function HomePage() {
     };
   }, []);
 
-  const totalPods = partnerProperties.reduce((sum, property) => sum + property.pods, 0);
-  const averageRating = partnerProperties.filter((property) => property.rating > 0);
-  const platformStats = [
-    { value: isLoading ? '...' : `${partnerProperties.length}+`, label: 'Active Partners', Icon: Users },
-    { value: isLoading ? '...' : `${totalPods}+`, label: 'Pods Listed', Icon: BedDouble },
-    { value: isLoading ? '...' : `${locations.length}+`, label: 'Cities', Icon: MapPin },
-    {
-      value: isLoading || !averageRating.length
-        ? '...'
-        : `${(averageRating.reduce((sum, property) => sum + property.rating, 0) / averageRating.length).toFixed(1)}`,
-      label: 'Average Rating',
-      Icon: Star,
-    },
-  ];
 
   return (
     <main className="min-h-screen bg-cream-50 text-slate-800 overflow-x-hidden">
@@ -289,33 +275,47 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Stats Bar */}
-      <section className="relative py-8 sm:py-12 border-y border-cream-200 bg-cream-50">
+      {/* Category row */}
+      <section className="relative border-b border-cream-200 bg-cream-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
-            {platformStats.map((stat, i) => (
-              <div key={i} className="flex flex-col items-center text-center">
-                <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-50 text-primary-600 mb-2 sm:mb-3">
-                  <stat.Icon className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-                <p className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-slate-900 mb-1">{stat.value}</p>
-                <p className="text-slate-500 text-xs sm:text-sm">{stat.label}</p>
-              </div>
+          <ul className="flex gap-2 overflow-x-auto py-4 sm:py-5 sm:justify-center [scrollbar-width:none]">
+            {[
+              { Icon: BedDouble, label: 'All pods', href: '/search?mode=pods', active: true },
+              { Icon: Plane, label: 'Airports', href: '/search?location=airport&mode=pods' },
+              { Icon: TrainFront, label: 'Railway', href: '/search?location=railway&mode=pods' },
+              { Icon: Bus, label: 'Bus stand', href: '/search?location=bus&mode=pods' },
+              { Icon: Route, label: 'Highway', href: '/search?location=highway&mode=pods' },
+              { Icon: Hospital, label: 'Near hospital', href: '/search?location=hospital&mode=pods' },
+              { Icon: Landmark, label: 'Tourist places', href: '/search?location=tourist&mode=pods' },
+            ].map(({ Icon, label, href, active }) => (
+              <li key={label} className="shrink-0">
+                <Link
+                  href={href}
+                  className={`flex items-center gap-2 rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
+                    active
+                      ? 'bg-primary-700 text-white'
+                      : 'text-slate-700 hover:bg-primary-50 hover:text-primary-700'
+                  }`}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  {label}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      {/* Partner Rest, close to where you are Section */}
+      {/* Partner Featured pod stays Section */}
       <section className="relative py-16 sm:py-24 overflow-hidden bg-cream-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
             <div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800">
-                Rest, close to where you are
+                Featured pod stays
               </h2>
-              <p className="text-slate-500 mt-2 text-sm sm:text-base">Book a pod by the hour near you</p>
+              <p className="text-slate-500 mt-2 text-sm sm:text-base">Verified pod stays, bookable by the hour</p>
             </div>
             <Link
               href="/search"
