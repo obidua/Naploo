@@ -9,7 +9,7 @@ import SearchBar from '@/components/search/SearchBar';
 import { api } from '@/lib/api';
 import { searchHotels } from '@/lib/naploo';
 import type { Property } from '@/components/pods/PropertyCard';
-import { Search, Smartphone, KeyRound, Moon, Snowflake, Tv, Plug, VolumeX, BedDouble, Download, Users, MapPin, Star } from 'lucide-react';
+import { Search, Smartphone, KeyRound, Moon, Snowflake, Tv, Plug, VolumeX, BedDouble, Download, Users, MapPin, Star, Clock, ShieldCheck, Zap, Check, Plane, TrainFront, Hospital, ShoppingBag, Building2, GraduationCap } from 'lucide-react';
 
 type PartnerProperty = {
   id: string;
@@ -229,55 +229,38 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-cream-50 text-slate-800 overflow-x-hidden">
 
-      {/* Hero Section */}
-      <section className="relative pt-24 sm:pt-28 pb-10 sm:pb-14 bg-[#06201f] text-white">
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-14 items-center">
-            <div>
-              <h1 className="font-display text-[2.1rem] sm:text-5xl xl:text-[3.6rem] font-extrabold leading-[1.05] tracking-tight text-balance">
-                A private sleep pod, booked by the hour.
-              </h1>
-              <p className="mt-4 sm:mt-5 text-base sm:text-lg text-white/70 max-w-xl leading-relaxed">
-                Lock the door, lie flat and sleep. Naploo pods are inside airports, railway stations and partner hotels across India.
-              </p>
-              <ul className="mt-5 sm:mt-6 grid gap-2.5 text-sm sm:text-base text-white/85">
-                {['Pay only for the hours you stay', 'Open 24/7', 'Private and secure'].map((text) => (
-                  <li key={text} className="flex items-center gap-2.5">
-                    <svg className="w-5 h-5 text-teal-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                    </svg>
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      {/* Hero Section: full-bleed pod photo, search card on top */}
+      <section className="relative isolate overflow-hidden pt-28 sm:pt-32 pb-8 sm:pb-12 text-white bg-[#041c1b]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/pods/home/pod-corridor.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_center]"
+          fetchPriority="high"
+        />
+        <div className="absolute inset-0 -z-10 bg-[#041c1b]/80 lg:hidden" />
+        <div className="absolute inset-0 -z-10 hidden lg:block bg-[linear-gradient(90deg,rgba(4,28,27,0.94)_0%,rgba(4,28,27,0.78)_38%,rgba(4,28,27,0.1)_100%)]" />
 
-            {/* Pod photo in a chamfered window, the shape of a pod's porthole */}
-            <div className="hidden lg:block">
-              <div className="pod-window aspect-[4/3] w-full bg-teal-950">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/pods/home/pod-corridor.jpg"
-                  alt="A row of Naploo sleep pods with softly lit windows"
-                  className="h-full w-full object-cover"
-                  fetchPriority="high"
-                />
-              </div>
-            </div>
-          </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="font-display text-[2.4rem] sm:text-6xl xl:text-[4.25rem] font-extrabold leading-[1.02] tracking-tight max-w-3xl text-balance">
+            Rest anywhere. Book by the hour.
+          </h1>
+          <p className="mt-4 sm:mt-5 text-base sm:text-xl text-white/80 max-w-2xl leading-relaxed">
+            Private sleep pods at airports, railway stations and partner hotels. Book for 1 to 12 hours.
+          </p>
 
-          {/* Search */}
-          <div className="mt-8 lg:mt-10 max-w-6xl">
+          <div className="mt-7 sm:mt-9 max-w-5xl">
             <Suspense fallback={<div className="h-40 bg-white rounded-3xl shadow-2xl border border-gray-100 animate-pulse" />}>
               <SearchBar variant="hero" />
             </Suspense>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-white/60">Popular:</span>
+              <span className="text-white/70">Popular:</span>
               {['Mumbai', 'Delhi', 'Bangalore', 'Jaipur', 'Goa'].map((c) => (
                 <Link
                   key={c}
                   href={`/search?location=${encodeURIComponent(c)}&mode=pods`}
-                  className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-white/85 hover:bg-white/20 hover:text-white transition-colors"
+                  className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/25 text-white/90 hover:bg-white/20 hover:text-white transition-colors"
                 >
                   {c}
                 </Link>
@@ -285,17 +268,23 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Pod photo for small screens, below the search so search stays in view */}
-          <div className="lg:hidden mt-8">
-            <div className="pod-window aspect-[16/10] w-full bg-teal-950">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/pods/home/pod-corridor.jpg"
-                alt="A row of Naploo sleep pods with softly lit windows"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </div>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-3 max-w-4xl">
+            {[
+              { Icon: Clock, title: 'Hourly stays', sub: '1 to 12 hours' },
+              { Icon: ShieldCheck, title: 'Safe and private', sub: 'Your own lockable pod' },
+              { Icon: Zap, title: 'Instant access', sub: 'Book, get an OTP, and sleep' },
+            ].map(({ Icon, title, sub }) => (
+              <li key={title} className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/12 border border-white/20">
+                  <Icon className="h-5 w-5 text-teal-200" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-base font-semibold">{title}</span>
+                  <span className="block text-sm text-white/70">{sub}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -428,95 +417,95 @@ export default function HomePage() {
       </section>
 
       {/* Pod Series Section */}
-      <section className="relative py-16 sm:py-24 overflow-hidden bg-cream-50">
+      <section className="relative py-14 sm:py-20 bg-cream-50">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="text-center mb-10 sm:mb-16">
-            <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
-              Premium Collection
-            </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-3 sm:mb-4">
-              Choose a pod that fits your journey
-            </h2>
-            <p className="text-sm sm:text-base lg:text-lg text-slate-500 max-w-2xl mx-auto px-4">
-              Choose a pod designed around the rest you need, for as long as you need it.
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8 sm:mb-10">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900">Our sleep pod series</h2>
+            <p className="text-base text-slate-600 max-w-md">
+              Pick the pod that suits your rest, from a short nap to a full night.
             </p>
           </div>
 
-          {/* Pod Series Grid */}
-          <div className="grid md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {podSeries.map((pod) => (
-              <GlassCard
+              <article
                 key={pod.name}
-                className="group overflow-hidden"
-                hover
+                className="group flex flex-col overflow-hidden rounded-2xl bg-white border border-cream-200 shadow-sm hover:shadow-lg transition-shadow"
               >
-                <div className="flex flex-col sm:flex-row">
-                  {/* Image Slider */}
-                  <div className="sm:w-2/5 lg:w-1/2 relative">
-                    <div className="aspect-[16/10] sm:aspect-auto sm:absolute sm:inset-0">
-                      <ImageSlider
-                        images={pod.images}
-                        alt={pod.name}
-                        className="h-full w-full"
-                        autoPlay={true}
-                        interval={5000}
-                      />
-                      <div className={`absolute inset-0 bg-gradient-to-r ${pod.gradient} opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none`} />
-                    </div>
-                  </div>
-                  
-                  {/* Content */}
-                  <div className="sm:w-3/5 lg:w-1/2 p-4 sm:p-5 lg:p-6">
-                    <div className="flex items-start justify-between mb-2 sm:mb-3 gap-2">
-                      <div className="min-w-0">
-                        <h3 className="text-base sm:text-lg lg:text-xl font-display font-bold text-slate-800 mb-0.5 sm:mb-1 truncate">{pod.name}</h3>
-                        <p className="text-xs sm:text-sm text-primary-600 truncate">{pod.tagline}</p>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-800">{pod.price}</p>
-                        <p className="text-[10px] sm:text-xs text-slate-400">/hour</p>
-                      </div>
-                    </div>
-                    
-                    <p className="text-slate-500 text-xs sm:text-sm mb-3 sm:mb-4 line-clamp-2">{pod.description}</p>
-                    
-                    {/* Features */}
-                    <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-6">
-                      {pod.features.slice(0, 3).map((feature) => (
-                        <span key={feature} className="px-2 sm:px-3 py-0.5 sm:py-1 bg-gray-50 border border-gray-200 rounded-lg text-[10px] sm:text-xs text-slate-600">
-                          {feature}
-                        </span>
-                      ))}
-                    </div>
-                    
-                    <Link
-                      href={`/pods?series=${pod.name.toLowerCase().replace(/\s+/g, '-')}`}
-                      className={`inline-flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r ${pod.gradient} text-white font-semibold rounded-lg sm:rounded-xl text-xs sm:text-sm hover:shadow-glow transition-all`}
-                    >
-                      Explore Series
-                      <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                      </svg>
-                    </Link>
-                  </div>
+                <div className="relative aspect-[4/3] overflow-hidden bg-slate-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={pod.images[0]}
+                    alt={`${pod.name} sleep pod`}
+                    loading="lazy"
+                    className="h-full w-full object-cover scale-[1.12] transition-transform duration-500 group-hover:scale-[1.18]"
+                  />
                 </div>
-              </GlassCard>
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-display text-xl font-bold text-slate-900">{pod.name}</h3>
+                    <span className="shrink-0 rounded-full bg-gold-300/40 px-2.5 py-1 text-sm font-bold text-gold-700">
+                      {pod.price}
+                      <span className="font-medium">/hr</span>
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-600">{pod.tagline}</p>
+                  <ul className="mt-3 grid gap-1.5 text-sm text-slate-700">
+                    {pod.features.slice(0, 3).map((feature) => (
+                      <li key={feature} className="flex items-center gap-2">
+                        <Check className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={`/pods?series=${pod.name.toLowerCase().replace(/\s+/g, '-')}`}
+                    className="mt-auto pt-5"
+                  >
+                    <span className="flex items-center justify-center rounded-xl bg-primary-600 px-4 py-3 text-base font-semibold text-white transition-colors group-hover:bg-primary-700">
+                      Book now
+                    </span>
+                  </Link>
+                </div>
+              </article>
             ))}
           </div>
 
-          {/* View All */}
-          <div className="text-center mt-8 sm:mt-12">
-            <Link
-              href="/pods"
-              className="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 font-medium transition-colors text-sm sm:text-base"
-            >
-              View All Pod Collections
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
+          <div className="mt-8 text-center">
+            <Link href="/pods" className="inline-flex items-center gap-2 text-base font-semibold text-primary-700 hover:text-primary-800">
+              View all pods
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Where you'll find Naploo */}
+      <section className="relative py-12 sm:py-16 bg-cream-100">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900">Where you will find Naploo</h2>
+            <p className="text-base text-slate-600 max-w-md">Places where people wait, travel and work long hours.</p>
+          </div>
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            {[
+              { Icon: Plane, label: 'Airports', href: '/search?location=airport&mode=pods' },
+              { Icon: TrainFront, label: 'Railway stations', href: '/search?location=railway&mode=pods' },
+              { Icon: Hospital, label: 'Hospitals', href: '/search?location=hospital&mode=pods' },
+              { Icon: ShoppingBag, label: 'Malls', href: '/search?location=mall&mode=pods' },
+              { Icon: Building2, label: 'Corporate parks', href: '/search?location=corporate&mode=pods' },
+              { Icon: GraduationCap, label: 'Universities', href: '/search?location=university&mode=pods' },
+            ].map(({ Icon, label, href }) => (
+              <li key={label}>
+                <Link
+                  href={href}
+                  className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#06302e] px-3 py-6 text-center text-white transition-colors hover:bg-[#0b4643]"
+                >
+                  <Icon className="h-8 w-8 text-teal-200" aria-hidden="true" />
+                  <span className="text-base font-semibold">{label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -791,6 +780,46 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section */}
+      <section className="relative py-14 sm:py-20 bg-cream-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-5 lg:grid-cols-2">
+          {[
+            {
+              title: 'Turn unused space into income',
+              body: 'Have space at an airport, station, hospital or mall? Host Naploo pods and earn from short stays.',
+              cta: 'Become a partner',
+              href: '/partner',
+              img: '/pods/home/pod-outside.jpg',
+              alt: 'Naploo sleep pod, outside view',
+            },
+            {
+              title: 'Buy premium pods. Earn either way.',
+              body: 'Own pods and earn from hourly bookings. See the options and returns before you decide.',
+              cta: 'See how it works',
+              href: '/investor',
+              img: '/pods/home/pod-inside.jpg',
+              alt: 'Inside a Naploo sleep pod',
+            },
+          ].map((card) => (
+            <div key={card.title} className="grid sm:grid-cols-[1.2fr_1fr] overflow-hidden rounded-3xl bg-white border border-cream-200">
+              <div className="flex flex-col p-6 sm:p-8">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 text-balance">{card.title}</h3>
+                <p className="mt-3 text-base text-slate-600 leading-relaxed">{card.body}</p>
+                <Link
+                  href={card.href}
+                  className="mt-6 inline-flex w-fit items-center rounded-xl bg-primary-600 px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-primary-700"
+                >
+                  {card.cta}
+                </Link>
+              </div>
+              <div className="relative min-h-[180px]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={card.img} alt={card.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="relative py-16 sm:py-24 overflow-hidden bg-[linear-gradient(135deg,#0f172a_0%,#164e63_55%,#134e4a_100%)] text-white">
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-gradient-to-r from-primary-600/10 via-teal-600/10 to-cyan-600/10" />
