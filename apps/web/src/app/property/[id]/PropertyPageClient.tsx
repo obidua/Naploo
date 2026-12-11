@@ -19,6 +19,8 @@ import {
   Bed,
   ChevronRight,
   Loader2,
+  Zap,
+  CheckCircle2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getHotel } from '@/lib/naploo';
@@ -343,6 +345,10 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                                   </span>
                                 ))}
                               </div>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-emerald-700">
+                                <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Instant confirmation</span>
+                                <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Pay at property</span>
+                              </div>
                               <div className="flex items-center justify-between mt-3">
                                 <div className="text-[11px] text-slate-500 flex items-center gap-1">
                                   <Star className="w-3 h-3 text-amber-400 fill-current" /> {pod.rating} ({pod.reviews})
@@ -520,7 +526,26 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                 )}
 
                 <div className="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2 leading-snug">
-                  Tip: scroll the list and click <strong>Reserve</strong> / <strong>Book Pod</strong> on the option you want.
+                  Pick an option below and tap <strong>Reserve</strong> / <strong>Book Pod</strong> to continue.
+                </div>
+
+                <div className="pt-3 mt-1 border-t border-gray-100 space-y-2">
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <Zap className="w-4 h-4 text-primary-600 shrink-0" /> Instant confirmation
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <ShieldCheck className="w-4 h-4 text-primary-600 shrink-0" /> Private, OTP smart-lock access
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-primary-600 shrink-0" /> Free cancellation up to 24 hrs
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <Clock className="w-4 h-4 text-primary-600 shrink-0" /> Open 24/7
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400 pt-1">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Secure payment · No hidden charges
                 </div>
               </div>
             </div>
