@@ -240,6 +240,7 @@ export default function HomePage() {
           fetchPriority="high"
         />
         <div className="absolute inset-0 -z-10 bg-[#041c1b]/80 lg:hidden" />
+        <div className="absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-[#041c1b]/85 to-transparent" />
         <div className="absolute inset-0 -z-10 hidden lg:block bg-[linear-gradient(90deg,rgba(4,28,27,0.94)_0%,rgba(4,28,27,0.78)_38%,rgba(4,28,27,0.1)_100%)]" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -311,13 +312,10 @@ export default function HomePage() {
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
             <div>
-              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
-                Places to rest
-              </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800">
                 Rest, close to where you are
               </h2>
-              <p className="text-slate-500 mt-2 text-sm sm:text-base">Book pods hourly or rooms for your stay</p>
+              <p className="text-slate-500 mt-2 text-sm sm:text-base">Book a pod by the hour near you</p>
             </div>
             <Link
               href="/search"
@@ -364,7 +362,7 @@ export default function HomePage() {
                           ? 'bg-primary-600'
                           : 'bg-emerald-600'
                       }`}>
-                        {property.type === 'hotel' ? 'Hotel' : 'Homestay'}
+                        {property.rooms > 0 ? 'Pods + rooms' : 'Pods'}
                       </div>
 
                       {/* Rating */}
@@ -563,9 +561,6 @@ export default function HomePage() {
 
             {/* Content */}
             <div>
-              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
-                Premium Amenities
-              </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-4 sm:mb-6">
                 Every Detail
                 <br />
@@ -617,9 +612,6 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-10 sm:mb-16">
-            <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-teal-50 border border-teal-200 rounded-full text-xs sm:text-sm text-teal-600 mb-3 sm:mb-4">
-              Simple Process
-            </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-3 sm:mb-4">
               Book in 60 Seconds
             </h2>
@@ -668,9 +660,6 @@ export default function HomePage() {
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
             <div>
-              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
-                Nationwide Network
-              </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800">
                 Top Locations
               </h2>
@@ -736,9 +725,6 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-10 sm:mb-16">
-            <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
-              Customer Stories
-            </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-3 sm:mb-4">
               Loved by Travelers
             </h2>
