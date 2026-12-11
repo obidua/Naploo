@@ -7,17 +7,17 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
+          50: '#f0fdfa',
+          100: '#ccfbf1',
+          200: '#99f6e4',
+          300: '#5eead4',
+          400: '#2dd4bf',
           500: '#14b8a6',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
-          950: '#1e1b4b',
+          600: '#0d9488',
+          700: '#0f766e',
+          800: '#115e59',
+          900: '#134e4a',
+          950: '#042f2e',
         },
         naploo: {
           // Primary brand colors
@@ -112,10 +112,10 @@ module.exports = {
         },
       },
       boxShadow: {
-        'glow': '0 0 20px rgba(99, 102, 241, 0.3)',
-        'glow-lg': '0 0 40px rgba(99, 102, 241, 0.4)',
+        'glow': '0 0 20px rgba(20, 184, 166, 0.3)',
+        'glow-lg': '0 0 40px rgba(20, 184, 166, 0.4)',
         'glow-cyan': '0 0 20px rgba(6, 182, 212, 0.3)',
-        'inner-glow': 'inset 0 0 20px rgba(99, 102, 241, 0.1)',
+        'inner-glow': 'inset 0 0 20px rgba(20, 184, 166, 0.1)',
         'glass': '0 8px 32px rgba(0, 0, 0, 0.1)',
         'glass-lg': '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
         'neon': '0 0 5px theme(colors.primary.400), 0 0 20px theme(colors.primary.600)',
