@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Partner With Naploo | Earn ₹50,000+/Month with Sleep Pods",
-  description: "Join Naploo partner network. Install sleep pods at your property.",
+  title: "List your property on Naploo | Pod hotels and pod properties",
+  description: "Naploo lists properties with sleep pods, or pods plus private rooms. Apply to list your pod property.",
   keywords: "naploo partner, sleep pod franchise, pod hotel business",
   openGraph: {
-    title: "Partner With Naploo | Earn ₹50,000+/Month with Sleep Pods",
-    description: "Join Naploo partner network. Install sleep pods at your property.",
+    title: "List your property on Naploo | Pod hotels and pod properties",
+    description: "Naploo lists properties with sleep pods, or pods plus private rooms. Apply to list your pod property.",
     url: "https://naploo.com/partner",
     siteName: "Naploo",
     type: "website",

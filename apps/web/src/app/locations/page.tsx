@@ -17,7 +17,13 @@ export const metadata: Metadata = {
 
 import React from 'react';
 import Link from 'next/link';
-import { MapPin, Navigation, Clock, Star, Search, Filter } from 'lucide-react';
+import {
+  ArrowRight, BedDouble, Building2, CalendarDays, Check, ChevronDown, Clock, Clock3, Layers3,
+  MapPin, Plane, Search, Star, TrainFront, UserRound,
+} from 'lucide-react';
+import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
+import ui from '@/components/portal/Portal.module.css';
+import s from './locations.module.css';
 
 const locations = [
   {
@@ -81,135 +87,211 @@ const locations = [
 
 const upcomingCities = ['Kolkata', 'Ahmedabad', 'Jaipur', 'Lucknow', 'Kochi', 'Goa', 'Chandigarh', 'Indore'];
 
+const locationTypes = [
+  { label: 'Airports', icon: Plane },
+  { label: 'Railway stations', icon: TrainFront },
+  { label: 'City hubs', icon: Building2 },
+  { label: 'Business districts', icon: Layers3 },
+];
+
+const reasons = [
+  { icon: Plane, title: 'Airport pods', text: 'Rest between flights in a secure, comfortable pod.' },
+  { icon: TrainFront, title: 'Railway pods', text: 'Freshen up or wait comfortably at major stations.' },
+  { icon: Building2, title: 'City pod hotels', text: 'Affordable pod stays in well-connected city locations.' },
+  { icon: BedDouble, title: 'Pods + rooms', text: 'Choose a sleep pod or a private room at the same property.' },
+  { icon: Clock3, title: 'Flexible durations', text: 'Book by the hour or overnight, whichever suits your trip.' },
+];
+
+const expansion = [
+  'More airport and railway locations',
+  'New city pod hotels in top metros',
+  'Business district and tech hub locations',
+  'Wider coverage across key transit points',
+];
+
+const faqs = [
+  { q: 'Which cities have Naploo pod stays?', a: 'Browse the cities listed above. New locations are added as partners join the network.' },
+  { q: 'Are there pod stays at airports and railway stations?', a: 'Yes. Many listed locations are at airports and major railway stations. Open a location to see its details.' },
+  { q: 'How can I find pod locations near me?', a: 'Use the search at the top of this page with a city, airport or station name, then compare available stays.' },
+  { q: 'Can I book pods and rooms at the same property?', a: 'Some properties offer both sleep pods and private rooms. Each listing shows what is available.' },
+];
+
 export default function LocationsPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-800">
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-16 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block px-4 py-2 bg-cyan-500/20 border border-cyan-400/30 rounded-full text-sm text-white mb-6">
-            <MapPin className="w-4 h-4 inline mr-2" />
-            500+ Pods Across India
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
-            Find a Pod
-            <br />
-            <span className="gradient-text">Near You</span>
-          </h1>
-          <p className="text-lg sm:text-xl text-white/80 max-w-2xl mx-auto mb-8">
-            Rest stations at airports, railway stations, bus terminals, IT parks, and city centers across India.
-          </p>
+    <div className={ui.frame}>
+      <PageHero
+        title="Pod stays, everywhere you travel."
+        subtitle="Find and book sleep pods and pod hotels at airports, stations, city hubs and business districts across India."
+      >
+        <form className={s.form} action="/search" method="get">
+          <div className={s.tabs} role="radiogroup" aria-label="Stay type">
+            <label>
+              <input type="radio" name="mode" value="pods" defaultChecked />
+              <span><Clock3 size={17} /> Hourly stays</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="rooms" />
+              <span><BedDouble size={17} /> Overnight stays</span>
+            </label>
+          </div>
+          <div className={s.search}>
+            <label className={s.wide}>
+              <MapPin size={20} />
+              <span>
+                <b>Where do you want to rest?</b>
+                <input name="location" placeholder="City, airport, station or area" />
+              </span>
+            </label>
+            <label>
+              <CalendarDays size={20} />
+              <span>
+                <b>Check-in</b>
+                <input type="date" name="checkIn" aria-label="Check-in date" />
+              </span>
+            </label>
+            <label>
+              <Clock3 size={20} />
+              <span>
+                <b>Duration</b>
+                <select name="duration" defaultValue="3">
+                  {[1, 2, 3, 4, 6, 8, 12].map((n) => (
+                    <option key={n} value={n}>{n} {n === 1 ? 'hour' : 'hours'}</option>
+                  ))}
+                </select>
+              </span>
+            </label>
+            <label>
+              <UserRound size={20} />
+              <span>
+                <b>Guests</b>
+                <select name="guests">
+                  {[1, 2, 3, 4].map((n) => (
+                    <option key={n} value={n}>{n} {n === 1 ? 'guest' : 'guests'}</option>
+                  ))}
+                </select>
+              </span>
+            </label>
+            <button type="submit"><Search size={18} /> Search stays</button>
+          </div>
+        </form>
+      </PageHero>
 
-          {/* Search */}
-          <div className="max-w-xl mx-auto">
-            <div className="flex gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60" />
-                <input
-                  type="text"
-                  placeholder="Search city or location..."
-                  className="w-full pl-12 pr-4 py-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-white/60 focus:outline-none focus:border-white/50"
-                />
-              </div>
-              <button className="px-6 py-4 bg-white text-primary-700 rounded-xl hover:bg-gray-100 transition-all">
-                <Navigation className="w-5 h-5" />
-              </button>
+      <div className={ui.wrap}>
+        <section>
+          <h2 className={ui.h2}>Explore by location type</h2>
+          <div className={s.types}>
+            {locationTypes.map(({ label, icon: Icon }) => (
+              <Link key={label} href={`/search?mode=pods&location=${encodeURIComponent(label)}`}>
+                <Icon size={18} /> {label}
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <div className={s.head}>
+            <div>
+              <h2 className={ui.h2}>Featured destinations</h2>
+              <p className={ui.lead}>Popular cities with pod stays.</p>
             </div>
           </div>
-        </div>
-      </section>
+          {locations.map((location) => (
+            <article key={location.city} className={s.cityRow}>
+              <div className={s.cityTile}>
+                <h3>{location.city}</h3>
+                <p>{location.state}</p>
+                <span>{location.spots.reduce((acc, spot) => acc + spot.pods, 0)} pods</span>
+              </div>
+              <div className={s.spots}>
+                {location.spots.map((spot) => (
+                  <Link key={spot.name} href="/pods" className={s.spot}>
+                    <div>
+                      <h4>{spot.name}</h4>
+                      <small>
+                        {spot.type} <span aria-hidden="true">·</span>
+                        <Clock size={13} /> {spot.open}
+                      </small>
+                    </div>
+                    <div className={s.spotMeta}>
+                      <div className={s.rating}><Star size={15} fill="currentColor" /> {spot.rating}</div>
+                      {spot.pods} pods
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </article>
+          ))}
+        </section>
 
-      {/* Locations Grid */}
-      <section className="relative py-16 bg-teal-50/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-8">
-            {locations.map((location) => (
-              <div key={location.city} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center">
-                    <MapPin className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-800">{location.city}</h3>
-                    <p className="text-sm text-slate-400">{location.state}</p>
-                  </div>
-                  <span className="ml-auto px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-full text-sm">
-                    {location.spots.reduce((acc, spot) => acc + spot.pods, 0)} Pods
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {location.spots.map((spot) => (
-                    <Link
-                      key={spot.name}
-                      href="/pods"
-                      className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors group"
-                    >
-                      <div>
-                        <h4 className="font-medium text-slate-800 group-hover:text-primary-600 transition-colors">
-                          {spot.name}
-                        </h4>
-                        <div className="flex items-center gap-3 text-sm text-slate-400 mt-1">
-                          <span>{spot.type}</span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {spot.open}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="flex items-center gap-1 text-amber-500">
-                          <Star className="w-4 h-4 fill-current" />
-                          <span className="font-medium">{spot.rating}</span>
-                        </div>
-                        <p className="text-sm text-slate-400">{spot.pods} pods</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+        <section>
+          <h2 className={ui.h2}>Why book at Naploo locations</h2>
+          <p className={ui.lead}>Pod stays and pod hotels in places where you need rest.</p>
+          <div className={`${ui.grid} ${ui.grid5}`}>
+            {reasons.map(({ icon: Icon, title, text }) => (
+              <div key={title} className={ui.tile}>
+                <Icon size={26} />
+                <h3>{title}</h3>
+                <p>{text}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Coming Soon */}
-      <section className="relative py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-slate-800 mb-4">Coming Soon</h2>
-          <p className="text-slate-500 mb-8">We&apos;re expanding to these cities in 2026</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {upcomingCities.map((city) => (
-              <span
-                key={city}
-                className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-full text-slate-500"
-              >
-                {city}
-              </span>
+        <section>
+          <h2 className={ui.h2}>Destination explorer</h2>
+          <p className={ui.lead}>Discover pod stays by city, airport or station.</p>
+          <form className={s.explorer} action="/search" method="get">
+            <input type="hidden" name="mode" value="pods" />
+            <label>
+              <Search size={20} />
+              <input name="location" aria-label="Search a city or location" placeholder="e.g. Delhi, IGI Airport, Whitefield" />
+            </label>
+            <button type="submit">Explore</button>
+          </form>
+        </section>
+
+        <section className={`${ui.panel} ${s.expand}`}>
+          <div>
+            <h2>A growing network of pod stays.</h2>
+            <p>Naploo is expanding to more cities. Coming soon to the cities below.</p>
+            <div className={s.chips}>
+              {upcomingCities.map((city) => (
+                <span key={city}>{city}</span>
+              ))}
+            </div>
+            <p style={{ marginTop: 16 }}>
+              <Link className={ui.btn} href="/partner">Partner with Naploo <ArrowRight size={16} /></Link>
+            </p>
+          </div>
+          <div>
+            <h3 style={{ margin: '0 0 12px', color: '#17301f' }}>Expansion focus</h3>
+            <ul>
+              {expansion.map((item) => (
+                <li key={item}><Check size={18} /> {item}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section>
+          <h2 className={ui.h2}>Frequently asked questions</h2>
+          <div className={s.faqs}>
+            {faqs.map(({ q, a }) => (
+              <details key={q}>
+                <summary>{q} <ChevronDown size={18} /></summary>
+                <p>{a}</p>
+              </details>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      {/* CTA */}
-      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">
-            Want Naploo in Your City?
-          </h2>
-          <p className="text-lg text-white/80 max-w-xl mx-auto mb-10">
-            Partner with us to bring premium sleeping pods to your location.
-          </p>
-          <Link
-            href="/partner"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-primary-700 font-semibold rounded-xl hover:bg-gray-100 transition-all"
-          >
-            Become a Partner
-            <Navigation className="w-5 h-5" />
-          </Link>
-        </div>
-      </section>
+      <PortalCta
+        title="Ready to rest better across India?"
+        text="Find, book and stay at Naploo sleep pods and pod hotels in top travel locations."
+        href="/search?mode=pods"
+        label="Search destinations"
+      />
     </div>
   );
 }

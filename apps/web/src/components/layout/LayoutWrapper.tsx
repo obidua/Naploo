@@ -1,8 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
+import { PortalHeader, PortalFooter } from '@/components/portal/PortalChrome';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
@@ -21,11 +20,11 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
 
   return (
     <>
-      <Navbar />
+      <PortalHeader />
       <main className="min-h-screen pb-24 lg:pb-0">
         {children}
       </main>
-      <Footer />
+      <PortalFooter />
       <MobileBottomNav />
     </>
   );

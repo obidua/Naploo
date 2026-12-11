@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import { Filter, MapPin, Star, X, Loader2, Zap, Shield } from 'lucide-react';
+import { ArrowRight, BedDouble, Filter, MapPin, Star, X, Loader2, Zap, Shield } from 'lucide-react';
 import SearchBar from '@/components/search/SearchBar';
 import { type StayMode } from '@/data/search';
 import type { Property } from '@/components/pods/PropertyCard';
 import { searchHotels } from '@/lib/naploo';
 import { cn } from '@/lib/utils';
+import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
+import s from './search.module.css';
 
 const SORT_TABS = [
   ['recommended', 'Popular'],
@@ -25,6 +27,13 @@ function ratingLabel(r: number): string {
   if (r >= 3.0) return 'Pleasant';
   return 'Rated';
 }
+
+type StayKind = '' | 'pods' | 'both';
+const STAY_KINDS: readonly (readonly [StayKind, string])[] = [
+  ['', 'All stays'],
+  ['pods', 'Sleep pods'],
+  ['both', 'Pods + private rooms'],
+];
 
 const AMENITY_CHOICES = ['WiFi', 'AC', 'Parking', 'Restaurant', 'Pool', 'Breakfast', 'Lake View', 'Gym'];
 
@@ -43,7 +52,8 @@ export default function SearchPageClient() {
   const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(mode === 'rooms' ? 10000 : 1000);
   const [amenities, setAmenities] = useState<string[]>([]);
-  const [propType, setPropType] = useState<'hotel' | 'homestay' | ''>(type);
+  const [propType] = useState<'hotel' | 'homestay' | ''>(type);
+  const [stayKind, setStayKind] = useState<StayKind>('');
   const [sortBy, setSortBy] = useState<'recommended' | 'price-asc' | 'price-desc' | 'rating'>('recommended');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -79,6 +89,8 @@ export default function SearchPageClient() {
       const price = priceKey(p);
       return price >= minPrice && (maxPrice <= 0 || price <= maxPrice);
     });
+    if (stayKind === 'pods') r = r.filter((p) => p.roomsCount === 0);
+    if (stayKind === 'both') r = r.filter((p) => p.podsCount > 0 && p.roomsCount > 0);
     if (amenities.length) {
       const wants = amenities.map((a) => a.toLowerCase());
       r = r.filter((p) => {
@@ -104,7 +116,7 @@ export default function SearchPageClient() {
         });
     }
     return sorted;
-  }, [allResults, mode, minPrice, maxPrice, amenities, sortBy]);
+  }, [allResults, mode, minPrice, maxPrice, amenities, stayKind, sortBy]);
 
   const nights =
     mode === 'rooms' && checkIn && checkOut
@@ -113,6 +125,13 @@ export default function SearchPageClient() {
 
   function toggleAmenity(a: string) {
     setAmenities((curr) => (curr.includes(a) ? curr.filter((x) => x !== a) : [...curr, a]));
+  }
+
+  function clearFilters() {
+    setMinPrice(0);
+    setMaxPrice(mode === 'rooms' ? 10000 : 1000);
+    setAmenities([]);
+    setStayKind('');
   }
 
   function buildPropertyHref(propertyId: string) {
@@ -129,212 +148,198 @@ export default function SearchPageClient() {
     return `/property/${propertyId}?${q.toString()}`;
   }
 
+  const heroSubtitle =
+    mode === 'pods'
+      ? `Hourly pod stays, ${duration} hr, ${guests} guest${guests > 1 ? 's' : ''}`
+      : `${nights} night${nights > 1 ? 's' : ''}, ${guests} guest${guests > 1 ? 's' : ''}, ${rooms} room${rooms > 1 ? 's' : ''}`;
+
+  const panel = (
+    <FilterPanel
+      mode={mode}
+      minPrice={minPrice}
+      maxPrice={maxPrice}
+      setMinPrice={setMinPrice}
+      setMaxPrice={setMaxPrice}
+      amenities={amenities}
+      toggleAmenity={toggleAmenity}
+      stayKind={stayKind}
+      setStayKind={setStayKind}
+      onClear={clearFilters}
+    />
+  );
+
   return (
-    <main className="min-h-screen pt-24 pb-20 bg-slate-50">
-      {/* Search header */}
-      <div className="relative lg:sticky lg:top-16 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 lg:py-3">
+    <div className={s.page}>
+      <PageHero
+        title="Find your pod stay"
+        subtitle="Sleep pods and pods with private rooms, booked by the hour or overnight."
+      >
+        <div className={s.searchSlot}>
           <SearchBar variant="compact" />
         </div>
-      </div>
+      </PageHero>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div>
-            <h1 className="text-xl md:text-2xl font-bold text-slate-800">
-              {loading ? 'Searching…' : `${results.length} ${results.length === 1 ? 'stay' : 'stays'}`}
-              {location ? ` in ${location}` : ''}
-            </h1>
-            <p className="text-sm text-slate-500">
-              {mode === 'pods'
-                ? `Hourly pod stays • ${duration} hr • ${guests} guest${guests > 1 ? 's' : ''}`
-                : `${nights} night${nights > 1 ? 's' : ''} • ${guests} guest${guests > 1 ? 's' : ''} • ${rooms} room${rooms > 1 ? 's' : ''}`}
-            </p>
+      <div className={s.layout}>
+        <aside className={s.sidebar} aria-label="Filters">
+          {panel}
+        </aside>
+
+        <section aria-live="polite">
+          <div className={s.head}>
+            <div>
+              <h2>
+                {loading ? 'Searching…' : `${results.length} ${results.length === 1 ? 'stay' : 'stays'}`}
+                {location ? ` in ${location}` : ''}
+              </h2>
+              <p>{heroSubtitle}</p>
+            </div>
+            <div className={s.sortWrap}>
+              <button type="button" className={s.filterToggle} onClick={() => setFiltersOpen(true)}>
+                <Filter size={16} /> Filters
+              </button>
+              <label htmlFor="sort-by">Sort by</label>
+              <select id="sort-by" value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)}>
+                {SORT_TABS.map(([val, label]) => (
+                  <option key={val} value={val}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <button
-            onClick={() => setFiltersOpen(true)}
-            className="lg:hidden inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-slate-700 shrink-0"
-          >
-            <Filter className="w-4 h-4" /> Filters
-          </button>
-        </div>
+          <div className={s.pills} role="group" aria-label="Stay type">
+            {STAY_KINDS.map(([val, label]) => (
+              <button
+                key={val || 'all'}
+                type="button"
+                aria-pressed={stayKind === val}
+                className={cn(s.pill, stayKind === val && s.pillOn)}
+                onClick={() => setStayKind(val)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-3 -mx-1 px-1">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-400 shrink-0 pr-1">Sort</span>
-          {SORT_TABS.map(([val, label]) => (
-            <button
-              key={val}
-              onClick={() => setSortBy(val)}
-              className={cn(
-                'px-3.5 py-1.5 rounded-full text-sm font-medium border whitespace-nowrap transition-colors shrink-0',
-                sortBy === val
-                  ? 'bg-primary-600 text-white border-primary-600'
-                  : 'bg-white text-slate-600 border-gray-200 hover:border-primary-300 hover:text-primary-700'
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid lg:grid-cols-[260px_1fr] gap-6">
-          {/* Filters - desktop */}
-          <aside className="hidden lg:block">
-            <FilterPanel
-              mode={mode}
-              minPrice={minPrice}
-              maxPrice={maxPrice}
-              setMinPrice={setMinPrice}
-              setMaxPrice={setMaxPrice}
-              amenities={amenities}
-              toggleAmenity={toggleAmenity}
-              propType={propType}
-              setPropType={setPropType}
-            />
-          </aside>
-
-          {/* Results */}
-          <section className="space-y-4">
+          <div className={s.list}>
             {loading && (
-              <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
-                <Loader2 className="w-6 h-6 animate-spin text-primary-600 mx-auto" />
-                <p className="text-sm text-slate-500 mt-2">Finding the best stays for you…</p>
+              <div className={`${s.empty} ${s.spin}`}>
+                <Loader2 size={26} />
+                Finding the best stays for you…
               </div>
             )}
             {!loading && results.length === 0 && (
-              <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center">
-                <p className="text-slate-700 font-medium">No stays match your filters</p>
-                <p className="text-sm text-slate-500 mt-1">Try widening your price range or removing filters.</p>
+              <div className={s.empty}>
+                <strong>No stays match your filters</strong>
+                Try widening your price range or removing filters.
               </div>
             )}
             {!loading &&
               results.map((p) => {
                 const price = mode === 'rooms' ? p.roomStartPrice : p.podStartPrice;
-                const original = mode === 'rooms' ? Math.round(price * 1.25) : Math.round(price * 1.4);
                 const totalEstimate = mode === 'rooms' ? price * nights : price * duration;
-                const off = original > price ? Math.round(((original - price) / original) * 100) : 0;
                 const avail = mode === 'pods' ? p.podsCount : p.roomsCount;
+                const withRooms = p.podsCount > 0 && p.roomsCount > 0;
                 return (
-                  <Link
-                    key={p.id}
-                    href={buildPropertyHref(p.id)}
-                    className="group block bg-white border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl hover:border-primary-300 hover:-translate-y-0.5 transition-all duration-300"
-                  >
-                    <div className="flex flex-col md:flex-row">
-                      <div className="relative md:w-80 aspect-[4/3] md:aspect-auto md:h-auto shrink-0 overflow-hidden">
-                        <Image src={p.images[0]} alt={p.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
-                        <div
-                          className={cn(
-                            'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold text-white shadow-sm',
-                            p.type === 'hotel' ? 'bg-primary-600' : 'bg-emerald-600'
-                          )}
-                        >
-                          Pod stay
-                        </div>
-                        {off > 0 && (
-                          <div className="absolute top-3 right-3 px-2 py-1 rounded-md text-[11px] font-bold text-white bg-amber-500 shadow-sm">
-                            {off}% OFF
+                  <Link key={p.id} href={buildPropertyHref(p.id)} className={s.card}>
+                    <div className={s.photo}>
+                      <Image
+                        src={p.images[0] || '/images/naploo-lobby.webp'}
+                        alt={p.name}
+                        fill
+                        sizes="(max-width: 900px) 100vw, 280px"
+                        style={{ objectFit: 'cover' }}
+                      />
+                      <span className={s.badge}>{withRooms ? 'Pods + private rooms' : 'Sleep pod'}</span>
+                    </div>
+                    <div className={s.body}>
+                      <div className={s.titleRow}>
+                        <div style={{ minWidth: 0 }}>
+                          <h3>{p.name}</h3>
+                          <div className={s.loc}>
+                            <MapPin size={14} /> <span>{p.address || p.city}</span>
                           </div>
-                        )}
+                        </div>
+                        <div className={s.rating}>
+                          <Star size={15} /> {p.rating}
+                          <span>({p.reviews.toLocaleString('en-IN')} reviews, {ratingLabel(p.rating)})</span>
+                        </div>
                       </div>
-
-                      <div className="flex-1 p-5 flex flex-col">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <h2 className="text-lg md:text-xl font-bold text-slate-900 truncate group-hover:text-primary-700 transition-colors">{p.name}</h2>
-                            <p className="text-sm text-slate-500 flex items-center gap-1 mt-0.5">
-                              <MapPin className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{p.address}</span>
-                            </p>
+                      <p className={s.desc}>{p.description}</p>
+                      <div className={s.tags}>
+                        {p.amenities.slice(0, 5).map((a) => (
+                          <span key={a} className={s.tag}>
+                            {a}
+                          </span>
+                        ))}
+                      </div>
+                      <div className={s.foot}>
+                        <span className={cn(s.avail, avail === 0 && s.none)}>
+                          {mode === 'pods' ? `${p.podsCount} pods available` : `${p.roomsCount} rooms available`}
+                        </span>
+                        <div className={s.priceBox}>
+                          <div className={s.price}>
+                            <div>From</div>
+                            <strong>₹{price.toLocaleString('en-IN')}</strong>
+                            <small>{mode === 'pods' ? '/ hour' : '/ night'}</small>
+                            <div>About ₹{totalEstimate.toLocaleString('en-IN')} total</div>
                           </div>
-                          <div className="text-right shrink-0">
-                            <div className="inline-flex items-center gap-1 bg-emerald-600 text-white px-2 py-1 rounded-md text-sm font-semibold">
-                              <Star className="w-3.5 h-3.5 fill-current" /> {p.rating}
-                            </div>
-                            <div className="text-xs font-semibold text-emerald-700 mt-1">{ratingLabel(p.rating)}</div>
-                            <div className="text-[11px] text-slate-500">{p.reviews.toLocaleString('en-IN')} reviews</div>
-                          </div>
-                        </div>
-
-                        <p className="text-sm text-slate-600 mt-2 line-clamp-2">{p.description}</p>
-
-                        <div className="flex flex-wrap gap-2 mt-3">
-                          {p.amenities.slice(0, 5).map((a) => (
-                            <span key={a} className="px-2 py-1 bg-slate-100 text-slate-600 rounded-md text-xs">
-                              {a}
-                            </span>
-                          ))}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs">
-                          <span className="inline-flex items-center gap-1 text-primary-700 font-medium"><Zap className="w-3.5 h-3.5" /> Instant booking</span>
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-medium"><Shield className="w-3.5 h-3.5" /> Private &amp; secure</span>
-                        </div>
-
-                        <div className="flex items-end justify-between gap-3 mt-auto pt-4 border-t border-gray-100">
-                          <div className="text-xs">
-                            <span className={cn('inline-flex items-center gap-1 font-medium', avail > 0 ? 'text-emerald-700' : 'text-slate-400')}>
-                              <span className={cn('w-1.5 h-1.5 rounded-full inline-block', avail > 0 ? 'bg-emerald-500' : 'bg-slate-300')} />
-                              {mode === 'pods' ? `${p.podsCount} pods available` : `${p.roomsCount} rooms available`}
-                            </span>
-                          </div>
-                          <div className="flex items-end gap-4">
-                            <div className="text-right">
-                              {price > 0 && original > price && (
-                                <div className="text-xs text-slate-400 line-through">₹{original.toLocaleString('en-IN')}</div>
-                              )}
-                              <div className="text-xl font-extrabold text-slate-900 leading-none">
-                                ₹{price.toLocaleString('en-IN')}
-                                <span className="text-xs font-normal text-slate-500 ml-1">{mode === 'pods' ? '/hr' : '/night'}</span>
-                              </div>
-                              <div className="text-[11px] text-slate-500 mt-0.5">~ ₹{totalEstimate.toLocaleString('en-IN')} total</div>
-                            </div>
-                            <span className="hidden sm:inline-flex items-center gap-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold shadow-sm group-hover:shadow-md transition-all whitespace-nowrap">
-                              View Deal →
-                            </span>
-                          </div>
+                          <span className={s.view}>
+                            View stay <ArrowRight size={16} />
+                          </span>
                         </div>
                       </div>
                     </div>
                   </Link>
                 );
               })}
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
 
-      {/* Filter sheet - mobile */}
-      {filtersOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setFiltersOpen(false)} />
-          <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-5 max-h-[85vh] overflow-auto">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-slate-800">Filters</h3>
-              <button onClick={() => setFiltersOpen(false)} aria-label="Close">
-                <X className="w-5 h-5 text-slate-500" />
-              </button>
-            </div>
-            <FilterPanel
-              mode={mode}
-              minPrice={minPrice}
-              maxPrice={maxPrice}
-              setMinPrice={setMinPrice}
-              setMaxPrice={setMaxPrice}
-              amenities={amenities}
-              toggleAmenity={toggleAmenity}
-              propType={propType}
-              setPropType={setPropType}
-            />
-            <button
-              onClick={() => setFiltersOpen(false)}
-              className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold"
-            >
-              Show {results.length} stays
-            </button>
+      <section className={s.trust} aria-label="Why Naploo">
+        <div>
+          <div>
+            <BedDouble size={26} />
+            <h3>Pods and private rooms</h3>
+            <p>A curated marketplace for sleep pods and pods with private rooms.</p>
+          </div>
+          <div>
+            <Zap size={26} />
+            <h3>Hourly or overnight</h3>
+            <p>Book from one hour to a full night, with flexibility.</p>
+          </div>
+          <div>
+            <Shield size={26} />
+            <h3>Verified and safe stays</h3>
+            <p>Trusted properties and secure bookings.</p>
+          </div>
+          <div>
+            <MapPin size={26} />
+            <h3>Top locations</h3>
+            <p>Airports, transit hubs and city centres.</p>
           </div>
         </div>
-      )}
-    </main>
+      </section>
+
+      <PortalCta />
+
+      <div className={cn(s.sheet, filtersOpen && s.sheetOpen)} role="dialog" aria-modal="true" aria-label="Filters">
+        <div className={s.scrim} onClick={() => setFiltersOpen(false)} />
+        <div className={s.sheetBody}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className={s.sheetClose} onClick={() => setFiltersOpen(false)} aria-label="Close filters">
+              <X size={22} />
+            </button>
+          </div>
+          <div className={s.sidebar}>{panel}</div>
+          <button type="button" className={s.apply} onClick={() => setFiltersOpen(false)}>
+            Show {results.length} stays
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -346,8 +351,9 @@ function FilterPanel({
   setMaxPrice,
   amenities,
   toggleAmenity,
-  propType,
-  setPropType,
+  stayKind,
+  setStayKind,
+  onClear,
 }: {
   mode: StayMode;
   minPrice: number;
@@ -356,90 +362,71 @@ function FilterPanel({
   setMaxPrice: (v: number) => void;
   amenities: string[];
   toggleAmenity: (a: string) => void;
-  propType: 'hotel' | 'homestay' | '';
-  setPropType: (v: 'hotel' | 'homestay' | '') => void;
+  stayKind: StayKind;
+  setStayKind: (v: StayKind) => void;
+  onClear: () => void;
 }) {
   const maxAllowed = mode === 'rooms' ? 10000 : 1000;
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-5">
-      <div>
-        <h4 className="text-sm font-semibold text-slate-800 mb-2">Stay type</h4>
-        <div className="grid grid-cols-2 gap-2">
-          {(['', 'hotel'] as const).map((t) => (
-            <button
-              key={t || 'all'}
-              onClick={() => setPropType(t)}
-              className={cn(
-                'px-3 py-2 rounded-lg text-xs font-medium border transition-colors',
-                propType === t
-                  ? 'bg-primary-600 text-white border-primary-600'
-                  : 'bg-white text-slate-700 border-gray-200 hover:border-primary-300'
-              )}
-            >
-              {t === '' ? 'All pods' : 'Pod hotels'}
-            </button>
-          ))}
-        </div>
+    <div>
+      <div className={s.sideHead}>
+        <h2>Filters</h2>
+        <button type="button" className={s.clear} onClick={onClear}>
+          Clear all
+        </button>
       </div>
 
-      <div>
-        <h4 className="text-sm font-semibold text-slate-800 mb-2">
-          Price {mode === 'pods' ? '(per hour)' : '(per night)'}
-        </h4>
-        <div className="flex items-center gap-2">
+      <div className={s.group} style={{ borderTop: 0, paddingTop: 0 }}>
+        <h3>Stay type</h3>
+        {STAY_KINDS.map(([val, label]) => (
+          <label key={val || 'all'} className={s.radio}>
+            <input type="radio" name="stay-kind" checked={stayKind === val} onChange={() => setStayKind(val)} />
+            {label}
+          </label>
+        ))}
+      </div>
+
+      <div className={s.group}>
+        <h3>Price {mode === 'pods' ? 'per hour' : 'per night'}</h3>
+        <div className={s.priceRow}>
           <input
             type="number"
             value={minPrice}
             min={0}
             max={maxPrice}
             onChange={(e) => setMinPrice(Number(e.target.value || 0))}
-            className="w-full px-2 py-1.5 border border-gray-200 rounded-lg text-sm"
             aria-label="Minimum price"
           />
-          <span className="text-slate-400">–</span>
+          <span>to</span>
           <input
             type="number"
             value={maxPrice}
             min={minPrice}
             max={maxAllowed}
             onChange={(e) => setMaxPrice(Number(e.target.value || 0))}
-            className="w-full px-2 py-1.5 border border-gray-200 rounded-lg text-sm"
             aria-label="Maximum price"
           />
         </div>
         <input
           type="range"
+          className={s.range}
           min={0}
           max={maxAllowed}
           step={mode === 'pods' ? 25 : 250}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="w-full mt-2 accent-primary-600"
           aria-label="Max price slider"
         />
       </div>
 
-      <div>
-        <h4 className="text-sm font-semibold text-slate-800 mb-2">Amenities</h4>
-        <div className="flex flex-wrap gap-2">
-          {AMENITY_CHOICES.map((a) => {
-            const on = amenities.includes(a);
-            return (
-              <button
-                key={a}
-                onClick={() => toggleAmenity(a)}
-                className={cn(
-                  'px-3 py-1.5 rounded-full text-xs font-medium border transition-colors',
-                  on
-                    ? 'bg-primary-600 text-white border-primary-600'
-                    : 'bg-white text-slate-700 border-gray-200 hover:border-primary-300'
-                )}
-              >
-                {a}
-              </button>
-            );
-          })}
-        </div>
+      <div className={s.group}>
+        <h3>Amenities</h3>
+        {AMENITY_CHOICES.map((a) => (
+          <label key={a} className={s.check}>
+            <input type="checkbox" checked={amenities.includes(a)} onChange={() => toggleAmenity(a)} />
+            {a}
+          </label>
+        ))}
       </div>
     </div>
   );

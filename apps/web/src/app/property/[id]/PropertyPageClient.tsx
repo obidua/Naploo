@@ -28,6 +28,8 @@ import type { Room } from '@/data/rooms';
 import type { Pod } from '@/components/pods/PodCard';
 import type { Property } from '@/components/pods/PropertyCard';
 import type { StayMode } from '@/data/search';
+import { PortalCta } from '@/components/portal/PortalChrome';
+import s from './property.module.css';
 
 const POD_MULTIPLIERS: Record<number, number> = {
   1: 1,
@@ -138,229 +140,181 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
 
   if (loading) {
     return (
-      <main className="min-h-screen pt-32 px-4 text-center">
-        <Loader2 className="w-7 h-7 animate-spin text-primary-600 mx-auto" />
-        <p className="text-slate-500 mt-3">Loading property…</p>
-      </main>
+      <div className={s.page}>
+        <div className={s.state}>
+          <Loader2 size={28} className={s.spin} />
+          Loading property…
+        </div>
+      </div>
     );
   }
 
   if (!property) {
     return (
-      <main className="min-h-screen pt-32 px-4 text-center">
-        <p className="text-slate-700 font-medium">Property not found.</p>
-        <Link href="/search" className="text-primary-600 underline mt-2 inline-block">
-          Back to search
-        </Link>
-      </main>
+      <div className={s.page}>
+        <div className={s.state}>
+          <p>Property not found.</p>
+          <Link href="/search">Back to search</Link>
+        </div>
+      </div>
     );
   }
 
+  const heroImage = (i: number) => property.images[i] || property.images[0] || '/images/naploo-lobby.webp';
+  const podFrom = pods[0]?.price ?? property.podStartPrice;
+  const roomFrom = rooms[0]?.pricePerNight ?? property.roomStartPrice;
+  const kindLabel = pods.length > 0 && rooms.length > 0 ? 'Pods + private rooms' : 'Sleep pod';
+  const today = new Date().toISOString().slice(0, 10);
+  const tabs = (['pods', 'rooms'] as const).filter((t) => (t === 'rooms' ? rooms.length > 0 : pods.length > 0));
+
   return (
-    <main className="min-h-screen pt-24 pb-20 bg-slate-50">
-      {/* Breadcrumb */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <nav className="flex items-center gap-2 text-sm text-slate-500">
-            <Link href="/" className="hover:text-primary-600">Home</Link>
-            <ChevronRight className="w-3 h-3" />
-            <Link href="/search" className="hover:text-primary-600">Stays</Link>
-            <ChevronRight className="w-3 h-3" />
-            <span className="text-slate-800 truncate">{property.name}</span>
-          </nav>
-        </div>
-      </div>
+    <div className={s.page}>
+      <div className={s.wrap}>
+        <nav className={s.crumbs} aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <ChevronRight size={13} />
+          <Link href="/search">Stays</Link>
+          <ChevronRight size={13} />
+          <span className="cur" style={{ color: '#17301f', fontWeight: 700 }}>{property.name}</span>
+        </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-slate-900">{property.name}</h1>
-            <div className="flex items-center gap-3 mt-1 text-sm text-slate-500">
-              <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {property.address}</span>
-            </div>
-          </div>
-          <div className="text-right shrink-0">
-            <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-lg">
-              <Star className="w-4 h-4 fill-current" /> {property.rating}
-            </div>
-            <div className="text-xs text-slate-500 mt-1">{property.reviews} reviews</div>
-          </div>
-        </div>
-
-        {/* Gallery */}
-        <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[280px] md:h-[420px] rounded-2xl overflow-hidden mb-6">
-          <div className="col-span-4 row-span-2 md:col-span-2 md:row-span-2 relative">
-            <Image
-              src={property.images[activeImage] || property.images[0]}
-              alt={property.name}
-              fill
-              className="object-cover"
-              priority
-            />
+        <div className={s.gallery}>
+          <div className={s.galMain}>
+            <Image src={heroImage(activeImage)} alt={property.name} fill priority sizes="(max-width: 900px) 100vw, 60vw" style={{ objectFit: 'cover' }} />
           </div>
           {property.images.slice(1, 5).map((img, i) => (
             <button
               key={i}
+              type="button"
               onClick={() => setActiveImage(i + 1)}
-              className="hidden md:block relative overflow-hidden"
+              className={cn(s.thumb, activeImage === i + 1 && s.thumbOn)}
               aria-label={`View image ${i + 2}`}
             >
-              <Image src={img} alt={`${property.name} ${i + 2}`} fill className="object-cover hover:scale-105 transition-transform" />
+              <Image src={img} alt={`${property.name} ${i + 2}`} fill sizes="25vw" style={{ objectFit: 'cover' }} />
             </button>
           ))}
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_360px] gap-6">
-          <div className="space-y-6">
-            {/* About + amenities */}
-            <section className="bg-white rounded-2xl border border-gray-200 p-5">
-              <h2 className="text-lg font-semibold text-slate-900 mb-2">About this property</h2>
-              <p className="text-slate-600 text-sm leading-relaxed">{property.description}</p>
-
-              <h3 className="text-sm font-semibold text-slate-800 mt-5 mb-2">Amenities</h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                {property.amenities.map((a) => {
-                  const Icon = amenityIcon[a] || ShieldCheck;
-                  return (
-                    <div key={a} className="flex items-center gap-2 text-sm text-slate-700 bg-slate-50 px-3 py-2 rounded-lg">
-                      <Icon className="w-4 h-4 text-primary-600" />
-                      <span>{a}</span>
-                    </div>
-                  );
-                })}
+        <div className={s.layout}>
+          <div className={s.main}>
+            <section style={{ marginTop: 0 }}>
+              <h1 className={s.title}>{property.name}</h1>
+              <div className={s.meta}>
+                <span>
+                  <Star size={16} className={s.star} /> <strong>{property.rating}</strong> ({property.reviews.toLocaleString('en-IN')} reviews)
+                </span>
+                <span>
+                  <MapPin size={16} /> {property.address}
+                </span>
+              </div>
+              <div className={s.tags}>
+                <span className={s.tag}>
+                  <Bed size={15} /> {kindLabel}
+                </span>
+                {property.amenities.slice(0, 4).map((a) => (
+                  <span key={a} className={s.tag}>
+                    {a}
+                  </span>
+                ))}
               </div>
             </section>
 
-            {/* Tabs */}
-            <section className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-              <div className="flex border-b border-gray-200">
-                {(['rooms', 'pods'] as const).map((t) => {
-                  const has = t === 'rooms' ? rooms.length > 0 : pods.length > 0;
-                  if (!has) return null;
-                  return (
-                    <button
-                      key={t}
-                      onClick={() => setActiveTab(t)}
-                      className={cn(
-                        'flex-1 px-4 py-3 text-sm font-medium transition-colors',
-                        activeTab === t
-                          ? 'text-primary-700 border-b-2 border-primary-600 bg-primary-50/30'
-                          : 'text-slate-500 hover:text-slate-800'
-                      )}
-                    >
-                      {t === 'rooms' ? `🛏️ Rooms (${rooms.length})` : `💤 Sleeping Pods (${pods.length})`}
-                    </button>
-                  );
-                })}
+            <section>
+              <h2 className={s.h2}>Overview</h2>
+              <p className={s.text}>{property.description}</p>
+            </section>
+
+            <section>
+              <h2 className={s.h2}>Available stay options</h2>
+              <div className={s.options}>
+                {pods.length > 0 && (
+                  <button type="button" className={cn(s.option, activeTab === 'pods' && s.optionOn)} onClick={() => setActiveTab('pods')}>
+                    <span className={s.optionImg}>
+                      <Image src={pods[0].image || heroImage(1)} alt="" fill sizes="96px" style={{ objectFit: 'cover' }} />
+                    </span>
+                    <span>
+                      <h3>Sleep pods</h3>
+                      <p>Private, space-efficient pods booked by the hour. {pods.length} {pods.length === 1 ? 'type' : 'types'} available.</p>
+                      <strong>From ₹{podFrom.toLocaleString('en-IN')} per hour</strong>
+                    </span>
+                  </button>
+                )}
+                {rooms.length > 0 && (
+                  <button type="button" className={cn(s.option, activeTab === 'rooms' && s.optionOn)} onClick={() => setActiveTab('rooms')}>
+                    <span className={s.optionImg}>
+                      <Image src={rooms[0].image || heroImage(2)} alt="" fill sizes="96px" style={{ objectFit: 'cover' }} />
+                    </span>
+                    <span>
+                      <h3>Private rooms</h3>
+                      <p>Rest overnight with more space and privacy. {rooms.length} {rooms.length === 1 ? 'type' : 'types'} available.</p>
+                      <strong>From ₹{roomFrom.toLocaleString('en-IN')} per night</strong>
+                    </span>
+                  </button>
+                )}
+              </div>
+            </section>
+
+            <section>
+              <h2 className={s.h2}>Pods and rooms at this property</h2>
+              <div className={s.tabs} role="tablist">
+                {tabs.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === t}
+                    onClick={() => setActiveTab(t)}
+                    className={cn(s.tab, activeTab === t && s.tabOn)}
+                  >
+                    {t === 'rooms' ? `Private rooms (${rooms.length})` : `Sleep pods (${pods.length})`}
+                  </button>
+                ))}
               </div>
 
-              <div className="p-5 space-y-4">
-                {activeTab === 'rooms' && rooms.length > 0 && (
-                  <>
-                    <p className="text-xs text-slate-500">
-                      Showing prices for <strong>{nights} night{nights > 1 ? 's' : ''}</strong>, {guests} guest{guests > 1 ? 's' : ''}, {numRooms} room{numRooms > 1 ? 's' : ''}.
-                    </p>
-                    {rooms.map((room) => (
-                      <article key={room.id} className="border border-gray-200 rounded-2xl overflow-hidden">
-                        <div className="flex flex-col md:flex-row">
-                          <div className="relative md:w-56 aspect-[4/3] md:aspect-auto">
-                            <Image src={room.image} alt={room.name} fill className="object-cover" />
-                          </div>
-                          <div className="flex-1 p-4">
-                            <div className="flex items-start justify-between gap-3">
-                              <div>
-                                <h4 className="font-semibold text-slate-900">{room.name}</h4>
-                                <p className="text-xs text-slate-500">
-                                  {room.bedConfig} • {room.sizeSqFt} sq ft • Up to {room.capacity.adults + room.capacity.children} guests
-                                </p>
-                              </div>
-                              <div className="text-right">
-                                {room.originalPrice && (
-                                  <div className="text-xs text-slate-400 line-through">₹{room.originalPrice.toLocaleString('en-IN')}</div>
-                                )}
-                                <div className="text-xl font-bold text-slate-900">
-                                  ₹{room.pricePerNight.toLocaleString('en-IN')}
-                                </div>
-                                <div className="text-[11px] text-slate-500">per night</div>
-                              </div>
-                            </div>
-                            <div className="flex flex-wrap gap-1.5 mt-2">
-                              {room.amenities.map((a) => (
-                                <span key={a} className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px]">
-                                  {a}
-                                </span>
-                              ))}
-                            </div>
-                            <div className="flex items-center justify-between mt-3">
-                              <div className="text-[11px] text-emerald-700 flex items-center gap-2">
-                                {room.refundable && <span>✓ Free cancellation</span>}
-                                {room.breakfast && <span>✓ Breakfast included</span>}
-                              </div>
-                              <button
-                                onClick={() => bookRoom(room)}
-                                disabled={room.available === 0}
-                                className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
-                              >
-                                {room.available > 0 ? 'Reserve' : 'Sold out'}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </>
-                )}
-
+              <div className={s.items}>
                 {activeTab === 'pods' && pods.length > 0 && (
                   <>
-                    <p className="text-xs text-slate-500">
+                    <p className={s.note}>
                       Showing prices for <strong>{duration} hr</strong> starting at <strong>{startTime}</strong>.
                     </p>
                     {pods.map((pod) => {
                       const total = podPriceForDuration(pod.price);
                       return (
-                        <article key={pod.id} className="border border-gray-200 rounded-2xl overflow-hidden">
-                          <div className="flex flex-col md:flex-row">
-                            <div className="relative md:w-56 aspect-[4/3] md:aspect-auto">
-                              <Image src={pod.image} alt={pod.name} fill className="object-cover" />
+                        <article key={pod.id} className={s.item}>
+                          <div className={s.itemImg}>
+                            <Image src={pod.image} alt={pod.name} fill sizes="(max-width: 900px) 100vw, 220px" style={{ objectFit: 'cover' }} />
+                          </div>
+                          <div className={s.itemBody}>
+                            <div className={s.itemTop}>
+                              <div>
+                                <h3>{pod.name}</h3>
+                                <p className={s.sub}>{pod.series}</p>
+                              </div>
+                              <div className={s.priceCol}>
+                                <strong>₹{total.toLocaleString('en-IN')}</strong>
+                                <span>
+                                  ₹{pod.price} per hour × {duration} hr
+                                </span>
+                              </div>
                             </div>
-                            <div className="flex-1 p-4">
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <h4 className="font-semibold text-slate-900">{pod.name}</h4>
-                                  <p className="text-xs text-slate-500">{pod.series}</p>
-                                </div>
-                                <div className="text-right">
-                                  <div className="text-xl font-bold text-slate-900">₹{total.toLocaleString('en-IN')}</div>
-                                  <div className="text-[11px] text-slate-500">
-                                    ₹{pod.price}/hr × {duration} hr
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex flex-wrap gap-1.5 mt-2">
-                                {pod.amenities.map((a) => (
-                                  <span key={a} className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px]">
-                                    {a}
-                                  </span>
-                                ))}
-                              </div>
-                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-emerald-700">
-                                <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Instant confirmation</span>
-                                <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Pay at property</span>
-                              </div>
-                              <div className="flex items-center justify-between mt-3">
-                                <div className="text-[11px] text-slate-500 flex items-center gap-1">
-                                  <Star className="w-3 h-3 text-amber-400 fill-current" /> {pod.rating} ({pod.reviews})
-                                </div>
-                                <button
-                                  onClick={() => bookPod(pod)}
-                                  disabled={!pod.available}
-                                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
-                                >
-                                  {pod.available ? 'Book Pod' : 'Occupied'}
-                                </button>
-                              </div>
+                            <div className={s.chips}>
+                              {pod.amenities.map((a) => (
+                                <span key={a} className={s.chip}>
+                                  {a}
+                                </span>
+                              ))}
+                            </div>
+                            <div className={s.perks}>
+                              <span><CheckCircle2 size={14} /> Instant confirmation</span>
+                              <span><CheckCircle2 size={14} /> Pay at property</span>
+                            </div>
+                            <div className={s.itemFoot}>
+                              <span className={s.rate}>
+                                <Star size={14} className={s.star} /> {pod.rating} ({pod.reviews})
+                              </span>
+                              <button type="button" className={s.btn} onClick={() => bookPod(pod)} disabled={!pod.available}>
+                                {pod.available ? 'Book pod' : 'Occupied'}
+                              </button>
                             </div>
                           </div>
                         </article>
@@ -368,59 +322,109 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                     })}
                   </>
                 )}
+
+                {activeTab === 'rooms' && rooms.length > 0 && (
+                  <>
+                    <p className={s.note}>
+                      Showing prices for <strong>{nights} night{nights > 1 ? 's' : ''}</strong>, {guests} guest{guests > 1 ? 's' : ''}, {numRooms} room{numRooms > 1 ? 's' : ''}.
+                    </p>
+                    {rooms.map((room) => (
+                      <article key={room.id} className={s.item}>
+                        <div className={s.itemImg}>
+                          <Image src={room.image} alt={room.name} fill sizes="(max-width: 900px) 100vw, 220px" style={{ objectFit: 'cover' }} />
+                        </div>
+                        <div className={s.itemBody}>
+                          <div className={s.itemTop}>
+                            <div>
+                              <h3>{room.name}</h3>
+                              <p className={s.sub}>
+                                {room.bedConfig} · {room.sizeSqFt} sq ft · Up to {room.capacity.adults + room.capacity.children} guests
+                              </p>
+                            </div>
+                            <div className={s.priceCol}>
+                              {room.originalPrice && <s>₹{room.originalPrice.toLocaleString('en-IN')}</s>}
+                              <strong>₹{room.pricePerNight.toLocaleString('en-IN')}</strong>
+                              <span>per night</span>
+                            </div>
+                          </div>
+                          <div className={s.chips}>
+                            {room.amenities.map((a) => (
+                              <span key={a} className={s.chip}>
+                                {a}
+                              </span>
+                            ))}
+                          </div>
+                          <div className={s.itemFoot}>
+                            <div className={s.perks}>
+                              {room.refundable && <span><CheckCircle2 size={14} /> Free cancellation</span>}
+                              {room.breakfast && <span><CheckCircle2 size={14} /> Breakfast included</span>}
+                            </div>
+                            <button type="button" className={s.btn} onClick={() => bookRoom(room)} disabled={room.available === 0}>
+                              {room.available > 0 ? 'Reserve' : 'Sold out'}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </>
+                )}
               </div>
             </section>
 
-            {/* Policies */}
-            <section className="bg-white rounded-2xl border border-gray-200 p-5">
-              <h2 className="text-lg font-semibold text-slate-900 mb-3">Stay policies</h2>
-              <ul className="text-sm text-slate-600 space-y-2">
-                <li>• Free cancellation up to 24 hrs before check-in for refundable rooms.</li>
-                <li>• Valid government ID is required at check-in.</li>
-                <li>• Pod stays use OTP-based smart locks — share OTP only with your group.</li>
-                <li>• Smoking and pets are not permitted inside pods.</li>
-              </ul>
+            <section>
+              <h2 className={s.h2}>Amenities</h2>
+              <div className={s.amen}>
+                {property.amenities.map((a) => {
+                  const Icon = amenityIcon[a] || ShieldCheck;
+                  return (
+                    <div key={a}>
+                      <Icon className="w-5 h-5" />
+                      <span>{a}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section>
+              <h2 className={s.h2}>Stay policies</h2>
+              <div className={s.rules}>
+                <ul>
+                  <li><CheckCircle2 size={16} /> Free cancellation up to 24 hrs before check-in for refundable rooms.</li>
+                  <li><CheckCircle2 size={16} /> Valid government ID is required at check-in.</li>
+                  <li><CheckCircle2 size={16} /> Pod stays use OTP-based smart locks. Share the OTP only with your group.</li>
+                  <li><CheckCircle2 size={16} /> Smoking and pets are not permitted inside pods.</li>
+                </ul>
+              </div>
             </section>
           </div>
 
-          {/* Sticky booking panel */}
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-              <h3 className="text-sm font-semibold text-slate-800 mb-3">Customize your stay</h3>
-
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
+          <aside className={s.side} aria-label="Booking">
+            <div className={s.book}>
+              <div className={s.bookHead}>
+                <h2>Book your stay</h2>
+              </div>
+              <div className={s.bookBody}>
+                <div className={s.seg}>
                   {pods.length > 0 && (
-                    <button
-                      onClick={() => setActiveTab('pods')}
-                      className={cn(
-                        'flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium',
-                        activeTab === 'pods' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500'
-                      )}
-                    >
-                      <Clock className="w-4 h-4" /> Pods
+                    <button type="button" className={cn(activeTab === 'pods' && s.segOn)} onClick={() => setActiveTab('pods')}>
+                      <Clock size={16} /> Pods
                     </button>
                   )}
                   {rooms.length > 0 && (
-                    <button
-                      onClick={() => setActiveTab('rooms')}
-                      className={cn(
-                        'flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium',
-                        activeTab === 'rooms' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500'
-                      )}
-                    >
-                      <Bed className="w-4 h-4" /> Rooms
+                    <button type="button" className={cn(activeTab === 'rooms' && s.segOn)} onClick={() => setActiveTab('rooms')}>
+                      <Bed size={16} /> Rooms
                     </button>
                   )}
                 </div>
 
                 {activeTab === 'rooms' ? (
                   <>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Field label="Check-in" icon={<Calendar className="w-4 h-4 text-primary-600" />}>
+                    <div className={s.two}>
+                      <Field label="Check-in" icon={<Calendar size={16} />}>
                         <input
                           type="date"
-                          min={new Date().toISOString().slice(0, 10)}
+                          min={today}
                           value={checkIn}
                           onChange={(e) => {
                             setCheckIn(e.target.value);
@@ -430,74 +434,47 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                               setCheckOut(d.toISOString().slice(0, 10));
                             }
                           }}
-                          className="bg-transparent outline-none text-sm w-full"
                         />
                       </Field>
-                      <Field label="Check-out" icon={<Calendar className="w-4 h-4 text-primary-600" />}>
-                        <input
-                          type="date"
-                          min={checkIn}
-                          value={checkOut}
-                          onChange={(e) => setCheckOut(e.target.value)}
-                          className="bg-transparent outline-none text-sm w-full"
-                        />
+                      <Field label="Check-out" icon={<Calendar size={16} />}>
+                        <input type="date" min={checkIn} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
                       </Field>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Field label="Guests" icon={<Users className="w-4 h-4 text-primary-600" />}>
+                    <div className={s.two}>
+                      <Field label="Guests" icon={<Users size={16} />}>
                         <input
                           type="number"
                           min={1}
                           max={10}
                           value={guests}
                           onChange={(e) => setGuests(Math.max(1, Number(e.target.value)))}
-                          className="bg-transparent outline-none text-sm w-full"
                         />
                       </Field>
-                      <Field label="Rooms" icon={<Bed className="w-4 h-4 text-primary-600" />}>
+                      <Field label="Rooms" icon={<Bed size={16} />}>
                         <input
                           type="number"
                           min={1}
                           max={5}
                           value={numRooms}
                           onChange={(e) => setNumRooms(Math.max(1, Number(e.target.value)))}
-                          className="bg-transparent outline-none text-sm w-full"
                         />
                       </Field>
                     </div>
-                    <div className="text-xs text-slate-500">
-                      {nights} night{nights > 1 ? 's' : ''} • starts from{' '}
-                      <span className="font-semibold text-slate-800">
-                        ₹{(rooms[0]?.pricePerNight ?? property.roomStartPrice).toLocaleString('en-IN')}
-                      </span>
+                    <div className={s.from}>
+                      {nights} night{nights > 1 ? 's' : ''}, from <strong>₹{roomFrom.toLocaleString('en-IN')}</strong>
                     </div>
                   </>
                 ) : (
                   <>
-                    <Field label="Date" icon={<Calendar className="w-4 h-4 text-primary-600" />}>
-                      <input
-                        type="date"
-                        min={new Date().toISOString().slice(0, 10)}
-                        value={checkIn}
-                        onChange={(e) => setCheckIn(e.target.value)}
-                        className="bg-transparent outline-none text-sm w-full"
-                      />
+                    <Field label="Date" icon={<Calendar size={16} />}>
+                      <input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
                     </Field>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Field label="Start" icon={<Clock className="w-4 h-4 text-primary-600" />}>
-                        <input
-                          type="time"
-                          value={startTime}
-                          onChange={(e) => setStartTime(e.target.value)}
-                          className="bg-transparent outline-none text-sm w-full"
-                        />
+                    <div className={s.two}>
+                      <Field label="Start time" icon={<Clock size={16} />}>
+                        <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
                       </Field>
-                      <Field label="Duration" icon={<Clock className="w-4 h-4 text-primary-600" />}>
-                        <select
-                          value={duration}
-                          onChange={(e) => setDuration(Number(e.target.value))}
-                          className="bg-transparent outline-none text-sm w-full"
-                        >
+                      <Field label="Duration" icon={<Clock size={16} />}>
+                        <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
                           {[1, 2, 3, 4, 6, 8, 12].map((h) => (
                             <option key={h} value={h}>
                               {h} hr
@@ -506,61 +483,53 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                         </select>
                       </Field>
                     </div>
-                    <Field label="Guests" icon={<Users className="w-4 h-4 text-primary-600" />}>
+                    <Field label="Guests" icon={<Users size={16} />}>
                       <input
                         type="number"
                         min={1}
                         max={4}
                         value={guests}
                         onChange={(e) => setGuests(Math.max(1, Number(e.target.value)))}
-                        className="bg-transparent outline-none text-sm w-full"
                       />
                     </Field>
-                    <div className="text-xs text-slate-500">
-                      {duration} hr • starts from{' '}
-                      <span className="font-semibold text-slate-800">
-                        ₹{podPriceForDuration(pods[0]?.price ?? property.podStartPrice).toLocaleString('en-IN')}
-                      </span>
+                    <div className={s.from}>
+                      {duration} hr, from <strong>₹{podPriceForDuration(podFrom).toLocaleString('en-IN')}</strong>
                     </div>
                   </>
                 )}
 
-                <div className="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2 leading-snug">
-                  Pick an option below and tap <strong>Reserve</strong> / <strong>Book Pod</strong> to continue.
+                <div className={s.hint}>
+                  Pick an option in the list and choose <strong>Reserve</strong> or <strong>Book pod</strong> to continue.
                 </div>
 
-                <div className="pt-3 mt-1 border-t border-gray-100 space-y-2">
-                  <div className="flex items-center gap-2 text-sm text-slate-700">
-                    <Zap className="w-4 h-4 text-primary-600 shrink-0" /> Instant confirmation
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-slate-700">
-                    <ShieldCheck className="w-4 h-4 text-primary-600 shrink-0" /> Private, OTP smart-lock access
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-slate-700">
-                    <CheckCircle2 className="w-4 h-4 text-primary-600 shrink-0" /> Free cancellation up to 24 hrs
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-slate-700">
-                    <Clock className="w-4 h-4 text-primary-600 shrink-0" /> Open 24/7
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400 pt-1">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Secure payment · No hidden charges
+                <div className={s.checks}>
+                  <div><Zap size={16} /> Instant confirmation</div>
+                  <div><ShieldCheck size={16} /> Private, OTP smart-lock access</div>
+                  <div><CheckCircle2 size={16} /> Free cancellation up to 24 hrs</div>
+                  <div><Clock size={16} /> Open 24/7</div>
                 </div>
               </div>
+            </div>
+
+            <div className={s.why}>
+              <h2>Why book on Naploo</h2>
+              <div><ShieldCheck size={18} /> Trusted and verified properties</div>
+              <div><Clock size={18} /> Flexible hourly and overnight stays</div>
+              <div><CheckCircle2 size={18} /> Secure payment, no hidden charges</div>
             </div>
           </aside>
         </div>
       </div>
-    </main>
+      <PortalCta href="/search?mode=pods" label="Search more stays" />
+    </div>
   );
 }
 
 function Field({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <label className="block border border-gray-200 rounded-xl px-3 py-2">
-      <span className="block text-[10px] uppercase tracking-wide text-slate-500 font-semibold">{label}</span>
-      <span className="flex items-center gap-2 mt-0.5">
+    <label className={s.field}>
+      <span className="lbl" style={{ display: 'block', fontSize: 13, color: '#4a554d' }}>{label}</span>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
         {icon}
         {children}
       </span>

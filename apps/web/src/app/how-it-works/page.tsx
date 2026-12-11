@@ -18,13 +18,20 @@ export const metadata: Metadata = {
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import {
+  ArrowRight, BedDouble, Bell, CalendarDays, Check, ChevronDown, CircleHelp, Clock3, EyeOff, KeyRound, Leaf,
+  Lock, Mail, MapPin, MessageCircle, Phone, QrCode, Search, ShieldCheck, UserRound,
+} from 'lucide-react';
+import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
+import { EMAILS, PHONES } from '@/data/company';
+import ui from '@/components/portal/Portal.module.css';
+import s from './how.module.css';
 
 const steps = [
   {
     number: '01',
     title: 'Download the App or Visit Website',
     description: 'Get the Naploo app from App Store or Google Play, or simply visit our website. Create your account in seconds with just your phone number.',
-    icon: '📱',
     details: [
       'Available on iOS and Android',
       'Quick OTP-based registration',
@@ -35,7 +42,6 @@ const steps = [
     number: '02',
     title: 'Search & Find Your Pod',
     description: 'Search for pods near your location - airports, railway stations, bus terminals, or city centers. Filter by amenities, price, and availability.',
-    icon: '🔍',
     details: [
       'Real-time availability',
       'Filter by pod series & amenities',
@@ -46,7 +52,6 @@ const steps = [
     number: '03',
     title: 'Select Duration & Book',
     description: 'Choose how long you need to rest - from 1 hour to 12 hours. Pay only for the time you use. Book instantly with multiple payment options.',
-    icon: '⏱️',
     details: [
       'Flexible 1-12 hour slots',
       'UPI, Cards, Wallets accepted',
@@ -57,7 +62,6 @@ const steps = [
     number: '04',
     title: 'Get Your Access Code',
     description: 'Receive a unique OTP on your phone and email. This code is your key to unlock your private pod. Valid only for your booking duration.',
-    icon: '🔐',
     details: [
       'Secure OTP access',
       'Valid for booking duration',
@@ -68,7 +72,6 @@ const steps = [
     number: '05',
     title: 'Check In & Enjoy',
     description: 'Head to your pod location, enter the OTP on the keypad, and step into your private space. Control everything from lights to AC with the in-pod panel.',
-    icon: '🚪',
     details: [
       'Smart keypad entry',
       'In-pod control panel',
@@ -79,7 +82,6 @@ const steps = [
     number: '06',
     title: 'Extend or Check Out',
     description: 'Need more time? Extend your stay with one tap in the app. When done, simply leave - the pod auto-locks. Rate your experience!',
-    icon: '✨',
     details: [
       'One-tap extension',
       'Auto check-out',
@@ -123,190 +125,228 @@ const faqs = [
   },
 ];
 
+const stepIcons = [Search, BedDouble, CalendarDays, QrCode, Clock3, Clock3];
+
+const overview = [
+  { title: 'Search', text: 'Enter your location, dates and duration. Choose hourly or overnight stays.', image: '/pods/home/pod-outside.jpg' },
+  { title: 'Choose', text: 'Explore available pods and pod hotels, check details, photos, amenities and price.', image: '/pods/home/pod-corridor.jpg' },
+  { title: 'Book', text: 'Select your stay type and duration, then confirm and pay securely.', image: '/images/galaxy-pod.webp' },
+  { title: 'Check in', text: 'Receive an OTP or digital access on your phone and use it at the property to check in.', image: '/images/space-pod.webp' },
+  { title: 'Extend', text: 'Need more time? Extend your stay from My Bookings, subject to availability.', image: '/pods/home/pod-inside.jpg' },
+];
+
+const support = [
+  { icon: CircleHelp, title: 'Guest FAQs', text: 'Quick answers about booking, check-in and stays.', href: '/faqs', label: 'View FAQs' },
+  { icon: ShieldCheck, title: 'Safety at Naploo', text: 'A secure, guest-friendly environment.', href: '/safety', label: 'Learn about safety' },
+  { icon: Lock, title: 'Privacy and comfort', text: 'Your space, your privacy. Designed for rest and peace of mind.', href: '/privacy', label: 'Our privacy policy' },
+  { icon: KeyRound, title: 'Digital access / OTP', text: 'Easy, contactless access with an OTP or QR code.', href: '/help', label: 'Booking support' },
+  { icon: CalendarDays, title: 'Cancellation help', text: 'Need to cancel or change your booking? Here is how.', href: '/refund', label: 'See cancellation options' },
+];
+
+const safetyPoints = [
+  { icon: ShieldCheck, title: 'Support when you need it', text: 'Our support team is available around the clock.' },
+  { icon: KeyRound, title: 'Secure access', text: 'OTP-based digital entry for a smooth check-in.' },
+  { icon: Lock, title: 'Guest privacy', text: 'A personal, secure space for rest, work or travel breaks.' },
+  { icon: EyeOff, title: 'Discreet and comfortable', text: 'A quiet, respectful environment for all travellers.' },
+  { icon: Bell, title: 'Clean and well-maintained', text: 'Pods are sanitised after each use.' },
+  { icon: Leaf, title: 'Thoughtful amenities', text: 'Wi-Fi, charging and lighting, depending on the property.' },
+];
+
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-800">
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute inset-0 grid-pattern opacity-30" />
-        </div>
-
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block px-4 py-2 bg-white/20 border border-white/30 rounded-full text-sm text-white mb-6">
-            Simple & Fast
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
-            How Naploo Works
-          </h1>
-          <p className="text-lg sm:text-xl text-white/80 max-w-2xl mx-auto">
-            Book a premium sleeping pod in under 60 seconds. No queues, no paperwork, 
-            no hassle - just rest when you need it.
-          </p>
-        </div>
-      </section>
-
-      {/* Video Section */}
-      <section className="relative py-12 bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-            <div className="aspect-video relative bg-gradient-to-br from-primary-100 to-teal-100 flex items-center justify-center">
-              <button className="w-20 h-20 rounded-full bg-primary-600/80 backdrop-blur-xl border border-primary-500 flex items-center justify-center hover:bg-primary-700 transition-colors group">
-                <svg className="w-8 h-8 text-white ml-1 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </button>
-              <p className="absolute bottom-4 text-slate-500 text-sm">Watch: How to book your first pod (2 min)</p>
-            </div>
+    <div className={ui.frame}>
+      <PageHero
+        title="How it works and support"
+        subtitle="A simple guide to finding, booking and staying at Naploo sleep pods and pod hotels, plus help, FAQs and support."
+        image="/pods/home/pod-corridor.jpg"
+      >
+        <form className={s.form} action="/search" method="get">
+          <div className={s.tabs} role="radiogroup" aria-label="Stay type">
+            <label>
+              <input type="radio" name="mode" value="pods" defaultChecked />
+              <span><Clock3 size={17} /> Hourly stays</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="rooms" />
+              <span><BedDouble size={17} /> Overnight stays</span>
+            </label>
           </div>
-        </div>
-      </section>
+          <div className={s.search}>
+            <label className={s.wide}>
+              <MapPin size={20} />
+              <span>
+                <b>Where do you want to rest?</b>
+                <input name="location" placeholder="City, airport, station or area" />
+              </span>
+            </label>
+            <label>
+              <CalendarDays size={20} />
+              <span>
+                <b>Check-in</b>
+                <input type="date" name="checkIn" aria-label="Check-in date" />
+              </span>
+            </label>
+            <label>
+              <Clock3 size={20} />
+              <span>
+                <b>Duration</b>
+                <select name="duration" defaultValue="3">
+                  {[1, 2, 3, 4, 6, 8, 12].map((n) => (
+                    <option key={n} value={n}>{n} {n === 1 ? 'hour' : 'hours'}</option>
+                  ))}
+                </select>
+              </span>
+            </label>
+            <label>
+              <UserRound size={20} />
+              <span>
+                <b>Guests</b>
+                <select name="guests">
+                  {[1, 2, 3, 4].map((n) => (
+                    <option key={n} value={n}>{n} {n === 1 ? 'guest' : 'guests'}</option>
+                  ))}
+                </select>
+              </span>
+            </label>
+            <button type="submit"><Search size={18} /> Search stays</button>
+          </div>
+        </form>
+      </PageHero>
 
-      {/* Steps Section */}
-      <section className="relative py-24 bg-teal-50/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-12">
-            {steps.map((step, index) => (
-              <div
-                key={step.number}
-                className={`flex flex-col ${index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-8 lg:gap-16 items-center`}
-              >
-                {/* Visual */}
-                <div className="w-full lg:w-1/2">
-                  <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-8 lg:p-12 text-center">
-                    <div className="text-8xl mb-6">{step.icon}</div>
-                    <div className="inline-block px-4 py-2 bg-gradient-to-r from-primary-500 to-teal-500 rounded-full text-sm font-bold text-white mb-4">
-                      Step {step.number}
-                    </div>
-                    <h3 className="text-2xl font-display font-bold text-slate-800">
-                      {step.title}
-                    </h3>
-                  </div>
+      <div className={ui.wrap}>
+        <section>
+          <h2 className={ui.h2}>How it works</h2>
+          <p className={ui.lead}>Book and stay at Naploo in 5 simple steps.</p>
+          <div className={s.steps}>
+            {overview.map((step, i) => (
+              <div key={step.title} className={s.step}>
+                <div className={s.stepHead}><span className={s.num}>{i + 1}</span> {step.title}</div>
+                <div className={s.stepImg}>
+                  <Image src={step.image} alt="" fill sizes="(max-width: 700px) 100vw, 20vw" style={{ objectFit: 'cover' }} />
                 </div>
+                <p>{step.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
-                {/* Content */}
-                <div className="w-full lg:w-1/2 text-center lg:text-left">
-                  <p className="text-lg text-slate-600 mb-6">
-                    {step.description}
-                  </p>
-                  <ul className="space-y-3">
-                    {step.details.map((detail, i) => (
-                      <li key={i} className="flex items-center gap-3 justify-center lg:justify-start">
-                        <span className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">
-                          <svg className="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                          </svg>
-                        </span>
-                        <span className="text-slate-500">{detail}</span>
-                      </li>
+        <section>
+          <h2 className={ui.h2}>In detail: step-by-step guide</h2>
+          <p className={ui.lead}>Open a step to see what to expect.</p>
+          <div className={s.detail}>
+            {steps.map((step, i) => {
+              const Icon = stepIcons[i] ?? Clock3;
+              return (
+                <details key={step.number}>
+                  <summary>
+                    <Icon size={20} />
+                    {step.number.replace(/^0/, '')}. {step.title}
+                    <ChevronDown className={s.chev} size={18} />
+                  </summary>
+                  <p>{step.description}</p>
+                  <ul>
+                    {step.details.map((d) => (
+                      <li key={d}>{d}</li>
                     ))}
                   </ul>
-                </div>
-              </div>
+                </details>
+              );
+            })}
+          </div>
+        </section>
+
+        <section>
+          <h2 className={ui.h2}>Get support and find answers</h2>
+          <p className={ui.lead}>Everything you need for a smooth and safe stay.</p>
+          <div className={`${ui.grid} ${ui.grid5}`}>
+            {support.map(({ icon: Icon, title, text, href, label }) => (
+              <Link key={title} href={href} className={s.supportCard}>
+                <Icon size={28} />
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <span>{label} <ArrowRight size={15} /></span>
+              </Link>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Pod Experience Section */}
-      <section className="relative py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <span className="inline-block px-4 py-2 bg-cyan-50 border border-cyan-200 rounded-full text-sm text-cyan-600 mb-4">
-              Inside the Pod
-            </span>
-            <h2 className="text-4xl sm:text-5xl font-display font-bold text-slate-800 mb-4">
-              What to Expect
-            </h2>
-            <p className="text-lg text-slate-500 max-w-2xl mx-auto">
-              Step inside a world of comfort and technology
+        <section className={s.safety}>
+          <div className={s.safetyImg}>
+            <Image src="/pods/home/pod-inside.jpg" alt="Inside a Naploo sleep pod" fill sizes="(max-width: 1000px) 100vw, 40vw" style={{ objectFit: 'cover' }} />
+          </div>
+          <div>
+            <h2>Safety, privacy and comfort</h2>
+            <p>Designed for a better rest.</p>
+            <div className={s.points}>
+              {safetyPoints.map(({ icon: Icon, title, text }) => (
+                <div key={title} className={s.point}>
+                  <Icon size={22} />
+                  <div><b>{title}</b><span>{text}</span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className={s.twoCol}>
+          <div>
+            <h2 className={ui.h2}>Guest FAQs</h2>
+            <p className={ui.lead}>Common questions from our guests.</p>
+            <div className={s.detail}>
+              {faqs.map((faq) => (
+                <details key={faq.question}>
+                  <summary>{faq.question} <ChevronDown className={s.chev} size={18} /></summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+            <p style={{ marginTop: 14 }}>
+              <Link className={ui.btnOutline} href="/faqs">View all FAQs <ArrowRight size={15} /></Link>
             </p>
           </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { icon: '🛏️', title: 'Premium Bedding', desc: 'Memory foam mattress with fresh, hotel-quality linens replaced after every use.' },
-              { icon: '❄️', title: 'Climate Control', desc: 'Adjust temperature from 18°C to 26°C. Your comfort, your control.' },
-              { icon: '📺', title: 'Entertainment', desc: 'HD smart display with streaming apps. Watch, listen, or browse.' },
-              { icon: '🔌', title: 'Fast Charging', desc: 'Multiple USB-C and USB-A ports with up to 65W fast charging.' },
-              { icon: '💡', title: 'Ambient Lighting', desc: 'Customizable LED lighting with presets for sleep, reading, or work.' },
-              { icon: '🔇', title: 'Sound Insulation', desc: 'Noise-cancelling walls ensure peace even in busy locations.' },
-            ].map((feature) => (
-              <div key={feature.title} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-center">
-                <div className="text-4xl mb-4">{feature.icon}</div>
-                <h3 className="text-lg font-semibold text-slate-800 mb-2">{feature.title}</h3>
-                <p className="text-sm text-slate-500">{feature.desc}</p>
-              </div>
-            ))}
+          <div>
+            <h2 className={ui.h2}>Cancellation help</h2>
+            <p className={ui.lead}>Plans changed? You can cancel or modify your booking.</p>
+            <div className={s.cancelSteps}>
+              <div className={ui.tile}><CalendarDays size={24} /><h3>Open My Bookings</h3><p>Go to your bookings in your Naploo account.</p></div>
+              <div className={ui.tile}><Clock3 size={24} /><h3>Cancel or reschedule</h3><p>Choose to cancel or change your stay, if eligible.</p></div>
+              <div className={ui.tile}><Check size={24} /><h3>Get a confirmation</h3><p>Receive an email and app update.</p></div>
+            </div>
+            <div className={s.note}>
+              <CircleHelp size={18} />
+              <span>Cancellation eligibility, refund amount and timelines may vary by property, stay type and rate plan. Check the policy on the property or booking details page.</span>
+            </div>
+            <p style={{ marginTop: 14 }}>
+              <Link className={ui.btnOutline} href="/refund">Cancellation and refund policy <ArrowRight size={15} /></Link>
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* FAQs Section */}
-      <section className="relative py-24 bg-teal-50/50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <span className="inline-block px-4 py-2 bg-amber-50 border border-amber-200 rounded-full text-sm text-amber-600 mb-4">
-              FAQs
-            </span>
-            <h2 className="text-4xl sm:text-5xl font-display font-bold text-slate-800 mb-4">
-              Common Questions
-            </h2>
+        <section>
+          <h2 className={ui.h2}>Contact support</h2>
+          <p className={ui.lead}>Our team is here to help.</p>
+          <div className={s.contacts}>
+            <a href={`tel:${PHONES.supportRaw}`}><Phone size={24} /><b>Call us</b><span>{PHONES.support}</span></a>
+            <Link href="/contact"><MessageCircle size={24} /><b>Send us a message</b><span>Use the contact form and we will get back to you.</span></Link>
+            <a href={`mailto:${EMAILS.support}`}><Mail size={24} /><b>Email us</b><span>{EMAILS.support}</span></a>
           </div>
+        </section>
 
-          <div className="space-y-4">
-            {faqs.map((faq, i) => (
-              <div key={i} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-slate-800 mb-3 flex items-start gap-3">
-                  <span className="text-primary-600">Q:</span>
-                  {faq.question}
-                </h3>
-                <p className="text-slate-500 pl-6">{faq.answer}</p>
-              </div>
-            ))}
+        <section className={s.app}>
+          <div>
+            <h2>Get the Naploo app</h2>
+            <p>Book sleep pods and pod hotels anytime, anywhere.</p>
           </div>
+          <Link className={ui.btn} href="/download">Download the app <ArrowRight size={16} /></Link>
+        </section>
+      </div>
 
-          <div className="text-center mt-12">
-            <p className="text-slate-500 mb-4">Still have questions?</p>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gray-50 border border-gray-200 rounded-xl text-slate-700 hover:bg-gray-100 transition-colors"
-            >
-              Contact Support
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="relative py-24 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl sm:text-5xl font-display font-bold text-white mb-6">
-            Ready to Try?
-          </h2>
-          <p className="text-lg text-white/80 max-w-xl mx-auto mb-10">
-            Find your nearest pod and experience the future of rest today.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/pods"
-              className="px-8 py-4 bg-white text-primary-700 font-semibold rounded-xl hover:bg-gray-100 transition-all"
-            >
-              Find Pods Near You
-            </Link>
-            <Link
-              href="/signup"
-              className="px-8 py-4 bg-white/10 border border-white/30 text-white font-semibold rounded-xl hover:bg-white/20 transition-all"
-            >
-              Create Account
-            </Link>
-          </div>
-        </div>
-      </section>
+      <PortalCta
+        title="Ready to rest better?"
+        text="Book sleep pods, capsule hotels and private pod rooms on Naploo today."
+        href="/search?mode=pods"
+        label="Search stays now"
+      />
     </div>
   );
 }

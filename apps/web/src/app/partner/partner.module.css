@@ -1,0 +1,50 @@
+.pod { display: grid; grid-template-columns: 96px 1fr 1.1fr; gap: 28px; align-items: center; background: #e9f1ea; border-radius: 14px; padding: 26px 30px; }
+.podIcon { width: 84px; height: 84px; border-radius: 50%; background: #004d3b; color: #fff; display: grid; place-items: center; }
+.pod h2 { font-family: Georgia, "Times New Roman", serif; font-size: 28px; color: #17301f; margin: 0 0 8px; }
+.pod p { font-size: 15px; line-height: 1.55; color: #3c4a40; margin: 0; }
+.rules { list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 1px solid #c4d6c6; display: grid; gap: 10px; font-size: 15px; color: #17301f; }
+.rules li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.ok { color: #1a7a4f; flex: none; margin-top: 1px; }
+.no { color: #b3382c; flex: none; margin-top: 1px; }
+.types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.type { background: #fff; border: 1px solid #e7e1d4; border-radius: 12px; overflow: hidden; }
+.type h3 { font-family: Georgia, "Times New Roman", serif; font-size: 20px; color: #17301f; margin: 0 0 6px; }
+.type p { font-size: 14px; line-height: 1.5; color: #4a554d; margin: 0; }
+.typeBody { padding: 16px 18px 20px; }
+.typeImg { position: relative; height: 190px; }
+.typeImgOff { filter: grayscale(0.85) brightness(1.05); }
+.badge { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.badgeOk { background: #1a7a4f; }
+.badgeNo { background: #b3382c; }
+.tableWrap { overflow-x: auto; border-radius: 12px; border: 1px solid #e7e1d4; background: #fff; }
+.table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+.table th { background: #004d3b; color: #fff; text-align: left; padding: 14px 18px; font-size: 15px; }
+.table td { padding: 14px 18px; border-top: 1px solid #efe9dc; color: #2f3b33; vertical-align: top; }
+.table td:first-child { font-weight: 700; color: #17301f; }
+.steps { counter-reset: s; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.steps li { counter-increment: s; background: #fff; border: 1px solid #e7e1d4; border-radius: 12px; padding: 18px; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #004d3b; color: #fff; font-weight: 700; margin-bottom: 10px; }
+.steps h3 { font-size: 16px; margin: 0 0 6px; color: #17301f; }
+.steps p { font-size: 14px; line-height: 1.5; color: #4a554d; margin: 0; }
+.faq { display: grid; gap: 10px; max-width: 860px; }
+.faq details { background: #fff; border: 1px solid #e7e1d4; border-radius: 10px; }
+.faq summary { cursor: pointer; padding: 15px 18px; font-size: 15px; font-weight: 700; color: #17301f; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 22px; color: #004d3b; line-height: 1; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { margin: 0; padding: 0 18px 16px; font-size: 14px; line-height: 1.6; color: #4a554d; }
+.faq summary:focus-visible, .heroBtns a:focus-visible, .formWrap a:focus-visible { outline: 2px solid #9f7739; outline-offset: 3px; }
+.formWrap { max-width: 980px; background: #e9f1ea; border-radius: 14px; padding: 28px; scroll-margin-top: 16px; }
+.formWrap input:focus-visible, .formWrap select:focus-visible, .formWrap textarea:focus-visible, .formWrap button:focus-visible { outline: 2px solid #9f7739; outline-offset: 2px; }
+.heroBtns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.heroBtns a { min-height: 46px; }
+@media (max-width: 900px) {
+  .pod { grid-template-columns: 1fr; gap: 18px; padding: 22px; }
+  .rules { padding: 18px 0 0; border-left: 0; border-top: 1px solid #c4d6c6; }
+  .types { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .steps { grid-template-columns: 1fr; }
+  .formWrap { padding: 14px; }
+}

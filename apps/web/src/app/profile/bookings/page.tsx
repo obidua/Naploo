@@ -4,17 +4,25 @@ import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Calendar, Clock, MapPin, XCircle, Loader2 } from 'lucide-react';
+import {
+  BedDouble, CalendarDays, CheckCircle2, ChevronRight, Clock, Flag, Headset,
+  Loader2, MapPin, ReceiptText, ShieldCheck, Star, User, XCircle, CalendarCheck,
+} from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { listMyBookings, cancelBooking as apiCancelBooking } from '@/lib/naploo';
 import type { Booking } from '@/store/bookings';
-import { cn } from '@/lib/utils';
+import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
+import ui from '@/components/portal/Portal.module.css';
+import s from './bookings.module.css';
+
+type Tab = 'upcoming' | 'past';
 
 export default function MyBookingsPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<Tab>('upcoming');
 
   const load = useCallback(() => {
     if (!user?.id) return;
@@ -44,150 +52,181 @@ export default function MyBookingsPage() {
 
   const upcoming = bookings.filter((b) => b.status === 'confirmed' || b.status === 'pending');
   const past = bookings.filter((b) => b.status === 'completed' || b.status === 'cancelled');
+  const shown = tab === 'upcoming' ? upcoming : past;
 
   return (
-    <main className="min-h-screen pt-24 pb-20 bg-slate-50">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-5">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">My bookings</h1>
-            <p className="text-sm text-slate-500">All your room and pod reservations in one place.</p>
-          </div>
-          <Link
-            href="/search"
-            className="hidden md:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"
-          >
-            Book another stay
-          </Link>
-        </div>
+    <div>
+      <PageHero
+        title="My bookings"
+        subtitle="Manage your stays and bookings, all in one place."
+        image="/pods/home/pod-inside.jpg"
+      />
 
-        {loading ? (
-          <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
-            <Loader2 className="w-6 h-6 animate-spin text-primary-600 mx-auto" />
-            <p className="text-sm text-slate-500 mt-2">Loading your bookings…</p>
-          </div>
-        ) : bookings.length === 0 ? (
-          <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
-            <p className="text-slate-700 font-medium">No bookings yet</p>
-            <p className="text-sm text-slate-500 mt-1">Book your first sleeping pod or hotel room in seconds.</p>
-            <Link
-              href="/search"
-              className="inline-block mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold"
-            >
-              Find a stay
-            </Link>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            <Section title="Upcoming" bookings={upcoming} onCancel={handleCancel} />
-            <Section title="Past & cancelled" bookings={past} onCancel={handleCancel} muted />
-          </div>
-        )}
-      </div>
-    </main>
-  );
-}
-
-function Section({
-  title,
-  bookings,
-  onCancel,
-  muted,
-}: {
-  title: string;
-  bookings: Booking[];
-  onCancel: (id: string) => void;
-  muted?: boolean;
-}) {
-  if (bookings.length === 0) return null;
-  return (
-    <section>
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 mb-3">{title}</h2>
-      <div className="space-y-3">
-        {bookings.map((b) => (
-          <article
-            key={b.id}
-            className={cn('bg-white border border-gray-200 rounded-2xl overflow-hidden', muted && 'opacity-90')}
-          >
-            <div className="flex flex-col md:flex-row">
-              <div className="relative md:w-56 aspect-[4/3] md:aspect-auto">
-                <Image src={b.itemImage} alt={b.itemName} fill className="object-cover" />
+      <div className={ui.wrap}>
+        <div className={s.layout}>
+          <section aria-labelledby="snapshot">
+            <h2 id="snapshot" className={ui.h2}>Your booking snapshot</h2>
+            <p className={ui.lead}>A quick look at your stays.</p>
+            <div className={s.snap}>
+              <div className={s.stat}>
+                <CalendarDays size={30} aria-hidden="true" />
+                <div><strong>{loading ? '-' : upcoming.length}</strong><span>Upcoming stays</span></div>
               </div>
-              <div className="flex-1 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-xs text-slate-500">{b.propertyName}</div>
-                    <h3 className="font-semibold text-slate-900 truncate">{b.itemName}</h3>
-                    <div className="text-xs text-slate-500 flex items-center gap-1 mt-1">
-                      <MapPin className="w-3 h-3" /> {b.propertyAddress}
-                    </div>
-                  </div>
-                  <span
-                    className={cn(
-                      'px-2 py-1 rounded-md text-[11px] font-semibold uppercase',
-                      b.status === 'confirmed' && 'bg-emerald-50 text-emerald-700',
-                      b.status === 'cancelled' && 'bg-red-50 text-red-700',
-                      b.status === 'completed' && 'bg-slate-100 text-slate-600',
-                      b.status === 'pending' && 'bg-amber-50 text-amber-700'
-                    )}
-                  >
-                    {b.status}
-                  </span>
-                </div>
+              <div className={s.stat}>
+                <BedDouble size={30} aria-hidden="true" />
+                <div><strong>{loading ? '-' : past.length}</strong><span>Past bookings</span></div>
+              </div>
+            </div>
+          </section>
 
-                <div className="flex flex-wrap gap-x-6 gap-y-1 mt-3 text-sm text-slate-700">
-                  {b.kind === 'pod' ? (
-                    <>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4 text-primary-600" />
-                        {b.startTime?.replace('T', ' ').slice(0, 16)}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4 text-primary-600" />
-                        {b.durationHours} hr
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4 text-primary-600" />
-                        {b.checkIn} → {b.checkOut}
-                      </span>
-                      <span className="flex items-center gap-1">🛏️ {b.nights} night{(b.nights || 0) > 1 ? 's' : ''}</span>
-                    </>
-                  )}
-                  <span>👤 {b.guests} guest{b.guests > 1 ? 's' : ''}</span>
-                </div>
+          <section aria-labelledby="stays">
+            <h2 id="stays" className={ui.h2}>Your stays</h2>
+            <div className={s.tabs} role="tablist" aria-label="Booking groups">
+              <button
+                type="button" role="tab" id="tab-upcoming" aria-selected={tab === 'upcoming'}
+                aria-controls="stays-panel" className={s.tab} onClick={() => setTab('upcoming')}
+              >
+                Upcoming stays ({upcoming.length})
+              </button>
+              <button
+                type="button" role="tab" id="tab-past" aria-selected={tab === 'past'}
+                aria-controls="stays-panel" className={s.tab} onClick={() => setTab('past')}
+              >
+                Past and cancelled ({past.length})
+              </button>
+            </div>
 
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                  <div>
-                    <span className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold mr-2">
-                      {b.bookingCode}
-                    </span>
-                    <span className="text-lg font-bold text-slate-900">₹{b.total.toLocaleString('en-IN')}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/booking/confirmation/${b.id}`}
-                      className="px-3 py-1.5 rounded-xl border border-gray-200 text-sm text-slate-700 hover:border-primary-300"
-                    >
-                      View receipt
-                    </Link>
-                    {(b.status === 'confirmed' || b.status === 'pending') && (
-                      <button
-                        onClick={() => onCancel(b.id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-red-200 text-red-600 text-sm hover:bg-red-50"
-                      >
-                        <XCircle className="w-4 h-4" /> Cancel
-                      </button>
-                    )}
-                  </div>
+            <div id="stays-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+              {loading ? (
+                <div className={s.empty}>
+                  <Loader2 className="animate-spin" size={26} style={{ margin: '0 auto 8px', color: '#004d3b' }} aria-hidden="true" />
+                  <p style={{ margin: 0 }}>Loading your bookings…</p>
+                </div>
+              ) : bookings.length === 0 ? (
+                <div className={s.empty}>
+                  <strong>No bookings yet</strong>
+                  <p style={{ margin: '0 0 16px' }}>Book your first sleeping pod or hotel room in seconds.</p>
+                  <Link href="/search" className={ui.btn}>Find a stay</Link>
+                </div>
+              ) : shown.length === 0 ? (
+                <div className={s.empty}>
+                  <strong>{tab === 'upcoming' ? 'No upcoming stays' : 'No past bookings'}</strong>
+                  <p style={{ margin: '0 0 16px' }}>
+                    {tab === 'upcoming' ? 'Plan your next rest and book a pod.' : 'Completed and cancelled bookings will show up here.'}
+                  </p>
+                  {tab === 'upcoming' && <Link href="/search" className={ui.btn}>Find a stay</Link>}
+                </div>
+              ) : (
+                <BookingList bookings={shown} onCancel={handleCancel} />
+              )}
+            </div>
+          </section>
+
+          <section aria-labelledby="glance">
+            <div className={s.help}>
+              <div>
+                <h2 id="glance" className={ui.h2}>Booking status at a glance</h2>
+                <p className={ui.lead}>How a typical stay moves along.</p>
+                <ol className={s.status}>
+                  {[
+                    [CheckCircle2, 'Booked', 'Confirmed'],
+                    [CalendarCheck, 'Check-in', 'On arrival'],
+                    [BedDouble, 'Stay', 'Rest well'],
+                    [Flag, 'Check-out', 'On departure'],
+                    [Star, 'Review', 'After your stay'],
+                  ].map(([Icon, label, sub]) => {
+                    const I = Icon as typeof Star;
+                    return (
+                      <li key={label as string}>
+                        <span className={s.dot}><I size={22} aria-hidden="true" /></span>
+                        {label as string}
+                        <small>{sub as string}</small>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+              <div>
+                <h2 className={ui.h2}>Manage your trip</h2>
+                <p className={ui.lead}>Quick help for your booking.</p>
+                <div className={s.links}>
+                  <Link className={s.link} href="/refund">
+                    <XCircle size={24} aria-hidden="true" />
+                    <div><strong>Plans changed?</strong><span>Read the cancellation and refund policy.</span></div>
+                    <ChevronRight size={18} aria-hidden="true" style={{ marginLeft: 'auto' }} />
+                  </Link>
+                  <Link className={s.link} href="/help">
+                    <Headset size={24} aria-hidden="true" />
+                    <div><strong>Booking help?</strong><span>Get quick assistance from our support team.</span></div>
+                    <ChevronRight size={18} aria-hidden="true" style={{ marginLeft: 'auto' }} />
+                  </Link>
+                  <Link className={s.link} href="/safety">
+                    <ShieldCheck size={24} aria-hidden="true" />
+                    <div><strong>Safety and policies</strong><span>How we keep every stay safe.</span></div>
+                    <ChevronRight size={18} aria-hidden="true" style={{ marginLeft: 'auto' }} />
+                  </Link>
                 </div>
               </div>
             </div>
-          </article>
-        ))}
+          </section>
+        </div>
       </div>
-    </section>
+
+      <PortalCta />
+    </div>
+  );
+}
+
+function BookingList({ bookings, onCancel }: { bookings: Booking[]; onCancel: (id: string) => void }) {
+  return (
+    <div className={s.list}>
+      {bookings.map((b) => (
+        <article key={b.id} className={s.card}>
+          <div className={s.img}>
+            <Image src={b.itemImage} alt={b.itemName} fill sizes="(max-width: 700px) 100vw, 240px" style={{ objectFit: 'cover' }} />
+          </div>
+          <div className={s.body}>
+            <div className={s.top}>
+              <div style={{ minWidth: 0 }}>
+                <span className={`${s.pill} ${s[b.status]}`}>{b.status.charAt(0).toUpperCase() + b.status.slice(1)}</span>
+                <div className={s.prop} style={{ marginTop: 8 }}>{b.propertyName}</div>
+                <h3 className={s.name}>{b.itemName}</h3>
+                <div className={s.addr}><MapPin size={14} aria-hidden="true" /> {b.propertyAddress}</div>
+              </div>
+              <div className={s.price}>
+                ₹{b.total.toLocaleString('en-IN')}
+                <span className={s.code}>Booking ID: {b.bookingCode}</span>
+              </div>
+            </div>
+
+            <div className={s.meta}>
+              {b.kind === 'pod' ? (
+                <>
+                  <span><CalendarDays size={16} aria-hidden="true" />{b.startTime?.replace('T', ' ').slice(0, 16)}</span>
+                  <span><Clock size={16} aria-hidden="true" />{b.durationHours} hr</span>
+                </>
+              ) : (
+                <>
+                  <span><CalendarDays size={16} aria-hidden="true" />{b.checkIn} → {b.checkOut}</span>
+                  <span><BedDouble size={16} aria-hidden="true" />{b.nights} night{(b.nights || 0) > 1 ? 's' : ''}</span>
+                </>
+              )}
+              <span><User size={16} aria-hidden="true" />{b.guests} guest{b.guests > 1 ? 's' : ''}</span>
+            </div>
+
+            <div className={s.actions}>
+              <Link href={`/booking/confirmation/${b.id}`} className={s.btnSm}>
+                <ReceiptText size={16} aria-hidden="true" /> View receipt
+              </Link>
+              {(b.status === 'confirmed' || b.status === 'pending') && (
+                <button type="button" onClick={() => onCancel(b.id)} className={`${s.btnSm} ${s.danger}`}>
+                  <XCircle size={16} aria-hidden="true" /> Cancel booking
+                </button>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
   );
 }
