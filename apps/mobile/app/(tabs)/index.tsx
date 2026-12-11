@@ -430,12 +430,12 @@ const styles = StyleSheet.create({
   heroStatNum: {
     fontSize: FontSize['2xl'],
     fontWeight: FontWeight.extrabold,
-    color: '#fff',
+    color: '#fcd34d', // gold accent (number 1 / Surya)
     letterSpacing: 0.5,
   },
   heroStatLabel: {
-    fontSize: FontSize.xs,
-    color: 'rgba(255,255,255,0.7)',
+    fontSize: FontSize.sm,
+    color: 'rgba(255,255,255,0.88)',
     marginTop: 2,
   },
   // Search

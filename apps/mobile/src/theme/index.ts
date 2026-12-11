@@ -6,11 +6,15 @@ export const Colors = {
     primaryDark: '#0f766e',    // Teal 700
     secondary: '#14b8a6',      // Teal 500
     secondaryLight: '#5eead4', // Teal 300
-    accent: '#06b6d4',         // Cyan accent
-    accentLight: '#22d3ee',
+    // Gold accent = number 1 (Surya): prosperity. Use for highlights / fills;
+    // use accentDark for text on cream (accent itself is too light for text).
+    accent: '#f59e0b',
+    accentLight: '#fcd34d',
+    accentDark: '#b45309',
 
-    background: '#ffffff',
-    surface: '#f0fdfa',        // Very faint teal tint
+    // Warm cream = number 2 (Chandra): calm, replaces cold white/grey
+    background: '#faf9f6',
+    surface: '#f4f1ea',
     surfaceElevated: '#ffffff',
     card: '#ffffff',
 
@@ -19,9 +23,9 @@ export const Colors = {
     textTertiary: '#94a3b8',   // Slate 400
     textInverse: '#ffffff',
 
-    border: '#e2e8f0',         // Slate 200
-    borderLight: '#f1f5f9',    // Slate 100
-    divider: '#e2e8f0',
+    border: '#e7e2d6',         // Warm sand
+    borderLight: '#f0ece2',
+    divider: '#e7e2d6',
 
     success: '#10b981',
     successLight: '#d1fae5',
@@ -32,20 +36,20 @@ export const Colors = {
     info: '#3b82f6',
     infoLight: '#dbeafe',
 
-    inputBg: '#f8fafc',
-    inputBorder: '#cbd5e1',
+    inputBg: '#ffffff',
+    inputBorder: '#d6cfbd',
     inputFocus: '#0d9488',
 
     tabBar: '#ffffff',
-    tabBarBorder: '#e2e8f0',
+    tabBarBorder: '#e7e2d6',
     tabActive: '#0d9488',
     tabInactive: '#94a3b8',
 
-    skeleton: '#e2e8f0',
+    skeleton: '#ece7da',
     overlay: 'rgba(15, 23, 42, 0.5)',
 
     starFilled: '#f59e0b',
-    starEmpty: '#e2e8f0',
+    starEmpty: '#e7e2d6',
 
     badge: '#ef4444',
     badgeText: '#ffffff',
@@ -56,8 +60,9 @@ export const Colors = {
     primaryDark: '#14b8a6',
     secondary: '#5eead4',
     secondaryLight: '#99f6e4',
-    accent: '#22d3ee',
-    accentLight: '#67e8f9',
+    accent: '#fbbf24',
+    accentLight: '#fcd34d',
+    accentDark: '#fde68a',
 
     background: '#042f2e',     // Deep teal-black
     surface: '#0b3b38',        // Dark teal surface
