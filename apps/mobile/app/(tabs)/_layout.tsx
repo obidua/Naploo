@@ -24,7 +24,7 @@ export default function TabsLayout() {
           paddingBottom: bottomInset,
           paddingTop: 8,
           elevation: 12,
-          shadowColor: '#1e1b4b',
+          shadowColor: '#0f172a',
           shadowOpacity: 0.12,
           shadowRadius: 10,
           shadowOffset: { width: 0, height: -2 },

@@ -104,7 +104,7 @@ export default function SignupScreen() {
       style={styles.flex}
     >
       <LinearGradient
-        colors={isDark ? ['#2e1065', '#0f0a1e'] : ['#8b5cf6', '#7c3aed']}
+        colors={isDark ? ['#042f2e', '#021a19'] : ['#14b8a6', '#0d9488']}
         style={[styles.gradient, { paddingTop: insets.top }]}
       >
         <TouchableOpacity

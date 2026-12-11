@@ -1,27 +1,27 @@
-// Naploo Design System — White & Purple Premium Theme
+// Naploo Design System — White & Teal Premium Theme (numerology-aligned)
 export const Colors = {
   light: {
-    primary: '#7c3aed',        // Vibrant purple
-    primaryLight: '#a78bfa',   // Light purple
-    primaryDark: '#6d28d9',    // Deep purple
-    secondary: '#8b5cf6',      // Violet
-    secondaryLight: '#c4b5fd', // Pale violet
+    primary: '#0d9488',        // Teal 600
+    primaryLight: '#2dd4bf',   // Teal 400
+    primaryDark: '#0f766e',    // Teal 700
+    secondary: '#14b8a6',      // Teal 500
+    secondaryLight: '#5eead4', // Teal 300
     accent: '#06b6d4',         // Cyan accent
     accentLight: '#22d3ee',
 
     background: '#ffffff',
-    surface: '#faf8ff',        // Very faint purple tint
+    surface: '#f0fdfa',        // Very faint teal tint
     surfaceElevated: '#ffffff',
     card: '#ffffff',
 
-    text: '#1e1b4b',          // Deep indigo-black
-    textSecondary: '#4c1d95',  // Purple-tinted secondary
-    textTertiary: '#a8a0c8',   // Muted purple-gray
+    text: '#0f172a',          // Slate 900
+    textSecondary: '#475569',  // Slate 600
+    textTertiary: '#94a3b8',   // Slate 400
     textInverse: '#ffffff',
 
-    border: '#ede9fe',         // Light purple border
-    borderLight: '#f5f3ff',    // Very light purple
-    divider: '#ede9fe',
+    border: '#e2e8f0',         // Slate 200
+    borderLight: '#f1f5f9',    // Slate 100
+    divider: '#e2e8f0',
 
     success: '#10b981',
     successLight: '#d1fae5',
@@ -32,46 +32,46 @@ export const Colors = {
     info: '#3b82f6',
     infoLight: '#dbeafe',
 
-    inputBg: '#faf8ff',
-    inputBorder: '#ddd6fe',
-    inputFocus: '#7c3aed',
+    inputBg: '#f8fafc',
+    inputBorder: '#cbd5e1',
+    inputFocus: '#0d9488',
 
     tabBar: '#ffffff',
-    tabBarBorder: '#ede9fe',
-    tabActive: '#7c3aed',
-    tabInactive: '#a8a0c8',
+    tabBarBorder: '#e2e8f0',
+    tabActive: '#0d9488',
+    tabInactive: '#94a3b8',
 
-    skeleton: '#ede9fe',
-    overlay: 'rgba(30, 27, 75, 0.5)',
+    skeleton: '#e2e8f0',
+    overlay: 'rgba(15, 23, 42, 0.5)',
 
     starFilled: '#f59e0b',
-    starEmpty: '#ede9fe',
+    starEmpty: '#e2e8f0',
 
     badge: '#ef4444',
     badgeText: '#ffffff',
   },
   dark: {
-    primary: '#a78bfa',        // Bright lilac in dark mode
-    primaryLight: '#c4b5fd',
-    primaryDark: '#8b5cf6',
-    secondary: '#c4b5fd',
-    secondaryLight: '#ddd6fe',
+    primary: '#2dd4bf',        // Bright teal in dark mode
+    primaryLight: '#5eead4',
+    primaryDark: '#14b8a6',
+    secondary: '#5eead4',
+    secondaryLight: '#99f6e4',
     accent: '#22d3ee',
     accentLight: '#67e8f9',
 
-    background: '#0f0a1e',     // Deep purple-black
-    surface: '#1a1333',        // Dark purple surface
-    surfaceElevated: '#2d2450', // Elevated purple
-    card: '#1a1333',
+    background: '#042f2e',     // Deep teal-black
+    surface: '#0b3b38',        // Dark teal surface
+    surfaceElevated: '#115e59', // Elevated teal
+    card: '#0b3b38',
 
-    text: '#f5f3ff',
-    textSecondary: '#c4b5fd',
-    textTertiary: '#7c6fad',
-    textInverse: '#0f0a1e',
+    text: '#f0fdfa',
+    textSecondary: '#99f6e4',
+    textTertiary: '#5f8a86',
+    textInverse: '#042f2e',
 
-    border: '#2d2450',
-    borderLight: '#1a1333',
-    divider: '#2d2450',
+    border: '#115e59',
+    borderLight: '#0b3b38',
+    divider: '#115e59',
 
     success: '#34d399',
     successLight: '#064e3b',
@@ -82,20 +82,20 @@ export const Colors = {
     info: '#60a5fa',
     infoLight: '#1e3a5f',
 
-    inputBg: '#1a1333',
-    inputBorder: '#2d2450',
-    inputFocus: '#a78bfa',
+    inputBg: '#0b3b38',
+    inputBorder: '#115e59',
+    inputFocus: '#2dd4bf',
 
-    tabBar: '#1a1333',
-    tabBarBorder: '#2d2450',
-    tabActive: '#a78bfa',
-    tabInactive: '#7c6fad',
+    tabBar: '#0b3b38',
+    tabBarBorder: '#115e59',
+    tabActive: '#2dd4bf',
+    tabInactive: '#5f8a86',
 
-    skeleton: '#2d2450',
+    skeleton: '#115e59',
     overlay: 'rgba(0, 0, 0, 0.7)',
 
     starFilled: '#fbbf24',
-    starEmpty: '#2d2450',
+    starEmpty: '#115e59',
 
     badge: '#ef4444',
     badgeText: '#ffffff',
@@ -125,15 +125,15 @@ export const BorderRadius = {
 };
 
 export const FontSize = {
-  xs: 11,
-  sm: 13,
-  md: 15,
-  lg: 17,
-  xl: 20,
-  '2xl': 24,
-  '3xl': 30,
-  '4xl': 36,
-  '5xl': 48,
+  xs: 12,
+  sm: 14,
+  md: 16,
+  lg: 18,
+  xl: 22,
+  '2xl': 26,
+  '3xl': 32,
+  '4xl': 38,
+  '5xl': 50,
 };
 
 export const FontWeight = {

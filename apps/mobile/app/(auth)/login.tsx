@@ -121,7 +121,7 @@ export default function LoginScreen() {
       style={styles.flex}
     >
       <LinearGradient
-        colors={isDark ? ['#2e1065', '#0f0a1e'] : ['#7c3aed', '#6d28d9']}
+        colors={isDark ? ['#042f2e', '#021a19'] : ['#0d9488', '#0f766e']}
         style={[styles.gradient, { paddingTop: insets.top }]}
       >
         {/* Close button */}

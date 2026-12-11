@@ -91,7 +91,7 @@ export async function setupNotifications(): Promise<string | null> {
       name: 'Smart Travel Alerts',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#7c3aed',
+      lightColor: '#0d9488',
       description: 'Rest reminders and nearby pod notifications',
     });
   }

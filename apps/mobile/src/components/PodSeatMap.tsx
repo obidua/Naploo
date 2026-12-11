@@ -23,16 +23,16 @@ interface PodSeatMapProps {
 }
 
 const STATUS_COLORS: Record<PodSlotStatus, { bg: string; border: string; text: string }> = {
-  available: { bg: 'rgba(124, 58, 237, 0.1)', border: '#7c3aed', text: '#7c3aed' },
+  available: { bg: 'rgba(13, 148, 136, 0.1)', border: '#0d9488', text: '#0d9488' },
   occupied: { bg: 'rgba(239, 68, 68, 0.1)', border: '#ef4444', text: '#ef4444' },
-  selected: { bg: '#7c3aed', border: '#8b5cf6', text: '#ffffff' },
+  selected: { bg: '#0d9488', border: '#14b8a6', text: '#ffffff' },
   maintenance: { bg: 'rgba(100, 116, 139, 0.1)', border: '#64748b', text: '#64748b' },
 };
 
 const DARK_STATUS_COLORS: Record<PodSlotStatus, { bg: string; border: string; text: string }> = {
-  available: { bg: 'rgba(167, 139, 250, 0.15)', border: '#a78bfa', text: '#a78bfa' },
+  available: { bg: 'rgba(45, 212, 191, 0.15)', border: '#2dd4bf', text: '#2dd4bf' },
   occupied: { bg: 'rgba(248, 113, 113, 0.15)', border: '#f87171', text: '#f87171' },
-  selected: { bg: '#a78bfa', border: '#c4b5fd', text: '#0f0a1e' },
+  selected: { bg: '#2dd4bf', border: '#5eead4', text: '#042f2e' },
   maintenance: { bg: 'rgba(100, 116, 139, 0.15)', border: '#64748b', text: '#64748b' },
 };
 

@@ -56,7 +56,7 @@ export const cities = makeArrayProxy(getAllCities);
 // Static fallback deals (UX only — no DB table for promos yet)
 const FALLBACK_DEAL_IMG = `${IMAGE_BASE}/Pods_Images/For%20Website%20main%20images/Main%20Pods%20Image.png`;
 export const deals: Deal[] = [
-  { id: 'd1', title: 'First Pod Free!', subtitle: 'Book your first pod stay & get ₹100 off', code: 'WELCOME10', color: '#7c3aed', image: FALLBACK_DEAL_IMG },
+  { id: 'd1', title: 'First Pod Free!', subtitle: 'Book your first pod stay & get ₹100 off', code: 'WELCOME10', color: '#0d9488', image: FALLBACK_DEAL_IMG },
   { id: 'd2', title: 'Weekend Special', subtitle: 'Flat 30% off bookings', code: 'WEEKEND30', color: '#ec4899', image: FALLBACK_DEAL_IMG },
   { id: 'd3', title: 'NAPLOO50', subtitle: 'Flat ₹50 off any booking', code: 'NAPLOO50', color: '#10b981', image: FALLBACK_DEAL_IMG },
 ];

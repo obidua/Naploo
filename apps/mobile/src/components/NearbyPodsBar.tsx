@@ -53,7 +53,7 @@ export function NearbyPodsBar() {
           <Text style={[styles.title, { color: colors.text }]}>Nearby Pods</Text>
         </View>
         {travelContext.isMoving && (
-          <View style={[styles.travelBadge, { backgroundColor: '#7c3aed15' }]}>
+          <View style={[styles.travelBadge, { backgroundColor: '#0d948815' }]}>
             <Ionicons name="car" size={12} color={colors.primary} />
             <Text style={{ fontSize: 10, color: colors.primary }}>
               {Math.round(travelContext.currentSpeed)} km/h

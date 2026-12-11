@@ -162,7 +162,7 @@ export default function BookingCheckoutScreen() {
           setLoading(false);
           Alert.alert('Payment unavailable', e.nativeEvent.description || 'Unable to load secure checkout. Please try again.');
         }}
-        style={{ flex: 1, backgroundColor: '#0f0a1e' }}
+        style={{ flex: 1, backgroundColor: '#042f2e' }}
       />
 
       {loading && (

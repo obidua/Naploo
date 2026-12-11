@@ -74,7 +74,7 @@ export default function HomeScreen() {
     >
       {/* ── Hero Section ── */}
       <LinearGradient
-        colors={isDark ? ['#2e1065', '#1e1b4b', '#0f0a1e'] : ['#7c3aed', '#8b5cf6', '#a78bfa']}
+        colors={isDark ? ['#042f2e', '#0f3d3a', '#042f2e'] : ['#0f766e', '#0d9488', '#14b8a6']}
         style={[styles.hero, { paddingTop: insets.top + Spacing.lg }]}
       >
         <View style={styles.heroHeader}>
@@ -125,10 +125,10 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <View style={styles.quickActions}>
           {[
-            { icon: 'bed-outline' as const, label: 'Pods', color: '#7c3aed', route: '/search?type=pod' },
-            { icon: 'business-outline' as const, label: 'Hotels', color: '#8b5cf6', route: '/search?type=hotel' },
-            { icon: 'home-outline' as const, label: 'Homestay', color: '#a78bfa', route: '/search?type=homestay' },
-            { icon: 'time-outline' as const, label: 'Hourly', color: '#6d28d9', route: '/search?type=pod' },
+            { icon: 'bed-outline' as const, label: 'Pods', color: '#0d9488', route: '/search?type=pod' },
+            { icon: 'business-outline' as const, label: 'Hotels', color: '#14b8a6', route: '/search?type=hotel' },
+            { icon: 'home-outline' as const, label: 'Homestay', color: '#2dd4bf', route: '/search?type=homestay' },
+            { icon: 'time-outline' as const, label: 'Hourly', color: '#0f766e', route: '/search?type=pod' },
           ].map((action) => (
             <TouchableOpacity
               key={action.label}
@@ -277,27 +277,27 @@ export default function HomeScreen() {
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
           {[
-            { emoji: '✈️', label: 'Airports', count: '25+' },
-            { emoji: '🚂', label: 'Railways', count: '40+' },
-            { emoji: '🛣️', label: 'Highways', count: '100+' },
-            { emoji: '🏥', label: 'Hospitals', count: '30+' },
-            { emoji: '🚌', label: 'Bus Stands', count: '35+' },
-            { emoji: '🏛️', label: 'Tourist', count: '50+' },
-            { emoji: '🏢', label: 'IT Parks', count: '45+' },
-            { emoji: '🛍️', label: 'Malls', count: '20+' },
+            { icon: 'airplane' as const, label: 'Airports', count: '25+' },
+            { icon: 'train' as const, label: 'Railways', count: '40+' },
+            { icon: 'car-sport' as const, label: 'Highways', count: '100+' },
+            { icon: 'medkit' as const, label: 'Hospitals', count: '30+' },
+            { icon: 'bus' as const, label: 'Bus Stands', count: '35+' },
+            { icon: 'camera' as const, label: 'Tourist', count: '50+' },
+            { icon: 'business' as const, label: 'IT Parks', count: '45+' },
+            { icon: 'storefront' as const, label: 'Malls', count: '20+' },
           ].map((loc) => (
             <TouchableOpacity
               key={loc.label}
               onPress={() => router.push('/search' as any)}
               style={[{
-                flexDirection: 'row', alignItems: 'center', gap: 6,
-                backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 8,
+                flexDirection: 'row', alignItems: 'center', gap: 7,
+                backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 10,
                 borderRadius: 20, borderWidth: 1, borderColor: colors.borderLight,
               }]}
             >
-              <Text style={{ fontSize: 16 }}>{loc.emoji}</Text>
-              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>{loc.label}</Text>
-              <Text style={{ fontSize: 10, color: colors.primary }}>{loc.count}</Text>
+              <Ionicons name={loc.icon} size={18} color={colors.primary} />
+              <Text style={{ fontSize: FontSize.sm, fontWeight: '600', color: colors.text }}>{loc.label}</Text>
+              <Text style={{ fontSize: FontSize.xs, color: colors.primary }}>{loc.count}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -306,26 +306,28 @@ export default function HomeScreen() {
       {/* ── Travel Smart ── */}
       <View style={[styles.section, { paddingHorizontal: Spacing.lg }]}>
         <View style={[{
-          backgroundColor: isDark ? '#1e1b4b' : '#f5f3ff',
+          backgroundColor: isDark ? '#0b3b38' : '#f0fdfa',
           borderRadius: 20, padding: Spacing.lg, gap: Spacing.md,
-          borderWidth: 1, borderColor: isDark ? '#312e81' : '#ddd6fe',
+          borderWidth: 1, borderColor: isDark ? '#115e59' : '#99f6e4',
         }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-            <Text style={{ fontSize: 24 }}>🛡️</Text>
+            <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '1a' }}>
+              <Ionicons name="shield-checkmark" size={22} color={colors.primary} />
+            </View>
             <View>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text }}>Travel Smart with Naploo</Text>
-              <Text style={{ fontSize: 12, color: colors.textSecondary }}>Your safety companion on the road</Text>
+              <Text style={{ fontSize: FontSize.lg, fontWeight: '700', color: colors.text }}>Travel Smart with Naploo</Text>
+              <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary }}>Your safety companion on the road</Text>
             </View>
           </View>
           {[
-            { icon: '📍', text: 'Auto-detects when you need rest based on travel time & speed' },
-            { icon: '🔔', text: 'Smart notifications suggest nearby pods when you drive long hours' },
-            { icon: '🌙', text: 'Late-night driving alerts with nearest rest stop locations' },
-            { icon: '⚡', text: 'Quick 20-min power naps proven to boost alertness by 54%' },
+            { icon: 'location' as const, text: 'Auto-detects when you need rest based on travel time & speed' },
+            { icon: 'notifications' as const, text: 'Smart notifications suggest nearby pods when you drive long hours' },
+            { icon: 'moon' as const, text: 'Late-night driving alerts with nearest rest stop locations' },
+            { icon: 'flash' as const, text: 'Quick 20-min power naps proven to boost alertness by 54%' },
           ].map((item, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' }}>
-              <Text style={{ fontSize: 16, marginTop: 1 }}>{item.icon}</Text>
-              <Text style={{ fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 19 }}>{item.text}</Text>
+              <Ionicons name={item.icon} size={18} color={colors.primary} style={{ marginTop: 1 }} />
+              <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary, flex: 1, lineHeight: 20 }}>{item.text}</Text>
             </View>
           ))}
         </View>
@@ -415,7 +417,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: '#ef4444',
     borderWidth: 1.5,
-    borderColor: '#7c3aed',
+    borderColor: '#0d9488',
   },
   heroStats: {
     flexDirection: 'row',
