@@ -1,3 +1,4 @@
+import { PLACE_CATEGORIES } from '@/data/placeCategories';
 import React, { useEffect, useMemo } from 'react';
 import {
   View,
@@ -74,13 +75,13 @@ export default function HomeScreen() {
     >
       {/* ── Hero Section ── */}
       <LinearGradient
-        colors={isDark ? ['#042f2e', '#0f3d3a', '#042f2e'] : ['#0f766e', '#0d9488', '#14b8a6']}
+        colors={isDark ? ['#021f1d', '#052e2b', '#021f1d'] : ['#052e2b', '#0b4a42', '#0f766e']}
         style={[styles.hero, { paddingTop: insets.top + Spacing.lg }]}
       >
         <View style={styles.heroHeader}>
           <View>
             <Text style={styles.heroLogo}>naploo</Text>
-            <Text style={styles.heroTagline}>India's First Pod Hotel</Text>
+            <Text style={styles.heroTagline}>Sleep pods & pod hotels</Text>
             <TouchableOpacity
               onPress={handleLocationPress}
               activeOpacity={0.8}
@@ -121,29 +122,33 @@ export default function HomeScreen() {
         <NearbyPodsBar />
       </View>
 
-      {/* ── Quick Actions ── */}
+      {/* ── Where do you want to rest? Place categories ── */}
       <View style={styles.section}>
-        <View style={styles.quickActions}>
-          {[
-            { icon: 'bed-outline' as const, label: 'Pods', color: '#0d9488', route: '/search?type=pod' },
-            { icon: 'business-outline' as const, label: 'Hotels', color: '#14b8a6', route: '/search?type=hotel' },
-            { icon: 'home-outline' as const, label: 'Homestay', color: '#2dd4bf', route: '/search?type=homestay' },
-            { icon: 'time-outline' as const, label: 'Hourly', color: '#0f766e', route: '/search?type=pod' },
-          ].map((action) => (
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Find a pod near</Text>
+        </View>
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={PLACE_CATEGORIES}
+          keyExtractor={(item) => item.key}
+          contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.md }}
+          renderItem={({ item }) => (
             <TouchableOpacity
-              key={action.label}
-              onPress={() => router.push(action.route as any)}
+              onPress={() => router.push(`/search?category=${item.key}` as any)}
+              accessibilityRole="button"
+              accessibilityLabel={`Pods near ${item.label}`}
               style={styles.quickAction}
             >
-              <View style={[styles.quickActionIcon, { backgroundColor: action.color + '15' }]}>
-                <Ionicons name={action.icon} size={26} color={action.color} />
+              <View style={[styles.quickActionIcon, { backgroundColor: colors.primary + '14' }]}>
+                <Ionicons name={item.icon} size={28} color={colors.primary} />
               </View>
-              <Text style={[styles.quickActionLabel, { color: colors.text }]}>
-                {action.label}
+              <Text style={[styles.quickActionLabel, { color: colors.text }]} numberOfLines={2}>
+                {item.label}
               </Text>
             </TouchableOpacity>
-          ))}
-        </View>
+          )}
+        />
       </View>
 
       {/* ── Deals & Offers ── */}
@@ -473,10 +478,11 @@ const styles = StyleSheet.create({
   quickAction: {
     alignItems: 'center',
     gap: Spacing.sm,
+    width: 80,
   },
   quickActionIcon: {
-    width: 60,
-    height: 60,
+    width: 64,
+    height: 64,
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
@@ -484,6 +490,7 @@ const styles = StyleSheet.create({
   quickActionLabel: {
     fontSize: FontSize.sm,
     fontWeight: FontWeight.medium,
+    textAlign: 'center',
   },
   // Deals
   dealCard: {

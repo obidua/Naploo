@@ -1,3 +1,4 @@
+import { PLACE_CATEGORIES } from '@/data/placeCategories';
 import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
@@ -30,7 +31,7 @@ type SortBy = 'relevance' | 'price_low' | 'price_high' | 'rating';
 export default function SearchScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const urlParams = useLocalSearchParams<{ city?: string; type?: string; q?: string }>();
+  const urlParams = useLocalSearchParams<{ city?: string; type?: string; q?: string; category?: string }>();
   const searchStore = useSearchStore();
 
   // Initialize from search store (home page filters) or URL params
@@ -43,6 +44,7 @@ export default function SearchScreen() {
   const [viewMode, setViewMode] = useState<ViewMode>('properties');
   const [selectedCity, setSelectedCity] = useState<string | null>(initialCity || null);
   const [selectedType, setSelectedType] = useState<string>(urlParams.type || 'all');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(urlParams.category || null);
   const [selectedPodType, setSelectedPodType] = useState<'all' | 'single' | 'double'>('all');
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
   const [minRating, setMinRating] = useState(0);
@@ -65,13 +67,14 @@ export default function SearchScreen() {
     return filterProperties({
       query: query || undefined,
       city: selectedCity,
+      category: selectedCategory,
       type: (selectedType === 'all' ? undefined : selectedType) as any,
       minRating,
       priceMin: priceRange[0] > 0 ? priceRange[0] : undefined,
       priceMax: priceRange[1] < 5000 ? priceRange[1] : undefined,
       sortBy,
     });
-  }, [query, selectedCity, selectedType, priceRange, minRating, sortBy]);
+  }, [query, selectedCity, selectedCategory, selectedType, priceRange, minRating, sortBy]);
 
   const podResults = useMemo(() => {
     return filterPods({
@@ -195,7 +198,26 @@ export default function SearchScreen() {
       {/* Filter Bar */}
       {!controlsCollapsed ? (
       <View style={styles.filterBar}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.sm }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.sm, paddingBottom: Spacing.sm }}>
+          {/* Place categories: airport, railway, bus stand, highway, hospital, tourist */}
+          {PLACE_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat.key;
+            return (
+              <TouchableOpacity
+                key={cat.key}
+                onPress={() => setSelectedCategory(active ? null : cat.key)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={[styles.filterChip, {
+                  borderColor: active ? colors.primary : colors.border,
+                  backgroundColor: active ? colors.primary : colors.surface,
+                }]}
+              >
+                <Ionicons name={cat.icon} size={16} color={active ? '#fff' : colors.primary} />
+                <Text style={[styles.filterChipText, { color: active ? '#fff' : colors.text }]}>{cat.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
           {/* View toggle */}
           <TouchableOpacity
             onPress={() => setViewMode(viewMode === 'properties' ? 'pods' : 'properties')}
@@ -273,9 +295,9 @@ export default function SearchScreen() {
           </TouchableOpacity>
 
           {/* Clear filters */}
-          {(minRating > 0 || selectedType !== 'all' || selectedPodType !== 'all' || sortBy !== 'relevance' || selectedCity) && (
+          {(minRating > 0 || selectedCategory || selectedType !== 'all' || selectedPodType !== 'all' || sortBy !== 'relevance' || selectedCity) && (
             <TouchableOpacity
-              onPress={() => { setMinRating(0); setSelectedType('all'); setSelectedPodType('all'); setSortBy('relevance'); setSelectedCity(null); setQuery(''); }}
+              onPress={() => { setMinRating(0); setSelectedCategory(null); setSelectedType('all'); setSelectedPodType('all'); setSortBy('relevance'); setSelectedCity(null); setQuery(''); }}
               style={[styles.filterChip, { borderColor: colors.error, backgroundColor: colors.error + '10' }]}
             >
               <Ionicons name="close" size={14} color={colors.error} />

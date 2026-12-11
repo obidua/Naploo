@@ -1,3 +1,4 @@
+import { matchesPlaceCategory } from '@/data/placeCategories';
 import { create } from 'zustand';
 import type { Property, Pod, Booking, City, BookingStatus } from '@/types';
 import { propertiesApi, bookingsApi } from '@/services/api';
@@ -301,6 +302,8 @@ export function getHeroStats() {
 export function filterProperties(opts: {
   query?: string;
   city?: string | null;
+  /** Place category key from PLACE_CATEGORIES (airport, railway, bus, ...) */
+  category?: string | null;
   type?: 'all' | 'hotel' | 'homestay';
   minRating?: number;
   priceMin?: number;
@@ -327,6 +330,7 @@ export function filterProperties(opts: {
     });
   }
   if (opts.city) result = result.filter((p) => p.city.toLowerCase() === opts.city!.toLowerCase());
+  if (opts.category) result = result.filter((p) => matchesPlaceCategory(p, opts.category));
   if (opts.type && opts.type !== 'all') result = result.filter((p) => p.type === opts.type);
   if (opts.minRating && opts.minRating > 0) result = result.filter((p) => p.rating >= opts.minRating!);
   if (opts.priceMin != null) result = result.filter((p) => p.podStartPrice >= opts.priceMin!);
