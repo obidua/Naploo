@@ -329,15 +329,17 @@ export default function HomePage() {
               </div>
 
               {/* Trust Indicators */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2">
                 {[
-                  { icon: '•', text: 'Freshly prepared' },
-                  { icon: '•', text: 'Open 24/7' },
-                  { icon: '•', text: 'Private access' },
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-2 text-white/50">
-                    <span className="text-base sm:text-lg">{item.icon}</span>
-                    <span className="text-xs sm:text-sm">{item.text}</span>
+                  'Book by the hour or night',
+                  'Open 24/7',
+                  'Private & secure',
+                ].map((text, i) => (
+                  <div key={i} className="flex items-center gap-1.5 text-white/70">
+                    <svg className="w-4 h-4 text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span className="text-xs sm:text-sm">{text}</span>
                   </div>
                 ))}
               </div>
