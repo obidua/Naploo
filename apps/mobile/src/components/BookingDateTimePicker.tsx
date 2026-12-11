@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
   },
-  timeBoxLabel: { fontSize: 9, fontWeight: FontWeight.medium },
+  timeBoxLabel: { fontSize: 12, fontWeight: FontWeight.medium },
   timeBoxValue: { fontSize: FontSize.sm, fontWeight: FontWeight.bold },
 
   durationBox: {

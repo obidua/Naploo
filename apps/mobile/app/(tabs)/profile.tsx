@@ -161,7 +161,7 @@ export default function ProfileScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.menuLabel, { color: colors.text }]}>{item.label}</Text>
                   {item.subtitle && (
-                    <Text style={{ fontSize: 11, color: colors.textTertiary, marginTop: 1 }}>{item.subtitle}</Text>
+                    <Text style={{ fontSize: 12, color: colors.textTertiary, marginTop: 1 }}>{item.subtitle}</Text>
                   )}
                 </View>
                 {item.toggle ? (

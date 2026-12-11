@@ -1,7 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/useTheme';
-import { FontSize } from '@/theme';
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,7 +14,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.tabActive,
-        tabBarInactiveTintColor: '#7d739a',
+        tabBarInactiveTintColor: '#64748b',
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.tabBarBorder,
@@ -30,9 +29,9 @@ export default function TabsLayout() {
           shadowOffset: { width: 0, height: -2 },
         },
         tabBarLabelStyle: {
-          fontSize: FontSize.xs,
+          fontSize: 13,
           fontWeight: '700',
-          marginTop: 2,
+          marginTop: 3,
         },
         tabBarIconStyle: { marginTop: 2 },
       }}
@@ -42,7 +41,7 @@ export default function TabsLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={Math.max(size, 24)} color={color} />
+            <Ionicons name="home" size={Math.max(size, 26)} color={color} />
           ),
         }}
       />
@@ -51,7 +50,7 @@ export default function TabsLayout() {
         options={{
           title: 'Explore',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="compass" size={Math.max(size, 24)} color={color} />
+            <Ionicons name="compass" size={Math.max(size, 26)} color={color} />
           ),
         }}
       />
@@ -60,7 +59,7 @@ export default function TabsLayout() {
         options={{
           title: 'Bookings',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="receipt" size={Math.max(size, 24)} color={color} />
+            <Ionicons name="receipt" size={Math.max(size, 26)} color={color} />
           ),
         }}
       />
@@ -69,7 +68,7 @@ export default function TabsLayout() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={Math.max(size, 24)} color={color} />
+            <Ionicons name="person" size={Math.max(size, 26)} color={color} />
           ),
         }}
       />

@@ -83,35 +83,37 @@ const styles = StyleSheet.create({
   container: {
     marginBottom: Spacing.lg,
   },
+  // Elderly-friendly: clear bold labels, tall touch area, large input + legible helper/error.
   label: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.medium,
-    marginBottom: Spacing.xs,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
+    marginBottom: Spacing.sm,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: BorderRadius.lg,
     paddingHorizontal: Spacing.lg,
-    height: 52,
+    height: 58,
   },
   input: {
     flex: 1,
-    fontSize: FontSize.md,
+    fontSize: FontSize.lg,
     height: '100%',
   },
   iconLeft: {
-    marginRight: Spacing.sm,
+    marginRight: Spacing.md,
   },
   iconRight: {
-    marginLeft: Spacing.sm,
+    marginLeft: Spacing.md,
   },
   error: {
-    fontSize: FontSize.xs,
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.medium,
     marginTop: Spacing.xs,
   },
   helper: {
-    fontSize: FontSize.xs,
+    fontSize: FontSize.sm,
     marginTop: Spacing.xs,
   },
 });

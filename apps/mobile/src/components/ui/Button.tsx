@@ -50,10 +50,11 @@ export function Button({
     danger: { bg: colors.error, text: '#ffffff' },
   };
 
+  // Elderly-friendly: generous tap targets (min 48px, primary 56+) and larger labels.
   const sizes: Record<Size, { height: number; paddingH: number; fontSize: number }> = {
-    sm: { height: 36, paddingH: Spacing.md, fontSize: FontSize.sm },
-    md: { height: 48, paddingH: Spacing.xl, fontSize: FontSize.md },
-    lg: { height: 56, paddingH: Spacing['2xl'], fontSize: FontSize.lg },
+    sm: { height: 48, paddingH: Spacing.lg, fontSize: FontSize.md },
+    md: { height: 56, paddingH: Spacing.xl, fontSize: FontSize.lg },
+    lg: { height: 60, paddingH: Spacing['2xl'], fontSize: FontSize.xl },
   };
 
   const v = variants[variant];
@@ -113,6 +114,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   text: {
-    fontWeight: FontWeight.semibold,
+    fontWeight: FontWeight.bold,
   },
 });

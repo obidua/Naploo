@@ -55,7 +55,7 @@ export function NearbyPodsBar() {
         {travelContext.isMoving && (
           <View style={[styles.travelBadge, { backgroundColor: '#0d948815' }]}>
             <Ionicons name="car" size={12} color={colors.primary} />
-            <Text style={{ fontSize: 10, color: colors.primary }}>
+            <Text style={{ fontSize: 12, color: colors.primary }}>
               {Math.round(travelContext.currentSpeed)} km/h
             </Text>
           </View>
@@ -84,7 +84,7 @@ export function NearbyPodsBar() {
               <Text style={[styles.podDist, { color: colors.primary }]}>
                 {pod.distance ? `${pod.distance.toFixed(1)} km` : '—'}
               </Text>
-              <Text style={{ fontSize: 10, color: colors.textTertiary }}>
+              <Text style={{ fontSize: 12, color: colors.textTertiary }}>
                 from {formatCurrency(pod.priceFrom)}/hr
               </Text>
             </View>
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   podInfo: { flex: 1, gap: 2 },
   podName: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
   podMeta: { flexDirection: 'row', gap: 4 },
-  podMetaText: { fontSize: 11 },
+  podMetaText: { fontSize: 12 },
   podRight: { alignItems: 'flex-end' },
   podDist: { fontSize: FontSize.sm, fontWeight: FontWeight.bold },
   restTip: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: BorderRadius.lg, borderWidth: 1 },

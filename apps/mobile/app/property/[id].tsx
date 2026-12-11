@@ -682,13 +682,13 @@ export default function PropertyDetailScreen() {
                         },
                       ]}
                     >
-                      <Text style={{ fontSize: 10, color: isCheckIn || isCheckOut ? '#fff' : colors.textTertiary }}>
+                      <Text style={{ fontSize: 12, color: isCheckIn || isCheckOut ? '#fff' : colors.textTertiary }}>
                         {isToday ? 'Today' : format(date, 'EEE')}
                       </Text>
                       <Text style={{ fontSize: 16, fontWeight: '700', color: isCheckIn || isCheckOut ? '#fff' : colors.text }}>
                         {format(date, 'd')}
                       </Text>
-                      <Text style={{ fontSize: 10, color: isCheckIn || isCheckOut ? 'rgba(255,255,255,0.7)' : colors.textTertiary }}>
+                      <Text style={{ fontSize: 12, color: isCheckIn || isCheckOut ? 'rgba(255,255,255,0.7)' : colors.textTertiary }}>
                         {format(date, 'MMM')}
                       </Text>
                       {isCheckIn && <Text style={{ fontSize: 8, color: 'rgba(255,255,255,0.8)', marginTop: 2 }}>IN</Text>}
@@ -799,7 +799,7 @@ export default function PropertyDetailScreen() {
                     {guests > room.capacity && (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
                         <Ionicons name="information-circle" size={14} color="#f59e0b" />
-                        <Text style={{ fontSize: 11, color: '#f59e0b' }}>
+                        <Text style={{ fontSize: 12, color: '#f59e0b' }}>
                           Extra guest charge: +{formatCurrency(room.extraGuestCharge)}/night per extra guest
                         </Text>
                       </View>
@@ -807,11 +807,11 @@ export default function PropertyDetailScreen() {
                     <View style={{ flexDirection: 'row', gap: Spacing.md, marginTop: 6 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                         <Ionicons name="log-in-outline" size={12} color={colors.textTertiary} />
-                        <Text style={{ fontSize: 11, color: colors.textTertiary }}>Check-in: {property.checkInTime}</Text>
+                        <Text style={{ fontSize: 12, color: colors.textTertiary }}>Check-in: {property.checkInTime}</Text>
                       </View>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                         <Ionicons name="log-out-outline" size={12} color={colors.textTertiary} />
-                        <Text style={{ fontSize: 11, color: colors.textTertiary }}>Check-out: {property.checkOutTime || '11:00 AM'}</Text>
+                        <Text style={{ fontSize: 12, color: colors.textTertiary }}>Check-out: {property.checkOutTime || '11:00 AM'}</Text>
                       </View>
                     </View>
                   </View>
@@ -1013,11 +1013,11 @@ const styles = StyleSheet.create({
   // Room dates
   roomDateRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   roomDateCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: BorderRadius.lg, borderWidth: 1 },
-  roomDateLabel: { fontSize: 10 },
+  roomDateLabel: { fontSize: 12 },
   roomDateValue: { fontSize: FontSize.sm, fontWeight: FontWeight.bold },
-  roomDateYear: { fontSize: 10 },
+  roomDateYear: { fontSize: 12 },
   roomNightsBadge: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 4, borderRadius: BorderRadius.full, flexDirection: 'row', gap: 2 },
-  roomNightsBadgeText: { color: '#fff', fontSize: 11, fontWeight: FontWeight.bold },
+  roomNightsBadgeText: { color: '#fff', fontSize: 12, fontWeight: FontWeight.bold },
   roomDateChip: { width: 54, paddingVertical: 6, borderRadius: BorderRadius.lg, borderWidth: 1, alignItems: 'center', gap: 1 },
 
   // Reviews

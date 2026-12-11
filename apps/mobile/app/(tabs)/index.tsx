@@ -272,7 +272,7 @@ export default function HomeScreen() {
         <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: Spacing.sm }]}>
           Naploo — Everywhere You Go
         </Text>
-        <Text style={{ fontSize: 13, color: colors.textSecondary, marginBottom: Spacing.md, lineHeight: 20 }}>
+        <Text style={{ fontSize: 14, color: colors.textSecondary, marginBottom: Spacing.md, lineHeight: 20 }}>
           Find pods at airports, railways, highways, hospitals, tourist places, bus stands, IT parks & malls across India.
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>

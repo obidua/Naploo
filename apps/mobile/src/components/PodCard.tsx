@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.full,
   },
   amenityText: {
-    fontSize: 10,
+    fontSize: 12,
   },
   footer: {
     flexDirection: 'row',
