@@ -20,7 +20,7 @@ export default function PWAInstallPrompt() {
                        (window.navigator as any).standalone === true;
     setIsStandalone(standalone);
     
-    if (standalone) return;
+    if (standalone || window.innerWidth >= 1024 || window.location.pathname !== '/download') return;
 
     const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     setIsIOS(iOS);

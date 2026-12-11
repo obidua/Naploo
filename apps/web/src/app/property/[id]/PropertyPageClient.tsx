@@ -230,6 +230,25 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
               </div>
             </section>
 
+            {pods.length > 0 && (
+              <section className="bg-white rounded-2xl border border-gray-200 p-5">
+                <h2 className="text-lg font-semibold text-slate-900 mb-2">Your pod, in detail</h2>
+                <p className="text-sm text-slate-500 mb-4">Explore the pod models and features offered at this property. Choose an available pod below to book.</p>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {Array.from(new Map(pods.map(pod => [pod.series || pod.name, pod])).values()).map(pod => (
+                    <article key={pod.series || pod.id} className="rounded-xl overflow-hidden border border-gray-200 bg-stone-50">
+                      <div className="relative h-40"><Image src={pod.image || property.images[0]} alt={pod.name} fill className="object-cover" /></div>
+                      <div className="p-4">
+                        <h3 className="font-semibold text-slate-900">{pod.series || pod.name}</h3>
+                        <p className="text-xs text-slate-500 mt-1">{pod.name}</p>
+                        <ul className="grid gap-2 mt-3">{pod.amenities.map(feature => <li key={feature} className="flex items-center gap-2 text-xs text-slate-700"><ShieldCheck className="w-4 h-4 text-emerald-800" />{feature}</li>)}</ul>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* Tabs */}
             <section className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
               <div className="flex border-b border-gray-200">
