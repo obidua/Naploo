@@ -1,0 +1,12 @@
+.split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
+.split p { font-size: 16px; line-height: 1.6; color: #2f3b33; margin: 0 0 14px; }
+.photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; border: 1px solid #e7e1d4; }
+.num { font-family: Georgia, "Times New Roman", serif; font-size: 22px; color: #004d3b; }
+.card { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid #e7e1d4; background: #fff; }
+.card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.card div { padding: 14px 16px; }
+.card h3 { font-size: 16px; margin: 0 0 4px; color: #17301f; }
+.card p { font-size: 15px; margin: 0; color: #4a554d; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.actions a { min-height: 48px; }
+@media (max-width: 800px) { .split { grid-template-columns: 1fr; } }

@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ChevronLeft, Lock, ShieldCheck, Tag, Loader2 } from 'lucide-react';
+import { ChevronLeft, Lock, ShieldCheck, Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import type { BookingKind } from '@/store/bookings';
 import type { Property } from '@/components/pods/PropertyCard';
 import type { Room } from '@/data/rooms';
 import type { Pod } from '@/components/pods/PodCard';
+import styles from '../Booking.module.css';
 import { getHotel, getQuote, createBooking, payForBooking, type Quote } from '@/lib/naploo';
 
 export default function CheckoutClient() {
@@ -146,20 +147,22 @@ export default function CheckoutClient() {
 
   if (loading) {
     return (
-      <main className="min-h-screen pt-32 px-4 text-center">
-        <Loader2 className="w-7 h-7 animate-spin text-primary-600 mx-auto" />
-        <p className="text-slate-500 mt-3">Preparing your booking…</p>
+      <main className={styles.page}>
+        <div className={styles.state}>
+          <Loader2 className={styles.spin} size={30} />
+          <p>Preparing your booking…</p>
+        </div>
       </main>
     );
   }
 
   if (!property || (!podItem && !roomItem)) {
     return (
-      <main className="min-h-screen pt-32 px-4 text-center">
-        <p className="text-slate-700">Booking session is invalid.</p>
-        <Link href="/search" className="text-primary-600 underline mt-2 inline-block">
-          Back to search
-        </Link>
+      <main className={styles.page}>
+        <div className={styles.state}>
+          <p>Booking session is invalid.</p>
+          <Link href="/search">Back to search</Link>
+        </div>
       </main>
     );
   }
@@ -214,37 +217,33 @@ export default function CheckoutClient() {
   }
 
   return (
-    <main className="min-h-screen pt-24 pb-20 bg-slate-50">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <button
-          onClick={() => router.back()}
-          className="flex items-center gap-1 text-sm text-slate-500 hover:text-primary-600 mb-3"
-        >
-          <ChevronLeft className="w-4 h-4" /> Back
+    <main className={styles.page}>
+      <div className={styles.wrap}>
+        <button type="button" onClick={() => router.back()} className={styles.back}>
+          <ChevronLeft size={20} /> Back
         </button>
 
-        <h1 className="text-2xl font-bold text-slate-900 mb-1">Confirm and pay</h1>
-        <p className="text-sm text-slate-500 mb-6">
+        <h1 className={styles.h1}>Confirm and pay</h1>
+        <p className={styles.lead}>
           You're one step away from your {kind === 'pod' ? 'pod' : 'room'} stay at {property.name}.
         </p>
 
-        <div className="grid lg:grid-cols-[1fr_400px] gap-6">
-          {/* Guest + payment */}
-          <div className="space-y-4">
-            <section className="bg-white border border-gray-200 rounded-2xl p-5">
-              <h2 className="text-base font-semibold text-slate-900 mb-4">Guest details</h2>
-              <div className="grid sm:grid-cols-2 gap-3">
+        <div className={styles.layout}>
+          <div className={styles.stack}>
+            <section className={styles.card}>
+              <h2>Guest details</h2>
+              <div className={styles.fields}>
                 <Input label="Full name" value={name} onChange={setName} placeholder="As per ID proof" />
                 <Input label="Phone" value={phone} onChange={setPhone} placeholder="10-digit mobile" />
                 <Input label="Email (optional)" value={email} onChange={setEmail} placeholder="you@example.com" />
                 <Input label="Guests" value={String(guests)} onChange={() => {}} disabled />
               </div>
-              {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
+              {error && <p className={styles.error} role="alert">{error}</p>}
             </section>
 
-            <section className="bg-white border border-gray-200 rounded-2xl p-5">
-              <h2 className="text-base font-semibold text-slate-900 mb-4">Payment method</h2>
-              <div className="space-y-2">
+            <section className={styles.card}>
+              <h2>Payment method</h2>
+              <div className={styles.pays}>
                 <PayOption
                   id="razorpay"
                   active={payMethod === 'razorpay'}
@@ -267,112 +266,92 @@ export default function CheckoutClient() {
                   subtitle="Reserve now, pay during check-in"
                 />
               </div>
-              <p className="text-xs text-slate-500 flex items-center gap-1 mt-3">
-                <Lock className="w-3 h-3" /> Payments are encrypted. We never store your card details.
+              <p className={styles.note}>
+                <Lock size={16} /> Payments are encrypted. We never store your card details.
               </p>
             </section>
 
-            <section className="bg-white border border-gray-200 rounded-2xl p-5">
-              <h2 className="text-base font-semibold text-slate-900 mb-2">Cancellation</h2>
-              <p className="text-sm text-slate-600">
-                Free cancellation up to 24 hours before check-in. After that, cancellation may incur a fee.
-              </p>
+            <section className={styles.card}>
+              <h2>Cancellation</h2>
+              <p>Free cancellation up to 24 hours before check-in. After that, cancellation may incur a fee.</p>
             </section>
           </div>
 
-          {/* Summary */}
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-              <div className="flex gap-3 p-4 border-b border-gray-200">
-                <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0">
-                  <Image src={itemImage} alt={itemName} fill className="object-cover" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs text-slate-500">{property.name}</div>
-                  <div className="font-semibold text-slate-900 truncate">{itemName}</div>
-                  <div className="text-xs text-slate-500 truncate">{property.city}</div>
-                </div>
+          <aside className={styles.summary}>
+            <div className={styles.item}>
+              <div className={styles.thumb}>
+                <Image src={itemImage} alt={itemName} fill className="object-cover" />
               </div>
+              <div style={{ minWidth: 0 }}>
+                <div className={styles.sm}>{property.name}</div>
+                <strong>{itemName}</strong>
+                <div className={styles.sm}>{property.city}</div>
+              </div>
+            </div>
 
-              <div className="p-4 space-y-2 text-sm">
-                {kind === 'pod' ? (
+            <div className={styles.rows}>
+              {kind === 'pod' ? (
+                <>
+                  <Row label="Date" value={startDate} />
+                  <Row label="Start time" value={startTime} />
+                  <Row label="Duration" value={`${duration} hour${duration > 1 ? 's' : ''}`} />
+                </>
+              ) : (
+                <>
+                  <Row label="Check-in" value={checkIn} />
+                  <Row label="Check-out" value={checkOut} />
+                  <Row label="Nights" value={`${nights} night${nights > 1 ? 's' : ''}`} />
+                </>
+              )}
+              <Row label="Guests" value={String(guests)} />
+            </div>
+
+            <div className={styles.coupon}>
+              <div className={styles.couponRow}>
+                <input
+                  value={coupon}
+                  onChange={(e) => setCoupon(e.target.value)}
+                  placeholder="Coupon code"
+                  aria-label="Coupon code"
+                />
+                <button type="button" onClick={applyCoupon} className={styles.apply}>
+                  Apply
+                </button>
+              </div>
+              {couponMsg && (
+                <p className={styles.cmsg} style={{ color: discount > 0 ? '#1a6b3a' : '#b42318' }}>{couponMsg}</p>
+              )}
+            </div>
+
+            <div className={styles.totals}>
+              <Row label="Subtotal" value={`₹${subtotal.toLocaleString('en-IN')}`} />
+              {discount > 0 && (
+                <Row label="Discount" value={`- ₹${discount.toLocaleString('en-IN')}`} valueClass={styles.good} />
+              )}
+              <Row label="Taxes & GST" value={`₹${taxes.toLocaleString('en-IN')}`} />
+              <div className={styles.total}>
+                <span>Total</span>
+                <span>{quoting ? '…' : `₹${total.toLocaleString('en-IN')}`}</span>
+              </div>
+            </div>
+
+            <div className={styles.cta}>
+              <button type="button" onClick={handlePay} disabled={submitting || quoting} className={styles.btn}>
+                {submitting ? (
                   <>
-                    <Row label="Date" value={startDate} />
-                    <Row label="Start time" value={startTime} />
-                    <Row label="Duration" value={`${duration} hour${duration > 1 ? 's' : ''}`} />
+                    <Loader2 size={20} className={styles.spin} /> Processing…
+                  </>
+                ) : payMethod === 'cod' ? (
+                  <>
+                    <ShieldCheck size={20} /> Reserve — pay ₹{total.toLocaleString('en-IN')} at property
                   </>
                 ) : (
                   <>
-                    <Row label="Check-in" value={checkIn} />
-                    <Row label="Check-out" value={checkOut} />
-                    <Row label="Nights" value={`${nights} night${nights > 1 ? 's' : ''}`} />
+                    <ShieldCheck size={20} /> Pay ₹{total.toLocaleString('en-IN')}
                   </>
                 )}
-                <Row label="Guests" value={String(guests)} />
-              </div>
-
-              <div className="px-4 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2">
-                    <Tag className="w-4 h-4 text-primary-600" />
-                    <input
-                      value={coupon}
-                      onChange={(e) => setCoupon(e.target.value)}
-                      placeholder="Coupon (try WELCOME10)"
-                      className="bg-transparent outline-none text-sm w-full"
-                    />
-                  </div>
-                  <button
-                    onClick={applyCoupon}
-                    className="px-3 py-2 rounded-xl bg-primary-50 text-primary-700 text-sm font-medium hover:bg-primary-100"
-                  >
-                    Apply
-                  </button>
-                </div>
-                {couponMsg && (
-                  <p className={`text-xs mt-1 ${discount > 0 ? 'text-emerald-700' : 'text-red-600'}`}>{couponMsg}</p>
-                )}
-              </div>
-
-              <div className="border-t border-gray-200 p-4 space-y-1 text-sm">
-                <Row label="Subtotal" value={`₹${subtotal.toLocaleString('en-IN')}`} />
-                {discount > 0 && (
-                  <Row label="Discount" value={`- ₹${discount.toLocaleString('en-IN')}`} valueClass="text-emerald-700" />
-                )}
-                <Row label="Taxes & GST" value={`₹${taxes.toLocaleString('en-IN')}`} />
-                <div className="border-t border-dashed border-gray-200 my-2" />
-                <div className="flex items-center justify-between text-base">
-                  <span className="font-semibold text-slate-900">Total</span>
-                  <span className="font-bold text-slate-900">
-                    {quoting ? '…' : `₹${total.toLocaleString('en-IN')}`}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-4">
-                <button
-                  onClick={handlePay}
-                  disabled={submitting || quoting}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Processing…
-                    </>
-                  ) : payMethod === 'cod' ? (
-                    <>
-                      <ShieldCheck className="w-4 h-4" /> Reserve — pay ₹{total.toLocaleString('en-IN')} at property
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="w-4 h-4" /> Pay ₹{total.toLocaleString('en-IN')}
-                    </>
-                  )}
-                </button>
-                <p className="text-[11px] text-slate-500 text-center mt-2">
-                  By clicking pay you agree to our Terms & Refund Policy.
-                </p>
-              </div>
+              </button>
+              <p className={styles.fine}>By clicking pay you agree to our Terms & Refund Policy.</p>
             </div>
           </aside>
         </div>
@@ -395,14 +374,14 @@ function Input({
   disabled?: boolean;
 }) {
   return (
-    <label className="block">
-      <span className="block text-xs text-slate-500 mb-1">{label}</span>
+    <label className={styles.label}>
+      <span>{label}</span>
       <input
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500 disabled:bg-slate-50"
+        className={styles.input}
       />
     </label>
   );
@@ -423,20 +402,16 @@ function PayOption({
 }) {
   return (
     <button
+      type="button"
+      id={`pay-${id}`}
       onClick={onSelect}
-      className={`w-full flex items-center gap-3 p-3 border rounded-xl text-left transition-colors ${
-        active ? 'border-primary-500 bg-primary-50/40' : 'border-gray-200 hover:border-primary-200'
-      }`}
+      className={`${styles.pay} ${active ? styles.payOn : ''}`}
       aria-pressed={active}
     >
-      <span
-        className={`w-4 h-4 rounded-full border-2 ${active ? 'border-primary-600' : 'border-gray-300'} flex items-center justify-center`}
-      >
-        {active && <span className="w-2 h-2 bg-primary-600 rounded-full" />}
-      </span>
-      <span className="flex-1">
-        <span className="block text-sm font-medium text-slate-800">{title}</span>
-        <span className="block text-xs text-slate-500">{subtitle}</span>
+      <span className={styles.dot}>{active && <i />}</span>
+      <span style={{ flex: 1 }}>
+        <strong>{title}</strong>
+        <small>{subtitle}</small>
       </span>
     </button>
   );
@@ -444,9 +419,9 @@ function PayOption({
 
 function Row({ label, value, valueClass }: { label: string; value: string; valueClass?: string }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-slate-500">{label}</span>
-      <span className={`text-slate-800 ${valueClass || ''}`}>{value}</span>
+    <div className={styles.r}>
+      <span>{label}</span>
+      <span className={valueClass || ''}>{value}</span>
     </div>
   );
 }

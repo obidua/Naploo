@@ -2,7 +2,21 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { TrendingUp, Shield, BarChart, Clock, CheckCircle, Info, Building, Users, MapPin, FileText, Calculator, Minus, Plus, ShoppingBag, ExternalLink } from 'lucide-react';
+import {
+  BarChart3, CheckCircle, Clock, ExternalLink, FileText, Info, MapPin, Minus, Plus,
+  ShieldCheck, ShoppingBag, Users, Calculator, Headset,
+} from 'lucide-react';
+import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
+import ui from '@/components/portal/Portal.module.css';
+import s from './investor.module.css';
+
+const faqs = [
+  { q: 'Why does revenue share vary from 35% to 60%?', a: 'It depends on location type, city tier, property rental costs and operating expenses. Airport locations in metro cities have higher costs and a lower share, while tech parks in Tier-2 cities may offer a higher share.' },
+  { q: 'What happens if my pods do not generate enough revenue?', a: 'Returns depend on occupancy and are not guaranteed. Under the lease, if the 3x return target is not reached within the standard 3-year tenure, the tenure extends until it is reached, as set out in the lease agreement.' },
+  { q: 'Can I choose which location my pods go to?', a: 'Yes, you can take part in specific pool opportunities. Each announcement shows the location details and revenue share percentage before you commit.' },
+  { q: 'What is the scrap policy?', a: 'After the lease tenure ends (3 years or when 3x is reached), the physical pods become property of BIDUA Industries, as agreed in the lease and scrap policy.' },
+  { q: 'How are payouts processed?', a: 'Payouts are made to your registered bank account, and you can track pending and completed payouts in your dashboard.' },
+];
 
 export default function BuyPodsPage() {
   const [podSets, setPodSets] = useState(1);
@@ -59,598 +73,265 @@ export default function BuyPodsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="pt-24 pb-16 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="inline-flex items-center bg-green-400/20 text-green-300 px-4 py-2 rounded-full text-sm mb-6">
-              <TrendingUp className="w-4 h-4 mr-2" />
-              Buy Pods · Self-Operate (100%) or Lease to Naploo (3x Guarantee)
-            </div>
-            <h1 className="text-4xl lg:text-5xl font-bold mb-6 text-white">
-              Buy Premium Pods, <br />
-              <span className="text-primary-200">Earn Either Way</span>
-            </h1>
-            <p className="text-white/80 text-lg">
-              Purchase BIDUA sleeping pods and choose your path: <span className="text-green-300 font-semibold">self-operate at your own location and keep 100%</span>, or <span className="text-cyan-200 font-semibold">lease to Naploo</span> for 35–60% revenue share with a guaranteed 3x return as per our lease &amp; scrap policy.
-            </p>
-            <div className="mt-5 inline-flex items-center bg-green-400/15 border border-green-300/30 text-green-200 px-3 py-1.5 rounded-full text-xs">
-              <CheckCircle className="w-3.5 h-3.5 mr-1.5" />
-              Investor onboarding is now open
-            </div>
-          </div>
+    <div>
+      <PageHero
+        title="Buy pods and earn from every stay"
+        subtitle="Purchase BIDUA sleeping pods and choose your path: operate them yourself at your own location and keep 100% of revenue, or lease them to Naploo for a 35–60% revenue share under the lease and scrap policy."
+        image="/images/space-pod.webp"
+      >
+        <div className={s.heroBtns}>
+          <a className={ui.btn} href="#calculator">Try the calculator</a>
+          <Link className={ui.btnOutline} href="/contact"><Headset size={18} aria-hidden="true" /> Talk to our team</Link>
         </div>
-      </section>
+      </PageHero>
 
-      {/* How It Works - Simple Steps */}
-      <section className="pb-16 border-t border-gray-100 pt-16 bg-teal-50/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-slate-800 text-center mb-12">How Pod Ownership Works</h2>
-          
-          <div className="grid md:grid-cols-4 gap-6">
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-center">
-              <div className="w-14 h-14 bg-primary-50 border border-primary-200 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Calculator className="w-7 h-7 text-primary-600" />
-              </div>
-              <div className="text-3xl font-bold text-primary-600 mb-2">1</div>
-              <h3 className="font-semibold text-slate-800 mb-2">Buy Pod Sets</h3>
-              <p className="text-slate-500 text-sm">Purchase pod sets at Rs.6 Lakh each. Each set contains 2 premium sleeping pods.</p>
-            </div>
-            
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-center">
-              <div className="w-14 h-14 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <MapPin className="w-7 h-7 text-teal-600" />
-              </div>
-              <div className="text-3xl font-bold text-teal-600 mb-2">2</div>
-              <h3 className="font-semibold text-slate-800 mb-2">We Deploy Pods</h3>
-              <p className="text-slate-500 text-sm">Naploo finds prime locations (hotels, airports, malls) and deploys your pods on your behalf.</p>
-            </div>
-            
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-center">
-              <div className="w-14 h-14 bg-green-50 border border-green-200 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Users className="w-7 h-7 text-green-600" />
-              </div>
-              <div className="text-3xl font-bold text-green-600 mb-2">3</div>
-              <h3 className="font-semibold text-slate-800 mb-2">Earn 35–60% Revenue</h3>
-              <p className="text-slate-500 text-sm">Travelers book your pods. You receive 35–60% of booking revenue based on location — or self-operate and keep 100%.</p>
-            </div>
-            
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-center">
-              <div className="w-14 h-14 bg-cyan-50 border border-cyan-200 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Shield className="w-7 h-7 text-cyan-600" />
-              </div>
-              <div className="text-3xl font-bold text-cyan-600 mb-2">4</div>
-              <h3 className="font-semibold text-slate-800 mb-2">Get 3x Guaranteed</h3>
-              <p className="text-slate-500 text-sm">Minimum 3x return guaranteed. If not achieved in 3 years, tenure extends until 3x.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div className={ui.wrap}>
+        <section aria-labelledby="how">
+          <h2 id="how" className={ui.h2}>How pod ownership works</h2>
+          <p className={ui.lead}>Four steps from purchase to earning. Investor onboarding is open.</p>
+          <ol className={s.steps}>
+            <li>
+              <Calculator size={26} aria-hidden="true" />
+              <h3>Buy pod sets</h3>
+              <p>Purchase pod sets at Rs.6 Lakh each. Each set contains 2 premium sleeping pods.</p>
+            </li>
+            <li>
+              <MapPin size={26} aria-hidden="true" />
+              <h3>We deploy your pods</h3>
+              <p>Naploo finds locations such as hotels, airports and malls, and deploys your pods on your behalf.</p>
+            </li>
+            <li>
+              <Users size={26} aria-hidden="true" />
+              <h3>Travellers book them</h3>
+              <p>You receive a 35–60% share of booking revenue based on location, or self-operate and keep 100%.</p>
+            </li>
+            <li>
+              <ShieldCheck size={26} aria-hidden="true" />
+              <h3>Lease terms protect you</h3>
+              <p>The lease includes a 3x return target. If it is not reached in 3 years, the tenure extends, as set out in the lease.</p>
+            </li>
+          </ol>
+        </section>
 
-      {/* Interactive Calculator */}
-      <section className="py-6 sm:py-8 border-t border-gray-100 bg-white">
-        <div className="max-w-5xl mx-auto px-3 sm:px-4 lg:px-6">
-          <div className="text-center mb-3 sm:mb-4">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-800">Calculate Your Earnings</h2>
-            <p className="text-[11px] sm:text-xs text-slate-500">Adjust the sliders to see your potential returns</p>
-          </div>
+        <section id="calculator" className={s.anchor} aria-labelledby="calc">
+          <h2 id="calc" className={ui.h2}>Calculate your earnings</h2>
+          <p className={ui.lead}>Adjust the controls to see projected earnings. These are estimates, not promises.</p>
 
-          <div className="grid lg:grid-cols-2 gap-3 lg:gap-4">
-            {/* Calculator Controls */}
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-3 sm:p-4">
-              <h3 className="text-sm font-semibold text-slate-800 mb-2.5 flex items-center gap-1.5">
-                <Calculator className="w-4 h-4 text-primary-600" />
-                Configure Your Purchase
-              </h3>
+          <div className={s.calc}>
+            <div className={s.card}>
+              <h3 className={s.cardTitle}><Calculator size={20} aria-hidden="true" /> Configure your purchase</h3>
 
-              {/* Operator Mode Tabs */}
-              <div className="grid grid-cols-2 gap-1.5 mb-3 p-1 bg-gray-100 rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setMode('self')}
-                  className={`px-2 py-1.5 rounded-md text-[11px] font-semibold transition ${
-                    mode === 'self'
-                      ? 'bg-white text-primary-700 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  Self-Operate · 100%
+              <div className={s.tabs} role="group" aria-label="Operating mode">
+                <button type="button" aria-pressed={mode === 'self'} className={mode === 'self' ? s.tabOn : s.tab} onClick={() => setMode('self')}>
+                  Self-operate (100%)
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('lease')}
-                  className={`px-2 py-1.5 rounded-md text-[11px] font-semibold transition flex items-center justify-center gap-1 ${
-                    mode === 'lease'
-                      ? 'bg-white text-green-700 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
+                <button type="button" aria-pressed={mode === 'lease'} className={mode === 'lease' ? s.tabOn : s.tab} onClick={() => setMode('lease')}>
                   Lease to Naploo
-                  <span className="text-[8px] bg-green-100 text-green-700 border border-green-200 px-1 py-0.5 rounded-full font-semibold uppercase tracking-wide">Live</span>
                 </button>
               </div>
 
-              {mode === 'self' ? (
-                <div className="mb-2.5 p-2 bg-green-50 border border-green-100 rounded-md flex items-start gap-1.5">
-                  <CheckCircle className="w-3.5 h-3.5 text-green-600 flex-shrink-0 mt-0.5" />
-                  <span className="text-[11px] text-green-700 leading-tight">
-                    You buy pods from BIDUA Pods and run them at your own location — <strong>keep 100% of revenue</strong>.
-                  </span>
-                </div>
-              ) : (
-                <div className="mb-2.5 p-2 bg-cyan-50 border border-cyan-100 rounded-md flex items-start gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-cyan-600 flex-shrink-0 mt-0.5" />
-                  <span className="text-[11px] text-cyan-700 leading-tight">
-                    You buy pods and lease them to Naploo. Earn <strong>35–60% revenue share</strong> with a <strong>3x return guarantee</strong> as per lease &amp; scrap policy.
-                  </span>
-                </div>
-              )}
+              <p className={s.note}>
+                <CheckCircle size={18} aria-hidden="true" />
+                {mode === 'self' ? (
+                  <span>You buy pods from BIDUA Pods and run them at your own location, keeping <strong>100% of revenue</strong>.</span>
+                ) : (
+                  <span>You buy pods and lease them to Naploo for a <strong>35–60% revenue share</strong>, with a 3x return target under the lease and scrap policy.</span>
+                )}
+              </p>
 
-              {/* Pod Sets Selector */}
-              <div className="mb-2.5">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs text-slate-600 font-medium">Pod Sets <span className="text-slate-400">· {podSets * 2} pods</span></label>
-                  <span className="text-sm font-bold text-primary-600">{podSets}</span>
+              <div className={s.field}>
+                <div className={s.fieldHead}>
+                  <label htmlFor="inv-sets">Pod sets <span className={s.muted}>({podSets * 2} pods)</span></label>
+                  <output htmlFor="inv-sets">{podSets}</output>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setPodSets(Math.max(1, podSets - 1))}
-                    className="w-7 h-7 rounded-md bg-gray-100 flex items-center justify-center text-slate-700 hover:bg-gray-200 transition"
-                    aria-label="Decrease pod sets"
-                  >
-                    <Minus className="w-3 h-3" />
-                  </button>
-                  <input
-                    type="range"
-                    min="1"
-                    max="20"
-                    value={podSets}
-                    onChange={(e) => setPodSets(parseInt(e.target.value))}
-                    className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500"
-                  />
-                  <button
-                    onClick={() => setPodSets(Math.min(20, podSets + 1))}
-                    className="w-7 h-7 rounded-md bg-gray-100 flex items-center justify-center text-slate-700 hover:bg-gray-200 transition"
-                    aria-label="Increase pod sets"
-                  >
-                    <Plus className="w-3 h-3" />
-                  </button>
+                <div className={s.stepper}>
+                  <button type="button" onClick={() => setPodSets(Math.max(1, podSets - 1))} aria-label="Decrease pod sets"><Minus size={18} aria-hidden="true" /></button>
+                  <input id="inv-sets" type="range" min="1" max="20" value={podSets} onChange={(e) => setPodSets(parseInt(e.target.value))} />
+                  <button type="button" onClick={() => setPodSets(Math.min(20, podSets + 1))} aria-label="Increase pod sets"><Plus size={18} aria-hidden="true" /></button>
                 </div>
               </div>
 
-              {/* Revenue Share Slider — only in Lease mode */}
               {mode === 'lease' && (
-                <div className="mb-2.5">
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="text-xs text-slate-600 font-medium" title="Varies by location, city, and operational costs">
-                      Revenue Share <Info className="inline w-2.5 h-2.5 text-yellow-600 align-baseline" />
-                    </label>
-                    <span className="text-sm font-bold text-green-600">{revenueShare}%</span>
+                <div className={s.field}>
+                  <div className={s.fieldHead}>
+                    <label htmlFor="inv-share">Revenue share <span className={s.muted}>(varies by location, city and costs)</span></label>
+                    <output htmlFor="inv-share">{revenueShare}%</output>
                   </div>
-                  <input
-                    type="range"
-                    min="35"
-                    max="60"
-                    value={revenueShare}
-                    onChange={(e) => setRevenueShare(parseInt(e.target.value))}
-                    className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-500"
-                  />
-                  <div className="flex justify-between text-[9px] text-slate-400 mt-0.5">
-                    <span>35%</span><span>47%</span><span>60%</span>
-                  </div>
+                  <input id="inv-share" type="range" min={MIN_SHARE} max={MAX_SHARE} value={revenueShare} onChange={(e) => setRevenueShare(parseInt(e.target.value))} />
+                  <div className={s.scale}><span>35%</span><span>47%</span><span>60%</span></div>
                 </div>
               )}
 
-              {/* Occupancy Slider */}
-              <div className="mb-2.5">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs text-slate-600 font-medium">Daily Occupancy</label>
-                  <span className="text-sm font-bold text-teal-600">{occupancyHours}h</span>
+              <div className={s.field}>
+                <div className={s.fieldHead}>
+                  <label htmlFor="inv-occ">Daily occupancy</label>
+                  <output htmlFor="inv-occ">{occupancyHours}h</output>
                 </div>
-                <input
-                  type="range"
-                  min="8"
-                  max="22"
-                  value={occupancyHours}
-                  onChange={(e) => setOccupancyHours(parseInt(e.target.value))}
-                  className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-500"
-                />
-                <div className="flex justify-between text-[9px] text-slate-400 mt-0.5">
-                  <span>8h</span><span>15h</span><span>22h</span>
-                </div>
+                <input id="inv-occ" type="range" min="8" max="22" value={occupancyHours} onChange={(e) => setOccupancyHours(parseInt(e.target.value))} />
+                <div className={s.scale}><span>8h</span><span>15h</span><span>22h</span></div>
               </div>
 
-              {/* Hourly Rate Slider */}
-              <div className="mb-3">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs text-slate-600 font-medium">Hourly Rate</label>
-                  <span className="text-sm font-bold text-cyan-600">₹{hourlyRate}</span>
+              <div className={s.field}>
+                <div className={s.fieldHead}>
+                  <label htmlFor="inv-rate">Hourly rate</label>
+                  <output htmlFor="inv-rate">₹{hourlyRate}</output>
                 </div>
-                <input
-                  type="range"
-                  min="99"
-                  max="299"
-                  step="10"
-                  value={hourlyRate}
-                  onChange={(e) => setHourlyRate(parseInt(e.target.value))}
-                  className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-cyan-500"
-                />
-                <div className="flex justify-between text-[9px] text-slate-400 mt-0.5">
-                  <span>₹99</span><span>₹150</span><span>₹299</span>
-                </div>
+                <input id="inv-rate" type="range" min="99" max="299" step="10" value={hourlyRate} onChange={(e) => setHourlyRate(parseInt(e.target.value))} />
+                <div className={s.scale}><span>₹99</span><span>₹150</span><span>₹299</span></div>
               </div>
 
-              {/* Total Investment + CTA */}
-              <div className="bg-gray-50 rounded-lg p-2.5 border border-gray-200">
-                <div className="flex justify-between items-center mb-2">
-                  <div className="leading-tight">
-                    <span className="text-[11px] text-slate-600 block">Total Purchase Cost</span>
-                    <span className="text-[10px] text-slate-400">{podSets} × ₹6,00,000</span>
-                  </div>
-                  <span className="text-base sm:text-lg font-bold text-slate-800">{formatCurrency(calculations.totalInvestment)}</span>
+              <div className={s.total}>
+                <div>
+                  <span className={s.totalLabel}>Total purchase cost</span>
+                  <span className={s.muted}>{podSets} × ₹6,00,000</span>
                 </div>
-                <a
-                  href="https://biduapods.com/products"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-primary-600 to-teal-600 text-white px-3 py-2 rounded-md text-xs font-semibold hover:from-primary-700 hover:to-teal-700 transition shadow-sm"
-                >
-                  <ShoppingBag className="w-3.5 h-3.5" />
-                  Buy Pods on BIDUA Pods
-                  <ExternalLink className="w-3 h-3 opacity-80" />
-                </a>
+                <strong>{formatCurrency(calculations.totalInvestment)}</strong>
               </div>
+              <a className={`${ui.btn} ${s.fullBtn}`} href="https://biduapods.com/products" target="_blank" rel="noopener noreferrer">
+                <ShoppingBag size={18} aria-hidden="true" /> Buy pods on BIDUA Pods <ExternalLink size={16} aria-hidden="true" />
+              </a>
             </div>
 
-            {/* Results Display */}
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-3 sm:p-4">
-              <h3 className="text-sm font-semibold text-slate-800 mb-2.5 flex items-center gap-1.5">
-                <BarChart className="w-4 h-4 text-green-600" />
-                Your Projected Earnings
-                <span className={`ml-auto text-[9px] px-1.5 py-0.5 rounded-full font-semibold uppercase tracking-wide ${
-                  mode === 'self'
-                    ? 'bg-green-100 text-green-700 border border-green-200'
-                    : 'bg-yellow-100 text-yellow-700 border border-yellow-200'
-                }`}>
-                  {mode === 'self' ? '100% You' : `${revenueShare}% Lease`}
-                </span>
+            <div className={s.card}>
+              <h3 className={s.cardTitle}>
+                <BarChart3 size={20} aria-hidden="true" /> Your projected earnings
+                <span className={s.chip}>{mode === 'self' ? '100% yours' : `${revenueShare}% lease share`}</span>
               </h3>
 
-              {/* Top 4 metric pills - 2x2 grid */}
-              <div className="grid grid-cols-2 gap-1.5 mb-2">
-                <div className="bg-gray-50 rounded-md p-2 border border-gray-100">
-                  <span className="text-[10px] text-slate-500 block leading-tight">Daily Gross</span>
-                  <span className="text-sm font-semibold text-slate-800">{formatCurrency(calculations.dailyGrossRevenue)}</span>
-                </div>
-                <div className="bg-green-50 rounded-md p-2 border border-green-100">
-                  <span className="text-[10px] text-slate-500 block leading-tight">Daily ({effectiveShare}%)</span>
-                  <span className="text-sm font-bold text-green-600">{formatCurrency(calculations.dailyBuyerEarnings)}</span>
-                </div>
-                <div className="bg-green-50 rounded-md p-2 border border-green-100">
-                  <span className="text-[10px] text-slate-500 block leading-tight">Monthly</span>
-                  <span className="text-sm font-bold text-green-600">{formatCurrency(calculations.monthlyBuyerEarnings)}</span>
-                </div>
-                <div className="bg-green-50 rounded-md p-2 border border-green-100">
-                  <span className="text-[10px] text-slate-500 block leading-tight">Yearly</span>
-                  <span className="text-sm font-bold text-green-600">{formatCurrency(calculations.yearlyBuyerEarnings)}</span>
-                </div>
+              <div className={s.metrics}>
+                <div><span>Daily gross</span><strong>{formatCurrency(calculations.dailyGrossRevenue)}</strong></div>
+                <div className={s.green}><span>Daily ({effectiveShare}%)</span><strong>{formatCurrency(calculations.dailyBuyerEarnings)}</strong></div>
+                <div className={s.green}><span>Monthly</span><strong>{formatCurrency(calculations.monthlyBuyerEarnings)}</strong></div>
+                <div className={s.green}><span>Yearly</span><strong>{formatCurrency(calculations.yearlyBuyerEarnings)}</strong></div>
               </div>
 
-              {/* 3-Year hero */}
-              <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-md p-2 mb-2 flex justify-between items-center">
-                <span className="text-[11px] text-white/90 font-medium">3-Year Total</span>
-                <span className="text-base sm:text-lg font-bold text-white">{formatCurrency(calculations.threeYearEarnings)}</span>
+              <div className={s.threeYear}>
+                <span>3-year total</span>
+                <strong>{formatCurrency(calculations.threeYearEarnings)}</strong>
               </div>
 
-              {/* Break-Even + ROI side-by-side */}
-              <div className="grid grid-cols-2 gap-1.5 mb-2">
-                <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-md p-2 border border-cyan-100">
-                  <span className="text-[10px] text-slate-600 font-medium block leading-tight">Break-Even</span>
-                  <span className="text-sm font-bold text-cyan-600">{calculations.breakEvenMonths} mo</span>
-                </div>
-                <div className="bg-gradient-to-br from-primary-50 to-teal-50 rounded-md p-2 border border-primary-100">
-                  <span className="text-[10px] text-slate-600 font-medium block leading-tight">Total ROI</span>
-                  <span className="text-sm font-bold text-primary-600">{calculations.roi.toFixed(0)}%</span>
-                </div>
+              <div className={s.metrics}>
+                <div><span>Break-even</span><strong>{calculations.breakEvenMonths} months</strong></div>
+                <div><span>3-year ROI</span><strong>{calculations.roi.toFixed(0)}%</strong></div>
               </div>
 
               {mode === 'self' ? (
-                <div className="bg-green-50 rounded-md px-2 py-1.5 flex items-center gap-1.5 border border-green-200">
-                  <CheckCircle className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
-                  <span className="text-[11px] text-green-700 font-medium leading-tight">
-                    Self-Operated · 100% revenue · You own &amp; run the pods at your location
-                  </span>
-                </div>
+                <p className={s.note}><CheckCircle size={18} aria-hidden="true" /><span>Self-operated: 100% of revenue, and you own and run the pods at your location.</span></p>
               ) : calculations.achieves3x ? (
-                <div className="bg-green-50 rounded-md px-2 py-1.5 flex items-center gap-1.5 border border-green-200">
-                  <CheckCircle className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
-                  <span className="text-[11px] text-green-700 font-medium leading-tight">
-                    3x Guarantee Achieved · target {formatCurrency(calculations.guaranteedReturn)}
-                  </span>
-                </div>
+                <p className={s.note}><CheckCircle size={18} aria-hidden="true" /><span>At these inputs the 3x target of {formatCurrency(calculations.guaranteedReturn)} is reached within the 3-year tenure.</span></p>
               ) : (
-                <div className="bg-yellow-50 rounded-md px-2 py-1.5 flex items-center gap-1.5 border border-yellow-200">
-                  <Info className="w-3.5 h-3.5 text-yellow-600 flex-shrink-0" />
-                  <span className="text-[11px] text-yellow-700 font-medium leading-tight">
-                    Tenure auto-extends until 3x ({formatCurrency(calculations.guaranteedReturn)}) is reached
-                  </span>
-                </div>
+                <p className={`${s.note} ${s.warn}`}><Info size={18} aria-hidden="true" /><span>At these inputs the tenure may extend until the 3x target of {formatCurrency(calculations.guaranteedReturn)} is reached, per the lease terms.</span></p>
               )}
+              <p className={s.disclaimer}>Returns depend on occupancy, pricing and location, and are not guaranteed. Figures above are illustrative projections only.</p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Revenue Split Explanation */}
-      <section className="py-16 border-t border-gray-100 bg-teal-50/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white border border-gray-200 rounded-3xl shadow-sm p-8 lg:p-12">
-            <h2 className="text-2xl font-bold text-slate-800 mb-8 text-center">Revenue Sharing Model</h2>
-            
-            <div className="grid md:grid-cols-2 gap-8 mb-8">
-              <div className="bg-green-50 rounded-2xl p-6 border border-green-200">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-20 h-16 bg-green-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl font-bold text-green-600">35-60%</span>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold text-slate-800">Pod Owner (You)</h3>
-                    <p className="text-slate-500">Your share of every booking</p>
-                  </div>
-                </div>
-                <ul className="space-y-2 text-slate-600 text-sm">
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-green-600" /> Direct revenue from pod bookings</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-green-600" /> Weekly payouts to your bank</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-green-600" /> Real-time earnings dashboard</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-green-600" /> Transparent booking records</li>
-                </ul>
-              </div>
-              
-              <div className="bg-teal-50 rounded-2xl p-6 border border-teal-200">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-20 h-16 bg-teal-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl font-bold text-teal-600">40-65%</span>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold text-slate-800">Naploo Operations</h3>
-                    <p className="text-slate-500">Platform and maintenance costs</p>
-                  </div>
-                </div>
-                <ul className="space-y-2 text-slate-600 text-sm">
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-teal-600" /> Location rental and utilities</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-teal-600" /> Pod maintenance and cleaning</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-teal-600" /> Customer support 24/7</li>
-                  <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-teal-600" /> Marketing and platform tech</li>
-                </ul>
-              </div>
-            </div>
-            
-            {/* Why Revenue Share Varies */}
-            <div className="bg-yellow-50 rounded-2xl p-6 border border-yellow-200">
-              <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                <Info className="w-5 h-5 text-yellow-600" />
-                Why Revenue Share Varies (35% to 60%)
-              </h3>
-              <div className="grid md:grid-cols-3 gap-4 text-sm">
-                <div className="bg-white rounded-xl p-4 border border-gray-100">
-                  <h4 className="text-slate-800 font-medium mb-2">Location Type</h4>
-                  <p className="text-slate-500">Airport locations have higher rent and operational costs compared to hotels or tech parks.</p>
-                </div>
-                <div className="bg-white rounded-xl p-4 border border-gray-100">
-                  <h4 className="text-slate-800 font-medium mb-2">City Tier</h4>
-                  <p className="text-slate-500">Metro cities like Mumbai and Delhi have higher costs than Tier-2 or Tier-3 cities.</p>
-                </div>
-                <div className="bg-white rounded-xl p-4 border border-gray-100">
-                  <h4 className="text-slate-800 font-medium mb-2">Property Deal</h4>
-                  <p className="text-slate-500">Each property owner has different rent and revenue sharing requirements.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Terms and Conditions Summary */}
-      <section className="py-16 border-t border-gray-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-slate-800 mb-8 text-center">Lease Agreement Terms</h2>
-          
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-              <div className="w-12 h-12 bg-primary-50 border border-primary-200 rounded-xl flex items-center justify-center mb-4">
-                <Clock className="w-6 h-6 text-primary-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-slate-800 mb-2">3-Year Base Tenure</h3>
-              <p className="text-slate-500 text-sm">
-                Standard lease agreement is for 3 years. During this period, you earn your agreed revenue share (35-60%).
-              </p>
-            </div>
-            
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-              <div className="w-12 h-12 bg-green-50 border border-green-200 rounded-xl flex items-center justify-center mb-4">
-                <Shield className="w-6 h-6 text-green-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-slate-800 mb-2">3x Return Guarantee</h3>
-              <p className="text-slate-500 text-sm">
-                We guarantee minimum 3x returns. If not achieved in 3 years, your tenure <strong className="text-green-600">automatically extends</strong> until you reach 3x.
-              </p>
-            </div>
-            
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-              <div className="w-12 h-12 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-center mb-4">
-                <FileText className="w-6 h-6 text-teal-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-slate-800 mb-2">Scrap Policy</h3>
-              <p className="text-slate-500 text-sm">
-                After tenure completion (3 years or 3x achieved), pods become property of BIDUA Industries as per agreed scrap policy in the lease agreement.
-              </p>
-            </div>
-          </div>
-          
-          <div className="mt-8 bg-gradient-to-r from-primary-50 to-teal-50 border border-primary-100 rounded-2xl p-6">
-            <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-primary-600" />
-              Key Agreement Points
-            </h3>
-            <div className="grid md:grid-cols-2 gap-4 text-sm">
-              <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                <span className="text-slate-600">Legal lease agreement signed before pod purchase</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                <span className="text-slate-600">Pods remain your asset during the lease tenure</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                <span className="text-slate-600">Insurance coverage included for damage/theft</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                <span className="text-slate-600">Exit clause available with 90-day notice</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                <span className="text-slate-600">Monthly detailed revenue reports provided</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                <span className="text-slate-600">Revenue share finalized based on deployment location</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pool Announcement Section */}
-      <section className="py-16 border-t border-gray-100 bg-teal-50/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-cyan-50 to-primary-50 border border-cyan-100 rounded-3xl p-8 lg:p-12">
-            <div className="grid lg:grid-cols-2 gap-8 items-center">
+        <section aria-labelledby="split">
+          <h2 id="split" className={ui.h2}>Revenue sharing model</h2>
+          <p className={ui.lead}>How booking revenue is shared when you lease pods to Naploo.</p>
+          <div className={s.splitGrid}>
+            <div className={s.splitCard}>
+              <div className={s.pct}>35–60%</div>
               <div>
-                <div className="inline-flex items-center bg-cyan-50 border border-cyan-200 text-cyan-700 px-4 py-2 rounded-full text-sm mb-4">
-                  <Building className="w-4 h-4 mr-2" />
-                  Location Pool System
-                </div>
-                <h2 className="text-2xl font-bold text-slate-800 mb-4">How We Find Locations</h2>
-                <p className="text-slate-600 mb-6">
-                  Naploo continuously scouts and secures premium locations across India. When a new opportunity is found,
-                  we announce it in our Pod Pool for pod owners to participate — governed by our lease &amp; scrap policy with a 3x return guarantee.
-                </p>
-                <ol className="space-y-4">
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-cyan-500 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0">1</span>
-                    <span className="text-slate-600">Naploo identifies high-traffic location (hotel, airport, mall, etc.)</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-cyan-500 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0">2</span>
-                    <span className="text-slate-600">Location details announced in the Pod Pool with revenue share %</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-cyan-500 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0">3</span>
-                    <span className="text-slate-600">Pod owners buy and lease pods for that specific location</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-cyan-500 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0">4</span>
-                    <span className="text-slate-600">Lease agreement signed, pods deployed, revenue starts flowing</span>
-                  </li>
-                </ol>
+                <h3>Pod owner (you)</h3>
+                <p className={s.muted}>Your share of every booking</p>
+                <ul className={s.checks}>
+                  <li><CheckCircle size={18} aria-hidden="true" /> Direct revenue from pod bookings</li>
+                  <li><CheckCircle size={18} aria-hidden="true" /> Payouts to your bank account</li>
+                  <li><CheckCircle size={18} aria-hidden="true" /> Earnings dashboard</li>
+                  <li><CheckCircle size={18} aria-hidden="true" /> Transparent booking records</li>
+                </ul>
               </div>
-              <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
-                <h3 className="font-semibold text-slate-800 mb-4">Current Pool Opportunities</h3>
-                <div className="space-y-3">
-                  <div className="bg-green-50 rounded-xl p-4 border border-green-200">
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-slate-800 font-medium">Mumbai Airport T2</span>
-                      <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Filling Fast</span>
-                    </div>
-                    <p className="text-sm text-slate-500 mb-1">10 pod sets required · 6 remaining</p>
-                    <p className="text-sm text-yellow-600">Revenue Share: 38% (High Op Cost)</p>
-                    <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                      <div className="bg-green-500 h-2 rounded-full" style={{width: '40%'}}></div>
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 border border-gray-200">
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-slate-800 font-medium">Bangalore Tech Park</span>
-                      <span className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded-full">Open</span>
-                    </div>
-                    <p className="text-sm text-slate-500 mb-1">8 pod sets · All available</p>
-                    <p className="text-sm text-green-600">Revenue Share: 55% (Low Op Cost)</p>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 border border-gray-200">
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-slate-800 font-medium">Delhi Aerocity Hotel</span>
-                      <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">Upcoming</span>
-                    </div>
-                    <p className="text-sm text-slate-500">12 pod sets · Opening Aug 2026</p>
-                    <p className="text-sm text-yellow-600">Revenue Share: 42% (Est.)</p>
-                  </div>
-                </div>
+            </div>
+            <div className={s.splitCard}>
+              <div className={s.pct}>40–65%</div>
+              <div>
+                <h3>Naploo operations</h3>
+                <p className={s.muted}>Platform and maintenance costs</p>
+                <ul className={s.checks}>
+                  <li><CheckCircle size={18} aria-hidden="true" /> Location rental and utilities</li>
+                  <li><CheckCircle size={18} aria-hidden="true" /> Pod maintenance and cleaning</li>
+                  <li><CheckCircle size={18} aria-hidden="true" /> Customer support</li>
+                  <li><CheckCircle size={18} aria-hidden="true" /> Marketing and platform technology</li>
+                </ul>
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* FAQ Section */}
-      <section className="py-16 border-t border-gray-100 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-slate-800 mb-8 text-center">Frequently Asked Questions</h2>
-          
-          <div className="space-y-4">
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-              <h3 className="text-slate-800 font-semibold mb-2">Why does revenue share vary from 35% to 60%?</h3>
-              <p className="text-slate-500 text-sm">The revenue share depends on location type, city tier, property rental costs, and operational expenses. Airport locations in metro cities have higher costs (35-40% share), while tech parks in Tier-2 cities may offer 55-60% share.</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-              <h3 className="text-slate-800 font-semibold mb-2">What happens if my pods do not generate enough revenue?</h3>
-              <p className="text-slate-500 text-sm">Your 3x return is guaranteed. If 3x is not achieved in the standard 3-year tenure, the lease automatically extends (at no extra cost to you) until you reach 3x returns.</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-              <h3 className="text-slate-800 font-semibold mb-2">Can I choose which location my pods go to?</h3>
-              <p className="text-slate-500 text-sm">Yes, you can participate in specific pool opportunities. Each pool announcement shows the location details and revenue share percentage before you commit.</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-              <h3 className="text-slate-800 font-semibold mb-2">What is the scrap policy?</h3>
-              <p className="text-slate-500 text-sm">After the lease tenure ends (either 3 years or when 3x is achieved), the physical pods become property of BIDUA Industries. This is factored into the business model and your guaranteed returns.</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-              <h3 className="text-slate-800 font-semibold mb-2">How are payouts processed?</h3>
-              <p className="text-slate-500 text-sm">Payouts are processed weekly directly to your registered bank account. You can also track pending and completed payouts in your dashboard.</p>
+          <div className={`${ui.panel} ${s.vary}`}>
+            <h3 className={s.varyTitle}><Info size={20} aria-hidden="true" /> Why the revenue share varies</h3>
+            <div className={`${ui.grid} ${ui.grid3}`}>
+              <div className={ui.tile}><h3>Location type</h3><p>Airport locations have higher rent and operating costs than hotels or tech parks.</p></div>
+              <div className={ui.tile}><h3>City tier</h3><p>Metro cities such as Mumbai and Delhi have higher costs than Tier-2 or Tier-3 cities.</p></div>
+              <div className={ui.tile}><h3>Property deal</h3><p>Each property owner has different rent and revenue sharing requirements.</p></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA Section */}
-      <section className="py-20 border-t border-gray-100 bg-teal-50/50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="bg-gradient-to-br from-primary-600 to-teal-700 rounded-3xl p-12">
-            <h2 className="text-3xl lg:text-4xl font-bold mb-6 text-white">Ready to Own Pods?</h2>
-            <p className="text-white/80 text-lg mb-8">
-              Join our growing network of pod owners earning passive income. 
-              Starting at Rs.6 Lakh per pod set with guaranteed 3x returns.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="https://biduapods.com/products"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center bg-white text-primary-700 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition shadow-lg"
-              >
-                <ShoppingBag className="w-5 h-5 mr-2" />
-                Buy Pods Now
-                <ExternalLink className="w-4 h-4 ml-2 opacity-70" />
-              </a>
-              <Link href="/contact" className="inline-flex items-center justify-center border border-white/30 text-white px-8 py-4 rounded-xl text-lg font-medium hover:bg-white/10 transition">
-                Talk to Our Team
-              </Link>
+        <section aria-labelledby="terms">
+          <h2 id="terms" className={ui.h2}>Lease agreement terms</h2>
+          <p className={ui.lead}>The main terms of leasing your pods to Naploo.</p>
+          <div className={`${ui.grid} ${ui.grid3}`}>
+            <div className={ui.tile}>
+              <Clock size={26} aria-hidden="true" />
+              <h3>3-year base tenure</h3>
+              <p>The standard lease is for 3 years, during which you earn your agreed revenue share (35–60%).</p>
+            </div>
+            <div className={ui.tile}>
+              <ShieldCheck size={26} aria-hidden="true" />
+              <h3>3x return target</h3>
+              <p>The lease targets a minimum 3x return. If it is not reached in 3 years, the tenure extends until it is, as set out in the lease.</p>
+            </div>
+            <div className={ui.tile}>
+              <FileText size={26} aria-hidden="true" />
+              <h3>Scrap policy</h3>
+              <p>After the tenure (3 years or 3x reached), pods become property of BIDUA Industries as per the scrap policy in the lease agreement.</p>
             </div>
           </div>
-        </div>
-      </section>
+          <ul className={`${s.points} ${ui.panel}`}>
+            <li><CheckCircle size={20} aria-hidden="true" /> Legal lease agreement signed before pod purchase</li>
+            <li><CheckCircle size={20} aria-hidden="true" /> Pods remain your asset during the lease tenure</li>
+            <li><CheckCircle size={20} aria-hidden="true" /> Insurance coverage for damage and theft</li>
+            <li><CheckCircle size={20} aria-hidden="true" /> Exit clause with 90-day notice</li>
+            <li><CheckCircle size={20} aria-hidden="true" /> Monthly detailed revenue reports</li>
+            <li><CheckCircle size={20} aria-hidden="true" /> Revenue share finalised by deployment location</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="pool">
+          <h2 id="pool" className={ui.h2}>How we find locations</h2>
+          <p className={ui.lead}>
+            Naploo scouts and secures locations across India. When a new opportunity is found, it is announced in the Pod Pool for pod owners to take part in, governed by the lease and scrap policy.
+          </p>
+          <ol className={s.steps}>
+            <li><h3>Identify</h3><p>Naploo identifies a high-traffic location such as a hotel, airport or mall.</p></li>
+            <li><h3>Announce</h3><p>Location details are announced in the Pod Pool with the revenue share percentage.</p></li>
+            <li><h3>Participate</h3><p>Pod owners buy and lease pods for that specific location.</p></li>
+            <li><h3>Deploy</h3><p>The lease is signed, pods are deployed and bookings begin.</p></li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="faq">
+          <h2 id="faq" className={ui.h2}>Frequently asked questions</h2>
+          <p className={ui.lead}>Answers to common investor questions.</p>
+          <div className={s.faq}>
+            {faqs.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <PortalCta
+        title="Ready to own pods?"
+        text="Pod sets start at Rs.6 Lakh. Talk to our team about the right option for you."
+        href="/contact"
+        label="Talk to our team"
+      />
     </div>
   );
 }

@@ -1,0 +1,30 @@
+.methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.method { display: block; background: #fff; border: 1px solid #e7e1d4; border-radius: 12px; padding: 18px; min-height: 48px; }
+.method svg { color: #004d3b; }
+.method h3 { font-size: 16px; margin: 10px 0 4px; color: #17301f; }
+.method p { font-size: 15px; margin: 0 0 6px; color: #4a554d; }
+.method strong { font-size: 15px; color: #004d3b; word-break: break-word; }
+.two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: start; }
+.form { display: grid; gap: 14px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form label { display: block; font-size: 15px; color: #17301f; margin-bottom: 6px; font-weight: 600; }
+.input { width: 100%; min-height: 48px; background: #fff; border: 1px solid #e7e1d4; border-radius: 10px; padding: 12px 14px; font-size: 16px; color: #141c18; font-family: inherit; }
+.input:focus { outline: 2px solid #004d3b; outline-offset: 0; }
+textarea.input { resize: vertical; }
+.submit { min-height: 48px; width: 100%; cursor: pointer; }
+.submit:disabled { opacity: .6; cursor: default; }
+.done { background: #e9f1ea; border-radius: 14px; padding: 28px; text-align: center; color: #17301f; }
+.done h3 { font-family: Georgia, "Times New Roman", serif; font-size: 22px; margin: 10px 0 6px; }
+.done p { margin: 0; font-size: 15px; }
+.office h3 { font-size: 16px; margin: 0 0 6px; color: #17301f; }
+.office p { font-size: 15px; margin: 0 0 6px; color: #4a554d; }
+.office a { color: #004d3b; font-weight: 600; }
+.social { display: flex; gap: 12px; margin-top: 12px; }
+.social a { width: 48px; height: 48px; border-radius: 10px; border: 1px solid #e7e1d4; background: #fff; display: flex; align-items: center; justify-content: center; color: #004d3b; }
+.faq { background: #fff; border: 1px solid #e7e1d4; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+.faq h3 { font-size: 16px; margin: 0 0 6px; color: #17301f; }
+.faq p { font-size: 15px; line-height: 1.5; margin: 0; color: #4a554d; }
+.more { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: #004d3b; font-weight: 700; }
+.stack { display: grid; gap: 14px; }
+@media (max-width: 900px) { .methods { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .methods, .row { grid-template-columns: 1fr; } }

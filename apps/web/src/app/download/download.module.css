@@ -1,0 +1,7 @@
+.dl { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.dl a { min-height: 48px; }
+.note { font-size: 15px; color: #4a554d; margin: 12px 0 0; }
+.soon { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.soon span { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1px dashed #c9c2b0; border-radius: 10px; color: #4a554d; font-size: 15px; background: #fff; }
+.sub { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 800px) { .sub { grid-template-columns: 1fr; } }

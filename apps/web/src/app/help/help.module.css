@@ -1,0 +1,14 @@
+.contacts { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+.contacts a { display: inline-flex; align-items: center; gap: 10px; background: #e9f1ea; color: #004d3b; border-radius: 10px; padding: 12px 18px; font-size: 15px; font-weight: 600; text-decoration: none; }
+.topics h3 { font-family: Georgia, "Times New Roman", serif; font-size: 18px; color: #17301f; margin: 0; }
+.topicHead { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.topicHead p { margin: 2px 0 0; font-size: 15px; color: #4a554d; }
+.icon { width: 42px; height: 42px; border-radius: 10px; background: #e9f1ea; color: #004d3b; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.articles { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.articles li { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #4a554d; }
+.articles svg { color: #004d3b; flex-shrink: 0; }
+.popular { display: grid; gap: 10px; max-width: 780px; }
+.popular a { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid #e7e1d4; border-radius: 10px; padding: 14px 18px; font-size: 16px; color: #17301f; text-decoration: none; }
+.popular a:hover { border-color: #004d3b; }
+.popular svg { color: #004d3b; flex-shrink: 0; }
+@media (max-width: 800px) { .topics { grid-template-columns: 1fr; } }

@@ -1,0 +1,33 @@
+.heroBtns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.heroBtns a, .plan > a { min-height: 48px; }
+.plan { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid #e7e1d4; border-radius: 14px; padding: 24px; }
+.planPop { border: 2px solid #004d3b; }
+.flag { position: absolute; top: -14px; left: 20px; background: #004d3b; color: #fff; font-size: 14px; font-weight: 700; border-radius: 999px; padding: 4px 14px; }
+.series { font-size: 15px; font-weight: 700; color: #9f7739; margin: 0 0 4px; }
+.plan h3 { font-family: Georgia, "Times New Roman", serif; font-size: 26px; color: #17301f; margin: 0 0 6px; }
+.desc { font-size: 15px; color: #4a554d; margin: 0 0 16px; }
+.price { margin: 0; color: #5b665e; font-size: 15px; }
+.price strong { font-family: Georgia, "Times New Roman", serif; font-size: 40px; color: #17301f; }
+.min { font-size: 15px; color: #5b665e; margin: 2px 0 18px; }
+.features { list-style: none; margin: 0 0 22px; padding: 16px 0 0; border-top: 1px solid #efe9dc; display: grid; gap: 10px; flex: 1; }
+.features li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: #2f3b33; }
+.features svg { color: #1a7a4f; flex: none; margin-top: 2px; }
+.addPrice { font-size: 18px !important; font-weight: 700; color: #17301f !important; margin-top: 8px !important; }
+.tableWrap { overflow-x: auto; border-radius: 12px; border: 1px solid #e7e1d4; background: #fff; }
+.table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 520px; }
+.table thead th { background: #004d3b; color: #fff; text-align: left; padding: 14px 18px; }
+.table tbody th { text-align: left; font-weight: 700; color: #17301f; padding: 14px 18px; border-top: 1px solid #efe9dc; }
+.table td { padding: 14px 18px; border-top: 1px solid #efe9dc; color: #4a554d; }
+.table td.us { font-weight: 700; color: #004d3b; background: #f3f7f2; }
+.faq { display: grid; gap: 10px; max-width: 860px; }
+.faq details { background: #fff; border: 1px solid #e7e1d4; border-radius: 10px; }
+.faq summary { cursor: pointer; padding: 15px 18px; font-size: 15px; font-weight: 700; color: #17301f; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 22px; color: #004d3b; line-height: 1; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { margin: 0; padding: 0 18px 16px; font-size: 15px; line-height: 1.6; color: #4a554d; }
+.faq summary:focus-visible, .heroBtns a:focus-visible, .plan > a:focus-visible { outline: 2px solid #9f7739; outline-offset: 3px; }
+@media (max-width: 800px) {
+  .plans.plans { grid-template-columns: 1fr; gap: 28px; }
+  .plan { padding: 20px; }
+}

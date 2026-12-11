@@ -13,259 +13,98 @@ export const metadata: Metadata = {
 };
 
 import React from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import { BarChart3, BedDouble, Bell, Download, MapPin, Star, Wallet, Zap, Gift, TrendingUp } from 'lucide-react';
+import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
+import ui from '@/components/portal/Portal.module.css';
+import s from './download.module.css';
 
 const customerApkPath = '/downloads/naploo-customer.apk';
 const partnerApkPath = '/downloads/naploo-partner.apk';
 
 const features = [
-  {
-    icon: '🔍',
-    title: 'Find Pods Nearby',
-    desc: 'Discover sleep pods at airports, railways, malls, and hotels across India.',
-  },
-  {
-    icon: '⚡',
-    title: 'Instant Booking',
-    desc: 'Book a pod in seconds. Check-in with a QR code — no waiting.',
-  },
-  {
-    icon: '💳',
-    title: 'Pay by Hour',
-    desc: 'Only pay for the time you rest. Starting at just ₹99/hour.',
-  },
-  {
-    icon: '🔔',
-    title: 'Smart Reminders',
-    desc: 'Get alerts for check-in, check-out, and exclusive deals.',
-  },
-  {
-    icon: '⭐',
-    title: 'Rate & Review',
-    desc: 'Share your experience and help fellow travelers find the best pods.',
-  },
-  {
-    icon: '🎁',
-    title: 'Rewards & Offers',
-    desc: 'Earn points on every booking and unlock exclusive discounts.',
-  },
+  { icon: MapPin, title: 'Find pods nearby', desc: 'Discover sleep pods at airports, railways, malls, and hotels across India.' },
+  { icon: Zap, title: 'Instant booking', desc: 'Book a pod in seconds. Check-in with a QR code, no waiting.' },
+  { icon: Wallet, title: 'Pay by the hour', desc: 'Only pay for the time you rest.' },
+  { icon: Bell, title: 'Smart reminders', desc: 'Get alerts for check-in, check-out, and exclusive deals.' },
+  { icon: Star, title: 'Rate and review', desc: 'Share your experience and help fellow travellers find the best pods.' },
+  { icon: Gift, title: 'Rewards and offers', desc: 'Earn points on every booking and unlock exclusive discounts.' },
 ];
 
 const partnerFeatures = [
-  {
-    icon: '📊',
-    title: 'Real-Time Dashboard',
-    desc: 'Track bookings, revenue, and occupancy from anywhere.',
-  },
-  {
-    icon: '🛏️',
-    title: 'Pod Management',
-    desc: 'Manage inventory, set pricing, and control availability.',
-  },
-  {
-    icon: '💰',
-    title: 'Earnings & Payouts',
-    desc: 'Monitor earnings and request instant payouts.',
-  },
-  {
-    icon: '📈',
-    title: 'Analytics',
-    desc: 'Detailed insights on guest patterns and revenue trends.',
-  },
+  { icon: BarChart3, title: 'Real-time dashboard', desc: 'Track bookings, revenue, and occupancy from anywhere.' },
+  { icon: BedDouble, title: 'Pod management', desc: 'Manage inventory, set pricing, and control availability.' },
+  { icon: Wallet, title: 'Earnings and payouts', desc: 'Monitor earnings and request payouts.' },
+  { icon: TrendingUp, title: 'Analytics', desc: 'Insights on guest patterns and revenue trends.' },
 ];
 
 export default function DownloadPage() {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
-        {/* Background glow */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary-500/10 rounded-full blur-3xl" />
+    <>
+      <PageHero
+        title="Download the Naploo app"
+        subtitle="Book sleep pods, manage your stays and discover pods near you from your phone."
+      >
+        <div className={s.dl}>
+          <a href={customerApkPath} className={ui.btn}>
+            <Download size={18} /> Customer app (APK)
+          </a>
+          <a href={partnerApkPath} className={ui.btnOutline}>
+            <Download size={18} /> Partner app (APK)
+          </a>
         </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-sm font-medium mb-8">
-            <span>📱</span>
-            <span>Available on iOS & Android</span>
+        <p className={s.note}>Android APK, install directly on your device.</p>
+      </PageHero>
+      <div className={ui.wrap}>
+        <section>
+          <h2 className={ui.h2}>Also coming to the stores</h2>
+          <p className={ui.lead}>We are working on store listings for iOS and Android.</p>
+          <div className={s.soon}>
+            <span>App Store, coming soon</span>
+            <span>Google Play, coming soon</span>
           </div>
+        </section>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
-            Download the
-            <br />
-            <span className="bg-gradient-to-r from-primary-400 via-teal-400 to-primary-300 bg-clip-text text-transparent">
-              Naploo App
-            </span>
-          </h1>
-
-          <p className="text-lg sm:text-xl text-white/60 max-w-2xl mx-auto mb-10">
-            Book premium sleep pods, manage your stays, and discover pods near you — 
-            all from the palm of your hand.
-          </p>
-
-          {/* Direct APK Downloads */}
-          <div className="flex flex-wrap gap-4 justify-center mb-6">
-            <a
-              href={customerApkPath}
-              className="flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-primary-500 to-teal-500 text-white rounded-xl hover:from-primary-600 hover:to-teal-600 transition-all shadow-lg"
-            >
-              <span className="text-2xl">📥</span>
-              <div className="text-left">
-                <p className="text-[10px] text-white/70">Download APK</p>
-                <p className="text-sm font-bold">Naploo Customer App</p>
-              </div>
-            </a>
-            <a
-              href={partnerApkPath}
-              className="flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-teal-500 to-primary-500 text-white rounded-xl hover:from-teal-600 hover:to-primary-600 transition-all shadow-lg"
-            >
-              <span className="text-2xl">📥</span>
-              <div className="text-left">
-                <p className="text-[10px] text-white/70">Download APK</p>
-                <p className="text-sm font-bold">Naploo Partner App</p>
-              </div>
-            </a>
-          </div>
-
-          <p className="text-xs text-white/30 mb-8">Android APK — Install directly on your device</p>
-
-          {/* App Store / Play Store — Coming Soon */}
-          <div className="flex flex-wrap gap-4 justify-center mb-12">
-            <div className="flex items-center gap-3 px-6 py-3.5 bg-white/10 text-white/50 rounded-xl cursor-default">
-              <span className="text-2xl">🍎</span>
-              <div className="text-left">
-                <p className="text-[10px] text-white/30">Coming Soon on</p>
-                <p className="text-sm font-bold">App Store</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 px-6 py-3.5 bg-white/10 text-white/50 rounded-xl cursor-default">
-              <span className="text-2xl">▶️</span>
-              <div className="text-left">
-                <p className="text-[10px] text-white/30">Coming Soon on</p>
-                <p className="text-sm font-bold">Google Play</p>
-              </div>
-            </div>
-          </div>
-
-          {/* QR Code Section */}
-          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
-            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center">
-              <div className="w-32 h-32 bg-white rounded-xl mx-auto mb-3 flex items-center justify-center">
-                <span className="text-5xl">📷</span>
-              </div>
-              <p className="text-sm text-white/60">Scan to download</p>
-              <p className="text-xs text-white/40 mt-1">Customer App</p>
-            </div>
-            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center">
-              <div className="w-32 h-32 bg-white rounded-xl mx-auto mb-3 flex items-center justify-center">
-                <span className="text-5xl">📷</span>
-              </div>
-              <p className="text-sm text-white/60">Scan to download</p>
-              <p className="text-xs text-white/40 mt-1">Partner App</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Customer App Features */}
-      <section className="py-20 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-4">
-              Naploo for <span className="bg-gradient-to-r from-primary-400 to-teal-400 bg-clip-text text-transparent">Travelers</span>
-            </h2>
-            <p className="text-white/50 max-w-xl mx-auto">
-              Everything you need to find, book, and enjoy premium sleep pods across India.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <section>
+          <h2 className={ui.h2}>Naploo for travellers</h2>
+          <p className={ui.lead}>Everything you need to find, book, and enjoy sleep pods across India.</p>
+          <div className={`${ui.grid} ${ui.grid3}`}>
             {features.map((f) => (
-              <div
-                key={f.title}
-                className="group p-6 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-primary-500/30 hover:bg-white/[0.08] transition-all duration-300"
-              >
-                <div className="text-3xl mb-4">{f.icon}</div>
-                <h3 className="text-lg font-semibold text-white mb-2">{f.title}</h3>
-                <p className="text-sm text-white/50">{f.desc}</p>
+              <div key={f.title} className={ui.tile}>
+                <f.icon size={22} />
+                <h3>{f.title}</h3>
+                <p>{f.desc}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Partner App Section */}
-      <section className="py-20 relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary-500/5 to-transparent" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-medium mb-6">
-              <span>🏢</span>
-              <span>For Property Owners</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-4">
-              Naploo <span className="bg-gradient-to-r from-teal-400 to-primary-400 bg-clip-text text-transparent">Partner App</span>
-            </h2>
-            <p className="text-white/50 max-w-xl mx-auto">
-              Manage your pods, track bookings, and grow your business with our dedicated partner app.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+        <section className={ui.panel}>
+          <h2 className={ui.h2}>Naploo partner app</h2>
+          <p className={ui.lead}>
+            For property owners: manage your pods, track bookings, and grow your business.
+          </p>
+          <div className={`${ui.grid} ${ui.grid4}`}>
             {partnerFeatures.map((f) => (
-              <div
-                key={f.title}
-                className="p-6 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-teal-500/30 hover:bg-white/[0.08] transition-all duration-300"
-              >
-                <div className="text-3xl mb-4">{f.icon}</div>
-                <h3 className="text-lg font-semibold text-white mb-2">{f.title}</h3>
-                <p className="text-sm text-white/50">{f.desc}</p>
+              <div key={f.title} className={ui.tile}>
+                <f.icon size={22} />
+                <h3>{f.title}</h3>
+                <p>{f.desc}</p>
               </div>
             ))}
           </div>
-
-          {/* Partner Download */}
-          <div className="flex flex-wrap gap-4 justify-center mt-10">
-            <a
-              href={partnerApkPath}
-              className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-teal-500 to-primary-500 text-white rounded-xl hover:from-teal-600 hover:to-primary-600 transition-all shadow-lg"
-            >
-              <span className="text-xl">📥</span>
-              <div className="text-left">
-                <p className="text-[10px] text-white/70">Download APK</p>
-                <p className="text-sm font-semibold">Partner App</p>
-              </div>
+          <div className={s.dl}>
+            <a href={partnerApkPath} className={ui.btn}>
+              <Download size={18} /> Partner app (APK)
             </a>
           </div>
-        </div>
-      </section>
-
-      {/* Bottom CTA */}
-      <section className="py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-4">
-            Start Resting Smarter Today
-          </h2>
-          <p className="text-white/50 mb-8 max-w-lg mx-auto">
-            Join thousands of travelers who trust Naploo for quality, affordable rest across India.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/pods"
-              className="px-8 py-4 bg-gradient-to-r from-primary-500 via-teal-500 to-primary-600 text-white font-semibold rounded-2xl hover:shadow-glow-lg transition-all duration-300"
-            >
-              Find Pods Near You
-            </Link>
-            <Link
-              href="/partner"
-              className="px-8 py-4 bg-white/10 backdrop-blur-xl border border-white/20 text-white font-semibold rounded-2xl hover:bg-white/20 transition-all"
-            >
-              Become a Partner
-            </Link>
-          </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </div>
+      <PortalCta
+        title="Start resting smarter today"
+        text="Find a pod near you or list your property on Naploo."
+        href="/search?mode=pods"
+        label="Find pods near you"
+      />
+    </>
   );
 }

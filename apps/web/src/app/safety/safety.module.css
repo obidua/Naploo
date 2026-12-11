@@ -1,0 +1,15 @@
+.cols h3 { margin: 0; }
+.icon { width: 44px; height: 44px; border-radius: 10px; background: #e9f1ea; color: #004d3b; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.h3 { font-family: Georgia, "Times New Roman", serif; font-size: 18px; color: #17301f; margin: 0 0 6px; }
+.text { margin: 0; font-size: 15px; line-height: 1.6; color: #4a554d; }
+.twoCol { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 40px; }
+.tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.tips li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.55; color: #17301f; }
+.tips svg { color: #004d3b; flex-shrink: 0; margin-top: 2px; }
+.contacts { display: grid; gap: 10px; }
+.contacts a { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid #e7e1d4; border-radius: 10px; padding: 14px 18px; font-size: 15px; color: #17301f; text-decoration: none; }
+.contacts a:hover { border-color: #004d3b; }
+.contacts span { display: inline-flex; align-items: center; gap: 10px; }
+.contacts svg { color: #004d3b; }
+.contacts strong { color: #004d3b; white-space: nowrap; }
+@media (max-width: 800px) { .cols { grid-template-columns: 1fr; } .twoCol { grid-template-columns: 1fr; } }

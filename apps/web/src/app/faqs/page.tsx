@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, HelpCircle, Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
+import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
+import ui from '@/components/portal/Portal.module.css';
+import s from './faqs.module.css';
 
 const faqCategories = [
   {
@@ -133,114 +136,59 @@ const faqCategories = [
 ];
 
 export default function FAQsPage() {
-  const [openIndex, setOpenIndex] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const term = searchTerm.trim().toLowerCase();
 
-  const toggleFAQ = (id: string) => {
-    setOpenIndex(openIndex === id ? null : id);
-  };
+  const groups = faqCategories
+    .map((category) => ({
+      ...category,
+      faqs: category.faqs.filter(
+        (faq) => term === '' || faq.q.toLowerCase().includes(term) || faq.a.toLowerCase().includes(term)
+      ),
+    }))
+    .filter((category) => category.faqs.length > 0);
 
   return (
-    <div className="min-h-screen bg-white text-slate-800">
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-16 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-white/10 rounded-full blur-3xl" />
-        </div>
+    <>
+      <PageHero title="Frequently asked questions" subtitle="Find quick answers to common questions about Naploo.">
+        <label className={s.search}>
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="text"
+            placeholder="Search FAQs"
+            aria-label="Search FAQs"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </label>
+      </PageHero>
 
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block px-4 py-2 bg-white/10 border border-white/20 rounded-full text-sm text-white mb-6">
-            <HelpCircle className="w-4 h-4 inline mr-2" />
-            FAQs
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
-            Frequently Asked
-            <br />
-            <span className="gradient-text">Questions</span>
-          </h1>
-          <p className="text-lg sm:text-xl text-white/60 max-w-2xl mx-auto mb-8">
-            Find quick answers to common questions about Naploo.
-          </p>
-
-          {/* Search */}
-          <div className="max-w-xl mx-auto">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-              <input
-                type="text"
-                placeholder="Search FAQs..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-white/60 focus:outline-none focus:border-white/50"
-              />
+      <div className={ui.wrap}>
+        {groups.length === 0 && <p className={ui.lead}>No questions match your search.</p>}
+        {groups.map((category) => (
+          <section key={category.name} className={s.group}>
+            <h2 className={ui.h2}>{category.name}</h2>
+            <div className={s.list}>
+              {category.faqs.map((faq) => (
+                <details key={faq.q}>
+                  <summary>
+                    {faq.q}
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </summary>
+                  <p>{faq.a}</p>
+                </details>
+              ))}
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        ))}
+      </div>
 
-      {/* FAQ Categories */}
-      <section className="relative py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {faqCategories.map((category, catIndex) => (
-            <div key={category.name} className="mb-12">
-              <h2 className="text-2xl font-bold text-slate-800 mb-6">{category.name}</h2>
-              <div className="space-y-3">
-                {category.faqs
-                  .filter(
-                    (faq) =>
-                      searchTerm === '' ||
-                      faq.q.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                      faq.a.toLowerCase().includes(searchTerm.toLowerCase())
-                  )
-                  .map((faq, faqIndex) => {
-                    const id = `${catIndex}-${faqIndex}`;
-                    const isOpen = openIndex === id;
-                    return (
-                      <div key={id} className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-                        <button
-                          onClick={() => toggleFAQ(id)}
-                          className="w-full flex items-center justify-between p-6 text-left"
-                        >
-                          <span className="font-medium text-slate-800 pr-4">{faq.q}</span>
-                          <ChevronDown
-                            className={`w-5 h-5 text-slate-400 flex-shrink-0 transition-transform ${
-                              isOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-                        {isOpen && (
-                          <div className="px-6 pb-6">
-                            <p className="text-slate-500">{faq.a}</p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Contact CTA */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700" />
-        
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
-            Still Have Questions?
-          </h2>
-          <p className="text-lg text-white/70 max-w-xl mx-auto mb-8">
-            Our support team is available 24/7 to help you.
-          </p>
-          <a
-            href="/contact"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-teal-600 text-white font-semibold rounded-xl hover:shadow-glow-lg transition-all"
-          >
-            Contact Support
-          </a>
-        </div>
-      </section>
-    </div>
+      <PortalCta
+        title="Still have questions?"
+        text="Our support team is available 24/7 to help you."
+        href="/contact"
+        label="Contact support"
+      />
+    </>
   );
 }

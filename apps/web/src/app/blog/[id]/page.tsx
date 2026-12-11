@@ -2,9 +2,11 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
+import ui from '@/components/portal/Portal.module.css';
+import s from './post.module.css';
 import { useParams } from 'next/navigation';
-import { Calendar, Clock, User, ArrowLeft, Share2, Bookmark, Tag } from 'lucide-react';
+import { Calendar, Clock, User, ArrowLeft } from 'lucide-react';
 
 // Sample blog content - in production, this would come from a CMS or database
 const blogContent: Record<string, {
@@ -105,136 +107,53 @@ export default function BlogPostPage() {
 
   if (!post) {
     return (
-      <div className="min-h-screen bg-white text-slate-800 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-slate-800 mb-4">Article Not Found</h1>
-          <p className="text-slate-500 mb-8">The article you&apos;re looking for doesn&apos;t exist.</p>
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-500 rounded-xl text-white"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Blog
-          </Link>
+      <>
+        <PageHero title="Article not found" subtitle="The article you're looking for doesn't exist." />
+        <div className={ui.wrap}>
+          <div className={s.notfound}>
+            <Link href="/blog" className={ui.btn} style={{ minHeight: 48 }}>
+              <ArrowLeft size={16} />
+              Back to blog
+            </Link>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white text-slate-800">
-      {/* Hero Section */}
-      <section className="relative pt-24 pb-16 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-teal-500/5 rounded-full blur-3xl" />
-        </div>
-
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors mb-8"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Blog
+    <>
+      <PageHero title={post.title.replace(/^[^A-Za-z0-9]+/u, '')} subtitle={post.excerpt} />
+      <div className={ui.wrap}>
+        <div className={s.narrow}>
+          <Link href="/blog" className={s.back}>
+            <ArrowLeft size={16} />
+            Back to blog
           </Link>
-
-          <span className="inline-block px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-sm mb-4">
-            {post.category}
-          </span>
-
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-6">
-            {post.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500 mb-8">
-            <span className="flex items-center gap-2">
-              <User className="w-4 h-4" />
-              {post.author}
-            </span>
-            <span className="flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
-              {post.date}
-            </span>
-            <span className="flex items-center gap-2">
-              <Clock className="w-4 h-4" />
-              {post.readTime}
-            </span>
+          <div className={s.meta}>
+            <span className={s.tag}>{post.category}</span>
+            <span><User size={15} />{post.author}</span>
+            <span><Calendar size={15} />{post.date}</span>
+            <span><Clock size={15} />{post.readTime}</span>
           </div>
+          <div style={{ height: 20 }} />
+          <img className={s.hero} src={post.image} alt={post.title} />
 
-          <div className="flex items-center gap-3">
-            <button className="p-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
-              <Share2 className="w-5 h-5" />
-            </button>
-            <button className="p-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
-              <Bookmark className="w-5 h-5" />
-            </button>
+          <article className={s.article} dangerouslySetInnerHTML={{ __html: post.content }} />
+
+          <div className={s.tags}>
+            {post.tags.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
           </div>
         </div>
-      </section>
-
-      {/* Featured Image */}
-      <section className="relative">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative aspect-[16/9] rounded-2xl overflow-hidden">
-            <Image
-              src={post.image}
-              alt={post.title}
-              fill
-              className="object-cover"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Content */}
-      <section className="relative py-16">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <article 
-            className="prose prose-slate prose-lg max-w-none
-              prose-headings:font-display prose-headings:text-slate-800
-              prose-p:text-slate-600 prose-p:leading-relaxed
-              prose-li:text-slate-600
-              prose-strong:text-slate-800
-              prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline"
-            dangerouslySetInnerHTML={{ __html: post.content }}
-          />
-
-          {/* Tags */}
-          <div className="mt-12 pt-8 border-t border-gray-200">
-            <div className="flex items-center gap-3 flex-wrap">
-              <Tag className="w-5 h-5 text-slate-400" />
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1 bg-gray-100 rounded-full text-sm text-slate-500"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="relative py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-teal-50 border border-teal-100 rounded-2xl p-8 text-center">
-            <h2 className="text-2xl font-bold text-slate-800 mb-4">
-              Ready to Experience Naploo?
-            </h2>
-            <p className="text-slate-500 mb-6">
-              Book your first pod and discover the future of rest.
-            </p>
-            <Link
-              href="/pods"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-teal-600 text-white font-semibold rounded-xl hover:shadow-glow-lg transition-all"
-            >
-              Find Pods Near You
-            </Link>
-          </div>
-        </div>
-      </section>
-    </div>
+      </div>
+      <PortalCta
+        title="Ready to experience Naploo?"
+        text="Book your first pod and discover the future of rest."
+        href="/search?mode=pods"
+        label="Find pods near you"
+      />
+    </>
   );
 }

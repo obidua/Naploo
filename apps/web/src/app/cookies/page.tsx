@@ -16,126 +16,122 @@ export const metadata: Metadata = {
 };
 
 import React from 'react';
-import { Cookie, Calendar, Settings } from 'lucide-react';
+import { Calendar } from 'lucide-react';
+import { PageHero } from '@/components/portal/PortalChrome';
+import s from '../legal.module.css';
 
 export default function CookiesPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-800">
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700" />
+    <>
+      <PageHero title="Cookie policy" subtitle="How and why Naploo uses cookies.">
+        <p className={s.updated}>
+          <Calendar size={16} aria-hidden="true" />
+          Last updated: January 15, 2026
+        </p>
+      </PageHero>
 
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block px-4 py-2 bg-white/20 border border-white/30 rounded-full text-sm text-white mb-6">
-            <Cookie className="w-4 h-4 inline mr-2" />
-            Legal
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
-            Cookie Policy
-          </h1>
-          <div className="flex items-center justify-center gap-2 text-white/70">
-            <Calendar className="w-4 h-4" />
-            <span>Last updated: January 15, 2026</span>
-          </div>
-        </div>
-      </section>
+      <div className={s.layout}>
+        <nav className={s.toc} aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+            <li><a href="#what-are-cookies">What Are Cookies?</a></li>
+            <li><a href="#types-of-cookies-we-use">Types of Cookies We Use</a></li>
+            <li><a href="#third-party-cookies">Third-Party Cookies</a></li>
+            <li><a href="#managing-cookies">Managing Cookies</a></li>
+            <li><a href="#cookie-duration">Cookie Duration</a></li>
+            <li><a href="#contact-us">Contact Us</a></li>
+          </ol>
+        </nav>
 
-      {/* Content */}
-      <section className="relative py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="prose prose-slate prose-lg max-w-none">
-            <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-slate-800 mb-4">What Are Cookies?</h2>
-              <p className="text-slate-600">
+        <article className={s.article}>
+<section id="what-are-cookies" className={s.section}>
+            <h2>What Are Cookies?</h2>
+              <p>
                 Cookies are small text files stored on your device when you visit our website. They help us provide you with a better experience by remembering your preferences and understanding how you use our platform.
               </p>
-            </div>
+            </section>
 
-            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-slate-800 mb-4">Types of Cookies We Use</h2>
+<section id="types-of-cookies-we-use" className={s.section}>
+            <h2>Types of Cookies We Use</h2>
               
-              <div className="space-y-6">
+              <div className={s.sub}>
                 <div>
-                  <h3 className="text-lg font-semibold text-slate-800 mb-2">🔧 Essential Cookies</h3>
-                  <p className="text-slate-600">
+                  <h3>Essential Cookies</h3>
+                  <p>
                     Required for the website to function. They enable basic features like page navigation, secure login, and booking functionality. Cannot be disabled.
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-slate-800 mb-2">📊 Analytics Cookies</h3>
-                  <p className="text-slate-600">
+                  <h3>Analytics Cookies</h3>
+                  <p>
                     Help us understand how visitors interact with our website. We use this data to improve our services. Includes Google Analytics.
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-slate-800 mb-2">⚙️ Functional Cookies</h3>
-                  <p className="text-slate-600">
+                  <h3>Functional Cookies</h3>
+                  <p>
                     Remember your preferences (language, currency, recent searches) to provide a personalized experience.
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-slate-800 mb-2">📢 Marketing Cookies</h3>
-                  <p className="text-slate-600">
+                  <h3>Marketing Cookies</h3>
+                  <p>
                     Used to deliver relevant ads and track ad campaign performance. You can opt out of these cookies.
                   </p>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-slate-800 mb-4">Third-Party Cookies</h2>
-              <p className="text-slate-600 mb-4">We use cookies from these third parties:</p>
-              <ul className="list-disc list-inside text-slate-600 space-y-2">
-                <li><strong className="text-slate-800">Google Analytics:</strong> Website analytics</li>
-                <li><strong className="text-slate-800">Google Ads:</strong> Advertising</li>
-                <li><strong className="text-slate-800">Facebook Pixel:</strong> Social media advertising</li>
-                <li><strong className="text-slate-800">Razorpay/Stripe:</strong> Payment processing</li>
-                <li><strong className="text-slate-800">Intercom:</strong> Customer support chat</li>
+<section id="third-party-cookies" className={s.section}>
+            <h2>Third-Party Cookies</h2>
+              <p>We use cookies from these third parties:</p>
+              <ul>
+                <li><strong>Google Analytics:</strong> Website analytics</li>
+                <li><strong>Google Ads:</strong> Advertising</li>
+                <li><strong>Facebook Pixel:</strong> Social media advertising</li>
+                <li><strong>Razorpay/Stripe:</strong> Payment processing</li>
+                <li><strong>Intercom:</strong> Customer support chat</li>
               </ul>
-            </div>
+            </section>
 
-            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-3">
-                <Settings className="w-6 h-6" />
-                Managing Cookies
-              </h2>
-              <p className="text-slate-600 mb-4">
+<section id="managing-cookies" className={s.section}>
+            <h2>Managing Cookies</h2>
+              <p>
                 You can control cookies through your browser settings:
               </p>
-              <ul className="list-disc list-inside text-slate-600 space-y-2">
-                <li><strong className="text-slate-800">Chrome:</strong> Settings → Privacy and Security → Cookies</li>
-                <li><strong className="text-slate-800">Firefox:</strong> Options → Privacy & Security → Cookies</li>
-                <li><strong className="text-slate-800">Safari:</strong> Preferences → Privacy → Cookies</li>
-                <li><strong className="text-slate-800">Edge:</strong> Settings → Cookies and site permissions</li>
+              <ul>
+                <li><strong>Chrome:</strong> Settings → Privacy and Security → Cookies</li>
+                <li><strong>Firefox:</strong> Options → Privacy & Security → Cookies</li>
+                <li><strong>Safari:</strong> Preferences → Privacy → Cookies</li>
+                <li><strong>Edge:</strong> Settings → Cookies and site permissions</li>
               </ul>
-              <p className="text-slate-600 mt-4">
+              <p>
                 Note: Disabling essential cookies may affect website functionality.
               </p>
-            </div>
+            </section>
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-slate-800 mb-4">Cookie Duration</h2>
-              <ul className="list-disc list-inside text-slate-600 space-y-2">
-                <li><strong className="text-slate-800">Session Cookies:</strong> Deleted when you close your browser</li>
-                <li><strong className="text-slate-800">Persistent Cookies:</strong> Remain for up to 2 years</li>
-                <li><strong className="text-slate-800">Analytics Cookies:</strong> Typically 1-2 years</li>
+<section id="cookie-duration" className={s.section}>
+            <h2>Cookie Duration</h2>
+              <ul>
+                <li><strong>Session Cookies:</strong> Deleted when you close your browser</li>
+                <li><strong>Persistent Cookies:</strong> Remain for up to 2 years</li>
+                <li><strong>Analytics Cookies:</strong> Typically 1-2 years</li>
               </ul>
-            </div>
+            </section>
 
-            <div className="bg-teal-50/50 border border-gray-200 rounded-2xl p-8 shadow-sm">
-              <h2 className="text-2xl font-bold text-slate-800 mb-4">Contact Us</h2>
-              <p className="text-slate-600">
+<section id="contact-us" className={s.section}>
+            <h2>Contact Us</h2>
+              <p>
                 For questions about our Cookie Policy, contact us at:<br />
                 Email: privacy@naploo.com<br />
                 Address: BIDUA Industries Pvt Ltd, Delhi NCR, India
               </p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+            </section>
+        </article>
+      </div>
+    </>
   );
 }

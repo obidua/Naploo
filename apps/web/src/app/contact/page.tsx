@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
+import { PageHero } from '@/components/portal/PortalChrome';
+import ui from '@/components/portal/Portal.module.css';
+import s from './contact.module.css';
 import {
-  Phone, Mail, MapPin, Clock, Send, MessageSquare,
+  Phone, Mail, MapPin, Send, MessageSquare,
   Twitter, Instagram, Facebook, MessageCircle, ArrowRight
 } from 'lucide-react';
 import { COMPANY, EMAILS, PHONES, ADDRESS, SOCIAL } from '@/data/company';
@@ -32,9 +34,9 @@ const contactMethods = [
   },
   {
     icon: MessageSquare,
-    title: 'Live Chat',
-    description: 'Available 24/7',
-    value: 'Start a conversation',
+    title: 'Help centre',
+    description: 'Answers to common questions',
+    value: 'Visit the help centre',
     action: '/help'
   }
 ];
@@ -94,268 +96,152 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-teal-50/30 text-slate-800">
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-b from-primary-600 via-primary-700 to-teal-700">
-        {/* Background Effects */}
-        <div className="absolute inset-0 mesh-gradient opacity-30" />
-        <div className="absolute inset-0 grid-pattern opacity-10" />
-        <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] bg-white/10 rounded-full blur-[120px]" />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block px-4 py-2 bg-white/20 text-white rounded-full text-sm font-medium mb-6">
-            Get In Touch
-          </span>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
-            We&apos;d Love to
-            <span className="block gradient-text">Hear From You</span>
-          </h1>
-          <p className="text-lg text-white/70 max-w-2xl mx-auto">
-            Have a question, feedback, or need support? Our team is here to help you 24/7.
-          </p>
-        </div>
-      </section>
-
-      {/* Contact Methods */}
-      <section className="py-16 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <>
+      <PageHero title="We'd love to hear from you" subtitle="Have a question, feedback, or need support? Our team is here to help." />
+      <div className={ui.wrap}>
+        <section>
+          <div className={s.methods}>
             {contactMethods.map((method, index) => (
-              <a
-                key={index}
-                href={method.action}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:border-primary-300 transition-all duration-300 group"
-              >
-                <div className="w-14 h-14 bg-gradient-to-br from-primary-50 to-teal-50 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <method.icon className="w-7 h-7 text-primary-600" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-800 mb-1">{method.title}</h3>
-                <p className="text-slate-400 text-sm mb-2">{method.description}</p>
-                <p className="text-primary-600 font-medium">{method.value}</p>
+              <a key={index} href={method.action} className={s.method}>
+                <method.icon size={22} />
+                <h3>{method.title}</h3>
+                <p>{method.description}</p>
+                <strong>{method.value}</strong>
               </a>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Contact Form + Map */}
-      <section className="py-20 relative">
-        <div className="absolute inset-0 dot-pattern opacity-5" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* Form */}
-            <div>
-              <span className="inline-block px-4 py-2 bg-teal-50 text-teal-600 border border-teal-200 rounded-full text-sm font-medium mb-4">
-                Send Message
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
-                Drop Us a <span className="gradient-text">Message</span>
-              </h2>
-              <p className="text-slate-500 mb-8">
-                Fill out the form below and we&apos;ll get back to you within 24 hours.
-              </p>
+        <section className={s.two}>
+          <div>
+            <h2 className={ui.h2}>Drop us a message</h2>
+            <p className={ui.lead}>Fill out the form below and we&apos;ll get back to you within 24 hours.</p>
 
-              {isSubmitted ? (
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-green-50 rounded-full flex items-center justify-center">
-                    <Send className="w-8 h-8 text-green-500" />
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-800 mb-2">Message Sent!</h3>
-                  <p className="text-slate-500">
-                    Thank you for reaching out. We&apos;ll get back to you within 24 hours.
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-slate-600 text-sm mb-2">Full Name</label>
-                      <input
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) => setFormData({...formData, name: e.target.value})}
-                        className="w-full bg-white border border-gray-200 rounded-xl px-4 py-4 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 transition"
-                        placeholder="John Doe"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-slate-600 text-sm mb-2">Phone Number</label>
-                      <input
-                        type="tel"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                        className="w-full bg-white border border-gray-200 rounded-xl px-4 py-4 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 transition"
-                        placeholder="+91 98765 43210"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-slate-600 text-sm mb-2">Email Address</label>
-                    <input
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({...formData, email: e.target.value})}
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-4 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 transition"
-                      placeholder="john@example.com"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-slate-600 text-sm mb-2">Subject</label>
-                    <select
-                      value={formData.subject}
-                      onChange={(e) => setFormData({...formData, subject: e.target.value})}
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-4 text-slate-800 focus:outline-none focus:border-primary-500 transition"
-                      required
-                    >
-                      <option value="" className="bg-white">Select a topic</option>
-                      <option value="booking" className="bg-white">Booking Help</option>
-                      <option value="partnership" className="bg-white">Partnership Inquiry</option>
-                      <option value="feedback" className="bg-white">Feedback</option>
-                      <option value="complaint" className="bg-white">Complaint</option>
-                      <option value="other" className="bg-white">Other</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-slate-600 text-sm mb-2">Message</label>
-                    <textarea
-                      value={formData.message}
-                      onChange={(e) => setFormData({...formData, message: e.target.value})}
-                      rows={5}
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-4 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 transition resize-none"
-                      placeholder="How can we help you?"
-                      required
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full bg-gradient-to-r from-primary-500 to-teal-600 text-white py-4 rounded-xl font-semibold hover:shadow-glow transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        Send Message
-                        <Send className="w-5 h-5" />
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
-            </div>
-
-            {/* Office Locations */}
-            <div>
-              <span className="inline-block px-4 py-2 bg-teal-50 text-teal-600 border border-teal-200 rounded-full text-sm font-medium mb-4">
-                Our Offices
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-8">
-                Visit Our <span className="gradient-text">Locations</span>
-              </h2>
-
-              <div className="space-y-4">
-                {offices.map((office, index) => (
-                  <div key={index} className={`bg-white rounded-2xl shadow-sm border p-6 ${office.isPrimary ? 'border-primary-200' : 'border-gray-100'}`}>
-                    <div className="flex items-start gap-4">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                        office.isPrimary 
-                          ? 'bg-gradient-to-br from-primary-500 to-teal-600' 
-                          : 'bg-gray-100'
-                      }`}>
-                        <MapPin className={`w-6 h-6 ${office.isPrimary ? 'text-white' : 'text-slate-500'}`} />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="text-lg font-bold text-slate-800">{office.city}</h3>
-                          {office.isPrimary && (
-                            <span className="text-xs bg-primary-50 text-primary-600 px-2 py-0.5 rounded-full">
-                              HQ
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-slate-500 text-sm mb-2">{office.address}</p>
-                        <a href={`tel:${office.phone}`} className="text-primary-600 text-sm hover:underline">
-                          {office.phone}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+            {isSubmitted ? (
+              <div className={s.done}>
+                <Send size={28} />
+                <h3>Message sent</h3>
+                <p>Thank you for reaching out. We&apos;ll get back to you within 24 hours.</p>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} className={s.form}>
+                <div className={s.row}>
+                  <div>
+                    <label>Full name</label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      className={s.input}
+                      placeholder="John Doe"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label>Phone number</label>
+                    <input
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                      className={s.input}
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
+                </div>
 
-              {/* Social Links */}
-              <div className="mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h3 className="text-slate-800 font-semibold mb-4">Follow Us</h3>
-                <div className="flex gap-4">
+                <div>
+                  <label>Email address</label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                    className={s.input}
+                    placeholder="john@example.com"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label>Subject</label>
+                  <select
+                    value={formData.subject}
+                    onChange={(e) => setFormData({...formData, subject: e.target.value})}
+                    className={s.input}
+                    required
+                  >
+                    <option value="">Select a topic</option>
+                    <option value="booking">Booking help</option>
+                    <option value="partnership">Partnership inquiry</option>
+                    <option value="feedback">Feedback</option>
+                    <option value="complaint">Complaint</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label>Message</label>
+                  <textarea
+                    value={formData.message}
+                    onChange={(e) => setFormData({...formData, message: e.target.value})}
+                    rows={5}
+                    className={s.input}
+                    placeholder="How can we help you?"
+                    required
+                  />
+                </div>
+
+                <button type="submit" disabled={isSubmitting} className={`${ui.btn} ${s.submit}`}>
+                  {isSubmitting ? 'Sending...' : (<>Send message <Send size={18} /></>)}
+                </button>
+              </form>
+            )}
+          </div>
+
+          <div>
+            <h2 className={ui.h2}>Visit our office</h2>
+            <div className={s.stack} style={{ marginTop: 14 }}>
+              {offices.map((office, index) => (
+                <div key={index} className={`${ui.tile} ${s.office}`}>
+                  <MapPin size={22} />
+                  <h3>{office.city}</h3>
+                  <p>{office.address}</p>
+                  <a href={`tel:${office.phone}`}>{office.phone}</a>
+                </div>
+              ))}
+              <div className={ui.panel}>
+                <h3 style={{ margin: 0, fontSize: 16, color: '#17301f' }}>Follow us</h3>
+                <div className={s.social}>
                   {[
                     { icon: Twitter, href: SOCIAL.twitter, label: 'X (Twitter)' },
                     { icon: Instagram, href: SOCIAL.instagram, label: 'Instagram' },
                     { icon: Facebook, href: SOCIAL.facebook, label: 'Facebook' },
                     { icon: MessageCircle, href: SOCIAL.whatsapp, label: 'WhatsApp' }
                   ].map((social, index) => (
-                    <a
-                      key={index}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={social.label}
-                      className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center hover:bg-primary-50 hover:text-primary-600 transition-all duration-300 text-slate-400"
-                    >
-                      <social.icon className="w-5 h-5" />
+                    <a key={index} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}>
+                      <social.icon size={20} />
                     </a>
                   ))}
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* FAQ Section */}
-      <section className="py-20 relative">
-        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-primary-300 to-transparent" />
-        
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <span className="inline-block px-4 py-2 bg-primary-50 text-primary-600 border border-primary-200 rounded-full text-sm font-medium mb-4">
-              FAQs
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
-              Frequently Asked <span className="gradient-text">Questions</span>
-            </h2>
-          </div>
-
-          <div className="space-y-4">
-            {faqs.map((faq, index) => (
-              <div key={index} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <h3 className="text-lg font-semibold text-slate-800 mb-2">{faq.q}</h3>
-                <p className="text-slate-500">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-12 text-center">
-            <p className="text-slate-500 mb-4">Can&apos;t find what you&apos;re looking for?</p>
-            <a
-              href="/help"
-              className="inline-flex items-center gap-2 text-primary-600 hover:text-teal-600 transition"
-            >
-              Visit our Help Center
-              <ArrowRight className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-      </section>
-    </div>
+        <section>
+          <h2 className={ui.h2}>Frequently asked questions</h2>
+          <p className={ui.lead}>Quick answers to what travellers ask most.</p>
+          {faqs.map((faq, index) => (
+            <div key={index} className={s.faq}>
+              <h3>{faq.q}</h3>
+              <p>{faq.a}</p>
+            </div>
+          ))}
+          <a href="/help" className={s.more}>
+            Can&apos;t find what you&apos;re looking for? Visit our help centre
+            <ArrowRight size={16} />
+          </a>
+        </section>
+      </div>
+    </>
   );
 }

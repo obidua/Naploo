@@ -2,8 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Calendar, Clock, User, ArrowRight, Search, Tag, TrendingUp, BookOpen, Lightbulb, Building2, Plane, Train, Hospital, Gamepad2, GraduationCap, Leaf } from 'lucide-react';
+import { PageHero } from '@/components/portal/PortalChrome';
+import ui from '@/components/portal/Portal.module.css';
+import s from './blog.module.css';
+import { Calendar, Clock, ArrowRight, Search, TrendingUp, BookOpen, Lightbulb, Building2, Gamepad2 } from 'lucide-react';
 
 const categories = [
   { id: 'all', name: 'All Articles', icon: BookOpen },
@@ -208,6 +210,9 @@ const blogPosts = [
   },
 ];
 
+// Strip decorative emoji from legacy titles.
+const plain = (title: string) => title.replace(/^[^A-Za-z0-9]+/u, '');
+
 export default function BlogPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -222,202 +227,100 @@ export default function BlogPage() {
   });
 
   return (
-    <div className="min-h-screen bg-white text-slate-800">
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-16 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-white/10 rounded-full blur-3xl" />
+    <>
+      <PageHero
+        title="Industry insights and expert advice"
+        subtitle="Trends in sleeping pod technology, hospitality innovation and business opportunities."
+      >
+        <div className={s.search}>
+          <Search size={18} />
+          <input
+            type="text"
+            placeholder="Search articles..."
+            aria-label="Search articles"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={s.input}
+          />
+        </div>
+      </PageHero>
+      <div className={ui.wrap}>
+        <div className={s.cats}>
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`${s.cat} ${selectedCategory === cat.id ? s.catOn : ''}`}
+            >
+              <cat.icon size={16} />
+              {cat.name}
+            </button>
+          ))}
         </div>
 
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block px-4 py-2 bg-white/10 border border-white/20 rounded-full text-sm text-white mb-6">
-            <BookOpen className="w-4 h-4 inline mr-2" />
-            Naploo Blog
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
-            Industry Insights &
-            <br />
-            <span className="gradient-text">Expert Advice</span>
-          </h1>
-          <p className="text-lg sm:text-xl text-white/60 max-w-2xl mx-auto mb-8">
-            Stay updated with the latest trends in sleeping pod technology, hospitality innovations, and business opportunities.
-          </p>
-
-          {/* Search */}
-          <div className="max-w-xl mx-auto">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-              <input
-                type="text"
-                placeholder="Search articles..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-white/60 focus:outline-none focus:border-white/50"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="relative py-8 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-3">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                  selectedCategory === cat.id
-                    ? 'bg-primary-500 text-white'
-                    : 'bg-gray-50 text-slate-500 hover:bg-gray-100 hover:text-slate-800'
-                }`}
-              >
-                <cat.icon className="w-4 h-4" />
-                {cat.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Posts */}
-      {selectedCategory === 'all' && searchTerm === '' && (
-        <section className="relative py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl font-bold text-slate-800 mb-8">Featured Articles</h2>
-            <div className="grid lg:grid-cols-3 gap-6">
-              {featuredPosts.map((post, index) => (
-                <Link
-                  key={post.id}
-                  href={`/blog/${post.id}`}
-                  className={`group bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden hover:ring-2 hover:ring-primary-500/50 transition-all ${
-                    index === 0 ? 'lg:col-span-2 lg:row-span-2' : ''
-                  }`}
-                >
-                  <div className={`relative ${index === 0 ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
-                    <Image
-                      src={post.image}
-                      alt={post.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-gray-900/20 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-6">
-                      <span className="inline-block px-3 py-1 bg-primary-500/80 rounded-full text-xs font-medium mb-3">
-                        Featured
-                      </span>
-                      <h3 className={`font-bold text-white mb-2 group-hover:text-primary-400 transition-colors ${
-                        index === 0 ? 'text-2xl' : 'text-lg'
-                      }`}>
-                        {post.title}
-                      </h3>
-                      <div className="flex items-center gap-4 text-sm text-white/60">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          {post.date}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-4 h-4" />
-                          {post.readTime}
-                        </span>
-                      </div>
+        {selectedCategory === 'all' && searchTerm === '' && (
+          <section>
+            <h2 className={ui.h2}>Featured articles</h2>
+            <p className={ui.lead}>Start with these reads.</p>
+            <div className={`${ui.grid} ${ui.grid3}`}>
+              {featuredPosts.map((post) => (
+                <Link key={post.id} href={`/blog/${post.id}`} className={s.card}>
+                  <img src={post.image} alt={plain(post.title)} />
+                  <div className={s.body}>
+                    <span className={s.tag}>Featured</span>
+                    <h3>{plain(post.title)}</h3>
+                    <div className={s.meta}>
+                      <span><Calendar size={14} />{post.date}</span>
+                      <span><Clock size={14} />{post.readTime}</span>
                     </div>
                   </div>
                 </Link>
               ))}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      {/* All Posts Grid */}
-      <section className="relative py-16 bg-teal-50/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-slate-800 mb-8">
-            {selectedCategory === 'all' ? 'Latest Articles' : categories.find(c => c.id === selectedCategory)?.name}
-            <span className="text-slate-400 font-normal ml-2">({filteredPosts.length})</span>
+        <section>
+          <h2 className={ui.h2}>
+            {selectedCategory === 'all' ? 'Latest articles' : categories.find(c => c.id === selectedCategory)?.name}
+            <span className={s.count}>({filteredPosts.length})</span>
           </h2>
+          <p className={ui.lead}>Guides and stories from the pod hospitality world.</p>
 
           {filteredPosts.length === 0 ? (
-            <div className="text-center py-16">
-              <p className="text-slate-500">No articles found matching your criteria.</p>
-            </div>
+            <div className={s.empty}>No articles found matching your criteria.</div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={`${ui.grid} ${ui.grid3}`}>
               {filteredPosts.map((post) => (
-                <Link
-                  key={post.id}
-                  href={`/blog/${post.id}`}
-                  className="group bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden hover:ring-2 hover:ring-primary-500/50 transition-all"
-                >
-                  <div className="relative aspect-[16/10]">
-                    <Image
-                      src={post.image}
-                      alt={post.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-4 left-4">
-                      <span className="inline-block px-3 py-1 bg-gray-900/50 backdrop-blur-sm rounded-full text-xs font-medium text-white">
-                        {categories.find(c => c.id === post.category)?.name}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">
-                      {post.title}
-                    </h3>
-                    <p className="text-sm text-slate-500 mb-4 line-clamp-2">
-                      {post.excerpt}
-                    </p>
-                    <div className="flex items-center justify-between text-sm">
-                      <div className="flex items-center gap-3 text-slate-400">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          {post.date}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-4 h-4" />
-                          {post.readTime}
-                        </span>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-primary-600 group-hover:translate-x-1 transition-transform" />
+                <Link key={post.id} href={`/blog/${post.id}`} className={s.card}>
+                  <img src={post.image} alt={plain(post.title)} />
+                  <div className={s.body}>
+                    <span className={s.tag}>{categories.find(c => c.id === post.category)?.name}</span>
+                    <h3>{plain(post.title)}</h3>
+                    <p>{post.excerpt}</p>
+                    <div className={s.meta}>
+                      <span><Calendar size={14} />{post.date}</span>
+                      <span><Clock size={14} />{post.readTime}</span>
+                      <span><ArrowRight size={14} /></span>
                     </div>
                   </div>
                 </Link>
               ))}
             </div>
           )}
-        </div>
-      </section>
+        </section>
 
-      {/* Newsletter CTA */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-teal-700" />
-        
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
-            Stay Updated
-          </h2>
-          <p className="text-lg text-white/70 max-w-xl mx-auto mb-8">
+        <section className={ui.panel}>
+          <h2 className={ui.h2}>Stay updated</h2>
+          <p className={ui.lead}>
             Subscribe to our newsletter for the latest industry insights, product updates, and exclusive content.
           </p>
-          <form className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="flex-1 px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-white/60 focus:outline-none focus:border-white/50"
-            />
-            <button
-              type="submit"
-              className="px-6 py-3 bg-gradient-to-r from-primary-500 to-teal-600 text-white font-semibold rounded-xl hover:shadow-glow transition-all"
-            >
-              Subscribe
-            </button>
+          <form className={s.news}>
+            <input type="email" placeholder="Enter your email" aria-label="Email address" className={s.input} />
+            <button type="submit" className={ui.btn}>Subscribe</button>
           </form>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   );
 }

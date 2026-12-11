@@ -1,0 +1,11 @@
+.search { display: flex; align-items: center; gap: 10px; max-width: 460px; margin-top: 18px; background: #fff; border: 1px solid #e7e1d4; border-radius: 10px; padding: 0 14px; color: #4a554d; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; padding: 13px 0; color: #141c18; }
+.group { margin-bottom: 32px; }
+.list { display: grid; gap: 10px; }
+.list details { background: #fff; border: 1px solid #e7e1d4; border-radius: 10px; padding: 0 18px; }
+.list summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; list-style: none; font-size: 16px; font-weight: 600; color: #17301f; padding: 15px 0; }
+.list summary::-webkit-details-marker { display: none; }
+.list summary svg { flex-shrink: 0; color: #004d3b; transition: transform .2s; }
+.list details[open] summary svg { transform: rotate(180deg); }
+.list details p { margin: 0; padding: 0 0 16px; font-size: 15px; line-height: 1.65; color: #4a554d; }
+@media (max-width: 800px) { .list summary { font-size: 15px; } }
