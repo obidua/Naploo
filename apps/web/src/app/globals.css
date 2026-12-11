@@ -30,8 +30,8 @@
   
   /* Section backgrounds */
   --section-white: #ffffff;
-  --section-light: #f6f9f8;   /* Moon: cream/white + faint Mercury green */
-  --section-subtle: #eef3f1; /* silver-grey-green */
+  --section-light: #faf9f6;   /* Moon (2): warm cream */
+  --section-subtle: #f4f1ea; /* deeper cream */
 }
 
 * {
@@ -46,7 +46,7 @@ html {
 
 body {
   color: #1e293b;
-  background: #ffffff;
+  background: #faf9f6;
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

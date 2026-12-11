@@ -227,7 +227,7 @@ export default function HomePage() {
   ];
 
   return (
-    <main className="min-h-screen bg-white text-slate-800 overflow-x-hidden">
+    <main className="min-h-screen bg-cream-50 text-slate-800 overflow-x-hidden">
 
       {/* Hero Section */}
       <section className="relative pt-24 sm:pt-28 pb-10 sm:pb-14 bg-[linear-gradient(135deg,#0f172a_0%,#164e63_50%,#134e4a_100%)] text-white">
@@ -251,7 +251,7 @@ export default function HomePage() {
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold leading-[1.1] mb-3 sm:mb-4">
               <span className="text-white">Rest well, wherever</span>
               <br />
-              <span className="text-teal-200">your journey takes you.</span>
+              <span className="text-gold-300">your journey takes you.</span>
             </h1>
 
             {/* Subheadline */}
@@ -298,7 +298,7 @@ export default function HomePage() {
       </section>
 
       {/* Stats Bar */}
-      <section className="relative py-8 sm:py-12 border-y border-gray-100 bg-white">
+      <section className="relative py-8 sm:py-12 border-y border-cream-200 bg-cream-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
             {platformStats.map((stat, i) => (
@@ -315,7 +315,7 @@ export default function HomePage() {
       </section>
 
       {/* Partner Rest, close to where you are Section */}
-      <section className="relative py-16 sm:py-24 overflow-hidden bg-teal-50/50">
+      <section className="relative py-16 sm:py-24 overflow-hidden bg-cream-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
@@ -426,7 +426,7 @@ export default function HomePage() {
       </section>
 
       {/* Pod Series Section */}
-      <section className="relative py-16 sm:py-24 overflow-hidden bg-white">
+      <section className="relative py-16 sm:py-24 overflow-hidden bg-cream-50">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-10 sm:mb-16">
@@ -519,7 +519,7 @@ export default function HomePage() {
       </section>
 
       {/* Pod Interior Showcase */}
-      <section className="relative py-16 sm:py-24 bg-teal-50/50">
+      <section className="relative py-16 sm:py-24 bg-cream-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
             {/* Image Grid */}
@@ -622,7 +622,7 @@ export default function HomePage() {
       </section>
 
       {/* How It Works */}
-      <section className="relative py-16 sm:py-24 bg-white">
+      <section className="relative py-16 sm:py-24 bg-cream-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-10 sm:mb-16">
@@ -672,7 +672,7 @@ export default function HomePage() {
       </section>
 
       {/* Locations Section */}
-      <section className="relative py-16 sm:py-24 bg-teal-50/50">
+      <section className="relative py-16 sm:py-24 bg-cream-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
@@ -741,7 +741,7 @@ export default function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="relative py-16 sm:py-24 bg-white">
+      <section className="relative py-16 sm:py-24 bg-cream-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-10 sm:mb-16">
@@ -806,7 +806,7 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
             <Link
               href="/pods"
-              className="px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl sm:rounded-2xl hover:shadow-glow-lg transition-all duration-300 text-sm sm:text-base"
+              className="px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-gold-400 to-gold-500 text-slate-900 font-bold rounded-xl sm:rounded-2xl hover:shadow-glow-lg transition-all duration-300 text-sm sm:text-base"
             >
               Check availability
             </Link>

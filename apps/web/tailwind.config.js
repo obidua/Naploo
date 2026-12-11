@@ -19,6 +19,20 @@ module.exports = {
           900: '#134e4a',
           950: '#042f2e',
         },
+        // Numerology palette: gold = 1 (Surya), cream = 2 (Chandra)
+        gold: {
+          300: '#fcd34d',
+          400: '#fbbf24',
+          500: '#f59e0b',
+          600: '#d97706',
+          700: '#b45309',
+        },
+        cream: {
+          50: '#faf9f6',
+          100: '#f4f1ea',
+          200: '#e7e2d6',
+          300: '#d6cfbd',
+        },
         naploo: {
           // Primary brand colors
           primary: '#14b8a6',
