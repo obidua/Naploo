@@ -10,6 +10,7 @@ import { type StayMode } from '@/data/search';
 import type { Property } from '@/components/pods/PropertyCard';
 import { searchHotels } from '@/lib/naploo';
 import { cn } from '@/lib/utils';
+import { podSubtotal } from '@/lib/podPricing';
 import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
 import s from './search.module.css';
 
@@ -238,7 +239,7 @@ export default function SearchPageClient() {
             {!loading &&
               results.map((p) => {
                 const price = mode === 'rooms' ? p.roomStartPrice : p.podStartPrice;
-                const totalEstimate = mode === 'rooms' ? price * nights : price * duration;
+                const totalEstimate = mode === 'rooms' ? price * nights : podSubtotal(price, duration);
                 const avail = mode === 'pods' ? p.podsCount : p.roomsCount;
                 const withRooms = p.podsCount > 0 && p.roomsCount > 0;
                 return (

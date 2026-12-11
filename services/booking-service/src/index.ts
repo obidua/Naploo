@@ -17,6 +17,13 @@ function gstRateFor(nightlyOrHourly: number, type: 'pod' | 'room'): number {
   return nightlyOrHourly > 7500 ? 0.18 : 0.12;
 }
 
+// Multi-hour pod pricing (hours -> multiple of the 1-hour rate). Unlisted hours are linear.
+// KEEP IN SYNC with apps/web/src/lib/podPricing.ts and apps/mobile/src/utils/podPricing.ts.
+const POD_HOUR_MULTIPLIERS: Record<number, number> = { 1: 1, 2: 1.8, 3: 2.5, 4: 3.2, 6: 4.5, 8: 5.5, 12: 7 };
+function podHourMultiplier(hours: number): number {
+  return POD_HOUR_MULTIPLIERS[hours] ?? hours;
+}
+
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
@@ -432,7 +439,7 @@ async function computeQuote(body: any, set: any) {
     }
     const units = body.hours;
     const baseRate = Number(podForPricing?.hourlyRate ?? podSet?.hourlyRate ?? 150);
-    const subtotal = round2(baseRate * units);
+    const subtotal = round2(baseRate * podHourMultiplier(units));
     const discount = round2(body.couponDiscount ?? 0);
     const taxable = Math.max(0, subtotal - discount);
     const gst = round2(taxable * gstRateFor(baseRate, 'pod'));

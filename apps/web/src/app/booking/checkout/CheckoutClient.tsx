@@ -1,5 +1,6 @@
 'use client';
 
+import { podSubtotal } from '@/lib/podPricing';
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -104,7 +105,7 @@ export default function CheckoutClient() {
   }, [kind, itemId, checkInISO, duration, nights, guests, discount, podItem, roomItem]);
 
   const baseSubtotal = useMemo(() => {
-    if (kind === 'pod') return (podItem?.price ?? 0) * duration;
+    if (kind === 'pod') return podSubtotal(podItem?.price ?? 0, duration);
     return (roomItem?.pricePerNight ?? 0) * nights;
   }, [kind, podItem, roomItem, duration, nights]);
 

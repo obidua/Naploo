@@ -1,3 +1,4 @@
+import { podSubtotal } from '@/utils/podPricing';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
@@ -311,7 +312,7 @@ export default function PropertyDetailScreen() {
   };
 
   // Pod price for selected slot
-  const podTotalPrice = selectedPodSlot ? selectedPodSlot.hourlyRate * podHours : 0;
+  const podTotalPrice = selectedPodSlot ? podSubtotal(selectedPodSlot.hourlyRate, podHours) : 0;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>

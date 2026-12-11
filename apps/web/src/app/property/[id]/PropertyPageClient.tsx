@@ -29,17 +29,8 @@ import type { Pod } from '@/components/pods/PodCard';
 import type { Property } from '@/components/pods/PropertyCard';
 import type { StayMode } from '@/data/search';
 import { PortalCta } from '@/components/portal/PortalChrome';
+import { podSubtotal } from '@/lib/podPricing';
 import s from './property.module.css';
-
-const POD_MULTIPLIERS: Record<number, number> = {
-  1: 1,
-  2: 1.8,
-  3: 2.5,
-  4: 3.2,
-  6: 4.5,
-  8: 5.5,
-  12: 7,
-};
 
 const amenityIcon: Record<string, React.ComponentType<{ className?: string }>> = {
   WiFi: Wifi,
@@ -134,8 +125,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   }
 
   const podPriceForDuration = (basePerHour: number) => {
-    const m = POD_MULTIPLIERS[duration] ?? duration;
-    return Math.round(basePerHour * m);
+    return podSubtotal(basePerHour, duration);
   };
 
   if (loading) {
