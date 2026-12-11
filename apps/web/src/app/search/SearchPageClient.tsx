@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import { Filter, MapPin, Star, X, Loader2 } from 'lucide-react';
+import { Filter, MapPin, Star, X, Loader2, Zap, Shield } from 'lucide-react';
 import SearchBar from '@/components/search/SearchBar';
 import { type StayMode } from '@/data/search';
 import type { Property } from '@/components/pods/PropertyCard';
@@ -193,40 +193,45 @@ export default function SearchPageClient() {
                 const price = mode === 'rooms' ? p.roomStartPrice : p.podStartPrice;
                 const original = mode === 'rooms' ? Math.round(price * 1.25) : Math.round(price * 1.4);
                 const totalEstimate = mode === 'rooms' ? price * nights : price * duration;
+                const off = original > price ? Math.round(((original - price) / original) * 100) : 0;
+                const avail = mode === 'pods' ? p.podsCount : p.roomsCount;
                 return (
                   <Link
                     key={p.id}
                     href={buildPropertyHref(p.id)}
-                    className="block bg-white border border-gray-200 rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary-200 transition-all"
+                    className="group block bg-white border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl hover:border-primary-300 hover:-translate-y-0.5 transition-all duration-300"
                   >
                     <div className="flex flex-col md:flex-row">
-                      <div className="relative md:w-80 aspect-[4/3] md:aspect-auto md:h-auto shrink-0">
-                        <Image src={p.images[0]} alt={p.name} fill className="object-cover" />
+                      <div className="relative md:w-80 aspect-[4/3] md:aspect-auto md:h-auto shrink-0 overflow-hidden">
+                        <Image src={p.images[0]} alt={p.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
                         <div
                           className={cn(
-                            'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium text-white',
-                            p.type === 'hotel'
-                              ? 'bg-gradient-to-r from-primary-500 to-teal-600'
-                              : 'bg-gradient-to-r from-emerald-500 to-teal-600'
+                            'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold text-white shadow-sm',
+                            p.type === 'hotel' ? 'bg-primary-600' : 'bg-emerald-600'
                           )}
                         >
                           {p.type === 'hotel' ? '🏨 Hotel' : '🏡 Homestay'}
                         </div>
+                        {off > 0 && (
+                          <div className="absolute top-3 right-3 px-2 py-1 rounded-md text-[11px] font-bold text-white bg-amber-500 shadow-sm">
+                            {off}% OFF
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex-1 p-5 flex flex-col">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <h2 className="text-lg md:text-xl font-semibold text-slate-900 truncate">{p.name}</h2>
+                            <h2 className="text-lg md:text-xl font-bold text-slate-900 truncate group-hover:text-primary-700 transition-colors">{p.name}</h2>
                             <p className="text-sm text-slate-500 flex items-center gap-1 mt-0.5">
-                              <MapPin className="w-3.5 h-3.5" /> {p.address}
+                              <MapPin className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{p.address}</span>
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md text-sm">
+                            <div className="inline-flex items-center gap-1 bg-emerald-600 text-white px-2 py-1 rounded-md text-sm font-semibold">
                               <Star className="w-3.5 h-3.5 fill-current" /> {p.rating}
                             </div>
-                            <div className="text-xs text-slate-500 mt-0.5">{p.reviews} reviews</div>
+                            <div className="text-xs text-slate-500 mt-1">{p.reviews.toLocaleString('en-IN')} reviews</div>
                           </div>
                         </div>
 
@@ -240,21 +245,32 @@ export default function SearchPageClient() {
                           ))}
                         </div>
 
-                        <div className="flex items-end justify-between mt-auto pt-4">
-                          <div className="text-xs text-slate-500">
-                            {mode === 'pods' ? `${p.podsCount} pods available` : `${p.roomsCount} rooms available`}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs">
+                          <span className="inline-flex items-center gap-1 text-primary-700 font-medium"><Zap className="w-3.5 h-3.5" /> Instant booking</span>
+                          <span className="inline-flex items-center gap-1 text-emerald-700 font-medium"><Shield className="w-3.5 h-3.5" /> Private &amp; secure</span>
+                        </div>
+
+                        <div className="flex items-end justify-between gap-3 mt-auto pt-4 border-t border-gray-100">
+                          <div className="text-xs">
+                            <span className={cn('inline-flex items-center gap-1 font-medium', avail > 0 ? 'text-emerald-700' : 'text-slate-400')}>
+                              <span className={cn('w-1.5 h-1.5 rounded-full inline-block', avail > 0 ? 'bg-emerald-500' : 'bg-slate-300')} />
+                              {mode === 'pods' ? `${p.podsCount} pods available` : `${p.roomsCount} rooms available`}
+                            </span>
                           </div>
-                          <div className="text-right">
-                            {price > 0 && (
-                              <div className="text-xs text-slate-400 line-through">₹{original.toLocaleString('en-IN')}</div>
-                            )}
-                            <div className="text-xl font-bold text-slate-900">
-                              ₹{price.toLocaleString('en-IN')}
-                              <span className="text-xs font-normal text-slate-500 ml-1">
-                                {mode === 'pods' ? '/hr' : '/night'}
-                              </span>
+                          <div className="flex items-end gap-4">
+                            <div className="text-right">
+                              {price > 0 && original > price && (
+                                <div className="text-xs text-slate-400 line-through">₹{original.toLocaleString('en-IN')}</div>
+                              )}
+                              <div className="text-xl font-extrabold text-slate-900 leading-none">
+                                ₹{price.toLocaleString('en-IN')}
+                                <span className="text-xs font-normal text-slate-500 ml-1">{mode === 'pods' ? '/hr' : '/night'}</span>
+                              </div>
+                              <div className="text-[11px] text-slate-500 mt-0.5">~ ₹{totalEstimate.toLocaleString('en-IN')} total</div>
                             </div>
-                            <div className="text-[11px] text-slate-500">~ ₹{totalEstimate.toLocaleString('en-IN')} total</div>
+                            <span className="hidden sm:inline-flex items-center gap-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold shadow-sm group-hover:shadow-md transition-all whitespace-nowrap">
+                              View Deal →
+                            </span>
                           </div>
                         </div>
                       </div>
