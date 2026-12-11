@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
@@ -366,6 +366,7 @@ function FilterPanel({
   setStayKind: (v: StayKind) => void;
   onClear: () => void;
 }) {
+  const groupName = useId();
   const maxAllowed = mode === 'rooms' ? 10000 : 1000;
   return (
     <div>
@@ -380,7 +381,7 @@ function FilterPanel({
         <h3>Stay type</h3>
         {STAY_KINDS.map(([val, label]) => (
           <label key={val || 'all'} className={s.radio}>
-            <input type="radio" name="stay-kind" checked={stayKind === val} onChange={() => setStayKind(val)} />
+            <input type="radio" name={`stay-kind-${groupName}`} checked={stayKind === val} onChange={() => setStayKind(val)} />
             {label}
           </label>
         ))}
