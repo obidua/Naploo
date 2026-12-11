@@ -30,8 +30,8 @@
   
   /* Section backgrounds */
   --section-white: #ffffff;
-  --section-light: #f0fdfa;
-  --section-subtle: #ccfbf1;
+  --section-light: #f6f9f8;   /* Moon: cream/white + faint Mercury green */
+  --section-subtle: #eef3f1; /* silver-grey-green */
 }
 
 * {
@@ -206,11 +206,11 @@ body {
   }
 
   .section-light {
-    background-color: #f0fdfa;
+    background-color: #f6f9f8;
   }
 
   .section-subtle {
-    background-color: #ccfbf1;
+    background-color: #eef3f1;
   }
 
   /* Dark section (hero/cta/footer) */

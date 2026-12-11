@@ -86,7 +86,7 @@ const podSeries = [
       '/Pods_Images/Galaxy Series/Galaxy Series Horizontal single:double bed.png',
       '/Pods_Images/wooden series/"wooden"series -Horizontal single bed:Vertical single bed main.png',
     ],
-    gradient: 'from-cyan-600 via-blue-600 to-indigo-600',
+    gradient: 'from-slate-700 via-teal-700 to-cyan-700',
     features: ['Noise Cancelling', 'Aromatherapy', 'Smart Mirror', 'Mini Safe'],
   },
   {
@@ -405,7 +405,7 @@ export default function HomePage() {
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
             <div>
-              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-emerald-50 border border-emerald-200 rounded-full text-xs sm:text-sm text-emerald-600 mb-3 sm:mb-4">
+              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
                 Places to rest
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800">
@@ -655,7 +655,7 @@ export default function HomePage() {
 
             {/* Content */}
             <div>
-              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-cyan-50 border border-cyan-200 rounded-full text-xs sm:text-sm text-cyan-600 mb-3 sm:mb-4">
+              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
                 Premium Amenities
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-4 sm:mb-6">
@@ -690,7 +690,7 @@ export default function HomePage() {
 
               <Link
                 href="/pods"
-                className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg sm:rounded-xl hover:shadow-glow-cyan transition-all text-sm sm:text-base"
+                className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold rounded-lg sm:rounded-xl hover:shadow-glow transition-all text-sm sm:text-base"
               >
                 Book Your Pod
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -756,7 +756,7 @@ export default function HomePage() {
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
             <div>
-              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-emerald-50 border border-emerald-200 rounded-full text-xs sm:text-sm text-emerald-600 mb-3 sm:mb-4">
+              <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
                 Nationwide Network
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800">
@@ -824,7 +824,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-10 sm:mb-16">
-            <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-amber-50 border border-amber-200 rounded-full text-xs sm:text-sm text-amber-600 mb-3 sm:mb-4">
+            <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 border border-primary-200 rounded-full text-xs sm:text-sm text-primary-600 mb-3 sm:mb-4">
               Customer Stories
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-slate-800 mb-3 sm:mb-4">
