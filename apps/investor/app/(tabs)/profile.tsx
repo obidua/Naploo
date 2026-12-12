@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { api, logout } from '../../src/api';
+import { api, logout, getUser } from '../../src/api';
 
 export default function ProfileScreen() {
   const [user, setUser] = useState<any>(null);
@@ -14,8 +13,8 @@ export default function ProfileScreen() {
 
   useEffect(() => {
     (async () => {
-      const u = await AsyncStorage.getItem('user');
-      if (u) setUser(JSON.parse(u));
+      const u = await getUser();
+      if (u) setUser(u);
       const r = await api.me();
       if (r.data?.investor) setInvestor(r.data.investor);
       setLoading(false);

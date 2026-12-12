@@ -1,10 +1,39 @@
 // Investor app — minimal API client
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://naploo.com';
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.naploo.com';
 
-async function getToken(): Promise<string | null> {
-  try { return await AsyncStorage.getItem('access_token'); } catch { return null; }
+// Tokens live in the device keychain / keystore, not in plain storage.
+export async function getToken(): Promise<string | null> {
+  try { return await SecureStore.getItemAsync('access_token'); } catch { return null; }
+}
+export async function saveSession(accessToken: string, refreshToken: string, user: unknown) {
+  await SecureStore.setItemAsync('access_token', accessToken);
+  await SecureStore.setItemAsync('refresh_token', refreshToken);
+  await SecureStore.setItemAsync('user', JSON.stringify(user));
+}
+export async function getUser(): Promise<any | null> {
+  try { const u = await SecureStore.getItemAsync('user'); return u ? JSON.parse(u) : null; } catch { return null; }
+}
+
+// Refresh tokens are single use, so parallel 401s share one attempt.
+let refreshing: Promise<boolean> | null = null;
+function tryRefresh(): Promise<boolean> {
+  if (!refreshing) refreshing = doRefresh().finally(() => { refreshing = null; });
+  return refreshing;
+}
+async function doRefresh(): Promise<boolean> {
+  try {
+    const rt = await SecureStore.getItemAsync('refresh_token');
+    if (!rt) return false;
+    const r = await fetch(`${BASE_URL}/api/v1/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: rt }) });
+    if (!r.ok) return false;
+    const j: any = await r.json();
+    if (!j.accessToken) return false;
+    await SecureStore.setItemAsync('access_token', j.accessToken);
+    if (j.refreshToken) await SecureStore.setItemAsync('refresh_token', j.refreshToken);
+    return true;
+  } catch { return false; }
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<{ data?: T; error?: string }> {
@@ -12,7 +41,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<{ data?
     const token = await getToken();
     const headers: any = { 'Content-Type': 'application/json', ...(init.headers || {}) };
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    const r = await fetch(`${BASE_URL}${path}`, { ...init, headers });
+    let r = await fetch(`${BASE_URL}${path}`, { ...init, headers });
+    if (r.status === 401 && token && await tryRefresh()) {
+      headers['Authorization'] = `Bearer ${await getToken()}`;
+      r = await fetch(`${BASE_URL}${path}`, { ...init, headers });
+    }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { error: (j as any)?.message || `HTTP ${r.status}` };
     return { data: j as T };
@@ -56,5 +89,5 @@ export function formatMoney(value: number | string): string {
 }
 
 export async function logout() {
-  await AsyncStorage.multiRemove(['access_token', 'refresh_token', 'user']);
+  for (const k of ['access_token', 'refresh_token', 'user']) await SecureStore.deleteItemAsync(k).catch(() => {});
 }

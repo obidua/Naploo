@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getToken } from '../src/api';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -11,7 +11,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     (async () => {
-      const token = await AsyncStorage.getItem('access_token');
+      const token = await getToken();
       if (!token) router.replace('/(auth)/login');
       else router.replace('/(tabs)/dashboard');
       setReady(true);

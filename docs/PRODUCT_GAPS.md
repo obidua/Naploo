@@ -63,11 +63,11 @@ only surface that does not see it.
 | ID | Gap | Fix |
 |---|---|---|
 | L1 (done 2026-12-13 in code, not yet built or tested on a device: bookings list/detail, check-in and out with guest ID, rooms, pods, earnings, property edit and add-room all call the real API; fake payouts and ratings removed; pod layout screen still local, payout request not available) | Partner mobile app uses generated local data; no screen calls `/pms/*`; check-in and out never reach the server | Rebuild its data layer on `/pms/today`, `/walk-in`, `/folios`, `/bookings/lookup` |
-| L2 | Customer mobile can show a "confirmed" booking that does not exist on the server (local fallback when the API call fails) | Remove the fallback; show a retry state |
-| L3 | Mobile pod availability is fake; no availability API call | Use `/availability/*` as the web does |
-| L4 | Coupons: admin creates them, web and mobile use hardcoded lists | One server validation endpoint |
-| L5 | Pod price multipliers are copied into booking service, web, mobile and now pms-service | Return the price from the quote API and delete the copies |
-| L6 | Investor app: no refresh token, token in AsyncStorage, base URL points at the apex domain | Secure store, refresh, `api.` host |
+| L2 (done 2026-12-13 in code, not built on a device: a failed booking now shows the server's message, nothing is saved locally; payment failure leaves a pending booking and opens My Bookings) | Customer mobile can show a "confirmed" booking that does not exist on the server (local fallback when the API call fails) | Remove the fallback; show a retry state |
+| L3 (done 2026-12-13 in code: each pod is checked with /availability/pod for the chosen start and length, booked pods show occupied) | Mobile pod availability is fake; no availability API call | Use `/availability/*` as the web does |
+| L4 (done 2026-12-13 in code: coupon applied through the quote API; hardcoded list and the fake WEEKEND30 deal removed) | Coupons: admin creates them, web and mobile use hardcoded lists | One server validation endpoint |
+| L5 (partly done 2026-12-13: mobile checkout shows the server quote; copies of the multipliers still exist in web and pms-service) | Pod price multipliers are copied into booking service, web, mobile and now pms-service | Return the price from the quote API and delete the copies |
+| L6 (done 2026-12-13 in code: SecureStore, refresh on 401, api.naploo.com default) | Investor app: no refresh token, token in AsyncStorage, base URL points at the apex domain | Secure store, refresh, `api.` host |
 | L7 | Admin "Pod sets", "Rooms", "Locations", "Commissions" tabs are empty because no admin endpoints feed them | Add the endpoints or hide the tabs |
 
 ## P2: parity with open-source and commercial PMS

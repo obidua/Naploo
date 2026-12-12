@@ -3,9 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { api } from '../../src/api';
+import { api, saveSession } from '../../src/api';
 
 export default function LoginScreen() {
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
@@ -29,11 +28,7 @@ export default function LoginScreen() {
     const r = await api.verifyOtp(phone, otp);
     setBusy(false);
     if (r.error || !r.data?.success) { setError('Invalid OTP'); return; }
-    await AsyncStorage.multiSet([
-      ['access_token', r.data.accessToken],
-      ['refresh_token', r.data.refreshToken],
-      ['user', JSON.stringify(r.data.user)],
-    ]);
+    await saveSession(r.data.accessToken, r.data.refreshToken, r.data.user);
     router.replace('/(tabs)/dashboard');
   }
 
