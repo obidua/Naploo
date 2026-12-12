@@ -44,9 +44,13 @@ export default function RoomDetailScreen() {
       `Mark room as ${newStatus}?`,
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Confirm', onPress: () => {
-          toggleStatus(room!.id);
-          Alert.alert('Done', `Room marked as ${newStatus}`);
+        { text: 'Confirm', onPress: async () => {
+          try {
+            await toggleStatus(room!.id);
+            Alert.alert('Done', `Room marked as ${newStatus}`);
+          } catch (e) {
+            Alert.alert('Could not update', e instanceof Error ? e.message : 'Please try again');
+          }
         } },
       ]
     );
@@ -60,7 +64,7 @@ export default function RoomDetailScreen() {
           <Text style={styles.headerName}>{room.name}</Text>
           <Badge text={room.status} variant={STATUS_VARIANT[room.status]} />
         </View>
-        <Text style={styles.headerSub}>Room #{room.roomNumber} · Floor {room.floor}</Text>
+        <Text style={styles.headerSub}>Room #{room.roomNumber}{room.floor ? ` · Floor ${room.floor}` : ''}</Text>
         <Text style={styles.headerPrice}>₹{room.dailyRate}<Text style={styles.perNight}>/night</Text></Text>
       </Card>
 

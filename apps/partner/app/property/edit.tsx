@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuthStore } from '@/store/auth';
+import { partnerApi } from '@/services/api';
 
 export default function EditPropertyScreen() {
   const { colors: c } = useTheme();
@@ -36,20 +37,39 @@ export default function EditPropertyScreen() {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
+  // Start from what the server has, not from what the phone cached at login.
+  useEffect(() => {
+    partnerApi.getMyHotel().then((h) => {
+      setForm((f) => ({
+        ...f,
+        businessName: h.businessName ?? f.businessName,
+        description: h.description ?? f.description,
+        address: h.address ?? f.address,
+        city: h.city ?? f.city,
+        state: h.state ?? f.state,
+        pincode: h.pincode ?? f.pincode,
+      }));
+    }).catch(() => {});
+  }, []);
+
   async function handleSave() {
     if (!form.businessName) {
       Alert.alert('Required', 'Business name is required');
       return;
     }
-    // Update partner profile in auth store
-    const updatePartner = useAuthStore.getState().setPartner;
-    const current = useAuthStore.getState().partner;
-    if (current) {
-      updatePartner({ ...current, ...form });
+    setLoading(true);
+    try {
+      await partnerApi.updateMyHotel(form);
+      const current = useAuthStore.getState().partner;
+      if (current) useAuthStore.getState().setPartner({ ...current, ...form });
+      Alert.alert('Saved', 'Your property details are updated on Naploo.', [
+        { text: 'OK', onPress: () => router.back() },
+      ]);
+    } catch (e) {
+      Alert.alert('Could not save', e instanceof Error ? e.message : 'Please try again');
+    } finally {
+      setLoading(false);
     }
-    Alert.alert('Success', 'Property updated', [
-      { text: 'OK', onPress: () => router.back() },
-    ]);
   }
 
   return (

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,7 @@ import { StatCard } from '@/components/ui/StatCard';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { useAuthStore } from '@/store/auth';
-import { getDashboardStats, usePartnerBookingsStore } from '@/store/partner';
+import { getDashboardStats, usePartnerBookingsStore, useRoomsStore } from '@/store/partner';
 import type { DashboardStats, Booking } from '@/types';
 
 function formatCurrency(n: number): string {
@@ -40,14 +40,20 @@ export default function DashboardScreen() {
   const user = useAuthStore((s) => s.user);
   const [refreshing, setRefreshing] = useState(false);
   const allBookings = usePartnerBookingsStore((s) => s.bookings);
+  const loadBookings = usePartnerBookingsStore((s) => s.load);
+  const loadRooms = useRoomsStore((s) => s.load);
+  useRoomsStore((s) => s.rooms);
+  useRoomsStore((s) => s.hotel);
   const stats = getDashboardStats();
   const recentBookings = allBookings.slice(0, 3);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    // TODO: fetch real data from partnerApi.getDashboard()
-    setTimeout(() => setRefreshing(false), 800);
-  }, []);
+    await Promise.all([loadBookings(), loadRooms()]);
+    setRefreshing(false);
+  }, [loadBookings, loadRooms]);
+
+  useEffect(() => { loadBookings(); loadRooms(); }, [loadBookings, loadRooms]);
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -67,7 +73,7 @@ export default function DashboardScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={[styles.greeting, { color: c.textSecondary }]}>{greeting} 👋</Text>
+            <Text style={[styles.greeting, { color: c.textSecondary }]}>{greeting}</Text>
             <Text style={[styles.name, { color: c.text }]}>
               {user?.firstName || 'Partner'}
             </Text>
@@ -116,7 +122,7 @@ export default function DashboardScreen() {
           {[
             { label: 'Rooms', icon: 'bed-outline' as const, route: '/(tabs)/inventory' },
             { label: 'Pods', icon: 'cube-outline' as const, route: '/pods' },
-            { label: 'Payouts', icon: 'cash-outline' as const, route: '/payout/request' },
+            { label: 'Earnings', icon: 'cash-outline' as const, route: '/(tabs)/earnings' },
             { label: 'Property', icon: 'business-outline' as const, route: '/property/edit' },
           ].map((a) => (
             <TouchableOpacity

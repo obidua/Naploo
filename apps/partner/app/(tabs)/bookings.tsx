@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -42,11 +42,18 @@ export default function BookingsScreen() {
   const [filter, setFilter] = useState<BookingFilter>('all');
   const [refreshing, setRefreshing] = useState(false);
   const getFiltered = usePartnerBookingsStore((s) => s.getFiltered);
+  const load = usePartnerBookingsStore((s) => s.load);
+  const loaded = usePartnerBookingsStore((s) => s.loaded);
+  const error = usePartnerBookingsStore((s) => s.error);
+  usePartnerBookingsStore((s) => s.bookings);
+
+  useEffect(() => { load(); }, [load]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 400);
-  }, []);
+    await load();
+    setRefreshing(false);
+  }, [load]);
 
   const filtered = getFiltered(filter);
 
@@ -76,7 +83,7 @@ export default function BookingsScreen() {
           <View style={styles.cardBody}>
             <Text style={[styles.bookingNum, { color: c.text }]}>{item.bookingNumber}</Text>
             <Text style={[styles.guest, { color: c.textSecondary }]}>
-              {item.guest?.firstName} {item.guest?.lastName} · {item.guestCount} guest
+              {item.guest?.firstName} {item.guest?.lastName} · {item.unitLabel ? `${item.unitLabel} · ` : ''}{item.guestCount} guest
               {item.guestCount > 1 ? 's' : ''}
             </Text>
             <Text style={[styles.date, { color: c.textTertiary }]}>
@@ -140,7 +147,9 @@ export default function BookingsScreen() {
         ListEmptyComponent={
           <View style={styles.empty}>
             <Ionicons name="calendar-outline" size={48} color={c.textTertiary} />
-            <Text style={{ color: c.textSecondary, marginTop: Spacing.md }}>No bookings found</Text>
+            <Text style={{ color: c.textSecondary, marginTop: Spacing.md, textAlign: 'center' }}>
+              {!loaded ? (error ? `${error}. Pull down to try again.` : 'Loading bookings') : 'No bookings found'}
+            </Text>
           </View>
         }
       />

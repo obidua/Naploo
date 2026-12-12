@@ -1,56 +1,81 @@
 import { create } from 'zustand';
 import type { Booking, Room, Payout, DashboardStats } from '@/types';
+import { pmsApi, partnerApi, type GuestIdInput } from '@/services/api';
 
-// ─── Bookings Store ───
-const BOOKINGS: Booking[] = Array.from({ length: 15 }, (_, i) => ({
-  id: String(i + 1),
-  bookingNumber: `NAP-2025${String(i + 1).padStart(4, '0')}`,
-  userId: `u-${i + 1}`,
-  bookingType: (i % 3 === 0 ? 'pod' : 'room') as 'pod' | 'room',
-  podId: i % 3 === 0 ? `pod-${i + 1}` : null,
-  roomId: i % 3 !== 0 ? `room-${i + 1}` : null,
-  guestCount: (i % 3) + 1,
-  guestNames: null,
-  checkIn: new Date(Date.now() + (i - 5) * 86400000).toISOString(),
-  checkOut: new Date(Date.now() + (i - 4) * 86400000).toISOString(),
-  actualCheckIn: null,
-  actualCheckOut: null,
-  hours: i % 3 === 0 ? 3 : null,
-  nights: i % 3 !== 0 ? 1 : null,
-  baseRate: i % 3 === 0 ? 299 : 1800,
-  subtotal: 1200 + i * 350,
-  extraCharges: 0,
-  discount: 0,
-  gst: Math.round((1200 + i * 350) * 0.12),
-  total: Math.round((1200 + i * 350) * 1.12),
-  ownerShare: Math.round((1200 + i * 350) * 0.6),
-  naplooShare: Math.round((1200 + i * 350) * 0.4),
-  partnerCommission: Math.round((1200 + i * 350) * 0.1),
-  couponCode: null,
-  status: (['confirmed', 'checked_in', 'checked_out', 'pending', 'cancelled'] as const)[i % 5],
-  cancelledAt: null,
-  cancelReason: null,
-  specialRequests: null,
-  createdAt: new Date(Date.now() - i * 86400000).toISOString(),
-  guest: {
-    firstName: ['Rahul', 'Priya', 'Amit', 'Neha', 'Vikram'][i % 5],
-    lastName: ['Sharma', 'Patel', 'Kumar', 'Singh', 'Gupta'][i % 5],
-    phone: `98765432${String(10 + i).slice(-2)}`,
-  },
-}));
+const num = (v: unknown) => Number(v) || 0;
 
+function errText(e: unknown, fallback: string) {
+  return e instanceof Error && e.message ? e.message : fallback;
+}
+
+// Server booking (pms /bookings) -> the shape the screens use
+function mapBooking(b: any): Booking {
+  const parts = String(b.guestName || 'Guest').split(' ');
+  return {
+    id: b.id,
+    bookingNumber: b.bookingNumber,
+    userId: b.userId,
+    bookingType: b.bookingType,
+    podId: b.podId ?? null,
+    roomId: b.roomId ?? null,
+    guestCount: b.guestCount || 1,
+    guestNames: null,
+    checkIn: b.checkIn,
+    checkOut: b.checkOut,
+    actualCheckIn: b.actualCheckIn ?? null,
+    actualCheckOut: b.actualCheckOut ?? null,
+    hours: b.hours ?? null,
+    nights: b.nights ?? null,
+    baseRate: num(b.baseRate),
+    subtotal: num(b.subtotal),
+    extraCharges: num(b.extraCharges),
+    discount: num(b.discount),
+    gst: num(b.gst),
+    total: num(b.total),
+    ownerShare: num(b.ownerShare),
+    naplooShare: num(b.naplooShare),
+    partnerCommission: num(b.partnerCommission),
+    couponCode: b.couponCode ?? null,
+    status: b.status,
+    cancelledAt: b.cancelledAt ?? null,
+    cancelReason: b.cancelReason ?? null,
+    specialRequests: b.specialRequests ?? null,
+    createdAt: b.createdAt,
+    guest: { firstName: parts[0] || 'Guest', lastName: parts.slice(1).join(' '), phone: b.guestPhone || '' },
+    unitLabel: b.unitLabel ?? null,
+  } as Booking;
+}
+
+// ─── Bookings ───
 type BookingFilter = 'all' | 'today' | 'upcoming' | 'checked_in' | 'completed';
 
 interface PartnerBookingsState {
   bookings: Booking[];
+  loading: boolean;
+  loaded: boolean;
+  error: string | null;
+  load: () => Promise<void>;
   getFiltered: (filter: BookingFilter) => Booking[];
   getBooking: (id: string) => Booking | undefined;
-  checkIn: (id: string) => void;
-  checkOut: (id: string) => void;
+  checkIn: (id: string, guestId?: GuestIdInput) => Promise<void>;
+  checkOut: (id: string) => Promise<void>;
 }
 
 export const usePartnerBookingsStore = create<PartnerBookingsState>((set, get) => ({
-  bookings: BOOKINGS,
+  bookings: [],
+  loading: false,
+  loaded: false,
+  error: null,
+
+  load: async () => {
+    set({ loading: true });
+    try {
+      const res = await pmsApi.bookings();
+      set({ bookings: (res.bookings || []).map(mapBooking), loaded: true, error: null, loading: false });
+    } catch (e) {
+      set({ error: errText(e, 'Could not load bookings'), loading: false });
+    }
+  },
 
   getFiltered: (filter) => {
     const all = get().bookings;
@@ -71,120 +96,116 @@ export const usePartnerBookingsStore = create<PartnerBookingsState>((set, get) =
 
   getBooking: (id) => get().bookings.find((b) => b.id === id),
 
-  checkIn: (id) =>
-    set((s) => ({
-      bookings: s.bookings.map((b) =>
-        b.id === id ? { ...b, status: 'checked_in' as const, actualCheckIn: new Date().toISOString() } : b
-      ),
-    })),
-
-  checkOut: (id) =>
-    set((s) => ({
-      bookings: s.bookings.map((b) =>
-        b.id === id ? { ...b, status: 'checked_out' as const, actualCheckOut: new Date().toISOString() } : b
-      ),
-    })),
+  // These throw on failure so the screen can show the server's message (for example "Record the guest's ID").
+  checkIn: async (id, guestId) => {
+    await pmsApi.checkIn(id, guestId);
+    await get().load();
+  },
+  checkOut: async (id) => {
+    await pmsApi.checkOut(id);
+    await get().load();
+  },
 }));
 
-// ─── Rooms Store ───
-const ROOMS: Room[] = Array.from({ length: 8 }, (_, i) => ({
-  id: String(i + 1),
-  partnerId: 'p1',
-  roomNumber: `${(i % 3) + 1}0${i + 1}`,
-  name: ['Standard Room', 'Deluxe Double', 'Family Suite', 'King Room'][i % 4],
-  roomType: (['standard', 'deluxe', 'suite', 'family'] as const)[i % 4],
-  floor: (i % 3) + 1,
-  maxGuests: (i % 3) + 2,
-  bedType: (['double', 'queen', 'king', 'single'] as const)[i % 4],
-  numBeds: i % 2 === 0 ? 1 : 2,
-  areaSqFt: 200 + i * 50,
-  dailyRate: 1200 + i * 400,
-  weeklyRate: (1200 + i * 400) * 6,
-  extraGuestCharge: 500,
-  status: (['available', 'occupied', 'maintenance', 'available'] as const)[i % 4],
-  isActive: true,
-  amenities: ['WiFi', 'AC', 'TV', ...(i >= 2 ? ['Mini Bar'] : []), ...(i >= 4 ? ['Balcony'] : [])],
-  images: [],
-  description: null,
-  checkInTime: '14:00',
-  checkOutTime: '11:00',
-}));
+// ─── Property: rooms, pods, rating (from the hotel record) ───
+interface HotelInfo { id: string; rating: number; totalReviews: number; podSetCount: number; podCount: number }
 
 interface RoomsState {
   rooms: Room[];
+  hotel: HotelInfo | null;
+  loading: boolean;
+  loaded: boolean;
+  error: string | null;
+  load: () => Promise<void>;
   getRoom: (id: string) => Room | undefined;
-  addRoom: (room: Omit<Room, 'id'>) => void;
-  updateRoom: (id: string, data: Partial<Room>) => void;
-  toggleStatus: (id: string) => void;
+  addRoom: (room: Partial<Room> & { roomNumber: string; name: string; dailyRate: number }) => Promise<void>;
+  toggleStatus: (id: string) => Promise<void>;
 }
 
 export const useRoomsStore = create<RoomsState>((set, get) => ({
-  rooms: ROOMS,
+  rooms: [],
+  hotel: null,
+  loading: false,
+  loaded: false,
+  error: null,
+
+  load: async () => {
+    set({ loading: true });
+    try {
+      const h = await partnerApi.getMyHotel();
+      set({
+        rooms: h.rooms.map((r: any) => ({
+          ...r,
+          partnerId: h.id,
+          areaSqFt: r.areaSqFt ?? null,
+          weeklyRate: r.weeklyRate ?? null,
+          images: [],
+          description: null,
+          checkInTime: '14:00',
+          checkOutTime: '11:00',
+        })) as Room[],
+        hotel: {
+          id: h.id,
+          rating: h.rating,
+          totalReviews: h.totalReviews,
+          podSetCount: h.podSets.length,
+          podCount: h.podSets.reduce((n: number, s: any) => n + (Array.isArray(s.pods) ? s.pods.length : 0), 0),
+        },
+        loaded: true,
+        error: null,
+        loading: false,
+      });
+    } catch (e) {
+      set({ error: errText(e, 'Could not load your property'), loading: false });
+    }
+  },
 
   getRoom: (id) => get().rooms.find((r) => r.id === id),
 
-  addRoom: (room) => {
-    const id = String(get().rooms.length + 1);
-    set((s) => ({ rooms: [...s.rooms, { ...room, id }] }));
+  addRoom: async (room) => {
+    const hotelId = get().hotel?.id;
+    if (!hotelId) throw new Error('Your property is not loaded yet. Pull to refresh and try again.');
+    await partnerApi.createRoom(hotelId, {
+      roomNumber: room.roomNumber,
+      name: room.name,
+      roomType: room.roomType,
+      floor: room.floor,
+      maxGuests: room.maxGuests,
+      bedType: room.bedType,
+      dailyRate: room.dailyRate,
+      description: room.description || undefined,
+    });
+    await get().load();
   },
 
-  updateRoom: (id, data) =>
-    set((s) => ({
-      rooms: s.rooms.map((r) => (r.id === id ? { ...r, ...data } : r)),
-    })),
-
-  toggleStatus: (id) =>
-    set((s) => ({
-      rooms: s.rooms.map((r) =>
-        r.id === id
-          ? { ...r, status: r.status === 'available' ? ('maintenance' as const) : ('available' as const) }
-          : r
-      ),
-    })),
-}));
-
-// ─── Payouts Store ───
-const PAYOUTS: Payout[] = [
-  { id: '1', userId: 'p1', payoutType: 'partner', amount: 12500, netAmount: 11250, tdsDeducted: 1250, status: 'completed', periodStart: '2025-01-01', periodEnd: '2025-01-15', processedAt: '2025-01-18', createdAt: '2025-01-16' },
-  { id: '2', userId: 'p1', payoutType: 'partner', amount: 15800, netAmount: 14220, tdsDeducted: 1580, status: 'completed', periodStart: '2025-01-16', periodEnd: '2025-01-31', processedAt: '2025-02-04', createdAt: '2025-02-01' },
-  { id: '3', userId: 'p1', payoutType: 'partner', amount: 9200, netAmount: 8280, tdsDeducted: 920, status: 'processing', periodStart: '2025-02-01', periodEnd: '2025-02-15', processedAt: null, createdAt: '2025-02-16' },
-  { id: '4', userId: 'p1', payoutType: 'partner', amount: 23400, netAmount: 21060, tdsDeducted: 2340, status: 'pending', periodStart: '2025-02-16', periodEnd: '2025-02-28', processedAt: null, createdAt: '2025-03-01' },
-];
-
-interface PayoutsState {
-  payouts: Payout[];
-  requestPayout: () => void;
-}
-
-export const usePayoutsStore = create<PayoutsState>((set, get) => ({
-  payouts: PAYOUTS,
-  requestPayout: () => {
-    const pending = get().payouts.find((p) => p.status === 'pending');
-    if (pending) {
-      set((s) => ({
-        payouts: s.payouts.map((p) => (p.id === pending.id ? { ...p, status: 'processing' as const } : p)),
-      }));
-    }
+  toggleStatus: async (id) => {
+    const room = get().rooms.find((r) => r.id === id);
+    if (!room) return;
+    await partnerApi.updateRoom(id, { status: room.status === 'available' ? 'maintenance' : 'available' });
+    await get().load();
   },
 }));
 
-// ─── Dashboard Stats (computed) ───
+// ─── Payouts ───
+// Payout history is not tracked yet, so nothing is shown here instead of made-up figures.
+export const usePayoutsStore = create<{ payouts: Payout[] }>(() => ({ payouts: [] }));
+
+// ─── Dashboard stats (computed from real bookings and rooms) ───
 export function getDashboardStats(): DashboardStats {
   const bookings = usePartnerBookingsStore.getState().bookings;
-  const rooms = useRoomsStore.getState().rooms;
+  const { rooms, hotel } = useRoomsStore.getState();
   const today = new Date().toDateString();
 
   const todayBookings = bookings.filter((b) => new Date(b.checkIn).toDateString() === today);
   const activeBookings = bookings.filter((b) => ['confirmed', 'checked_in'].includes(b.status));
-  const totalRevenue = bookings.reduce((s, b) => s + b.ownerShare, 0);
-  const thisMonth = new Date().getMonth();
-  const monthBookings = bookings.filter((b) => new Date(b.createdAt).getMonth() === thisMonth);
-  const monthRevenue = monthBookings.reduce((s, b) => s + b.ownerShare, 0);
-  const occupied = rooms.filter((r) => r.status === 'occupied').length;
-  const available = rooms.filter((r) => r.status === 'available' || r.status === 'occupied').length;
-  const pendingPayouts = usePayoutsStore.getState().payouts
-    .filter((p) => p.status === 'pending' || p.status === 'processing')
-    .reduce((s, p) => s + p.netAmount, 0);
+  const earned = bookings.filter((b) => b.status === 'checked_out');
+  const totalRevenue = earned.reduce((s, b) => s + b.ownerShare, 0);
+  const now = new Date();
+  const monthRevenue = earned
+    .filter((b) => { const d = new Date(b.checkOut); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); })
+    .reduce((s, b) => s + b.ownerShare, 0);
+  const totalUnits = rooms.length + (hotel?.podCount || 0);
+  const inHouse = bookings.filter((b) => b.status === 'checked_in').length;
 
   return {
     totalBookings: bookings.length,
@@ -193,37 +214,38 @@ export function getDashboardStats(): DashboardStats {
     todayCheckOuts: todayBookings.filter((b) => b.status === 'checked_in').length,
     totalRevenue,
     monthRevenue,
-    occupancyRate: available > 0 ? Math.round((occupied / available) * 100) : 0,
+    occupancyRate: totalUnits > 0 ? Math.min(100, Math.round((inHouse / totalUnits) * 100)) : 0,
     totalRooms: rooms.length,
-    totalPods: 32,
-    pendingPayouts,
-    rating: 4.3,
-    totalReviews: 156,
+    totalPods: hotel?.podCount || 0,
+    pendingPayouts: 0,
+    rating: hotel?.rating || 0,
+    totalReviews: hotel?.totalReviews || 0,
   };
 }
 
-// ─── Earnings helpers ───
+// ─── Earnings helpers (completed stays only) ───
 export function getEarningsData(period: 'week' | 'month' | 'year') {
-  const bookings = usePartnerBookingsStore.getState().bookings;
+  const bookings = usePartnerBookingsStore.getState().bookings.filter((b) => b.status === 'checked_out');
   const now = new Date();
   let filtered: Booking[];
 
   switch (period) {
     case 'week': {
       const weekAgo = new Date(now.getTime() - 7 * 86400000);
-      filtered = bookings.filter((b) => new Date(b.createdAt) >= weekAgo);
+      filtered = bookings.filter((b) => new Date(b.checkOut) >= weekAgo);
       break;
     }
     case 'year': {
-      filtered = bookings.filter((b) => new Date(b.createdAt).getFullYear() === now.getFullYear());
+      filtered = bookings.filter((b) => new Date(b.checkOut).getFullYear() === now.getFullYear());
       break;
     }
     default: {
-      filtered = bookings.filter((b) => new Date(b.createdAt).getMonth() === now.getMonth());
+      filtered = bookings.filter((b) => { const d = new Date(b.checkOut); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
     }
   }
 
   const totalEarned = filtered.reduce((s, b) => s + b.ownerShare, 0);
   const avgBookingValue = filtered.length > 0 ? Math.round(totalEarned / filtered.length) : 0;
-  return { totalEarned, avgBookingValue, bookingCount: filtered.length };
+  const naplooEarned = filtered.reduce((s, b) => s + b.naplooShare, 0);
+  return { totalEarned, naplooEarned, avgBookingValue, bookingCount: filtered.length };
 }

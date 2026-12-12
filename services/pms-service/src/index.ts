@@ -858,6 +858,16 @@ const app = new Elysia()
     };
   })
 
+  // Every booking at this property with guest and unit (used by the partner app)
+  .get('/bookings', async ({ headers, set }) => {
+    const userId = headers['x-user-id'] as string | undefined;
+    if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link) { set.status = 403; return { success: false, message: 'Partner access required' }; }
+    const list = await withGuestAndUnit(await listPartnerBookings(link.partnerId, 300));
+    return { success: true, count: list.length, bookings: list };
+  })
+
   // Find a guest's booking by booking ID or phone (front desk, guest at the door)
   .get('/bookings/lookup', async ({ headers, query, set }) => {
     const userId = headers['x-user-id'] as string | undefined;

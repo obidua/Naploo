@@ -41,30 +41,26 @@ export default function CreateRoomScreen() {
       Alert.alert('Required', 'Please fill room number, name, and daily rate');
       return;
     }
-    addRoom({
-      partnerId: 'p1',
-      roomNumber: form.roomNumber,
-      name: form.name,
-      roomType: form.roomType as any,
-      floor: Number(form.floor) || 1,
-      maxGuests: Number(form.maxGuests) || 2,
-      bedType: form.bedType as any,
-      numBeds: 1,
-      areaSqFt: 0,
-      dailyRate: Number(form.dailyRate),
-      weeklyRate: Number(form.dailyRate) * 6,
-      extraGuestCharge: 500,
-      status: 'available',
-      isActive: true,
-      amenities: ['WiFi', 'AC'],
-      images: [],
-      description: form.description || null,
-      checkInTime: '14:00',
-      checkOutTime: '11:00',
-    });
-    Alert.alert('Success', 'Room created successfully', [
-      { text: 'OK', onPress: () => router.back() },
-    ]);
+    setLoading(true);
+    try {
+      await addRoom({
+        roomNumber: form.roomNumber,
+        name: form.name,
+        roomType: form.roomType as any,
+        floor: Number(form.floor) || 1,
+        maxGuests: Number(form.maxGuests) || 2,
+        bedType: form.bedType as any,
+        dailyRate: Number(form.dailyRate),
+        description: form.description || null,
+      });
+      Alert.alert('Room added', 'The room is now saved to your property.', [
+        { text: 'OK', onPress: () => router.back() },
+      ]);
+    } catch (e) {
+      Alert.alert('Could not add the room', e instanceof Error ? e.message : 'Please try again');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

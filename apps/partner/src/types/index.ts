@@ -128,6 +128,7 @@ export interface Booking {
   createdAt: string;
   // Joined
   guest?: { firstName: string; lastName: string; phone: string };
+  unitLabel?: string | null;
   room?: Room;
   pod?: Pod;
 }

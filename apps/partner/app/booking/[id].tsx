@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   Alert,
+  Modal,
+  TouchableOpacity,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,7 +15,18 @@ import { useTheme } from '@/theme/useTheme';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { usePartnerBookingsStore } from '@/store/partner';
+import { pmsApi } from '@/services/api';
+
+const ID_TYPES = [
+  { value: 'aadhaar', label: 'Aadhaar' },
+  { value: 'passport', label: 'Passport' },
+  { value: 'driving_licence', label: 'Driving licence' },
+  { value: 'voter_id', label: 'Voter ID' },
+  { value: 'pan', label: 'PAN card' },
+  { value: 'other', label: 'Other ID' },
+];
 
 const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'error' | 'info' | 'default'> = {
   confirmed: 'info',
@@ -30,13 +43,24 @@ export default function BookingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [loading, setLoading] = useState(false);
 
-  const { getBooking, checkIn: storeCheckIn, checkOut: storeCheckOut } = usePartnerBookingsStore();
+  const { getBooking, checkIn: storeCheckIn, checkOut: storeCheckOut, load, loaded } = usePartnerBookingsStore();
+  usePartnerBookingsStore((s) => s.bookings);
   const booking = getBooking(id || '');
+  const [idOpen, setIdOpen] = useState(false);
+  const [idForm, setIdForm] = useState({ idType: '', idLast4: '', nameOnId: '' });
+  const [idError, setIdError] = useState('');
+  const [idOnFile, setIdOnFile] = useState<string | null>(null);
+
+  useEffect(() => { if (!loaded) load(); }, [loaded, load]);
+  useEffect(() => {
+    if (!id) return;
+    pmsApi.getGuestId(id).then((r) => setIdOnFile(r.onFile ? `${r.idType?.replace('_', ' ')} ${r.idMasked}` : null)).catch(() => {});
+  }, [id, booking?.status]);
 
   if (!booking) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: c.textSecondary }}>Booking not found</Text>
+        <Text style={{ color: c.textSecondary }}>{loaded ? 'Booking not found' : 'Loading booking'}</Text>
         <Button title="Go Back" onPress={() => router.back()} variant="outline" style={{ marginTop: 16 }} />
       </View>
     );
@@ -47,9 +71,23 @@ export default function BookingDetailScreen() {
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Check In',
-        onPress: () => {
-          storeCheckIn(booking!.id);
-          Alert.alert('Success', 'Guest checked in');
+        onPress: async () => {
+          setLoading(true);
+          try {
+            await storeCheckIn(booking!.id);
+            Alert.alert('Checked in', 'The guest is checked in.');
+          } catch (e) {
+            const msg = e instanceof Error ? e.message : 'Please try again';
+            if (/ID before check-in/i.test(msg)) {
+              setIdForm({ idType: '', idLast4: '', nameOnId: '' });
+              setIdError('');
+              setIdOpen(true);
+            } else {
+              Alert.alert('Could not check in', msg);
+            }
+          } finally {
+            setLoading(false);
+          }
         },
       },
     ]);
@@ -60,16 +98,66 @@ export default function BookingDetailScreen() {
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Check Out',
-        onPress: () => {
-          storeCheckOut(booking!.id);
-          Alert.alert('Success', 'Guest checked out');
+        onPress: async () => {
+          setLoading(true);
+          try {
+            await storeCheckOut(booking!.id);
+            Alert.alert('Checked out', 'The guest is checked out.');
+          } catch (e) {
+            Alert.alert('Could not check out', e instanceof Error ? e.message : 'Please try again');
+          } finally {
+            setLoading(false);
+          }
         },
       },
     ]);
   }
 
+  async function submitId() {
+    if (!idForm.idType) { setIdError('Choose an ID type'); return; }
+    if (!/^[A-Za-z0-9]{4}$/.test(idForm.idLast4)) { setIdError('Enter the last 4 characters of the ID number'); return; }
+    if (idForm.nameOnId.trim().length < 2) { setIdError('Enter the name as written on the ID'); return; }
+    setLoading(true);
+    try {
+      await storeCheckIn(booking!.id, idForm);
+      setIdOpen(false);
+      Alert.alert('Checked in', 'The guest is checked in.');
+    } catch (e) {
+      setIdError(e instanceof Error ? e.message : 'Please try again');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.background }} contentContainerStyle={styles.scroll}>
+      <Modal visible={idOpen} transparent animationType="fade" onRequestClose={() => setIdOpen(false)}>
+        <View style={styles.modalBack}>
+          <View style={[styles.modalCard, { backgroundColor: c.background }]}>
+            <Text style={[styles.sectionTitle, { color: c.text }]}>Record guest ID</Text>
+            <Text style={{ color: c.textSecondary, fontSize: FontSize.sm, marginBottom: Spacing.md }}>
+              Check the original ID in person. Only the type, last 4 characters and name are stored.
+            </Text>
+            <View style={styles.chips}>
+              {ID_TYPES.map((t) => (
+                <TouchableOpacity
+                  key={t.value}
+                  onPress={() => setIdForm((f) => ({ ...f, idType: t.value }))}
+                  style={[styles.chip, { borderColor: idForm.idType === t.value ? c.primary : c.border, backgroundColor: idForm.idType === t.value ? c.primary : c.surface }]}
+                >
+                  <Text style={{ color: idForm.idType === t.value ? c.textInverse : c.text, fontSize: FontSize.sm }}>{t.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Input label="Last 4 characters of the ID number" value={idForm.idLast4} maxLength={4} autoCapitalize="characters" onChangeText={(v: string) => setIdForm((f) => ({ ...f, idLast4: v.replace(/[^A-Za-z0-9]/g, '') }))} />
+            <Input label="Name on the ID" value={idForm.nameOnId} onChangeText={(v: string) => setIdForm((f) => ({ ...f, nameOnId: v }))} />
+            {!!idError && <Text style={{ color: c.error, fontSize: FontSize.sm, marginBottom: Spacing.sm }}>{idError}</Text>}
+            <Button title="Save and check in" onPress={submitId} loading={loading} />
+            <Button title="Cancel" variant="outline" onPress={() => setIdOpen(false)} style={{ marginTop: Spacing.sm }} />
+          </View>
+        </View>
+      </Modal>
+
       {/* Booking header */}
       <Card style={StyleSheet.flatten([styles.headerCard, { backgroundColor: c.primary }])}>
         <View style={styles.headerRow}>
@@ -88,6 +176,8 @@ export default function BookingDetailScreen() {
         <InfoRow icon="person" label="Name" value={`${booking.guest?.firstName || ''} ${booking.guest?.lastName || ''}`} c={c} />
         <InfoRow icon="call" label="Phone" value={booking.guest?.phone || '-'} c={c} />
         <InfoRow icon="people" label="Guests" value={`${booking.guestCount} guests`} c={c} />
+        {!!booking.unitLabel && <InfoRow icon="cube" label="Unit" value={booking.unitLabel} c={c} />}
+        <InfoRow icon="id-card" label="ID" value={idOnFile || 'Not recorded yet'} c={c} />
         {booking.guestNames && (
           <InfoRow icon="list" label="Names" value={booking.guestNames.join(', ')} c={c} />
         )}
@@ -161,6 +251,10 @@ function PriceRow({ label, value, c, bold }: { label: string; value: string; c: 
 }
 
 const styles = StyleSheet.create({
+  modalBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.lg },
+  modalCard: { borderRadius: BorderRadius.lg, padding: Spacing.lg },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: Spacing.md },
+  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs + 2, borderRadius: BorderRadius.full, borderWidth: 1 },
   scroll: { padding: Spacing.lg, gap: Spacing.md },
   headerCard: {},
   headerRow: {

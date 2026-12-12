@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,7 @@ import { Card } from '@/components/ui/Card';
 import { StatCard } from '@/components/ui/StatCard';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { usePayoutsStore, getEarningsData, getDashboardStats } from '@/store/partner';
+import { usePayoutsStore, getEarningsData, getDashboardStats, usePartnerBookingsStore, useRoomsStore } from '@/store/partner';
 import type { Payout } from '@/types';
 
 const PAYOUT_STATUS_VARIANT: Record<string, 'success' | 'warning' | 'error' | 'info' | 'default'> = {
@@ -36,17 +36,23 @@ export default function EarningsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [period, setPeriod] = useState<'week' | 'month' | 'year'>('month');
   const payouts = usePayoutsStore((s) => s.payouts);
+  const loadBookings = usePartnerBookingsStore((s) => s.load);
+  const loadRooms = useRoomsStore((s) => s.load);
+  usePartnerBookingsStore((s) => s.bookings);
   const stats = getDashboardStats();
   const earnings = getEarningsData(period);
 
+  useEffect(() => { loadBookings(); loadRooms(); }, [loadBookings, loadRooms]);
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 800);
-  }, []);
+    await Promise.all([loadBookings(), loadRooms()]);
+    setRefreshing(false);
+  }, [loadBookings, loadRooms]);
 
   const totalEarned = stats.totalRevenue;
   const monthEarned = earnings.totalEarned;
-  const pendingPayout = stats.pendingPayouts;
+  const completedStays = earnings.bookingCount;
   const avgBookingValue = earnings.avgBookingValue;
 
   return (
@@ -63,12 +69,12 @@ export default function EarningsScreen() {
           <Text style={styles.revenueValue}>{formatCurrency(totalEarned)}</Text>
           <View style={styles.revenueRow}>
             <View>
-              <Text style={styles.revenueSub}>This Month</Text>
+              <Text style={styles.revenueSub}>This {period}</Text>
               <Text style={styles.revenueSubVal}>{formatCurrency(monthEarned)}</Text>
             </View>
             <View>
-              <Text style={styles.revenueSub}>Pending Payout</Text>
-              <Text style={styles.revenueSubVal}>{formatCurrency(pendingPayout)}</Text>
+              <Text style={styles.revenueSub}>Stays this {period}</Text>
+              <Text style={styles.revenueSubVal}>{completedStays}</Text>
             </View>
           </View>
         </Card>
@@ -76,7 +82,7 @@ export default function EarningsScreen() {
         {/* Quick stats */}
         <View style={styles.statsRow}>
           <StatCard title="Avg Booking" value={formatCurrency(avgBookingValue)} icon="analytics-outline" color={c.info} />
-          <StatCard title="Commission" value="10%" icon="trending-up" color={c.accent} />
+          <StatCard title="Completed stays" value={completedStays} icon="trending-up" color={c.accent} />
         </View>
 
         {/* Period selector */}
@@ -104,15 +110,15 @@ export default function EarningsScreen() {
             <View style={styles.splitItem}>
               <View style={[styles.dot, { backgroundColor: c.primary }]} />
               <View>
-                <Text style={[styles.splitLabel, { color: c.textSecondary }]}>Your Share (60%)</Text>
-                <Text style={[styles.splitVal, { color: c.text }]}>{formatCurrency(monthEarned * 0.6)}</Text>
+                <Text style={[styles.splitLabel, { color: c.textSecondary }]}>Your share</Text>
+                <Text style={[styles.splitVal, { color: c.text }]}>{formatCurrency(monthEarned)}</Text>
               </View>
             </View>
             <View style={styles.splitItem}>
               <View style={[styles.dot, { backgroundColor: c.textTertiary }]} />
               <View>
-                <Text style={[styles.splitLabel, { color: c.textSecondary }]}>Naploo (40%)</Text>
-                <Text style={[styles.splitVal, { color: c.text }]}>{formatCurrency(monthEarned * 0.4)}</Text>
+                <Text style={[styles.splitLabel, { color: c.textSecondary }]}>Naploo</Text>
+                <Text style={[styles.splitVal, { color: c.text }]}>{formatCurrency(earnings.naplooEarned)}</Text>
               </View>
             </View>
           </View>
@@ -121,12 +127,12 @@ export default function EarningsScreen() {
         {/* Payouts */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: c.text }]}>Payouts</Text>
-          <Button
-            title="Request Payout"
-            size="sm"
-            onPress={() => router.push('/payout/request' as any)}
-          />
         </View>
+        {payouts.length === 0 && (
+          <Text style={{ color: c.textSecondary, fontSize: FontSize.sm }}>
+            No payouts recorded here yet. Naploo settles earnings with you directly; this list will fill in once payout records are available.
+          </Text>
+        )}
 
         {payouts.map((p) => (
           <Card key={p.id} style={styles.payoutCard}>

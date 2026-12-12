@@ -150,6 +150,9 @@ export const partnerApi = {
         roomNumber: r.roomNumber,
         name: r.name,
         roomType: r.roomType,
+        floor: r.floor ?? 1,
+        areaSqFt: r.areaSqFt ?? null,
+        weeklyRate: r.weeklyRate != null ? Number(r.weeklyRate) : null,
         maxGuests: r.maxGuests,
         bedType: r.bedType,
         numBeds: r.numBeds,
@@ -170,6 +173,8 @@ export const partnerApi = {
       })),
     };
   },
+  updateMyHotel: (patch: Record<string, string>) =>
+    request<{ success: boolean; hotel: any }>('/api/v1/hotels/me', { method: 'PATCH', body: patch }),
   createRoom: (hotelId: string, input: any) =>
     request<{ success: boolean; room: any }>(`/api/v1/hotels/${hotelId}/rooms`, { method: 'POST', body: input }),
   updateRoom: (roomId: string, patch: any) =>
@@ -196,6 +201,22 @@ export const partnerApi = {
       unit: b.unit,
     }));
   },
+};
+
+// ─── Front desk (PMS) ───────────────────────────────────────
+export interface GuestIdInput { idType: string; idLast4: string; nameOnId: string }
+
+export const pmsApi = {
+  bookings: () => request<{ success: boolean; bookings: any[] }>('/api/v1/pms/bookings'),
+  checkIn: (bookingId: string, guestId?: GuestIdInput) =>
+    request<{ success: boolean; booking: any }>(`/api/v1/pms/bookings/${bookingId}/check-in`, {
+      method: 'POST',
+      body: guestId ? { guestId } : {},
+    }),
+  checkOut: (bookingId: string) =>
+    request<{ success: boolean; booking: any }>(`/api/v1/pms/bookings/${bookingId}/check-out`, { method: 'POST', body: {} }),
+  getGuestId: (bookingId: string) =>
+    request<{ success: boolean; onFile: boolean; idType?: string; idMasked?: string; nameOnId?: string }>(`/api/v1/pms/bookings/${bookingId}/guest-id`),
 };
 
 export { clearTokens, getToken };

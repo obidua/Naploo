@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -33,11 +33,18 @@ export default function InventoryScreen() {
   const [tab, setTab] = useState<InventoryTab>('rooms');
   const [refreshing, setRefreshing] = useState(false);
   const rooms = useRoomsStore((s) => s.rooms);
+  const hotel = useRoomsStore((s) => s.hotel);
+  const load = useRoomsStore((s) => s.load);
+  const loaded = useRoomsStore((s) => s.loaded);
+  const error = useRoomsStore((s) => s.error);
+
+  useEffect(() => { load(); }, [load]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 800);
-  }, []);
+    await load();
+    setRefreshing(false);
+  }, [load]);
 
   function renderRoom({ item }: { item: Room }) {
     return (
@@ -50,7 +57,7 @@ export default function InventoryScreen() {
             <View style={{ flex: 1 }}>
               <Text style={[styles.roomName, { color: c.text }]}>{item.name}</Text>
               <Text style={[styles.roomNum, { color: c.textSecondary }]}>
-                Room {item.roomNumber} · Floor {item.floor}
+                Room {item.roomNumber}{item.floor ? ` · Floor ${item.floor}` : ''}
               </Text>
             </View>
             <Badge text={item.status} variant={ROOM_STATUS_VARIANT[item.status] ?? 'default'} />
@@ -90,7 +97,7 @@ export default function InventoryScreen() {
         >
           <Ionicons name="cube" size={16} color={tab === 'pods' ? c.textInverse : c.textSecondary} />
           <Text style={{ color: tab === 'pods' ? c.textInverse : c.textSecondary, fontWeight: FontWeight.semibold }}>
-            Pods (32)
+            Pods ({hotel?.podCount ?? 0})
           </Text>
         </TouchableOpacity>
       </View>
@@ -103,6 +110,11 @@ export default function InventoryScreen() {
           contentContainerStyle={styles.list}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} />
+          }
+          ListEmptyComponent={
+            <Text style={{ color: c.textSecondary, textAlign: 'center', marginTop: Spacing.xl }}>
+              {!loaded ? (error ? `${error}. Pull down to try again.` : 'Loading rooms') : 'No rooms yet. Add your first room below.'}
+            </Text>
           }
           ListFooterComponent={
             <Button
@@ -122,7 +134,7 @@ export default function InventoryScreen() {
             <Ionicons name="cube-outline" size={40} color={c.primary} />
             <Text style={[styles.podTitle, { color: c.text }]}>Manage Pod Sets</Text>
             <Text style={[styles.podSub, { color: c.textSecondary }]}>
-              4 pod sets · 32 individual pods
+              {hotel?.podSetCount ?? 0} pod sets · {hotel?.podCount ?? 0} individual pods
             </Text>
             <Ionicons name="chevron-forward" size={20} color={c.textTertiary} />
           </TouchableOpacity>

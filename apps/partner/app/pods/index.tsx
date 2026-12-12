@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,29 +14,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import type { PodSet, Pod } from '@/types';
 import { useMemo } from 'react';
-
-function generatePodSets(): (PodSet & { pods: Pod[] })[] {
-  const sections = ['A', 'B', 'C'];
-  const ownerships: PodSet['ownership'][] = ['naploo', 'investor', 'naploo'];
-  const podTypes: Pod['podType'][] = ['single', 'double', 'single'];
-  const statuses: Pod['status'][] = ['available', 'occupied', 'maintenance', 'available', 'available', 'available'];
-
-  return sections.map((section, i) => ({
-    id: String(i + 1),
-    partnerId: 'p1',
-    ownership: ownerships[i],
-    floor: Math.floor(i / 2) + 1,
-    section,
-    setNumber: `PS-${String(i + 1).padStart(3, '0')}`,
-    hourlyRate: i % 2 === 0 ? 150 : 200,
-    isActive: true,
-    installedAt: `2024-${String(8 + i).padStart(2, '0')}-01`,
-    pods: [
-      { id: `p${i * 2 + 1}`, podSetId: String(i + 1), podNumber: `${section}${Math.floor(i / 2) + 1}-U`, position: 'upper' as const, podType: podTypes[i], status: statuses[i * 2], hasAC: true, hasTV: true, hasCharger: true, hasLight: true, hasVentilation: true, lastMaintenanceAt: null },
-      { id: `p${i * 2 + 2}`, podSetId: String(i + 1), podNumber: `${section}${Math.floor(i / 2) + 1}-L`, position: 'lower' as const, podType: podTypes[i], status: statuses[i * 2 + 1], hasAC: true, hasTV: true, hasCharger: true, hasLight: true, hasVentilation: true, lastMaintenanceAt: statuses[i * 2 + 1] === 'maintenance' ? '2025-01-10' : null },
-    ],
-  }));
-}
+import { partnerApi } from '@/services/api';
 
 const POD_STATUS_COLOR: Record<string, string> = {
   available: '#16a34a',
@@ -49,7 +27,13 @@ export default function PodsScreen() {
   const { colors: c } = useTheme();
   const router = useRouter();
 
-  const podSets = useMemo(() => generatePodSets(), []);
+  const [podSets, setPodSets] = useState<(PodSet & { pods: Pod[] })[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    partnerApi.getMyHotel()
+      .then((h) => { setPodSets(h.podSets as any); setState('ready'); })
+      .catch(() => setState('error'));
+  }, []);
   const allPods = useMemo(() => podSets.flatMap((s) => s.pods), [podSets]);
   const counts = useMemo(() => ({
     available: allPods.filter((p) => p.status === 'available').length,
@@ -100,6 +84,11 @@ export default function PodsScreen() {
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.list}
       style={{ backgroundColor: c.background }}
+      ListEmptyComponent={
+        <Text style={{ color: c.textSecondary, textAlign: 'center', marginTop: Spacing.xl }}>
+          {state === 'loading' ? 'Loading pods' : state === 'error' ? 'Could not load your pods. Go back and try again.' : 'No pod sets on this property yet.'}
+        </Text>
+      }
       ListHeaderComponent={
         <View>
           {/* Layout Config Button */}

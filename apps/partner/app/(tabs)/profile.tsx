@@ -18,12 +18,14 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/store/auth';
 import { authApi } from '@/services/api';
+import { useRoomsStore } from '@/store/partner';
 
 export default function ProfileScreen() {
   const { colors: c } = useTheme();
   const { mode, setMode } = useThemeStore();
   const router = useRouter();
   const { user, partner, logout } = useAuthStore();
+  const hotel = useRoomsStore((s) => s.hotel);
 
   function handleLogout() {
     Alert.alert('Logout', 'Are you sure you want to logout?', [
@@ -81,8 +83,7 @@ export default function ProfileScreen() {
           <MenuItem icon="business-outline" label="Edit Property" c={c} onPress={() => router.push('/property/edit' as any)} />
           <MenuItem icon="document-text-outline" label="Agreement & Docs" c={c} onPress={() => Alert.alert('Documents', 'Your agreement documents are available in the partner portal.')} />
           <MenuItem icon="bar-chart-outline" label="Analytics" c={c} onPress={() => router.push('/(tabs)/earnings')} />
-          <MenuItem icon="star-outline" label="Reviews" c={c} onPress={() => Alert.alert('Reviews', 'Your property has 156 reviews with an avg rating of 4.3★')} />
-          <MenuItem icon="notifications-outline" label="Notifications" c={c} onPress={() => Alert.alert('Notifications', 'Push notifications are enabled. Manage from your device settings.')} />
+          <MenuItem icon="star-outline" label="Reviews" c={c} onPress={() => Alert.alert('Reviews', hotel && hotel.totalReviews > 0 ? `Your property has ${hotel.totalReviews} review${hotel.totalReviews > 1 ? 's' : ''} with an average rating of ${hotel.rating.toFixed(1)}. Reply to reviews from the partner portal.` : 'No guest reviews yet. Guests can review after check-out.')} />
           <MenuItem icon="help-circle-outline" label="Help & Support" c={c} onPress={() => Linking.openURL('mailto:partners@naploo.com')} />
           <MenuItem icon="shield-checkmark-outline" label="Terms & Privacy" c={c} onPress={() => Linking.openURL('https://naploo.com/terms')} />
           <MenuItem icon="information-circle-outline" label="About Naploo" c={c} onPress={() => Linking.openURL('https://naploo.com/about')} last />
