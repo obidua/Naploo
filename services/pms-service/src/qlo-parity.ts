@@ -40,7 +40,7 @@ async function resolvePartnerId(headers: Record<string, any>): Promise<{ partner
   `);
   if (_rows(r).length) return { partnerId: (_rows(r)[0] as any).partner_id, role: (_rows(r)[0] as any).role, userId };
   const r2 = await db.execute(sql`SELECT id FROM partners WHERE user_id = ${userId} LIMIT 1`);
-  if (r2.rows.length) return { partnerId: (r2.rows[0] as any).id, role: 'owner', userId };
+  if (_rows(r2).length) return { partnerId: (_rows(r2)[0] as any).id, role: 'owner', userId };
   return null;
 }
 
