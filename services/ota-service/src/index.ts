@@ -7,6 +7,7 @@ import { partners, rooms, podSets, pods, bookings, users } from '@naploo/db/sche
 import { eq, and, sql, inArray, lt, gt } from 'drizzle-orm';
 import { randomBytes, createHash, randomUUID } from 'crypto';
 
+import { isOverlapViolation, OVERLAP_MESSAGE } from '../../_shared/overlap';
 const ACTIVE = ['pending', 'confirmed', 'checked_in'];
 
 function hashKey(k: string): string {
@@ -48,6 +49,9 @@ function parseJsonArr(v: unknown): string[] {
 
 const app = new Elysia()
   .use(cors({ origin: true }))
+  .onError(({ error, set }) => {
+    if (isOverlapViolation(error)) { set.status = 409; return { success: false, message: OVERLAP_MESSAGE }; }
+  })
 
   .get('/health', () => ({ status: 'healthy', service: 'ota-service', timestamp: new Date().toISOString() }))
   .get('/ota/v1/health', () => ({ status: 'healthy', service: 'ota-service', timestamp: new Date().toISOString() }))

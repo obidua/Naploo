@@ -8,6 +8,7 @@ import { notifyBookingEvent } from '../../_shared/notify';
 import { unlockFieldsForOwner } from '../../_shared/unlock';
 
 // ─── Revenue / tax config ─────────────────────────────────────
+import { isOverlapViolation, OVERLAP_MESSAGE } from '../../_shared/overlap';
 const POD_OWNER_SHARE = 0.6; // 60% to pod owner (investor/partner/naploo)
 const ROOM_HOTEL_SHARE = 0.82; // ~82% to hotel, rest to Naploo
 const ACTIVE_STATUSES = ['pending', 'confirmed', 'checked_in'] as const;
@@ -159,6 +160,9 @@ async function overlappingBookings(column: 'roomId' | 'podId', id: string, check
 
 const app = new Elysia()
   .use(cors({ origin: true, credentials: true }))
+  .onError(({ error, set }) => {
+    if (isOverlapViolation(error)) { set.status = 409; return { success: false, message: OVERLAP_MESSAGE }; }
+  })
   .use(
     swagger({
       path: '/swagger',
@@ -665,6 +669,24 @@ async function partnerIdOfBooking(b: typeof bookings.$inferSelect): Promise<stri
   }
   return null;
 }
+
+// No two active bookings for the same pod or room may overlap in time (adjacent slots are fine).
+// App code checks first for a friendly message; this is what stops two simultaneous requests.
+(async () => {
+  try {
+    await db.execute(sql`CREATE EXTENSION IF NOT EXISTS btree_gist`);
+    for (const [name, col] of [['bookings_no_overlap_pod', 'pod_id'], ['bookings_no_overlap_room', 'room_id']] as const) {
+      await db.execute(sql.raw(`DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = '${name}') THEN
+          ALTER TABLE bookings ADD CONSTRAINT ${name}
+            EXCLUDE USING gist (${col} WITH =, tsrange(check_in, check_out) WITH &&)
+            WHERE (${col} IS NOT NULL AND status IN ('pending', 'confirmed', 'checked_in'));
+        END IF; END $$;`));
+    }
+  } catch (e) {
+    console.error('[booking] could not create the no-overlap constraints', e);
+  }
+})();
 
 // reviews was created by hand on the live database; make sure any fresh database has it too
 (async () => {

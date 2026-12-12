@@ -225,6 +225,7 @@ async function computeTax(partnerId: string, subtotal: number, applies: 'room' |
 }
 
 // Overlap check for room or pod bookings
+import { isOverlapViolation, OVERLAP_MESSAGE } from '../../_shared/overlap';
 const ACTIVE_STATUSES = ['pending', 'confirmed', 'checked_in'] as const;
 async function findFreePod(podSetId: string, checkIn: Date, checkOut: Date): Promise<string | null> {
   const setPods = await db.select().from(pods).where(and(eq(pods.podSetId, podSetId), eq(pods.status, 'available')));
@@ -297,6 +298,9 @@ const guestIdSchema = t.Object({ idType: t.String(), idLast4: t.String(), nameOn
 
 const app = new Elysia()
   .use(cors({ origin: true, credentials: true }))
+  .onError(({ error, set }) => {
+    if (isOverlapViolation(error)) { set.status = 409; return { success: false, message: OVERLAP_MESSAGE }; }
+  })
   .use(
     swagger({
       path: '/swagger',
