@@ -23,7 +23,8 @@ export default function ProfilePage() {
     }
     // Fetch fresh profile from API
     authApi.getMe().then(res => {
-      if (res.data?.user) {
+      // Ignore a late response if the user logged out while it was in flight.
+      if (res.data?.user && useAuthStore.getState().token) {
         const u = res.data.user;
         setUser({
           id: u.id,

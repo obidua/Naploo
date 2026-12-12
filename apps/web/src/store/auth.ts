@@ -69,6 +69,14 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'naploo-auth',
+      // A stored user without a token is a half-logged-out leftover: treat as logged out.
+      merge: (persisted, current) => {
+        const p = persisted as Partial<AuthState> | undefined;
+        if (!p || !p.token) {
+          return { ...current, user: null, token: null, refreshToken: null, isAuthenticated: false };
+        }
+        return { ...current, ...p };
+      },
       partialize: (state) => ({
         user: state.user,
         token: state.token,
