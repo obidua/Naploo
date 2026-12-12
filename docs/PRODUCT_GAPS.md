@@ -31,12 +31,12 @@ only surface that does not see it.
 | S3 (fixed 2026-12-12) | Any logged-in user can refund payments and list payments | gateway treats `/payments/*` as "authed" | Role and ownership checks on refund and list |
 | S4 (fixed 2026-12-12) | Hotel-service and PMS folio endpoints do not check that the caller owns the hotel: room and pod edits, folio charges, payments and checkout, invoice PDF. (Check-in and check-out in pms-service were fixed on 2026-12-12.) | `services/hotel-service`, `services/pms-service` | Shared `assertPartnerOwns(resource)` helper |
 | S5 (partly fixed 2026-12-12: CSPRNG, 5-attempt lockout, no OTP logging in production; still in development mode until MSG91 keys exist) | Auth-service runs in development mode, so `/send-otp` returns the OTP on screen, OTPs use `Math.random`, no per-code attempt limit (verified: OTP shows on the login page) | `ecosystem.config.cjs`, `services/auth-service` | `NODE_ENV=production`, real SMS (MSG91 key), `crypto` random, attempt lockout |
-| S6 | Mock-mode Razorpay verification accepts any signature when keys are absent | `payment-service` `/payments/verify` | Fail closed outside development |
+| S6 (fixed 2026-12-13: mock Razorpay only with ALLOW_MOCK_PAYMENTS=1) | Mock-mode Razorpay verification accepts any signature when keys are absent | `payment-service` `/payments/verify` | Fail closed outside development |
 | S7 (fixed 2026-12-12) | `.env.bak.20260606_212417` is tracked in git with a test key and DB URL (verified). JWT secrets fall back to published defaults | repo root, `auth-service`, `api-gateway` | Rotate, remove from history, refuse to boot without secrets |
-| S8 | Partner applications API falls back to a hardcoded admin key | `apps/web/src/app/api/partner-applications/route.ts` | Require `ADMIN_API_KEY` |
-| S9 | Investor earnings can be credited twice (verify plus two webhooks, no idempotency) | `payment-service` `notifyInvestorIfPodOwner` | Idempotency key per payment |
-| S10 | `couponDiscount` is trusted from the client; amount paid is never compared with the booking total | booking and payment services | Look up the coupon server-side, compare amounts |
-| S11 | CORS is `origin: true` with credentials on every service | all services | Allow-list the real origins |
+| S8 (fixed 2026-12-13: ADMIN_API_KEY required, header only, constant-time compare; key stored on the server in /home/awsclint/admin-api-key.txt) | Partner applications API falls back to a hardcoded admin key | `apps/web/src/app/api/partner-applications/route.ts` | Require `ADMIN_API_KEY` |
+| S9 (fixed 2026-12-13: one credit per booking, unique index) | Investor earnings can be credited twice (verify plus two webhooks, no idempotency) | `payment-service` `notifyInvestorIfPodOwner` | Idempotency key per payment |
+| S10 (fixed 2026-12-13: server prices coupons from the coupons table plus WELCOME10 and NAPLOO50; client amounts ignored) | `couponDiscount` is trusted from the client; amount paid is never compared with the booking total | booking and payment services | Look up the coupon server-side, compare amounts |
+| S11 (fixed 2026-12-13 on the gateway and auth: naploo.com and subdomains only, CORS_ORIGINS to extend; internal services are localhost-only) | CORS is `origin: true` with credentials on every service | all services | Allow-list the real origins |
 | S12 | Refresh tokens are not rotated; admin session expired mid-test (verified) | `auth-service`, `apps/web/src/app/admin/page.tsx` | Rotate on use, silent refresh for admin |
 
 ## P1: core flow
