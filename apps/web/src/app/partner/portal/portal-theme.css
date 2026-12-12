@@ -1,0 +1,99 @@
+/*
+ * Partner workspace theme. Scoped under .pp so it only touches the vendor portal.
+ * The portal pages are written with Tailwind utilities; these overrides map those
+ * utilities onto the Naploo web theme (emerald, cream, serif headings) in one place.
+ */
+.pp {
+  --pp-green: #004d3b;
+  --pp-green-2: #0e7a4e;
+  --pp-ink: #17301f;
+  --pp-text: #141c18;
+  --pp-muted: #5b665f;
+  --pp-line: #e7e1d4;
+  --pp-cream: #faf8f5;
+  --pp-pale: #e9f1ea;
+  background: var(--pp-cream);
+  color: var(--pp-text);
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+.pp h1, .pp h2 { font-family: Georgia, "Times New Roman", serif; color: var(--pp-ink); font-weight: 700; letter-spacing: -0.005em; }
+.pp h3, .pp h4 { color: var(--pp-ink); }
+
+/* surfaces and borders */
+.pp .bg-slate-50 { background-color: var(--pp-cream); }
+.pp .bg-slate-100 { background-color: #f1ede3; }
+.pp .border-gray-200, .pp .border-gray-100, .pp .border-slate-200, .pp .border-gray-300 { border-color: var(--pp-line); }
+.pp .divide-gray-100 > :not([hidden]) ~ :not([hidden]), .pp .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--pp-line); }
+.pp .rounded-2xl { border-radius: 14px; }
+.pp .rounded-xl { border-radius: 10px; }
+.pp .shadow-sm, .pp .shadow-md, .pp .shadow-lg { box-shadow: 0 1px 2px rgba(23, 48, 31, 0.06); }
+
+/* text */
+.pp .text-slate-900, .pp .text-slate-800 { color: var(--pp-ink); }
+.pp .text-slate-700 { color: #2f3b33; }
+.pp .text-slate-600 { color: #46524a; }
+.pp .text-slate-500 { color: var(--pp-muted); }
+.pp .text-primary-600, .pp .text-primary-700 { color: var(--pp-green-2); }
+.pp .text-primary-700 { color: var(--pp-green); }
+
+/* brand fills: one emerald instead of a rainbow of gradients */
+.pp .bg-primary-600, .pp .bg-primary-700 { background-color: var(--pp-green); }
+.pp .hover\:bg-primary-700:hover, .pp .hover\:bg-primary-600:hover { background-color: #003b2d; }
+.pp .bg-primary-50 { background-color: var(--pp-pale); }
+.pp .bg-gradient-to-r[class*="from-primary-6"], .pp .bg-gradient-to-br[class*="from-primary-5"], .pp .bg-gradient-to-r[class*="from-primary-5"],
+.pp .bg-gradient-to-br[class*="from-primary-6"], .pp .bg-gradient-to-r[class*="from-emerald-"], .pp .bg-gradient-to-br[class*="from-emerald-"],
+.pp .bg-gradient-to-br[class*="from-teal-"], .pp .bg-gradient-to-br[class*="from-blue-"], .pp .bg-gradient-to-br[class*="from-amber-"],
+.pp .bg-gradient-to-br[class*="from-orange-"], .pp .bg-gradient-to-br[class*="from-purple-"], .pp .bg-gradient-to-br[class*="from-violet-"],
+.pp .bg-gradient-to-br[class*="from-pink-"], .pp .bg-gradient-to-br[class*="from-rose-"], .pp .bg-gradient-to-br[class*="from-indigo-"],
+.pp .bg-gradient-to-br[class*="from-cyan-"], .pp .bg-gradient-to-br[class*="from-sky-"] {
+  background-image: none;
+  background-color: var(--pp-green);
+}
+.pp .bg-gradient-to-r[class*="from-primary-50"], .pp .bg-gradient-to-r[class*="from-primary-100"], .pp .bg-gradient-to-br[class*="from-primary-50"],
+.pp .bg-gradient-to-br[class*="from-primary-100"], .pp .bg-gradient-to-r[class*="from-emerald-50"], .pp .bg-gradient-to-br[class*="from-emerald-50"] {
+  background-image: none;
+  background-color: var(--pp-pale);
+}
+.pp .hover\:from-primary-100:hover { background-color: #dbe8dc; }
+
+/* form controls */
+.pp input:not([type="checkbox"]):not([type="radio"]), .pp select, .pp textarea {
+  border-color: var(--pp-line);
+  background-color: #fff;
+  color: var(--pp-text);
+}
+.pp input:focus, .pp select:focus, .pp textarea:focus {
+  outline: 2px solid rgba(14, 122, 78, 0.28);
+  outline-offset: 0;
+  border-color: var(--pp-green-2);
+  --tw-ring-shadow: 0 0 #0000;
+}
+.pp input[type="checkbox"], .pp input[type="radio"] { accent-color: var(--pp-green); }
+
+/* tables */
+.pp table { border-collapse: collapse; }
+.pp thead tr, .pp thead { background-color: var(--pp-pale); }
+.pp th { color: var(--pp-ink); font-weight: 700; }
+.pp tbody tr { border-color: var(--pp-line); }
+.pp tbody tr:hover { background-color: #fbfaf6; }
+
+/* focus visibility for keyboard users */
+.pp a:focus-visible, .pp button:focus-visible { outline: 2px solid var(--pp-green-2); outline-offset: 2px; }
+
+/* workspace chrome */
+.pp-top { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid var(--pp-line); }
+.pp-logo { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 22px; letter-spacing: 0.09em; color: var(--pp-green); text-decoration: none; }
+.pp-side { background: #fff; border: 1px solid var(--pp-line); border-radius: 14px; padding: 14px; }
+.pp-group { padding: 14px 10px 6px; font-size: 12px; font-weight: 700; color: var(--pp-muted); }
+.pp-group:first-child { padding-top: 2px; }
+.pp-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; font-size: 14.5px; font-weight: 600; color: #3a463e; text-decoration: none; }
+.pp-link:hover { background: var(--pp-pale); color: var(--pp-green); }
+.pp-link[aria-current="page"] { background: var(--pp-green); color: #fff; }
+.pp-link-cta { border: 1px solid var(--pp-green); color: var(--pp-green); }
+.pp-drawer-back { position: fixed; inset: 0; z-index: 60; background: rgba(10, 30, 22, 0.45); }
+.pp-drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 61; width: min(320px, 86vw); background: var(--pp-cream); padding: 14px; overflow-y: auto; box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18); }
+
+@media (max-width: 1023px) {
+  .pp table { font-size: 13px; }
+}

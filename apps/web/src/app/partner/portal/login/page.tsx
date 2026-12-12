@@ -31,7 +31,7 @@ export default function PartnerLoginPage() {
 
   if (!checked) {
     return (
-      <main className="min-h-screen bg-slate-50 flex items-center justify-center pt-24">
+      <main className="pp flex items-center justify-center">
         <Loader2 className="w-7 h-7 animate-spin text-primary-600" />
       </main>
     );
@@ -40,7 +40,7 @@ export default function PartnerLoginPage() {
   // Logged-in as customer/investor/other — offer to switch account
   if (isAuthenticated && user && !['partner', 'admin', 'super_admin'].includes(user.role || 'customer')) {
     return (
-      <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-24">
+      <main className="pp flex items-center justify-center p-4">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
@@ -101,62 +101,72 @@ export default function PartnerLoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-24">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
-            <Building2 className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900">Partner Portal</h1>
-          <p className="text-sm text-slate-500 mt-1">Manage your hotel listings, pricing & bookings</p>
-        </div>
-
-        <form onSubmit={onSubmit} className="bg-white border border-gray-200 rounded-2xl p-8 space-y-5 shadow-sm">
-          {error && (
-            <div className="flex items-center gap-2 text-red-700 text-sm bg-red-50 border border-red-200 rounded-xl p-3">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              {error}
-            </div>
-          )}
-          <label className="block">
-            <span className="block text-xs font-medium text-slate-600 mb-1.5">Email</span>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                placeholder="you@hotel.com"
-                required
-              />
-            </div>
-          </label>
-          <label className="block">
-            <span className="block text-xs font-medium text-slate-600 mb-1.5">Password</span>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                placeholder="••••••••"
-                required
-              />
-            </div>
-          </label>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md disabled:opacity-60"
-          >
-            {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in…</> : <>Sign in <ArrowRight className="w-4 h-4" /></>}
-          </button>
-          <p className="text-center text-xs text-slate-500">
-            Not yet a partner? <Link href="/partner" className="text-primary-600 hover:underline">Apply to list your property</Link>
+    <main className="pp grid lg:grid-cols-2">
+      <div className="flex flex-col justify-center px-6 sm:px-12 py-10">
+        <div className="w-full max-w-[440px] mx-auto">
+          <Link href="/" className="pp-logo">NAPLOO</Link>
+          <h1 className="text-[34px] leading-tight mt-8">Partner sign in</h1>
+          <p className="text-[15px] text-[color:var(--pp-muted)] mt-2 leading-relaxed">
+            Manage your pods and rooms, rates, bookings and daily operations.
           </p>
-        </form>
+
+          <form onSubmit={onSubmit} className="mt-7 space-y-5">
+            {error && (
+              <div role="alert" className="flex items-center gap-2 text-red-700 text-sm bg-red-50 border border-red-200 rounded-xl p-3">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                {error}
+              </div>
+            )}
+            <label className="block">
+              <span className="block text-sm font-bold text-[color:var(--pp-ink)] mb-1.5">Email</span>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="username"
+                  className="w-full pl-10 pr-3 py-3 border rounded-xl text-[15px]"
+                  placeholder="you@yourhotel.com"
+                  required
+                />
+              </div>
+            </label>
+            <label className="block">
+              <span className="block text-sm font-bold text-[color:var(--pp-ink)] mb-1.5">Password</span>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  className="w-full pl-10 pr-3 py-3 border rounded-xl text-[15px]"
+                  placeholder="Your password"
+                  required
+                />
+              </div>
+            </label>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-primary-600 text-white font-bold text-[15px] disabled:opacity-60"
+            >
+              {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in</> : <>Sign in <ArrowRight className="w-4 h-4" /></>}
+            </button>
+            <p className="text-sm text-[color:var(--pp-muted)]">
+              Not a partner yet? <Link href="/partner" className="font-bold text-[color:var(--pp-green)] underline">Apply to list your pod property</Link>
+            </p>
+          </form>
+        </div>
+      </div>
+      <div className="hidden lg:block relative min-h-screen">
+        <div className="absolute inset-0" style={{ backgroundImage: 'url(/images/galaxy-pod.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,40,30,0.05) 40%, rgba(0,40,30,0.85) 100%)' }} />
+        <div className="absolute left-10 right-10 bottom-10 text-white">
+          <h2 className="!text-white text-[28px] leading-tight">Run your pod property from one place</h2>
+          <p className="mt-2 text-[15px] opacity-90 max-w-md">Walk-in and online bookings, rates, housekeeping and earnings, built for properties with sleep pods.</p>
+        </div>
       </div>
     </main>
   );

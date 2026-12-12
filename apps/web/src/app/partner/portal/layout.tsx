@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import './portal-theme.css';
 
 export const dynamic = 'force-dynamic';
 
