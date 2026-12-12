@@ -30,6 +30,10 @@ db.execute(sql`CREATE TABLE IF NOT EXISTS password_resets (
   expires_at timestamptz NOT NULL,
   created_at timestamptz DEFAULT now()
 )`).catch((e: any) => console.error('password_resets init failed', e?.message));
+db.execute(sql`ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS rotated_at timestamptz`).catch((e: any) => console.error('rotated_at init failed', e?.message));
+const ROTATION_GRACE_MS = 2 * 60 * 1000; // a parallel request from the same client may still present the old token
+// email -> failed password logins; locks that email out of /login for 15 minutes after 5 misses
+const loginFailures = new Map<string, { count: number; until: number }>();
 const hashCode = (c: string) => createHash('sha256').update(c).digest('hex');
 const rowsOf = (r: any): any[] => (Array.isArray(r) ? r : r?.rows ?? []);
 const RESET_ROLES = ['partner']; // partner owners and their staff
@@ -326,6 +330,33 @@ const app = new Elysia()
       return { success: false, message: 'User not found or inactive' };
     }
 
+    // Rotation: every refresh token works once. Presenting an already-used token after the short
+    // grace window means it was copied, so every session of that user is ended.
+    const rot = rowsOf(await db.execute(sql`SELECT rotated_at FROM refresh_tokens WHERE id = ${storedToken[0].id}`))[0];
+    let newRefreshToken: string | undefined;
+    if (rot?.rotated_at) {
+      if (Date.now() - new Date(rot.rotated_at).getTime() > ROTATION_GRACE_MS) {
+        await db.delete(refreshTokens).where(eq(refreshTokens.userId, user[0].id));
+        set.status = 401;
+        return { success: false, message: 'Session ended. Please sign in again.' };
+      }
+    } else {
+      const claimed = rowsOf(await db.execute(sql`UPDATE refresh_tokens SET rotated_at = now() WHERE id = ${storedToken[0].id} AND rotated_at IS NULL RETURNING id`));
+      if (claimed.length) {
+        newRefreshToken = await refreshJwt.sign({
+          userId: user[0].id,
+          tokenId: randomUUID(),
+          exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+        });
+        await db.insert(refreshTokens).values({
+          userId: user[0].id,
+          token: newRefreshToken,
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        });
+        db.execute(sql`DELETE FROM refresh_tokens WHERE user_id = ${user[0].id} AND (expires_at < now() OR rotated_at < now() - interval '1 day')`).catch(() => {});
+      }
+    }
+
     // Generate new access token
     const accessToken = await jwt.sign({
       userId: user[0].id,
@@ -337,6 +368,7 @@ const app = new Elysia()
     return {
       success: true,
       accessToken,
+      ...(newRefreshToken && { refreshToken: newRefreshToken }),
       user: {
         id: user[0].id,
         phone: user[0].phone,
@@ -357,8 +389,19 @@ const app = new Elysia()
   // ─── Email + Password Login (admin / staff / partner) ─────
   .post('/login', async ({ body, jwt, refreshJwt, set }) => {
     const email = body.email.toLowerCase().trim();
+    const lock = loginFailures.get(email);
+    if (lock && lock.until > Date.now()) {
+      set.status = 429;
+      return { success: false, message: 'Too many wrong passwords. Try again in 15 minutes, or reset your password.' };
+    }
+    const miss = () => {
+      const c = (loginFailures.get(email)?.count ?? 0) + 1;
+      loginFailures.set(email, { count: c, until: c >= 5 ? Date.now() + 15 * 60 * 1000 : 0 });
+      if (c >= 5) loginFailures.set(email, { count: 0, until: Date.now() + 15 * 60 * 1000 });
+    };
     const found = await db.select().from(users).where(eq(users.email, email)).limit(1);
     if (found.length === 0 || !found[0].passwordHash) {
+      miss();
       set.status = 401;
       return { success: false, message: 'Invalid email or password' };
     }
@@ -366,9 +409,11 @@ const app = new Elysia()
     // Bun's built-in password verifier (argon2id) — supports argon2 + bcrypt hashes
     const ok = await Bun.password.verify(body.password, u.passwordHash as string).catch(() => false);
     if (!ok) {
+      miss();
       set.status = 401;
       return { success: false, message: 'Invalid email or password' };
     }
+    loginFailures.delete(email);
     if (u.status !== 'active') {
       set.status = 403;
       return { success: false, message: 'Account is not active' };

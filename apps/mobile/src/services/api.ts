@@ -20,7 +20,14 @@ async function clearTokens(): Promise<void> {
   await SecureStore.deleteItemAsync('refreshToken');
 }
 
-async function tryRefresh(): Promise<boolean> {
+// Refresh tokens are single use, so parallel 401s share one refresh attempt.
+let refreshInFlight: Promise<boolean> | null = null;
+function tryRefresh(): Promise<boolean> {
+  if (!refreshInFlight) refreshInFlight = doRefresh().finally(() => { refreshInFlight = null; });
+  return refreshInFlight;
+}
+
+async function doRefresh(): Promise<boolean> {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) return false;
   try {

@@ -83,7 +83,14 @@ async function request<T>(
 }
 
 // Try to refresh the access token
-async function tryRefreshToken(): Promise<string | null> {
+// One refresh at a time: refresh tokens are single use, so parallel callers share the same attempt.
+let refreshInFlight: Promise<string | null> | null = null;
+function tryRefreshToken(): Promise<string | null> {
+  if (!refreshInFlight) refreshInFlight = doRefresh().finally(() => { refreshInFlight = null; });
+  return refreshInFlight;
+}
+
+async function doRefresh(): Promise<string | null> {
   const { refreshToken } = getAuthTokens();
   if (!refreshToken) return null;
 
@@ -104,6 +111,7 @@ async function tryRefreshToken(): Promise<string | null> {
         if (stored) {
           const parsed = JSON.parse(stored);
           parsed.state.token = data.accessToken;
+          if (data.refreshToken) parsed.state.refreshToken = data.refreshToken;
           if (data.user) {
             parsed.state.user = data.user;
           }
