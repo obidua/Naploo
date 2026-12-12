@@ -19,6 +19,8 @@ export interface PartnerConfig {
   checkOutTime?: string;
 }
 
+export interface GuestIdInput { idType: string; idLast4: string; nameOnId: string }
+
 export interface WalkInInput {
   kind: 'room' | 'pod';
   unitId: string;
@@ -34,6 +36,7 @@ export interface WalkInInput {
   discount?: number;
   notes?: string;
   checkInNow?: boolean;
+  guestId?: GuestIdInput;
   payment?: {
     method: 'cash' | 'card' | 'upi' | 'razorpay' | 'cashfree' | 'wallet' | 'bank_transfer' | 'pay_later';
     amount?: number;
@@ -125,8 +128,10 @@ export const pmsApi = {
     api.get<{ success: boolean; bookings: any[] }>(`/api/v1/pms/bookings/lookup?q=${encodeURIComponent(q)}`),
   verifyUnlock: (bookingNumber: string, code: string) =>
     api.post<{ success: boolean; valid: boolean; message: string; booking?: any }>('/api/v1/pms/unlock/verify', { bookingNumber, code }),
-  checkIn: (bookingId: string) =>
-    api.post<{ success: boolean; booking: any }>(`/api/v1/pms/bookings/${bookingId}/check-in`, {}),
+  checkIn: (bookingId: string, guestId?: GuestIdInput) =>
+    api.post<{ success: boolean; booking: any; code?: string; message?: string }>(`/api/v1/pms/bookings/${bookingId}/check-in`, guestId ? { guestId } : {}),
+  getGuestId: (bookingId: string) =>
+    api.get<{ success: boolean; onFile: boolean; idType?: string; idMasked?: string; nameOnId?: string; recordedAt?: string }>(`/api/v1/pms/bookings/${bookingId}/guest-id`),
   checkOut: (bookingId: string) =>
     api.post<{ success: boolean; booking: any }>(`/api/v1/pms/bookings/${bookingId}/check-out`, {}),
 

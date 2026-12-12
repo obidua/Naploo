@@ -6,6 +6,7 @@ import {
   User, Phone, Mail, Calendar, Clock, Users, Bed, Hotel, Loader2, CheckCircle2,
   IndianRupee, Wallet, CreditCard, Banknote, Smartphone, ArrowRight, AlertCircle,
 } from 'lucide-react';
+import GuestIdFields, { guestIdProblem } from '../_lib/GuestIdFields';
 import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
 import { getMyHotel, getPartnerBookings, type PartnerHotel, type PartnerBooking } from '../_lib/api';
 import { pmsApi, formatMoney, type PartnerConfig, type WalkInInput } from '../_lib/pms-api';
@@ -46,6 +47,7 @@ function Body() {
   const [discount, setDiscount] = useState(0);
   const [notes, setNotes] = useState('');
   const [checkInNow, setCheckInNow] = useState(true);
+  const [guestId, setGuestId] = useState({ idType: '', idLast4: '', nameOnId: '' });
 
   const [payMethod, setPayMethod] = useState<NonNullable<WalkInInput['payment']>['method']>('cash');
   const [payAmount, setPayAmount] = useState<number | ''>('');
@@ -159,6 +161,10 @@ function Body() {
         return;
       }
     }
+    if (checkInNow) {
+      const problem = guestIdProblem(guestId);
+      if (problem) { setError(problem); return; }
+    }
     const checkInISO = new Date(`${checkInDate}T${checkInTime}:00`).toISOString();
     const input: WalkInInput = {
       kind: tab,
@@ -173,6 +179,7 @@ function Body() {
       discount: discount || 0,
       notes: notes || undefined,
       checkInNow,
+      ...(checkInNow ? { guestId } : {}),
       ...(payMethod !== 'pay_later'
         ? {
             payment: {
@@ -564,6 +571,12 @@ function Body() {
               <input type="checkbox" checked={checkInNow} onChange={(e) => setCheckInNow(e.target.checked)} />
               Mark as checked-in immediately
             </label>
+            {checkInNow && (
+              <div className="mt-3 border-t border-gray-200 pt-3">
+                <p className="text-sm font-medium text-slate-800 mb-2">Guest ID</p>
+                <GuestIdFields value={guestId} onChange={setGuestId} />
+              </div>
+            )}
           </section>
         </div>
 

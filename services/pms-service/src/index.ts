@@ -260,6 +260,41 @@ async function roomOverlaps(roomId: string, checkIn: Date, checkOut: Date): Prom
   return rows.length > 0;
 }
 
+// ─── Guest ID at check-in ─────────────────────────────────────
+// We deliberately keep only the ID type, the last 4 characters and the name on it.
+// Full ID numbers and ID photos are not stored (Aadhaar rules, and a breach risk we do not need).
+const ID_TYPES = ['aadhaar', 'passport', 'driving_licence', 'voter_id', 'pan', 'other'] as const;
+db.execute(sql`CREATE TABLE IF NOT EXISTS guest_id_checks (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_id uuid NOT NULL,
+  partner_id uuid NOT NULL,
+  id_type varchar(20) NOT NULL,
+  id_last4 varchar(4) NOT NULL,
+  name_on_id varchar(120) NOT NULL,
+  checked_by uuid,
+  created_at timestamp NOT NULL DEFAULT now()
+)`).then(() => db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS uq_guest_id_booking ON guest_id_checks (booking_id)`))
+  .catch((e) => console.error('[pms] guest_id_checks setup failed', e));
+
+type GuestIdInput = { idType: string; idLast4: string; nameOnId: string };
+function validGuestId(g: GuestIdInput | undefined | null): string | null {
+  if (!g) return 'Record the guest\'s ID before check-in';
+  if (!(ID_TYPES as readonly string[]).includes(g.idType)) return 'Choose an ID type';
+  if (!/^[A-Za-z0-9]{4}$/.test(g.idLast4 || '')) return 'Enter the last 4 characters of the ID number';
+  if (!g.nameOnId || g.nameOnId.trim().length < 2) return 'Enter the name as written on the ID';
+  return null;
+}
+async function guestIdOnFile(bookingId: string): Promise<boolean> {
+  const r: any = await db.execute(sql`SELECT 1 FROM guest_id_checks WHERE booking_id = ${bookingId} LIMIT 1`);
+  return (Array.isArray(r) ? r : r.rows || []).length > 0;
+}
+async function saveGuestId(bookingId: string, partnerId: string, g: GuestIdInput, userId: string) {
+  await db.execute(sql`INSERT INTO guest_id_checks (booking_id, partner_id, id_type, id_last4, name_on_id, checked_by)
+    VALUES (${bookingId}, ${partnerId}, ${g.idType}, ${g.idLast4.toUpperCase()}, ${g.nameOnId.trim().slice(0, 120)}, ${userId})
+    ON CONFLICT (booking_id) DO UPDATE SET id_type = EXCLUDED.id_type, id_last4 = EXCLUDED.id_last4, name_on_id = EXCLUDED.name_on_id, checked_by = EXCLUDED.checked_by`);
+}
+const guestIdSchema = t.Object({ idType: t.String(), idLast4: t.String(), nameOnId: t.String() });
+
 const app = new Elysia()
   .use(cors({ origin: true, credentials: true }))
   .use(
@@ -346,6 +381,11 @@ const app = new Elysia()
       return { success: false, message: 'Partner access required' };
     }
     const partnerId = link.partnerId;
+
+    if (body.checkInNow) {
+      const bad = validGuestId(body.guestId as GuestIdInput | undefined);
+      if (bad) { set.status = 400; return { success: false, code: 'ID_REQUIRED', message: bad }; }
+    }
 
     // 1. Upsert guest user
     const customerId = await upsertWalkInCustomer({
@@ -547,8 +587,9 @@ const app = new Elysia()
       paid = newBalance === 0;
     }
 
-    // 6. Auto check-in if requested
+    // 6. Auto check-in if requested (ID already validated up front)
     if (body.checkInNow) {
+      await saveGuestId(booking.id, link.partnerId, body.guestId as GuestIdInput, userId);
       await db.update(bookings).set({ status: 'checked_in', actualCheckIn: new Date(), updatedAt: new Date() }).where(eq(bookings.id, booking.id));
     }
 
@@ -585,6 +626,7 @@ const app = new Elysia()
       discount: t.Optional(t.Number()),
       notes: t.Optional(t.String()),
       checkInNow: t.Optional(t.Boolean()),
+      guestId: t.Optional(guestIdSchema),
       payment: t.Optional(t.Object({
         method: t.Union([
           t.Literal('cash'), t.Literal('card'), t.Literal('upi'),
@@ -835,7 +877,7 @@ const app = new Elysia()
   }, { query: t.Object({ q: t.Optional(t.String()) }) })
 
   // ═══ Booking lifecycle ═══════════════════════════════════════
-  .post('/bookings/:id/check-in', async ({ params, headers, set }) => {
+  .post('/bookings/:id/check-in', async ({ params, headers, body, set }) => {
     const userId = headers['x-user-id'] as string | undefined;
     if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
     const link = await resolvePartnerForUser(userId);
@@ -844,6 +886,16 @@ const app = new Elysia()
     if (!b || !(await bookingBelongsToPartner(b, link.partnerId))) { set.status = 404; return { success: false, message: 'Booking not found' }; }
     if (b.status === 'checked_in') { set.status = 409; return { success: false, message: 'This guest is already checked in' }; }
     if (!['pending', 'confirmed'].includes(b.status as string)) { set.status = 409; return { success: false, message: `Cannot check in a ${String(b.status).replace('_', ' ')} booking` }; }
+    if (b.status === 'pending') { set.status = 409; return { success: false, code: 'NOT_CONFIRMED', message: 'This booking is not confirmed yet. Confirm it (or collect payment) before checking the guest in.' }; }
+    const given = (body as any)?.guestId as GuestIdInput | undefined;
+    if (given) {
+      const bad = validGuestId(given);
+      if (bad) { set.status = 400; return { success: false, code: 'ID_INVALID', message: bad }; }
+      await saveGuestId(b.id, link.partnerId, given, userId);
+    } else if (!(await guestIdOnFile(b.id))) {
+      set.status = 409;
+      return { success: false, code: 'ID_REQUIRED', message: "Record the guest's ID before check-in" };
+    }
     await ensureFolio(b, link.partnerId, userId);
     const [updated] = await db.update(bookings).set({
       status: 'checked_in',
@@ -852,6 +904,19 @@ const app = new Elysia()
     }).where(eq(bookings.id, params.id)).returning();
     notifyBookingEvent(params.id, 'checked_in').catch(() => {});
     return { success: true, booking: updated };
+  }, { body: t.Optional(t.Object({ guestId: t.Optional(guestIdSchema) })) })
+
+  // Masked ID record for a booking (staff of the property only)
+  .get('/bookings/:id/guest-id', async ({ params, headers, set }) => {
+    const userId = headers['x-user-id'] as string | undefined;
+    if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link) { set.status = 403; return { success: false, message: 'Partner access required' }; }
+    const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
+    if (!b || !(await bookingBelongsToPartner(b, link.partnerId))) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    const r: any = await db.execute(sql`SELECT id_type, id_last4, name_on_id, created_at FROM guest_id_checks WHERE booking_id = ${b.id} LIMIT 1`);
+    const row = (Array.isArray(r) ? r : r.rows || [])[0];
+    return { success: true, onFile: !!row, idType: row?.id_type, idMasked: row ? 'XXXX' + row.id_last4 : undefined, nameOnId: row?.name_on_id, recordedAt: row?.created_at };
   })
 
   .post('/bookings/:id/check-out', async ({ params, headers, set }) => {

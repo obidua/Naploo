@@ -10,6 +10,7 @@ import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
 import { pmsApi, formatMoney, type TodaySummary } from '../_lib/pms-api';
 import { cn } from '@/lib/utils';
 import { StatusPill } from '../_lib/ui';
+import GuestIdFields, { guestIdProblem } from '../_lib/GuestIdFields';
 
 export default function TodayPage() {
   return (
@@ -36,6 +37,9 @@ function Body() {
   const [actionError, setActionError] = useState('');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[] | null>(null);
+  const [idFor, setIdFor] = useState<string | null>(null);
+  const [idForm, setIdForm] = useState({ idType: '', idLast4: '', nameOnId: '' });
+  const [idError, setIdError] = useState('');
 
   async function runSearch(q: string) {
     if (q.trim().length < 3) { setResults(null); return; }
@@ -76,8 +80,27 @@ function Body() {
     setBusy(bookingId);
     setActionError('');
     const r = await pmsApi.checkIn(bookingId);
+    if (r.error && /ID before check-in/i.test(r.error)) {
+      setIdForm({ idType: '', idLast4: '', nameOnId: '' });
+      setIdError('');
+      setIdFor(bookingId);
+      setBusy(null);
+      return;
+    }
     if (r.error) setActionError(r.error);
     setBusy(null);
+    await load();
+    if (query.trim().length >= 3) runSearch(query);
+  }
+  async function submitId() {
+    if (!idFor) return;
+    const problem = guestIdProblem(idForm);
+    if (problem) { setIdError(problem); return; }
+    setBusy(idFor);
+    const r = await pmsApi.checkIn(idFor, idForm);
+    setBusy(null);
+    if (r.error) { setIdError(r.error); return; }
+    setIdFor(null);
     await load();
     if (query.trim().length >= 3) runSearch(query);
   }
@@ -104,6 +127,20 @@ function Body() {
 
   return (
     <div className="space-y-4">
+      {idFor && (
+        <div role="dialog" aria-modal="true" aria-label="Record guest ID" className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => busy !== idFor && setIdFor(null)}>
+          <div className="bg-white rounded-2xl p-5 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-lg font-semibold">Record guest ID</h2>
+            <p className="text-sm text-slate-500 mt-1 mb-4">Required before check-in.</p>
+            <GuestIdFields value={idForm} onChange={setIdForm} />
+            {idError && <p className="text-sm text-red-600 mt-3" role="alert">{idError}</p>}
+            <div className="flex justify-end gap-2 mt-4">
+              <button type="button" className="px-4 py-2 text-sm rounded-lg border border-gray-300" onClick={() => setIdFor(null)} disabled={busy === idFor}>Cancel</button>
+              <button type="button" className="px-4 py-2 text-sm rounded-lg bg-primary-600 text-white" onClick={submitId} disabled={busy === idFor}>{busy === idFor ? 'Checking in' : 'Save and check in'}</button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-[28px] leading-tight">Today</h1>
