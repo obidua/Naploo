@@ -37,7 +37,7 @@ only surface that does not see it.
 | S9 (fixed 2026-12-13: one credit per booking, unique index) | Investor earnings can be credited twice (verify plus two webhooks, no idempotency) | `payment-service` `notifyInvestorIfPodOwner` | Idempotency key per payment |
 | S10 (fixed 2026-12-13: server prices coupons from the coupons table plus WELCOME10 and NAPLOO50; client amounts ignored) | `couponDiscount` is trusted from the client; amount paid is never compared with the booking total | booking and payment services | Look up the coupon server-side, compare amounts |
 | S11 (fixed 2026-12-13 on the gateway and auth: naploo.com and subdomains only, CORS_ORIGINS to extend; internal services are localhost-only) | CORS is `origin: true` with credentials on every service | all services | Allow-list the real origins |
-| S12 | Refresh tokens are not rotated; admin session expired mid-test (verified) | `auth-service`, `apps/web/src/app/admin/page.tsx` | Rotate on use, silent refresh for admin |
+| S12 (done 2026-12-13: refresh tokens are single use, reuse after 2 minutes ends all of that user's sessions; 5 wrong passwords lock an email out of /login for 15 minutes; web and mobile clients store the new token and share one refresh. Mobile apps need a new EAS build to get the single-flight change) | Refresh tokens are not rotated; admin session expired mid-test (verified) | `auth-service`, `apps/web/src/app/admin/page.tsx` | Rotate on use, silent refresh for admin |
 
 ## P1: core flow
 
