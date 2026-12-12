@@ -633,6 +633,18 @@ function PartnersView() {
     }
     await useAdminData.getState().loadAll();
   };
+  const setListing = async (id: string, name: string, enable: boolean) => {
+    const msg = enable ? `Enable ${name}? It will show on the website and apps again.` : `Disable ${name}? It disappears from search and the apps. Existing bookings are not cancelled.`;
+    if (!window.confirm(msg)) return;
+    setApproving(id);
+    const res = await api.post<{ success: boolean; message?: string }>(`/api/v1/admin/partners/${id}/${enable ? 'activate' : 'suspend'}`, {});
+    setApproving(null);
+    if (res.error || !res.data?.success) {
+      window.alert(res.error || res.data?.message || 'Could not change this listing.');
+      return;
+    }
+    await useAdminData.getState().loadAll();
+  };
   const filtered = D.mockPartners.filter(p => !search || p.businessName.toLowerCase().includes(search.toLowerCase()) || p.city.toLowerCase().includes(search.toLowerCase()));
   return (
     <div className="space-y-6">
@@ -654,7 +666,7 @@ function PartnersView() {
             <td className="text-right text-sm font-semibold text-slate-700 px-5">₹{(p.monthlyRevenue / 1000).toFixed(0)}K</td>
             <td className="text-center"><span className="text-sm text-amber-500 font-medium">{p.rating > 0 ? `${p.rating}★` : '—'}</span></td>
             <td className="text-center"><StatusBadge status={p.status} map={statusColors} /></td>
-            <td className="text-right px-5"><div className="flex items-center justify-end gap-1"><button className="px-2.5 py-1 text-[10px] font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100">View</button>{p.status === 'pending' && <button onClick={() => approvePartner(p.id, p.businessName)} disabled={approving === p.id} className="px-2.5 py-1 text-[10px] font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100 disabled:opacity-60">{approving === p.id ? 'Approving...' : 'Approve'}</button>}</div></td>
+            <td className="text-right px-5"><div className="flex items-center justify-end gap-1"><button className="px-2.5 py-1 text-[10px] font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100">View</button>{p.status === 'pending' && <button onClick={() => approvePartner(p.id, p.businessName)} disabled={approving === p.id} className="px-2.5 py-1 text-[10px] font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100 disabled:opacity-60">{approving === p.id ? 'Approving...' : 'Approve'}</button>}{p.status === 'active' && <button onClick={() => setListing(p.id, p.businessName, false)} disabled={approving === p.id} className="px-2.5 py-1 text-[10px] font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 disabled:opacity-60">Disable</button>}{p.status === 'suspended' && <button onClick={() => setListing(p.id, p.businessName, true)} disabled={approving === p.id} className="px-2.5 py-1 text-[10px] font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100 disabled:opacity-60">Enable</button>}</div></td>
           </tr>
         ))}
       </DataTable>

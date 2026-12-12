@@ -172,6 +172,16 @@ const appBase = new Elysia()
     return { success: true, partner: { id: updated.id, status: updated.status } };
   })
 
+  // Turn a property back on (only for ones that were approved before and then suspended)
+  .post('/partners/:id/activate', async ({ params, set }) => {
+    const [updated] = await db.update(partners).set({ status: 'active', updatedAt: new Date() }).where(and(eq(partners.id, params.id), eq(partners.status, 'suspended'))).returning();
+    if (!updated) {
+      set.status = 404;
+      return { success: false, message: 'Partner not found or not suspended' };
+    }
+    return { success: true, partner: { id: updated.id, status: updated.status } };
+  })
+
   // ─── Bookings (all, enriched) ───────────────────────────────
   .get('/bookings', async ({ query }) => {
     const rows = await db.select().from(bookings).orderBy(desc(bookings.createdAt)).limit(Number((query as any).limit) || 200);
