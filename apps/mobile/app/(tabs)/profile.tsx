@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,9 @@ import {
   Alert,
   Linking,
   Switch,
+  Modal,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +18,9 @@ import { router } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { useAuthStore } from '@/store/auth';
+import { authApi } from '@/services/api';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
 import { useBookingsStore, useFavoritesStore } from '@/store/app';
 import { useThemeStore } from '@/store/theme';
 import { useSmartAlertsStore, startSmartTracking, stopSmartTracking } from '@/services/smartAlerts';
@@ -22,7 +28,13 @@ import { useSmartAlertsStore, startSmartTracking, stopSmartTracking } from '@/se
 export default function ProfileScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const { user, isAuthenticated, logout, updateUser } = useAuthStore();
+  const [editing, setEditing] = useState(false);
+  const [fFirst, setFFirst] = useState('');
+  const [fLast, setFLast] = useState('');
+  const [fEmail, setFEmail] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState('');
   const { bookings } = useBookingsStore();
   const { favoriteIds } = useFavoritesStore();
   const { mode, setMode } = useThemeStore();
@@ -58,7 +70,29 @@ export default function ProfileScreen() {
   const initials = userName.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase();
 
   const handleEditProfile = () => {
-    Alert.alert('Personal information', [userName, user.email, user.phone].filter(Boolean).join('\n'), [{text:'Close',style:'cancel'},{text:'Contact support',onPress:()=>Linking.openURL('mailto:support@biduapods.com')}]);
+    setFFirst(user.firstName || '');
+    setFLast(user.lastName || '');
+    setFEmail(user.email || '');
+    setEditError('');
+    setEditing(true);
+  };
+
+  const handleSaveProfile = async () => {
+    const first = fFirst.trim();
+    const email = fEmail.trim();
+    if (!first) return setEditError('Please enter your first name.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setEditError('Please enter a valid email address.');
+    setSaving(true);
+    setEditError('');
+    try {
+      const res = await authApi.updateProfile({ firstName: first, lastName: fLast.trim(), ...(email ? { email } : {}) });
+      if (!res.success) throw new Error('Could not save your details.');
+      await updateUser({ firstName: first, lastName: fLast.trim(), ...(email ? { email } : {}) });
+      setEditing(false);
+    } catch (e: any) {
+      setEditError(e?.message && e.message !== 'Request failed' ? e.message : 'Could not save your details. Check your connection and try again.');
+    }
+    setSaving(false);
   };
 
   const menuSections = [
@@ -96,7 +130,7 @@ export default function ProfileScreen() {
       title: 'Support',
       items: [
         { icon: 'help-circle-outline' as const, label: 'Help & FAQs', onPress: () => Linking.openURL('https://naploo.com/help') },
-        { icon: 'chatbubble-outline' as const, label: 'Contact Support', onPress: () => Linking.openURL('mailto:support@biduapods.com') },
+        { icon: 'chatbubble-outline' as const, label: 'Contact Support', onPress: () => Linking.openURL('https://naploo.com/contact') },
         { icon: 'document-text-outline' as const, label: 'Terms & Privacy', onPress: () => Linking.openURL('https://naploo.com/terms') },
         { icon: 'information-circle-outline' as const, label: 'About Naploo', onPress: () => Linking.openURL('https://naploo.com/about') },
       ],
@@ -226,6 +260,21 @@ export default function ProfileScreen() {
       <Text style={[styles.version, { color: colors.textTertiary }]}>
         Naploo v1.0.0
       </Text>
+
+      <Modal visible={editing} transparent animationType="slide" onRequestClose={() => setEditing(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }}>
+          <View style={{ backgroundColor: colors.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: Spacing.lg, paddingBottom: insets.bottom + Spacing.lg, gap: Spacing.md }}>
+            <Text style={{ fontFamily: Typography.heading, fontSize: FontSize.xl, fontWeight: FontWeight.bold, color: colors.text }}>Edit profile</Text>
+            <Input label="First name" value={fFirst} onChangeText={setFFirst} autoCapitalize="words" returnKeyType="next" />
+            <Input label="Last name" value={fLast} onChangeText={setFLast} autoCapitalize="words" returnKeyType="next" />
+            <Input label="Email" value={fEmail} onChangeText={setFEmail} autoCapitalize="none" keyboardType="email-address" returnKeyType="done" />
+            <Text style={{ fontSize: FontSize.xs, color: colors.textTertiary }}>Your mobile number is your login and cannot be changed here.</Text>
+            {editError ? <Text style={{ fontSize: FontSize.sm, color: colors.error }}>{editError}</Text> : null}
+            <Button title="Save changes" onPress={handleSaveProfile} loading={saving} fullWidth />
+            <Button title="Cancel" onPress={() => setEditing(false)} variant="ghost" fullWidth />
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </ScrollView>
   );
 }

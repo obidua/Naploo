@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { PropertyCard } from '@/components/PropertyCard';
@@ -41,9 +41,11 @@ export default function ExploreScreen() {
   const storeLoading = useDataStore((s) => s.loading);
   const loadAll = useDataStore((s) => s.loadAll);
 
-  useEffect(() => {
-    loadAll().catch(() => {});
-  }, [loadAll]);
+  useFocusEffect(
+    useCallback(() => {
+      loadAll().catch(() => {});
+    }, [loadAll])
+  );
 
   const allCities = storeCities.length ? storeCities : getCities();
 

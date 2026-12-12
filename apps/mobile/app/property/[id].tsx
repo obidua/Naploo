@@ -362,7 +362,8 @@ export default function PropertyDetailScreen() {
         </View>
 
         {/* ── Tabs ── */}
-        <View style={[styles.tabs, { backgroundColor: colors.background, borderBottomColor: colors.divider, zIndex: 2 }]}>
+        <View style={{ backgroundColor: colors.background, zIndex: 2 }}>
+        <View style={[styles.tabs, { borderBottomColor: colors.divider }]}>
           {(['overview', 'pods', ...(property.roomsCount > 0 ? ['rooms'] : []), 'reviews'] as Tab[]).map((tab) => (
             <TouchableOpacity
               key={tab}
@@ -376,6 +377,7 @@ export default function PropertyDetailScreen() {
               </Text>
             </TouchableOpacity>
           ))}
+        </View>
         </View>
 
         {/* ── Overview Tab ── */}

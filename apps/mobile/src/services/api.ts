@@ -343,8 +343,15 @@ export const bookingsApi = {
     const data = await request<{ success: boolean; booking: any }>(`/api/v1/bookings/${encodeURIComponent(id)}`);
     return { success: true, data: adaptBooking(data.booking) };
   },
+  // Raw server booking (price breakdown, hotel, pod/room), used by the booking detail screen.
+  getRaw: (id: string) => request<{ success: boolean; booking: any }>(`/api/v1/bookings/${encodeURIComponent(id)}`),
   cancel: (id: string, reason?: string) =>
-    request<{ success: boolean }>(`/api/v1/bookings/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: { reason } }),
+    request<{ success: boolean; refund?: { attempted?: boolean; ok?: boolean; amount?: number; response?: { queued?: boolean } } }>(
+      `/api/v1/bookings/${encodeURIComponent(id)}/cancel`,
+      { method: 'POST', body: { reason } }
+    ),
+  invoice: (id: string) =>
+    request<{ success: boolean; invoiceNumber?: string; html?: string }>(`/api/v1/bookings/${encodeURIComponent(id)}/invoice`),
 };
 
 // ─── Payments ─────────────────────────────────────────────────

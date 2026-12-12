@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Badge } from '@/components/ui/Badge';
@@ -37,9 +37,11 @@ export default function BookingsScreen() {
   const [activeTab, setActiveTab] = useState<Tab>('upcoming');
   const [refreshing, setRefreshing] = useState(false);
 
-  React.useEffect(() => {
-    if (isAuthenticated) reload();
-  }, [isAuthenticated, reload]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (isAuthenticated) reload();
+    }, [isAuthenticated, reload])
+  );
 
   // Recompute when bookings change
   const filteredBookings = React.useMemo(() => getByStatus(activeTab), [activeTab, bookings, getByStatus]);

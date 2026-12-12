@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,11 @@ import {
   TouchableOpacity,
   Alert,
   Linking,
+  RefreshControl,
+  ActivityIndicator,
+  Modal,
 } from 'react-native';
+import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,154 +19,198 @@ import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { ScreenHeader } from '@/components/portal/ScreenHeader';
+import { bookingsApi } from '@/services/api';
 import { useBookingsStore } from '@/store/app';
-import { formatCurrency, formatDate } from '@/utils';
-import { getPropertyById } from '@/data/properties';
+import { formatDate } from '@/utils';
 
-const STATUS_CONFIG = {
-  confirmed: { label: 'Confirmed', color: 'success' as const, icon: 'checkmark-circle' },
-  pending: { label: 'Pending', color: 'warning' as const, icon: 'time' },
-  cancelled: { label: 'Cancelled', color: 'error' as const, icon: 'close-circle' },
-  checked_out: { label: 'Completed', color: 'info' as const, icon: 'flag' },
-  checked_in: { label: 'Checked In', color: 'success' as const, icon: 'log-in' },
-  no_show: { label: 'No Show', color: 'error' as const, icon: 'alert-circle' },
+type Tone = 'success' | 'warning' | 'error' | 'info';
+const STATUS_CONFIG: Record<string, { label: string; tone: Tone; icon: string; hint: string }> = {
+  confirmed: { label: 'Confirmed', tone: 'success', icon: 'checkmark-circle', hint: 'Show this booking number at the property.' },
+  pending: { label: 'Awaiting payment', tone: 'warning', icon: 'time', hint: 'Complete the payment to confirm your booking.' },
+  cancelled: { label: 'Cancelled', tone: 'error', icon: 'close-circle', hint: 'This booking was cancelled.' },
+  checked_out: { label: 'Completed', tone: 'info', icon: 'flag', hint: 'Thanks for staying with Naploo.' },
+  checked_in: { label: 'Checked in', tone: 'success', icon: 'log-in', hint: 'Enjoy your stay.' },
+  no_show: { label: 'No show', tone: 'error', icon: 'alert-circle', hint: 'You did not check in for this booking.' },
 };
+
+const CANCEL_POLICY =
+  'Full refund if you cancel at least 2 hours before check-in. 50% refund if you cancel within 2 hours of check-in. No refund once check-in time has passed.';
+
+const money = (v: any) =>
+  `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const timeOf = (iso: string) =>
+  new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
 export default function BookingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const reloadList = useBookingsStore((s) => s.reload);
+
+  const [booking, setBooking] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [invoiceBusy, setInvoiceBusy] = useState(false);
+  const [invoiceHtml, setInvoiceHtml] = useState<string | null>(null);
 
-  const { getBooking, cancelBooking } = useBookingsStore();
-  const booking = getBooking(id || '');
-  const property = booking ? getPropertyById(booking.propertyId) : undefined;
+  const load = useCallback(
+    async (mode: 'first' | 'refresh' = 'first') => {
+      if (!id) return;
+      if (mode === 'refresh') setRefreshing(true);
+      else setLoading(true);
+      try {
+        const res = await bookingsApi.getRaw(id);
+        setBooking(res.booking);
+        setError(null);
+      } catch (e: any) {
+        setError(e?.message || 'Could not load this booking.');
+      }
+      setLoading(false);
+      setRefreshing(false);
+    },
+    [id]
+  );
 
-  if (!booking) {
+  useEffect(() => {
+    load('first');
+  }, [load]);
+
+  if (loading && !booking) {
     return (
-      <View style={[styles.container, { backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }]}>
-        <Ionicons name="alert-circle-outline" size={48} color={colors.textTertiary} />
-        <Text style={{ color: colors.textSecondary, marginTop: 12, fontSize: 16 }}>Booking not found</Text>
-        <Button title="Go Back" onPress={() => router.back()} variant="outline" style={{ marginTop: 16 }} />
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <ScreenHeader title="Booking details" back />
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={[styles.centerText, { color: colors.textSecondary }]}>Loading your booking</Text>
+        </View>
       </View>
     );
   }
 
-  const statusConfig = STATUS_CONFIG[booking.status] || STATUS_CONFIG.confirmed;
+  if (!booking) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <ScreenHeader title="Booking details" back />
+        <View style={styles.center}>
+          <Ionicons name="alert-circle-outline" size={48} color={colors.textTertiary} />
+          <Text style={[styles.centerTitle, { color: colors.text }]}>Could not open this booking</Text>
+          <Text style={[styles.centerText, { color: colors.textSecondary }]}>
+            {error || 'Booking not found.'} Check your connection and try again.
+          </Text>
+          <Button title="Try again" onPress={() => load('first')} style={{ marginTop: 16 }} />
+        </View>
+      </View>
+    );
+  }
+
+  const status = STATUS_CONFIG[booking.status] || STATUS_CONFIG.confirmed;
+  const toneColor = colors[status.tone];
+  const toneBg = colors[`${status.tone}Light` as 'successLight'];
+  const isPod = booking.bookingType === 'pod';
+  const hotel = booking.hotel || {};
+  const unit = booking.unit || {};
+  const unitLabel = isPod
+    ? `Pod ${unit.podNumber || ''}${unit.position ? ` (${unit.position}${unit.podType ? `, ${unit.podType}` : ''})` : ''}`.trim()
+    : `Room ${unit.roomNumber || ''}`.trim();
+  const durationLabel = isPod
+    ? `${booking.hours || 1} ${Number(booking.hours || 1) === 1 ? 'hour' : 'hours'}`
+    : `${booking.nights || 1} ${Number(booking.nights || 1) === 1 ? 'night' : 'nights'}`;
+  const discount = Number(booking.couponDiscount || 0) + Number(booking.discount || 0);
+  const extra = Number(booking.extraCharges || 0);
+  const isPaid = ['confirmed', 'checked_in', 'checked_out'].includes(booking.status);
+  const canCancel = booking.status === 'confirmed' || booking.status === 'pending';
 
   const handleCancel = () => {
-    Alert.alert(
-      'Cancel Booking',
-      'Are you sure you want to cancel this booking? Cancellation policy may apply.',
-      [
-        { text: 'Keep Booking', style: 'cancel' },
-        {
-          text: 'Cancel Booking',
-          style: 'destructive',
-          onPress: () => {
-            setCancelling(true);
-            cancelBooking(booking.id);
-            setCancelling(false);
-            Alert.alert('Booking Cancelled', 'Your refund will be processed within 3-5 business days.');
-            router.back();
-          },
+    Alert.alert('Cancel this booking?', CANCEL_POLICY, [
+      { text: 'Keep booking', style: 'cancel' },
+      {
+        text: 'Cancel booking',
+        style: 'destructive',
+        onPress: async () => {
+          setCancelling(true);
+          try {
+            const r = await bookingsApi.cancel(booking.id, 'Cancelled by guest in the app');
+            if (!r.success) throw new Error('The booking could not be cancelled.');
+            const rf = r.refund;
+            let msg = 'Your booking is cancelled.';
+            if (rf?.attempted && rf.ok) msg = `Your booking is cancelled. A refund of ${money(rf.amount)} has been started to your original payment method.`;
+            else if (rf?.attempted && rf.response?.queued) msg = `Your booking is cancelled. Your refund of ${money(rf.amount)} is delayed, and we will retry it automatically. You do not need to do anything.`;
+            Alert.alert('Booking cancelled', msg);
+            reloadList().catch(() => {});
+            await load('refresh');
+          } catch (e: any) {
+            Alert.alert('Could not cancel', e?.message || 'Please check your connection and try again.');
+          }
+          setCancelling(false);
         },
-      ]
-    );
-  };
-
-  const handleCallProperty = () => {
-    if (property) {
-      Linking.openURL(`tel:+919876543210`);
-    }
+      },
+    ]);
   };
 
   const handleDirections = () => {
-    if (property) {
-      const query = encodeURIComponent(`${property.name}, ${property.address}, ${property.city}`);
-      Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${query}`);
-    }
+    const query = encodeURIComponent([hotel.name, hotel.address, hotel.city].filter(Boolean).join(', '));
+    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${query}`).catch(() =>
+      Alert.alert('Could not open maps', 'Please open your maps app and search for the property.')
+    );
   };
+
+  const handleInvoice = async () => {
+    setInvoiceBusy(true);
+    try {
+      const r = await bookingsApi.invoice(booking.id);
+      if (!r.success || !r.html) throw new Error('The invoice is not available yet.');
+      setInvoiceHtml(r.html);
+    } catch (e: any) {
+      Alert.alert('Invoice not available', e?.message || 'Please try again in a moment.');
+    }
+    setInvoiceBusy(false);
+  };
+
+  const handlePayNow = () =>
+    router.push({ pathname: '/booking/checkout', params: { bookingId: booking.id, bookingNumber: booking.bookingNumber } });
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.sm, borderBottomColor: colors.divider }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>Booking Details</Text>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => {
-            Alert.alert('Options', undefined, [
-              { text: 'Share Booking', onPress: () => {
-                const { Share: RNShare } = require('react-native');
-                RNShare.share({ message: `Booking ${booking.bookingNumber} at ${booking.propertyName}, ${booking.city}` });
-              }},
-              { text: 'Cancel', style: 'cancel' },
-            ]);
-          }}
-        >
-          <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />
-        </TouchableOpacity>
-      </View>
-
+      <ScreenHeader title="Booking details" subtitle={booking.bookingNumber} back />
       <ScrollView
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load('refresh')} tintColor={colors.primary} />}
         contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg, paddingBottom: insets.bottom + Spacing.xl }}
       >
         {/* Status Banner */}
-        <View
-          style={[
-            styles.statusBanner,
-            { backgroundColor: statusConfig.color === 'success' ? colors.successLight : colors.warningLight },
-          ]}
-        >
-          <Ionicons
-            name={statusConfig.icon as any}
-            size={24}
-            color={statusConfig.color === 'success' ? colors.success : colors.warning}
-          />
-          <View>
-            <Text
-              style={[
-                styles.statusTitle,
-                { color: statusConfig.color === 'success' ? colors.success : colors.warning },
-              ]}
-            >
-              Booking {statusConfig.label}
-            </Text>
-            <Text style={[styles.statusSub, { color: colors.textSecondary }]}>
-              {booking.bookingNumber}
-            </Text>
+        <View style={[styles.statusBanner, { backgroundColor: toneBg }]}>
+          <Ionicons name={status.icon as any} size={26} color={toneColor} />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.statusTitle, { color: toneColor }]}>{status.label}</Text>
+            <Text style={[styles.statusSub, { color: colors.textSecondary }]}>{status.hint}</Text>
           </View>
         </View>
+
+        {booking.status === 'pending' && (
+          <Button title="Pay now" onPress={handlePayNow} fullWidth icon={<Ionicons name="lock-closed" size={18} color="#fff" />} />
+        )}
 
         {/* Property Card */}
         <View style={[styles.card, Shadow.sm, { backgroundColor: colors.card, borderColor: colors.borderLight }]}>
           <View style={styles.propertyHeader}>
-            <View style={[styles.propertyIcon, { backgroundColor: colors.primaryLight }]}>
+            <View style={[styles.propertyIcon, { backgroundColor: colors.surface }]}>
               <Ionicons name="business" size={24} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.propertyName, { color: colors.text }]}>{booking.propertyName}</Text>
+              <Text style={[styles.propertyName, { color: colors.text }]}>{hotel.name || 'Naploo stay'}</Text>
               <Text style={[styles.propertyAddress, { color: colors.textSecondary }]}>
-                {property ? `${property.address}, ${property.city}` : booking.city}
+                {[hotel.address, hotel.city].filter(Boolean).join(', ')}
               </Text>
             </View>
           </View>
-
           <View style={styles.propertyActions}>
             <TouchableOpacity
-              style={[styles.actionChip, { backgroundColor: colors.primaryLight }]}
-              onPress={handleCallProperty}
-            >
-              <Ionicons name="call-outline" size={16} color={colors.primary} />
-              <Text style={[styles.actionChipText, { color: colors.primary }]}>Call</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionChip, { backgroundColor: colors.primaryLight }]}
+              accessibilityRole="button"
+              accessibilityLabel="Get directions"
+              style={[styles.actionChip, { backgroundColor: colors.surface }]}
               onPress={handleDirections}
             >
               <Ionicons name="navigate-outline" size={16} color={colors.primary} />
@@ -173,133 +221,117 @@ export default function BookingDetailScreen() {
 
         {/* Booking Timeline */}
         <View style={[styles.card, Shadow.sm, { backgroundColor: colors.card, borderColor: colors.borderLight }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Booking Timeline</Text>
-
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Your stay</Text>
           <View style={styles.timeline}>
-            <TimelineItem
-              icon="log-in-outline"
-              label="Check In"
-              value={formatDate(new Date(booking.checkIn))}
-              time={new Date(booking.checkIn).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-              colors={colors}
-              isActive
-            />
+            <TimelineItem icon="log-in-outline" label="Check in" value={formatDate(booking.checkIn)} time={timeOf(booking.checkIn)} colors={colors} isActive />
             <View style={[styles.timelineLine, { borderLeftColor: colors.primary }]} />
-            <TimelineItem
-              icon="time-outline"
-              label="Duration"
-              value={`${booking.duration || 1} ${booking.bookingType === 'pod' ? 'hours' : 'nights'}`}
-              colors={colors}
-            />
+            <TimelineItem icon="time-outline" label="Duration" value={durationLabel} colors={colors} />
             <View style={[styles.timelineLine, { borderLeftColor: colors.borderLight }]} />
-            <TimelineItem
-              icon="log-out-outline"
-              label="Check Out"
-              value={formatDate(new Date(booking.checkOut))}
-              time={new Date(booking.checkOut).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-              colors={colors}
-            />
+            <TimelineItem icon="log-out-outline" label="Check out" value={formatDate(booking.checkOut)} time={timeOf(booking.checkOut)} colors={colors} />
           </View>
         </View>
 
         {/* Booking Info */}
         <View style={[styles.card, Shadow.sm, { backgroundColor: colors.card, borderColor: colors.borderLight }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Booking Info</Text>
-
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Booking info</Text>
           <InfoRow label="Type" colors={colors}>
-            <Badge text={booking.bookingType === 'pod' ? 'Pod' : 'Room'} variant="primary" />
+            <Badge text={isPod ? 'Pod' : 'Room'} variant="primary" />
           </InfoRow>
-          <InfoRow label={booking.bookingType === 'pod' ? 'Pod' : 'Room'} value={booking.podId || booking.roomId || '-'} colors={colors} />
-          <InfoRow label="Guests" value={`${booking.guestCount}`} colors={colors} />
-          <InfoRow label="City" value={booking.city || '-'} colors={colors} />
-          <InfoRow label="Booked On" value={formatDate(new Date(booking.createdAt))} colors={colors} />
+          <InfoRow label={isPod ? 'Pod' : 'Room'} value={unitLabel || '-'} colors={colors} />
+          <InfoRow label="Guests" value={`${booking.guestCount || 1}`} colors={colors} />
+          <InfoRow label="Booked on" value={formatDate(booking.createdAt)} colors={colors} />
+          {booking.status === 'cancelled' && booking.cancelledAt ? (
+            <InfoRow label="Cancelled on" value={formatDate(booking.cancelledAt)} colors={colors} />
+          ) : null}
         </View>
 
         {/* Payment Details */}
         <View style={[styles.card, Shadow.sm, { backgroundColor: colors.card, borderColor: colors.borderLight }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Payment Details</Text>
-
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Payment</Text>
           <View style={styles.priceRow}>
-            <Text style={[styles.priceLabel, { color: colors.textSecondary }]}>
-              {formatCurrency(booking.baseRate)} × {booking.duration || 1}{' '}
-              {booking.bookingType === 'pod' ? 'hr' : 'night'}
-            </Text>
-            <Text style={[styles.priceValue, { color: colors.text }]}>
-              {formatCurrency(booking.subtotal)}
-            </Text>
+            <Text style={[styles.priceLabel, { color: colors.textSecondary }]}>Stay charge ({durationLabel})</Text>
+            <Text style={[styles.priceValue, { color: colors.text }]}>{money(booking.subtotal)}</Text>
           </View>
-
-          {booking.discount > 0 && (
+          {extra > 0 && (
             <View style={styles.priceRow}>
-              <Text style={[styles.priceLabel, { color: colors.success }]}>Discount</Text>
-              <Text style={[styles.priceValue, { color: colors.success }]}>
-                -{formatCurrency(booking.discount)}
-              </Text>
+              <Text style={[styles.priceLabel, { color: colors.textSecondary }]}>Extra charges</Text>
+              <Text style={[styles.priceValue, { color: colors.text }]}>{money(extra)}</Text>
             </View>
           )}
-
+          {discount > 0 && (
+            <View style={styles.priceRow}>
+              <Text style={[styles.priceLabel, { color: colors.success }]}>Discount{booking.couponCode ? ` (${booking.couponCode})` : ''}</Text>
+              <Text style={[styles.priceValue, { color: colors.success }]}>-{money(discount)}</Text>
+            </View>
+          )}
           <View style={styles.priceRow}>
-            <Text style={[styles.priceLabel, { color: colors.textSecondary }]}>GST (12%)</Text>
-            <Text style={[styles.priceValue, { color: colors.text }]}>
-              {formatCurrency(booking.gst)}
-            </Text>
+            <Text style={[styles.priceLabel, { color: colors.textSecondary }]}>GST</Text>
+            <Text style={[styles.priceValue, { color: colors.text }]}>{money(booking.gst)}</Text>
           </View>
-
           <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-
           <View style={styles.priceRow}>
-            <Text style={[styles.totalLabel, { color: colors.text }]}>Total Paid</Text>
-            <Text style={[styles.totalValue, { color: colors.primary }]}>
-              {formatCurrency(booking.totalAmount)}
-            </Text>
-          </View>
-
-          <View style={[styles.paymentMethodRow, { backgroundColor: colors.surfaceElevated }]}>
-            <Ionicons name="card-outline" size={16} color={colors.textSecondary} />
-            <Text style={[styles.paymentMethodText, { color: colors.textSecondary }]}>
-              Paid via {booking.paymentStatus === 'paid' ? 'UPI' : 'Pending'}
-            </Text>
-            <Text style={[styles.paymentIdText, { color: colors.textTertiary }]}>
-              {booking.bookingNumber}
-            </Text>
+            <Text style={[styles.totalLabel, { color: colors.text }]}>{isPaid ? 'Total paid' : 'Total'}</Text>
+            <Text style={[styles.totalValue, { color: colors.primary }]}>{money(booking.total)}</Text>
           </View>
         </View>
 
         {/* Actions */}
-        {(booking.status === 'confirmed' || booking.status === 'pending') && (
-          <View style={{ gap: Spacing.sm }}>
+        <View style={{ gap: Spacing.sm }}>
+          {isPaid && (
             <Button
-              title="Download Invoice"
-              onPress={() => Alert.alert('Coming Soon', 'Invoice download will be available shortly.')}
+              title="View invoice"
+              onPress={handleInvoice}
               variant="outline"
               fullWidth
-              icon={<Ionicons name="download-outline" size={18} color={colors.primary} />}
+              loading={invoiceBusy}
+              icon={<Ionicons name="receipt-outline" size={18} color={colors.primary} />}
             />
-            <Button
-              title={cancelling ? 'Cancelling...' : 'Cancel Booking'}
-              onPress={handleCancel}
-              variant="ghost"
-              fullWidth
-              loading={cancelling}
-              icon={!cancelling ? <Ionicons name="close-circle-outline" size={18} color={colors.error} /> : undefined}
-              style={{ borderColor: colors.error }}
-              textStyle={{ color: colors.error }}
-            />
-          </View>
-        )}
+          )}
+          {canCancel && (
+            <>
+              <Button
+                title={cancelling ? 'Cancelling...' : 'Cancel booking'}
+                onPress={handleCancel}
+                variant="ghost"
+                fullWidth
+                loading={cancelling}
+                icon={!cancelling ? <Ionicons name="close-circle-outline" size={18} color={colors.error} /> : undefined}
+                style={{ borderColor: colors.error }}
+                textStyle={{ color: colors.error }}
+              />
+              <Text style={[styles.policy, { color: colors.textTertiary }]}>{CANCEL_POLICY}</Text>
+            </>
+          )}
+        </View>
 
         {/* Support */}
-        <TouchableOpacity style={[styles.supportRow, { backgroundColor: colors.surfaceElevated }]}>
+        <TouchableOpacity
+          accessibilityRole="link"
+          style={[styles.supportRow, { backgroundColor: colors.surface }]}
+          onPress={() => Linking.openURL('https://naploo.com/contact').catch(() => {})}
+        >
           <Ionicons name="headset-outline" size={20} color={colors.primary} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.supportTitle, { color: colors.text }]}>Need Help?</Text>
+            <Text style={[styles.supportTitle, { color: colors.text }]}>Need help with this booking?</Text>
             <Text style={[styles.supportSub, { color: colors.textSecondary }]}>
-              Contact support for booking related queries
+              Send us a message and quote {booking.bookingNumber}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.textTertiary} />
         </TouchableOpacity>
       </ScrollView>
+
+      <Modal visible={!!invoiceHtml} animationType="slide" onRequestClose={() => setInvoiceHtml(null)}>
+        <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+          <View style={[styles.invoiceBar, { borderBottomColor: colors.divider }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text, flex: 1 }]}>Tax invoice</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close invoice" onPress={() => setInvoiceHtml(null)} style={styles.invoiceClose}>
+              <Ionicons name="close" size={24} color={colors.text} />
+            </TouchableOpacity>
+          </View>
+          {invoiceHtml ? <WebView originWhitelist={['*']} source={{ html: invoiceHtml }} style={{ flex: 1 }} /> : null}
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -472,4 +504,10 @@ const styles = StyleSheet.create({
   },
   supportTitle: { fontSize: FontSize.md, fontWeight: FontWeight.semibold },
   supportSub: { fontSize: FontSize.sm },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.xl, gap: Spacing.sm },
+  centerTitle: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.bold, textAlign: 'center' },
+  centerText: { fontSize: FontSize.md, textAlign: 'center' },
+  policy: { fontSize: FontSize.xs, lineHeight: 18, textAlign: 'center' },
+  invoiceBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderBottomWidth: 1 },
+  invoiceClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

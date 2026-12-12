@@ -388,7 +388,7 @@ export default function BookingConfirmScreen() {
         <View style={[styles.policyBanner, { backgroundColor: colors.infoLight }]}>
           <Ionicons name="information-circle" size={18} color={colors.info} />
           <Text style={[styles.policyText, { color: colors.info }]}>
-            Free cancellation up to 2 hours before check-in. After that, a cancellation fee may apply.
+            Free cancellation up to 2 hours before check-in. Within 2 hours you get 50% back, and after check-in time there is no refund.
           </Text>
         </View>
       </ScrollView>

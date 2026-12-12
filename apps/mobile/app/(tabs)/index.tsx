@@ -1,5 +1,5 @@
 import { PLACE_CATEGORIES } from '@/data/placeCategories';
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
@@ -41,9 +41,11 @@ export default function HomeScreen() {
   const locationLabel = useSmartAlertsStore((s) => s.locationLabel);
   const locationPermission = useSmartAlertsStore((s) => s.locationPermission);
 
-  useEffect(() => {
-    loadAll().catch(() => {});
-  }, [loadAll]);
+  useFocusEffect(
+    useCallback(() => {
+      loadAll().catch(() => {});
+    }, [loadAll])
+  );
 
   useEffect(() => {
     ensureUserLocation({ prompt: false }).catch(() => {});
@@ -78,7 +80,7 @@ export default function HomeScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={()=>loadAll().catch(()=>{})} tintColor={colors.primary}/>}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={()=>loadAll(true).catch(()=>{})} tintColor={colors.primary}/>}
       contentContainerStyle={{ paddingBottom: 28 }}
     >
       <View style={styles.portalHero}>

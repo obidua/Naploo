@@ -1,5 +1,5 @@
 import { PLACE_CATEGORIES } from '@/data/placeCategories';
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -11,10 +11,11 @@ import {
   Keyboard,
   Animated,
   RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
@@ -37,9 +38,10 @@ export default function SearchScreen() {
   const storeProperties = useDataStore(s=>s.properties);
   const livePods = useDataStore(s=>s.pods);
   const loading = useDataStore(s=>s.loading);
+  const loadError = useDataStore(s=>s.error);
   const loadedAt = useDataStore(s=>s.loadedAt);
   const loadAll = useDataStore(s=>s.loadAll);
-  useEffect(()=>{loadAll().catch(()=>{});},[loadAll]);
+  useFocusEffect(useCallback(()=>{loadAll().catch(()=>{});},[loadAll]));
 
   // Initialize from search store (home page filters) or URL params
   const storeCity = searchStore.params.city;
@@ -359,26 +361,41 @@ export default function SearchScreen() {
       {viewMode === 'properties' ? (
         <FlatList
           data={results}
-          refreshControl={<RefreshControl refreshing={loading} onRefresh={() => loadAll()} tintColor={colors.primary} />}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={() => loadAll(true)} tintColor={colors.primary} />}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 100 }}
           ItemSeparatorComponent={() => <View style={{ height: Spacing.lg }} />}
           renderItem={({ item }) => <PropertyCard property={item} />}
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <Ionicons name="search-outline" size={64} color={colors.textTertiary} />
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>No results found</Text>
-              <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
-                Try a different search or adjust filters
-              </Text>
-            </View>
+            loading ? (
+              <View style={styles.empty}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>Finding stays</Text>
+              </View>
+            ) : loadError && !storeProperties.length ? (
+              <View style={styles.empty}>
+                <Ionicons name="cloud-offline-outline" size={64} color={colors.textTertiary} />
+                <Text style={[styles.emptyTitle, { color: colors.text }]}>Could not load stays</Text>
+                <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
+                  Check your internet connection, then pull down to try again.
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.empty}>
+                <Ionicons name="search-outline" size={64} color={colors.textTertiary} />
+                <Text style={[styles.emptyTitle, { color: colors.text }]}>No results found</Text>
+                <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
+                  Try a different search or adjust filters
+                </Text>
+              </View>
+            )
           }
         />
       ) : (
         <FlatList
           data={podResults}
-          refreshControl={<RefreshControl refreshing={loading} onRefresh={() => loadAll()} tintColor={colors.primary} />}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={() => loadAll(true)} tintColor={colors.primary} />}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 100 }}

@@ -243,7 +243,10 @@ export default function SignupScreen() {
                   value={digit}
                   onChangeText={(val) => handleOtpChange(index, val)}
                   keyboardType="number-pad"
-                  maxLength={1}
+                  maxLength={index === 0 ? 6 : 1}
+                  autoComplete={index === 0 ? 'sms-otp' : 'off'}
+                  textContentType={index === 0 ? 'oneTimeCode' : 'none'}
+                  accessibilityLabel={`OTP digit ${index + 1}`}
                   style={[
                     styles.otpInput,
                     {
