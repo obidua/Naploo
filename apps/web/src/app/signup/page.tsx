@@ -78,12 +78,19 @@ export default function SignupPage() {
     } catch {}
   };
 
-  const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) value = value[0];
+  const handleOtpChange = (index: number, raw: string) => {
+    // Accept a single typed digit, or several at once (paste / SMS autofill).
+    const digits = raw.replace(/\D/g, '');
     const newOtp = [...otp];
-    newOtp[index] = value;
+    if (!digits) {
+      newOtp[index] = '';
+      setOtp(newOtp);
+      return;
+    }
+    const chunk = digits.slice(0, 6 - index).split('');
+    chunk.forEach((d, i) => { newOtp[index + i] = d; });
     setOtp(newOtp);
-    if (value && index < 5) otpInputs.current[index + 1]?.focus();
+    otpInputs.current[Math.min(index + chunk.length, 5)]?.focus();
   };
 
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent) => {
@@ -298,7 +305,7 @@ export default function SignupPage() {
                           onChange={(e) => handleOtpChange(index, e.target.value)}
                           onKeyDown={(e) => handleOtpKeyDown(index, e)}
                           className={styles.otp}
-                          maxLength={1}
+                          maxLength={6}
                         />
                       ))}
                     </div>
