@@ -22,6 +22,38 @@ function gstRateFor(nightlyOrHourly: number, type: 'pod' | 'room'): number {
 // Multi-hour pod pricing (hours -> multiple of the 1-hour rate). Unlisted hours are linear.
 // KEEP IN SYNC with apps/web/src/lib/podPricing.ts and apps/mobile/src/utils/podPricing.ts.
 const POD_HOUR_MULTIPLIERS: Record<number, number> = { 1: 1, 2: 1.8, 3: 2.5, 4: 3.2, 6: 4.5, 8: 5.5, 12: 7 };
+// Coupons are priced on the server only. The client sends a code; any discount amount it sends is ignored.
+const BUILT_IN_COUPONS: Record<string, { kind: 'percent' | 'flat'; value: number }> = {
+  WELCOME10: { kind: 'percent', value: 10 },
+  NAPLOO50: { kind: 'flat', value: 50 },
+};
+async function couponAmount(rawCode: string | undefined, subtotal: number): Promise<{ code: string | null; amount: number }> {
+  const code = (rawCode || '').trim().toUpperCase();
+  if (!code || subtotal <= 0) return { code: null, amount: 0 };
+  let kind: 'percent' | 'flat' | null = null, value = 0, minAmount = 0, maxDiscount = Infinity;
+  const r: any = await db.execute(sql`SELECT kind, value, min_amount, max_discount, starts_at, ends_at, max_uses, uses, status FROM coupons WHERE upper(code) = ${code} LIMIT 1`);
+  const row = (Array.isArray(r) ? r : r.rows || [])[0];
+  if (row) {
+    const now = Date.now();
+    if (row.status !== 'active') return { code: null, amount: 0 };
+    if (row.starts_at && new Date(row.starts_at).getTime() > now) return { code: null, amount: 0 };
+    if (row.ends_at && new Date(row.ends_at).getTime() < now) return { code: null, amount: 0 };
+    if (row.max_uses != null && Number(row.uses || 0) >= Number(row.max_uses)) return { code: null, amount: 0 };
+    kind = row.kind === 'flat' || row.kind === 'fixed' ? 'flat' : 'percent';
+    value = Number(row.value);
+    minAmount = Number(row.min_amount || 0);
+    if (row.max_discount != null) maxDiscount = Number(row.max_discount);
+  } else if (BUILT_IN_COUPONS[code]) {
+    ({ kind, value } = BUILT_IN_COUPONS[code]);
+  } else {
+    return { code: null, amount: 0 };
+  }
+  if (subtotal < minAmount) return { code: null, amount: 0 };
+  let amount = kind === 'percent' ? round2((subtotal * value) / 100) : round2(value);
+  amount = Math.min(amount, maxDiscount, subtotal);
+  return amount > 0 ? { code, amount } : { code: null, amount: 0 };
+}
+
 function podHourMultiplier(hours: number): number {
   return POD_HOUR_MULTIPLIERS[hours] ?? hours;
 }
@@ -233,7 +265,8 @@ const app = new Elysia()
         hours: t.Optional(t.Number()),
         nights: t.Optional(t.Number()),
         guestCount: t.Optional(t.Number()),
-        couponDiscount: t.Optional(t.Number()),
+        couponCode: t.Optional(t.String()),
+        couponDiscount: t.Optional(t.Number()), // ignored: the server prices coupons
       }),
     }
   )
@@ -319,13 +352,14 @@ const app = new Elysia()
           total: String(quote.total),
           ownerShare: String(quote.ownerShare),
           naplooShare: String(quote.naplooShare),
-          couponCode: body.couponCode,
-          couponDiscount: String(body.couponDiscount ?? 0),
+          couponCode: quote.couponCode ?? null,
+          couponDiscount: String(quote.discount),
           status: 'pending',
           specialRequests: body.specialRequests,
         })
         .returning();
 
+      if (quote.couponCode) db.execute(sql`UPDATE coupons SET uses = COALESCE(uses, 0) + 1 WHERE upper(code) = ${quote.couponCode}`).catch(() => {});
       notifyBookingEvent(created.id, 'received').catch(() => {});
       set.status = 201;
       return { success: true, booking: created };
@@ -717,14 +751,15 @@ async function computeQuote(body: any, set: any) {
     const units = body.hours;
     const baseRate = Number(podForPricing?.hourlyRate ?? podSet?.hourlyRate ?? 150);
     const subtotal = round2(baseRate * podHourMultiplier(units));
-    const discount = round2(body.couponDiscount ?? 0);
+    const coupon = await couponAmount(body.couponCode, subtotal);
+    const discount = coupon.amount;
     const taxable = Math.max(0, subtotal - discount);
     const gst = round2(taxable * gstRateFor(baseRate, 'pod'));
     const total = round2(taxable + gst);
     const ownerShare = round2(taxable * POD_OWNER_SHARE);
     const naplooShare = round2(taxable - ownerShare);
     const checkOut = new Date(checkIn.getTime() + units * 60 * 60 * 1000);
-    return { success: true, bookingType: 'pod', units, baseRate, subtotal, discount, gst, total, ownerShare, naplooShare, checkOut, podSetId: podSetIdToPrice, podId: body.podId } as any;
+    return { success: true, bookingType: 'pod', couponCode: coupon.code, units, baseRate, subtotal, discount, gst, total, ownerShare, naplooShare, checkOut, podSetId: podSetIdToPrice, podId: body.podId } as any;
   }
 
   // room
@@ -746,14 +781,15 @@ async function computeQuote(body: any, set: any) {
     extra = round2((body.guestCount - room.maxGuests) * Number(room.extraGuestCharge ?? 0) * units);
     subtotal = round2(subtotal + extra);
   }
-  const discount = round2(body.couponDiscount ?? 0);
+  const coupon = await couponAmount(body.couponCode, subtotal);
+  const discount = coupon.amount;
   const taxable = Math.max(0, subtotal - discount);
   const gst = round2(taxable * gstRateFor(baseRate, 'room'));
   const total = round2(taxable + gst);
   const ownerShare = round2(taxable * ROOM_HOTEL_SHARE);
   const naplooShare = round2(taxable - ownerShare);
   const checkOut = new Date(checkIn.getTime() + units * 24 * 60 * 60 * 1000);
-  return { success: true, bookingType: 'room', units, baseRate, extraGuestCharge: extra, subtotal, discount, gst, total, ownerShare, naplooShare, checkOut } as any;
+  return { success: true, bookingType: 'room', couponCode: coupon.code, units, baseRate, extraGuestCharge: extra, subtotal, discount, gst, total, ownerShare, naplooShare, checkOut } as any;
 }
 
 // Attach room/pod + hotel context to bookings

@@ -320,6 +320,7 @@ export interface QuoteInput {
   nights?: number;
   guestCount?: number;
   couponDiscount?: number;
+  couponCode?: string;
 }
 
 export interface Quote {
@@ -334,8 +335,8 @@ export interface Quote {
 export async function getQuote(input: QuoteInput): Promise<Quote | null> {
   const body =
     input.kind === 'pod'
-      ? { bookingType: 'pod', podId: input.itemId, checkIn: input.checkInISO, hours: input.hours, guestCount: input.guestCount, couponDiscount: input.couponDiscount ?? 0 }
-      : { bookingType: 'room', roomId: input.itemId, checkIn: input.checkInISO, nights: input.nights, guestCount: input.guestCount, couponDiscount: input.couponDiscount ?? 0 };
+      ? { bookingType: 'pod', podId: input.itemId, checkIn: input.checkInISO, hours: input.hours, guestCount: input.guestCount, couponCode: input.couponCode }
+      : { bookingType: 'room', roomId: input.itemId, checkIn: input.checkInISO, nights: input.nights, guestCount: input.guestCount, couponCode: input.couponCode };
   const res = await api.post<any>('/api/v1/quote', body);
   if (res.error || !res.data?.success) return null;
   const d = res.data;
@@ -358,6 +359,7 @@ export interface CreateBookingInput {
   nights?: number; // rooms
   guestCount: number;
   couponDiscount?: number;
+  couponCode?: string;
 }
 
 export async function createBooking(input: CreateBookingInput): Promise<{ id: string; total: number } | { error: string }> {
@@ -370,7 +372,7 @@ export async function createBooking(input: CreateBookingInput): Promise<{ id: st
           checkIn: input.checkInISO,
           hours: input.hours,
           guestCount: input.guestCount,
-          couponDiscount: input.couponDiscount ?? 0,
+          couponCode: input.couponCode,
         }
       : {
           userId: input.userId,
@@ -379,7 +381,7 @@ export async function createBooking(input: CreateBookingInput): Promise<{ id: st
           checkIn: input.checkInISO,
           nights: input.nights,
           guestCount: input.guestCount,
-          couponDiscount: input.couponDiscount ?? 0,
+          couponCode: input.couponCode,
         };
   const res = await api.post<{ success: boolean; message?: string; booking: any }>('/api/v1/bookings', body);
   if (res.error || !res.data?.booking) return { error: res.error || res.data?.message || 'Booking failed' };

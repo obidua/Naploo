@@ -90,7 +90,7 @@ export default function CheckoutClient() {
       hours: kind === 'pod' ? duration : undefined,
       nights: kind === 'room' ? nights : undefined,
       guestCount: guests,
-      couponDiscount: discount,
+      couponCode: discount > 0 ? coupon.trim().toUpperCase() : undefined,
     })
       .then((q) => {
         if (active) {
@@ -192,7 +192,7 @@ export default function CheckoutClient() {
       hours: kind === 'pod' ? duration : undefined,
       nights: kind === 'room' ? nights : undefined,
       guestCount: guests,
-      couponDiscount: discount,
+      couponCode: discount > 0 ? coupon.trim().toUpperCase() : undefined,
     });
 
     if ('error' in created) {

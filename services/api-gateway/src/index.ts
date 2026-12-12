@@ -73,8 +73,10 @@ function accessFor(method: string, seg: string, fullPath?: string): Access {
 const isPartner = (r?: string) => r === 'partner' || r === 'admin' || r === 'super_admin';
 const isAdmin = (r?: string) => r === 'admin' || r === 'super_admin';
 
+import { ALLOWED_ORIGINS } from '../../_shared/cors';
+
 const app = new Elysia()
-  .use(cors({ origin: true, credentials: true }))
+  .use(cors({ origin: ALLOWED_ORIGINS, credentials: true }))
   .use(jwt({ name: 'jwt', secret: JWT_SECRET }))
   .use(
     swagger({

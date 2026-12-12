@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { randomBytes } from 'crypto';
+import { randomBytes, timingSafeEqual } from 'crypto';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const DATA_DIR = path.join(process.cwd(), '.data');
 const DATA_FILE = path.join(DATA_DIR, 'partner-applications.json');
-const ADMIN_KEY = process.env.ADMIN_API_KEY || 'naploo-admin-2026';
+const ADMIN_KEY = process.env.ADMIN_API_KEY || '';
 
 export type PartnerApplicationStatus =
   | 'submitted'
@@ -134,11 +134,13 @@ async function writeAll(list: PartnerApplication[]) {
 }
 
 function isAuthorized(req: NextRequest): boolean {
-  const key =
-    req.headers.get('x-admin-key') ||
-    req.nextUrl.searchParams.get('key') ||
-    '';
-  return key === ADMIN_KEY;
+  // No key configured means no admin access (never fall back to a default). The key is read from the
+  // header only: a key in the URL ends up in logs and browser history.
+  if (!ADMIN_KEY) return false;
+  const key = req.headers.get('x-admin-key') || '';
+  const a = Buffer.from(key);
+  const b = Buffer.from(ADMIN_KEY);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 function genApplicationNumber(): string {

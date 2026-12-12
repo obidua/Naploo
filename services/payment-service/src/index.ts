@@ -3,13 +3,20 @@ import { cors } from '@elysiajs/cors';
 import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import { payments, bookings, users, pods, podSets, investors, investmentEarnings, investments } from '@naploo/db/schema';
-import { eq, and, ne } from 'drizzle-orm';
+import { eq, and, ne, sql } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
 // Imports for investor notification hook
 
 const NOTIFY = process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3008';
 
+// One earnings credit per booking, however many times payment confirmation fires (verify + webhooks).
+const investorCredited = new Set<string>();
+db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS uq_investment_earnings_booking ON investment_earnings (investment_id, booking_id)`)
+  .catch((e) => console.warn('[payment] earnings unique index not created (duplicates exist?)', e?.message));
+
 async function notifyInvestorIfPodOwner(bookingId: string) {
+  if (investorCredited.has(bookingId)) return;
+  investorCredited.add(bookingId);
   try {
     const [booking] = await db.select().from(bookings).where(eq(bookings.id, bookingId));
     if (!booking || !booking.podId) return;
@@ -33,6 +40,9 @@ async function notifyInvestorIfPodOwner(bookingId: string) {
     const bookingAmt = Number(booking.total);
 
     if (investment) {
+      const already = await db.select({ id: investmentEarnings.id }).from(investmentEarnings)
+        .where(and(eq(investmentEarnings.investmentId, investment.id), eq(investmentEarnings.bookingId, booking.id))).limit(1);
+      if (already.length) return;
       const cumulative = Number(investment.earnedSoFar) + investorShare;
       await db.insert(investmentEarnings).values({
         investmentId: investment.id,
@@ -40,7 +50,7 @@ async function notifyInvestorIfPodOwner(bookingId: string) {
         bookingAmount: String(bookingAmt),
         investorShare: String(investorShare),
         cumulativeEarnings: String(cumulative),
-      });
+      }).onConflictDoNothing();
       await db.update(investments).set({
         earnedSoFar: String(cumulative),
         guaranteeReached: cumulative >= Number(investment.guaranteeAmount),
@@ -66,6 +76,7 @@ async function notifyInvestorIfPodOwner(bookingId: string) {
       }).catch(() => {});
     }
   } catch (e) {
+    investorCredited.delete(bookingId); // allow a retry after a failure
     console.error('notifyInvestor failed:', e);
   }
 }
@@ -89,6 +100,8 @@ const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || '';
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
 const RAZORPAY_WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET || '';
 const RAZORPAY_MOCK = !RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET;
+// Mock payments confirm bookings without any money moving. Only for local development, never by default.
+const MOCK_OK = RAZORPAY_MOCK && process.env.ALLOW_MOCK_PAYMENTS === '1';
 
 const CASHFREE_APP_ID = process.env.CASHFREE_APP_ID || process.env.APP_ID || '';
 const CASHFREE_SECRET_KEY = process.env.CASHFREE_SECRET_KEY || process.env.APP_SECRET || '';
@@ -109,6 +122,7 @@ if (!CASHFREE_ENABLED) {
 // Create an order via Razorpay REST API (no SDK)
 async function createRazorpayOrder(amountPaise: number, receipt: string, notes: Record<string, string>) {
   if (RAZORPAY_MOCK) {
+    if (!MOCK_OK) throw new Error('Razorpay is not configured on this server. Use Cashfree.');
     return { id: `order_MOCK${Date.now().toString(36)}`, amount: amountPaise, currency: 'INR', receipt, status: 'created', mock: true };
   }
   const res = await fetch('https://api.razorpay.com/v1/orders', {
@@ -229,13 +243,13 @@ async function createRazorpayRefund(payment: typeof payments.$inferSelect, amoun
 
 // Verify checkout signature: HMAC_SHA256(order_id|payment_id, key_secret)
 function verifySignature(orderId: string, paymentId: string, signature: string): boolean {
-  if (RAZORPAY_MOCK) return true; // accept in mock mode
+  if (RAZORPAY_MOCK) return MOCK_OK; // fail closed unless mock payments are explicitly enabled
   const expected = createHmac('sha256', RAZORPAY_KEY_SECRET).update(`${orderId}|${paymentId}`).digest('hex');
   return expected === signature;
 }
 
 function verifyWebhookSignature(rawBody: string, signature: string): boolean {
-  if (!RAZORPAY_WEBHOOK_SECRET) return RAZORPAY_MOCK; // if no secret configured, only trust in mock
+  if (!RAZORPAY_WEBHOOK_SECRET) return MOCK_OK; // no secret configured: only trust in explicit mock mode
   const expected = createHmac('sha256', RAZORPAY_WEBHOOK_SECRET).update(rawBody).digest('hex');
   return expected === signature;
 }

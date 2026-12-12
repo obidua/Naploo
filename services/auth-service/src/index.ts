@@ -14,9 +14,11 @@ if (process.env.NODE_ENV !== 'production') {
 import { eq, and, gt, desc } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 
+import { ALLOWED_ORIGINS } from '../../_shared/cors';
+
 const app = new Elysia()
   .use(cors({
-    origin: true,
+    origin: ALLOWED_ORIGINS,
     credentials: true,
   }))
   .use(jwt({
