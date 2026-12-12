@@ -4,7 +4,7 @@ import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import {
   users, partners, rooms, podSets, pods, bookings,
-  folios, folioCharges, folioPayments,
+  folios, folioCharges, folioPayments, payments,
   invoices, taxesConfig, staff, housekeepingStatus,
   services, serviceOrders,
 } from '@naploo/db/schema';
@@ -122,6 +122,9 @@ async function withGuestAndUnit<T extends { userId: string | null; podId: string
   const us = uids.length ? await db.select({ id: users.id, firstName: users.firstName, lastName: users.lastName, phone: users.phone }).from(users).where(inArray(users.id, uids)) : [];
   const ps = pids.length ? await db.select({ id: pods.id, podNumber: pods.podNumber, position: pods.position }).from(pods).where(inArray(pods.id, pids)) : [];
   const rs = rids.length ? await db.select({ id: rooms.id, roomNumber: rooms.roomNumber }).from(rooms).where(inArray(rooms.id, rids)) : [];
+  const bids = list.map((b: any) => b.id).filter(Boolean) as string[];
+  const fs = bids.length ? await db.select({ id: folios.id, bookingId: folios.bookingId, balance: folios.balance, status: folios.status }).from(folios).where(inArray(folios.bookingId, bids)) : [];
+  const fMap = new Map(fs.map((f) => [f.bookingId, f]));
   const uMap = new Map(us.map((u) => [u.id, u]));
   const pMap = new Map(ps.map((p) => [p.id, p]));
   const rMap = new Map(rs.map((r) => [r.id, r]));
@@ -133,6 +136,9 @@ async function withGuestAndUnit<T extends { userId: string | null; podId: string
       ...b,
       guestName: u ? `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Guest' : 'Guest',
       guestPhone: u?.phone || null,
+      folioId: fMap.get((b as any).id)?.id ?? null,
+      folioBalance: fMap.has((b as any).id) ? Number(fMap.get((b as any).id)!.balance) : null,
+      folioStatus: fMap.get((b as any).id)?.status ?? null,
       unitLabel: p ? `Pod ${p.podNumber}${p.position ? ` (${p.position})` : ''}` : r ? `Room ${r.roomNumber}` : null,
     };
   });
@@ -153,6 +159,41 @@ async function bookingBelongsToPartner(b: { podId: string | null; roomId: string
     }
   }
   return false;
+}
+
+// Online bookings reach the front desk without a folio. Open one at check-in so charges,
+// payments (including anything already paid online) and the invoice all live in one place.
+async function ensureFolio(b: typeof bookings.$inferSelect, partnerId: string, userId: string) {
+  const [existing] = await db.select().from(folios).where(eq(folios.bookingId, b.id));
+  if (existing) return existing;
+  const total = Number(b.total);
+  const paidRows = await db.select({ amount: payments.amount }).from(payments)
+    .where(and(eq(payments.bookingId, b.id), eq(payments.status, 'completed' as any)));
+  const paidOnline = round2(paidRows.reduce((sum, r) => sum + Number(r.amount), 0));
+  const [folio] = await db.insert(folios).values({
+    bookingId: b.id,
+    partnerId,
+    customerId: b.userId,
+    status: 'open',
+    totalCharges: String(total),
+    totalPayments: String(paidOnline),
+    balance: String(round2(total - paidOnline)),
+  }).returning();
+  const subtotal = Number(b.subtotal);
+  const discount = Number(b.discount || 0);
+  await db.insert(folioCharges).values([
+    {
+      folioId: folio.id, kind: b.bookingType === 'pod' ? 'pod' : 'room',
+      description: `${b.bookingType === 'pod' ? 'Pod stay' : 'Room stay'} (booking ${b.bookingNumber})`,
+      qty: 1, unitPrice: String(subtotal), amount: String(subtotal), taxable: true, addedBy: userId,
+    },
+    ...(discount > 0 ? [{ folioId: folio.id, kind: 'discount' as const, description: 'Discount', qty: 1, unitPrice: String(-discount), amount: String(-discount), taxable: false, addedBy: userId }] : []),
+    { folioId: folio.id, kind: 'tax' as const, description: 'GST + applicable taxes', qty: 1, unitPrice: String(Number(b.gst)), amount: String(Number(b.gst)), taxable: false, addedBy: userId },
+  ]);
+  if (paidOnline > 0) {
+    await db.insert(folioPayments).values({ folioId: folio.id, method: 'razorpay' as any, amount: String(paidOnline), reference: 'Paid online at booking', takenBy: userId });
+  }
+  return folio;
 }
 
 async function computeTax(partnerId: string, subtotal: number, applies: 'room' | 'fnb' | 'service'): Promise<number> {
@@ -786,6 +827,7 @@ const app = new Elysia()
     if (!b || !(await bookingBelongsToPartner(b, link.partnerId))) { set.status = 404; return { success: false, message: 'Booking not found' }; }
     if (b.status === 'checked_in') { set.status = 409; return { success: false, message: 'This guest is already checked in' }; }
     if (!['pending', 'confirmed'].includes(b.status as string)) { set.status = 409; return { success: false, message: `Cannot check in a ${String(b.status).replace('_', ' ')} booking` }; }
+    await ensureFolio(b, link.partnerId, userId);
     const [updated] = await db.update(bookings).set({
       status: 'checked_in',
       actualCheckIn: new Date(),

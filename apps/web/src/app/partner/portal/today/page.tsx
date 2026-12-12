@@ -314,7 +314,14 @@ function BookingRows({
             </div>
             <div className="text-right">
               <div className="text-sm font-bold text-slate-900">{formatMoney(b.total)}</div>
-              {act && (
+              {b.status === 'checked_in' && b.folioId ? (
+                <Link
+                  href={`/partner/portal/folio/${b.folioId}`}
+                  className="mt-1 inline-block px-3 py-2 min-h-[40px] rounded-lg bg-primary-600 text-white text-[13px] font-semibold"
+                >
+                  {b.folioBalance > 0 ? `Collect ${formatMoney(b.folioBalance)} and check out` : 'Open bill and check out'}
+                </Link>
+              ) : act && (
                 <button
                   onClick={act.run}
                   disabled={busy === b.id}
