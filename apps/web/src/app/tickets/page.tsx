@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createSupportTicket, listMySupportTickets, type SupportTicket } from '@/lib/naploo';
+import { useAuthStore, useAuthHydrated } from '@/store/auth';
 import Link from 'next/link';
 import {
   Ticket, Plus, Search, Filter, Clock, CheckCircle, AlertCircle,
@@ -9,6 +11,7 @@ import {
   Phone, BookOpen, Mail,
 } from 'lucide-react';
 import { PageHero } from '@/components/portal/PortalChrome';
+import { PHONES } from '@/data/company';
 import ui from '@/components/portal/Portal.module.css';
 import s from './tickets.module.css';
 
@@ -23,8 +26,8 @@ interface TicketType {
   priority: TicketPriority;
   createdAt: string;
   updatedAt: string;
-  messages: number;
-  lastMessage: string;
+  description: string;
+  bookingNumber?: string;
 }
 
 const categories = [
@@ -50,53 +53,19 @@ const statusConfig: Record<TicketStatus, { cls: string; icon: React.ElementType;
   closed: { cls: 'sClosed', icon: CheckCircle, label: 'Closed' },
 };
 
-// Sample tickets
-const sampleTickets: TicketType[] = [
-  {
-    id: 'TK-1001',
-    subject: 'Unable to extend booking at Mumbai Airport pod',
-    category: 'booking',
-    status: 'in-progress',
-    priority: 'high',
-    createdAt: '2026-03-15T10:30:00',
-    updatedAt: '2026-03-16T14:20:00',
-    messages: 4,
-    lastMessage: 'Our team is looking into this. We\'ll update you shortly.',
-  },
-  {
-    id: 'TK-1002',
-    subject: 'Refund not received for cancelled booking BK-2934',
-    category: 'booking',
-    status: 'open',
-    priority: 'medium',
-    createdAt: '2026-03-14T08:15:00',
-    updatedAt: '2026-03-14T08:15:00',
-    messages: 1,
-    lastMessage: 'I cancelled my booking 3 days ago but haven\'t received my refund.',
-  },
-  {
-    id: 'TK-1003',
-    subject: 'AC not working in Pod #45, Delhi Station',
-    category: 'pod',
-    status: 'resolved',
-    priority: 'urgent',
-    createdAt: '2026-03-10T22:00:00',
-    updatedAt: '2026-03-11T06:30:00',
-    messages: 6,
-    lastMessage: 'Issue has been fixed. Thank you for reporting.',
-  },
-  {
-    id: 'TK-1004',
-    subject: 'How to change my registered phone number?',
-    category: 'account',
-    status: 'closed',
-    priority: 'low',
-    createdAt: '2026-03-08T12:00:00',
-    updatedAt: '2026-03-09T09:00:00',
-    messages: 3,
-    lastMessage: 'Your phone number has been updated successfully.',
-  },
-];
+const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(categories.map((c) => [c.value, c.label]));
+
+function toTicket(t: SupportTicket): TicketType {
+  const status: TicketStatus = (['open', 'in-progress', 'resolved', 'closed'] as string[]).includes(t.status) ? (t.status as TicketStatus) : t.status === 'in_progress' ? 'in-progress' : 'open';
+  const priority: TicketPriority = t.priority === 'low' ? 'low' : t.priority === 'high' ? 'high' : t.priority === 'urgent' ? 'urgent' : 'medium';
+  const body = t.body || '';
+  const cat = /^Category: (\w+)/.exec(body)?.[1] || 'general';
+  const text = body.replace(/^Category: \w+\n?/, '').replace(/^Booking mentioned: .*\n?/, '').trim();
+  return {
+    id: t.reference, subject: t.subject, category: cat, status, priority,
+    createdAt: t.created_at, updatedAt: t.updated_at, description: text, bookingNumber: t.booking_number || undefined,
+  };
+}
 
 export default function TicketsPage() {
   const [view, setView] = useState<'list' | 'create' | 'detail'>('list');
@@ -115,20 +84,43 @@ export default function TicketsPage() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [createdRef, setCreatedRef] = useState('');
+  const [formError, setFormError] = useState('');
+  const [tickets, setTickets] = useState<TicketType[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const { isAuthenticated } = useAuthStore();
+  const hydrated = useAuthHydrated();
 
-  const filteredTickets = sampleTickets.filter(t => {
+  const loadTickets = React.useCallback(async () => {
+    const list = await listMySupportTickets();
+    if (list) { setTickets(list.map(toTicket)); setLoadError(false); } else setLoadError(true);
+    setLoaded(true);
+  }, []);
+  useEffect(() => { if (hydrated && isAuthenticated) loadTickets(); }, [hydrated, isAuthenticated, loadTickets]);
+
+  const filteredTickets = tickets.filter(t => {
     if (filterStatus !== 'all' && t.status !== filterStatus) return false;
     if (searchQuery && !t.subject.toLowerCase().includes(searchQuery.toLowerCase()) && !t.id.toLowerCase().includes(searchQuery.toLowerCase())) return false;
     return true;
   });
 
-  const handleCreateTicket = (e: React.FormEvent) => {
+  const handleCreateTicket = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-    }, 1500);
+    const r = await createSupportTicket({
+      category: newTicket.category,
+      subject: newTicket.subject,
+      description: newTicket.description,
+      priority: newTicket.priority,
+      bookingNumber: newTicket.bookingId.trim() || undefined,
+    });
+    setIsSubmitting(false);
+    if ('error' in r) { setFormError(r.error); return; }
+    setCreatedRef(r.reference);
+    setSubmitted(true);
+    loadTickets();
   };
 
   const formatDate = (d: string) => {
@@ -153,8 +145,8 @@ export default function TicketsPage() {
               <div className={s.done}>
                 <div className={s.doneIcon}><CheckCircle size={34} aria-hidden="true" /></div>
                 <h1>Ticket created</h1>
-                <p className={s.ref}>Your ticket ID is <strong>TK-1005</strong></p>
-                <p className={s.muted}>Our support team will respond within 2-4 hours.</p>
+                <p className={s.ref}>Your ticket ID is <strong>{createdRef}</strong></p>
+                <p className={s.muted}>Our support team will get back to you. You can follow the status under Your tickets.</p>
                 <button type="button" className={ui.btn} onClick={() => { setSubmitted(false); setView('list'); setNewTicket({ category: '', subject: '', description: '', priority: 'medium', bookingId: '' }); }}>
                   View my tickets
                 </button>
@@ -214,7 +206,7 @@ export default function TicketsPage() {
                   type="text"
                   value={newTicket.bookingId}
                   onChange={(e) => setNewTicket({ ...newTicket, bookingId: e.target.value })}
-                  placeholder="e.g. BK-xxxx"
+                  placeholder="e.g. NPLMXK..."
                 />
               </div>
 
@@ -247,7 +239,7 @@ export default function TicketsPage() {
                 />
               </div>
 
-              <p className={s.hint}><Paperclip size={18} aria-hidden="true" /> You can attach files after creating the ticket</p>
+              {formError && <p role="alert" style={{ color: '#b42318', fontSize: 14 }}>{formError}</p>}
 
               <button
                 type="submit"
@@ -295,7 +287,7 @@ export default function TicketsPage() {
               </span>
             </div>
             <div className={s.meta}>
-              <span>Category: <strong className={s.cap}>{selectedTicket.category}</strong></span>
+              <span>Category: <strong className={s.cap}>{CATEGORY_LABEL[selectedTicket.category] || selectedTicket.category}</strong></span>
               <span>Priority: <strong className={`${s.cap} ${s[priorityClass[selectedTicket.priority]]}`}>{selectedTicket.priority}</strong></span>
               <span>Created: {new Date(selectedTicket.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </div>
@@ -310,39 +302,12 @@ export default function TicketsPage() {
                   <p className={s.when}>{new Date(selectedTicket.createdAt).toLocaleString('en-IN')}</p>
                 </div>
               </div>
-              <p className={s.msg}>I&apos;m facing an issue with my booking. {selectedTicket.subject.toLowerCase()}. Please help me resolve this as soon as possible.</p>
+              <p className={s.msg}>{selectedTicket.description}</p>
             </div>
 
-            {selectedTicket.messages > 1 && (
-              <div className={`${s.card} ${s.support}`}>
-                <div className={s.who}>
-                  <span className={s.avatar}>N</span>
-                  <div>
-                    <p className={s.name}>Naploo Support</p>
-                    <p className={s.when}>{new Date(selectedTicket.updatedAt).toLocaleString('en-IN')}</p>
-                  </div>
-                </div>
-                <p className={s.msg}>{selectedTicket.lastMessage}</p>
-              </div>
-            )}
           </div>
 
-          {selectedTicket.status !== 'closed' && (
-            <div className={s.card}>
-              <div className={s.field}>
-                <label htmlFor="tk-reply">Your reply</label>
-                <textarea id="tk-reply" rows={3} placeholder="Type your reply..." />
-              </div>
-              <div className={s.replyBar}>
-                <button type="button" className={s.ghost}>
-                  <Paperclip size={18} aria-hidden="true" /> Attach file
-                </button>
-                <button type="button" className={ui.btn}>
-                  <Send size={18} aria-hidden="true" /> Send reply
-                </button>
-              </div>
-            </div>
-          )}
+          <p className={s.muted}>Replies from our team are sent to your registered phone and email. To add more details, raise a new ticket and mention this ID.</p>
         </div>
       </div>
     );
@@ -357,7 +322,7 @@ export default function TicketsPage() {
         image="/images/naploo-lobby.webp"
       >
         <div className={s.heroBtns}>
-          <button type="button" className={ui.btn} onClick={() => setView('create')}>
+          <button type="button" className={ui.btn} onClick={() => (isAuthenticated ? setView('create') : (window.location.href = '/login?next=/tickets'))}>
             <Plus size={18} aria-hidden="true" /> New ticket
           </button>
         </div>
@@ -367,10 +332,10 @@ export default function TicketsPage() {
         <section aria-label="Ticket summary">
           <div className={s.stats}>
             {[
-              { label: 'Total', count: sampleTickets.length },
-              { label: 'Open', count: sampleTickets.filter(t => t.status === 'open').length },
-              { label: 'In progress', count: sampleTickets.filter(t => t.status === 'in-progress').length },
-              { label: 'Resolved', count: sampleTickets.filter(t => t.status === 'resolved' || t.status === 'closed').length },
+              { label: 'Total', count: tickets.length },
+              { label: 'Open', count: tickets.filter(t => t.status === 'open').length },
+              { label: 'In progress', count: tickets.filter(t => t.status === 'in-progress').length },
+              { label: 'Resolved', count: tickets.filter(t => t.status === 'resolved' || t.status === 'closed').length },
             ].map(stat => (
               <div key={stat.label} className={s.stat}>
                 <p>{stat.label}</p>
@@ -418,11 +383,18 @@ export default function TicketsPage() {
           )}
 
           <div className={s.list}>
-            {filteredTickets.length === 0 ? (
+            {!hydrated ? null : !isAuthenticated ? (
               <div className={`${s.card} ${s.empty}`}>
                 <Ticket size={40} aria-hidden="true" />
-                <h3>No tickets found</h3>
-                <p className={s.muted}>Try adjusting your search or filters.</p>
+                <h3>Sign in to see your tickets</h3>
+                <p className={s.muted}>Tickets are linked to your account.</p>
+                <Link href="/login?next=/tickets" className={ui.btn}>Sign in</Link>
+              </div>
+            ) : filteredTickets.length === 0 ? (
+              <div className={`${s.card} ${s.empty}`}>
+                <Ticket size={40} aria-hidden="true" />
+                <h3>{!loaded ? 'Loading your tickets' : loadError ? 'Could not load your tickets' : tickets.length === 0 ? 'No tickets yet' : 'No tickets found'}</h3>
+                <p className={s.muted}>{loadError ? 'Please refresh the page to try again.' : tickets.length === 0 && loaded ? 'Raise a ticket if you need help with a booking.' : 'Try adjusting your search or filters.'}</p>
               </div>
             ) : (
               filteredTickets.map(ticket => {
@@ -440,14 +412,14 @@ export default function TicketsPage() {
                         <span className={`${s.badge} ${s[priorityClass[ticket.priority]]}`}>{ticket.priority}</span>
                       </div>
                       <h3>{ticket.subject}</h3>
-                      <p>{ticket.lastMessage}</p>
+                      <p>{ticket.description.slice(0, 120)}</p>
                     </div>
                     <div className={s.tSide}>
                       <span className={`${s.badge} ${s[st.cls]}`}>
                         <st.icon size={14} aria-hidden="true" />
                         {st.label}
                       </span>
-                      <span className={s.tMeta}><MessageSquare size={14} aria-hidden="true" />{ticket.messages} <span>{formatDate(ticket.updatedAt)}</span></span>
+                      <span className={s.tMeta}><span>{formatDate(ticket.updatedAt)}</span></span>
                       <ChevronRight size={18} aria-hidden="true" />
                     </div>
                   </button>
@@ -462,7 +434,7 @@ export default function TicketsPage() {
             <h2 id="help" className={s.helpTitle}>Need immediate help?</h2>
             <p className={s.muted}>For urgent issues, reach us directly.</p>
             <div className={s.helpBtns}>
-              <a href="tel:+919876543210" className={ui.btnOutline}><Phone size={18} aria-hidden="true" /> Call us</a>
+              <a href={`tel:${PHONES.primaryRaw}`} className={ui.btnOutline}><Phone size={18} aria-hidden="true" /> Call us</a>
               <Link href="/help" className={ui.btnOutline}><BookOpen size={18} aria-hidden="true" /> Help center</Link>
               <Link href="/contact" className={ui.btnOutline}><Mail size={18} aria-hidden="true" /> Contact us</Link>
             </div>

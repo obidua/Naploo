@@ -566,3 +566,32 @@ export async function submitReview(id: string, input: { rating: number; title?: 
   const res = await api.post<{ success: boolean; message?: string }>(`/api/v1/bookings/${id}/review`, input);
   return res.data?.success ? { ok: true } : { ok: false, error: res.error || res.data?.message || 'Could not save your review' };
 }
+
+
+// ─── Support: contact form, partner/investor enquiries, and a signed-in user's tickets ───
+export async function submitEnquiry(input: {
+  kind?: 'contact' | 'partner' | 'investor' | 'franchise';
+  name: string; email: string; phone?: string; subject?: string; message: string; details?: string;
+}): Promise<{ reference: string } | { error: string }> {
+  const res = await api.post<{ success: boolean; reference?: string; message?: string }>('/api/v1/support/enquiry', input);
+  if (res.data?.success && res.data.reference) return { reference: res.data.reference };
+  return { error: res.error || res.data?.message || 'Could not send your message. Please try again.' };
+}
+
+export interface SupportTicket {
+  id: string; reference: string; subject: string; body: string | null; priority: string; status: string;
+  created_at: string; updated_at: string; booking_number?: string | null;
+}
+
+export async function listMySupportTickets(): Promise<SupportTicket[] | null> {
+  const res = await api.get<{ success: boolean; tickets: SupportTicket[] }>('/api/v1/support/my-tickets');
+  return res.data?.success ? res.data.tickets : null;
+}
+
+export async function createSupportTicket(input: {
+  category?: string; subject: string; description: string; priority?: string; bookingNumber?: string;
+}): Promise<{ reference: string } | { error: string }> {
+  const res = await api.post<{ success: boolean; reference?: string; message?: string }>('/api/v1/support/my-tickets', input);
+  if (res.data?.success && res.data.reference) return { reference: res.data.reference };
+  return { error: res.error || res.data?.message || 'Could not create the ticket. Please try again.' };
+}

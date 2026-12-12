@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
 import ui from '@/components/portal/Portal.module.css';
+import Link from 'next/link';
+import { submitEnquiry } from '@/lib/naploo';
 import s from './apply.module.css';
 
 type AppType = 'partner' | 'investor' | 'franchise';
@@ -71,6 +73,9 @@ export default function ApplyPage() {
   const [selectedType, setSelectedType] = useState<AppType | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [reference, setReference] = useState('');
 
   // Form state
   const [form, setForm] = useState({
@@ -91,8 +96,30 @@ export default function ApplyPage() {
     message: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedType) return;
+    setFormError('');
+    setSending(true);
+    const details = [
+      `Business: ${form.businessName}`,
+      form.businessType && `Type: ${form.businessType}`,
+      form.gstNumber && `GST: ${form.gstNumber}`,
+      `Location: ${[form.address, form.city, form.state, form.pincode].filter(Boolean).join(', ')}`,
+      `Expected pods: ${form.expectedPods}`,
+    ].filter(Boolean).join('\n');
+    const r = await submitEnquiry({
+      kind: selectedType,
+      name: form.ownerName,
+      email: form.email,
+      phone: form.phone,
+      subject: form.businessName,
+      message: form.message || `Application to ${selectedType === 'partner' ? 'become a partner' : selectedType === 'investor' ? 'invest in pods' : 'become a franchise partner'}.`,
+      details,
+    });
+    setSending(false);
+    if ('error' in r) { setFormError(r.error); return; }
+    setReference(r.reference);
     setSubmitted(true);
   };
 
@@ -108,8 +135,8 @@ export default function ApplyPage() {
               <div className={s.done}>
                 <div className={s.doneIcon}><CheckCircle size={34} aria-hidden="true" /></div>
                 <h1>Application submitted</h1>
-                <p className={s.ref}>Application ID: <strong>APP-3002</strong></p>
-                <p className={s.muted}>Our partnerships team will review your application and contact you within 3-5 business days.</p>
+                <p className={s.ref}>Reference: <strong>{reference}</strong></p>
+                <p className={s.muted}>Our partnerships team will review your application and contact you on the email and phone you gave.</p>
                 <button type="button" className={ui.btn} onClick={() => { setView('home'); setSubmitted(false); setCurrentStep(0); }}>
                   Back to applications
                 </button>
@@ -151,6 +178,9 @@ export default function ApplyPage() {
               {currentStep === 0 && (
                 <div className={s.stack}>
                   <p>You&apos;re applying as a <strong className={s.cap}>{selectedType}</strong>. Confirm to proceed.</p>
+                  {selectedType === 'partner' && (
+                    <p className={s.muted}>To list a pod property with full details such as space, power and facilities, use <Link href="/partner">List your property</Link>.</p>
+                  )}
                   <div className={ui.panel}>
                     <h2 className={s.panelTitle}>What you get</h2>
                     <ul className={s.checks}>
@@ -246,13 +276,7 @@ export default function ApplyPage() {
               {/* Step 3: Documents */}
               {currentStep === 3 && (
                 <div className={s.stack}>
-                  <p className={s.muted}>Upload supporting documents. You can also upload these later.</p>
-                  {['Business Registration Certificate', 'PAN Card / Aadhar', 'Venue Photos (exterior & interior)', 'Floor Plan (if available)'].map(doc => (
-                    <div key={doc} className={s.doc}>
-                      <span><FileText size={20} aria-hidden="true" /> {doc}</span>
-                      <button type="button" className={ui.btnOutline}>Upload</button>
-                    </div>
-                  ))}
+                  <p className={s.muted}>You do not need to upload anything now. If we take your application forward, our team will ask for your business registration, PAN and venue photos.</p>
                   <div className={s.field}>
                     <label htmlFor="ap-notes">Additional notes</label>
                     <textarea id="ap-notes" value={form.message} onChange={e => setForm({...form, message: e.target.value})} rows={3} placeholder="Any additional information you'd like to share..." />
@@ -282,10 +306,12 @@ export default function ApplyPage() {
                   </dl>
                   <p className={s.warn}>
                     <AlertCircle size={20} aria-hidden="true" />
-                    <span>Please review all details before submitting. You can update documents later from your application dashboard.</span>
+                    <span>Please review all details before submitting. Our team will contact you on the email and phone above.</span>
                   </p>
                 </div>
               )}
+
+              {formError && <p role="alert" style={{ color: '#b42318', fontSize: 14 }}>{formError}</p>}
 
               {/* Navigation */}
               <div className={s.nav}>
@@ -301,8 +327,8 @@ export default function ApplyPage() {
                     Next <ArrowRight size={18} aria-hidden="true" />
                   </button>
                 ) : (
-                  <button type="submit" className={ui.btn}>
-                    <Send size={18} aria-hidden="true" /> Submit application
+                  <button type="submit" className={ui.btn} disabled={sending}>
+                    <Send size={18} aria-hidden="true" /> {sending ? 'Submitting' : 'Submit application'}
                   </button>
                 )}
               </div>

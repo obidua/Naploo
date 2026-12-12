@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { submitEnquiry } from '@/lib/naploo';
 import { PageHero } from '@/components/portal/PortalChrome';
 import ui from '@/components/portal/Portal.module.css';
 import s from './contact.module.css';
@@ -79,20 +80,26 @@ export default function ContactPage() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState('');
+  const [reference, setReference] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
+    const r = await submitEnquiry({
+      kind: 'contact',
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone || undefined,
+      subject: formData.subject || undefined,
+      message: formData.message,
+    });
     setIsSubmitting(false);
+    if ('error' in r) { setError(r.error); return; }
+    setReference(r.reference);
     setIsSubmitted(true);
     setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
-    
-    // Reset success message after 5 seconds
-    setTimeout(() => setIsSubmitted(false), 5000);
   };
 
   return (
@@ -121,10 +128,11 @@ export default function ContactPage() {
               <div className={s.done}>
                 <Send size={28} />
                 <h3>Message sent</h3>
-                <p>Thank you for reaching out. We&apos;ll get back to you within 24 hours.</p>
+                <p>Thank you for reaching out. Your reference is <strong>{reference}</strong>. We&apos;ll get back to you within 24 hours.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className={s.form}>
+                {error && <p role="alert" style={{ color: '#b42318', fontSize: 14 }}>{error}</p>}
                 <div className={s.row}>
                   <div>
                     <label>Full name</label>

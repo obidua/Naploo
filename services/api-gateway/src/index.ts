@@ -42,6 +42,7 @@ const ROUTES: Record<string, { base: string; strip?: string }> = {
   rentals: { base: RENTAL, strip: '/rentals' },
   analytics: { base: ANALYTICS, strip: '/analytics' },
   admin: { base: ADMIN, strip: '/admin' },
+  support: { base: ADMIN + '/public', strip: '/support' },
   pms: { base: PMS, strip: '/pms' },
   ota: { base: OTA },
 };
@@ -63,6 +64,8 @@ function accessFor(method: string, seg: string, fullPath?: string): Access {
     if (method === 'POST' && (fullPath === '/payments/cashfree/verify' || fullPath === '/payments/cashfree/webhook')) return 'public';
     if (method === 'POST' && /^\/payments\/[^/]+\/refund$/.test(fullPath)) return 'admin';
   }
+  // Support: the enquiry form is public; a user's own tickets need a login
+  if (seg === 'support') return fullPath && fullPath.startsWith('/support/my-tickets') ? 'authed' : 'public';
   // Authenticated customer areas
   if (['bookings', 'payments', 'investors', 'associates', 'referrals'].includes(seg)) return 'authed';
   if (seg === 'ota') return 'public';
