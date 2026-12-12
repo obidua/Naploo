@@ -242,7 +242,7 @@ export function getLocationTypeInfo(type: NearbyPodLocation['type']): { emoji: s
 
 // ─── Smart Alert Messages ───
 const REST_MESSAGES = [
-  { title: '🛏️ Time for a Power Nap!', body: "You've been driving for {mins} minutes. A {duration}-min rest can boost alertness by 54%. Nearest pod: {name} ({dist} km)" },
+  { title: '🛏️ Time for a Power Nap!', body: "You've been driving for {mins} minutes. A {duration}-min rest can help you stay alert. Nearest pod: {name} ({dist} km)" },
   { title: '☕ Rest & Recharge Nearby', body: "Long journey? Take a break at {name}, just {dist} km away. Pods from ₹{price}/hr. Your safety matters!" },
   { title: '⚡ Naploo Pit Stop Ahead', body: '{name} is just {dist} km away. Fresh up, grab a meal, take a quick nap. Pods available now!' },
   { title: '🌙 Feeling Drowsy?', body: "Research shows driving tired is as dangerous as drunk driving. {name} has {pods} pods available, {dist} km from you." },

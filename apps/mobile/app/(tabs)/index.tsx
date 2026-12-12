@@ -309,7 +309,7 @@ export default function HomeScreen() {
             { icon: 'location' as const, text: 'Auto-detects when you need rest based on travel time & speed' },
             { icon: 'notifications' as const, text: 'Smart notifications suggest nearby pods when you drive long hours' },
             { icon: 'moon' as const, text: 'Late-night driving alerts with nearest rest stop locations' },
-            { icon: 'flash' as const, text: 'Quick 20-min power naps proven to boost alertness by 54%' },
+            { icon: 'flash' as const, text: 'A short nap at a pod is a safer break than driving tired' },
           ].map((item, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' }}>
               <Ionicons name={item.icon} size={18} color={colors.primary} style={{ marginTop: 1 }} />
@@ -326,8 +326,8 @@ export default function HomeScreen() {
         </Text>
         {[
           { icon: 'flash-outline' as const, title: 'Instant Booking', desc: 'Book pods in seconds, check-in within minutes' },
-          { icon: 'shield-checkmark-outline' as const, title: '100% Safe & Hygienic', desc: 'Sanitized pods with contactless check-in' },
-          { icon: 'wallet-outline' as const, title: 'Best Price Guarantee', desc: 'Pods starting at just ₹149/hour' },
+          { icon: 'shield-checkmark-outline' as const, title: 'Verified partners', desc: 'Every pod hotel is approved by Naploo before it goes live' },
+          { icon: 'wallet-outline' as const, title: 'Clear pricing', desc: 'See the full price with GST before you pay' },
           { icon: 'time-outline' as const, title: 'Flexible Hourly Stays', desc: 'Book for 1-12 hours, perfect for transit' },
         ].map((item) => (
           <View key={item.title} style={[styles.featureRow, { borderBottomColor: colors.divider }]}>
