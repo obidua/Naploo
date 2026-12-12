@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/store/auth';
@@ -104,7 +104,7 @@ export default function SignupScreen() {
       style={styles.flex}
     >
       <LinearGradient
-        colors={isDark ? ['#042f2e', '#021a19'] : ['#14b8a6', '#0d9488']}
+        colors={isDark ? [colors.hero, colors.heroEnd] : ['#faf8f5', '#ebe7d9']}
         style={[styles.gradient, { paddingTop: insets.top }]}
       >
         <TouchableOpacity
@@ -115,7 +115,7 @@ export default function SignupScreen() {
         </TouchableOpacity>
 
         <View style={styles.header}>
-          <Text style={styles.logo}>naploo</Text>
+          <Text style={[styles.logo,{color:colors.primary,letterSpacing:1}]}>NAPLOO</Text>
 
           {/* Step indicator */}
           <View style={styles.steps}>
@@ -135,8 +135,8 @@ export default function SignupScreen() {
             ))}
           </View>
 
-          <Text style={styles.headerTitle}>{stepTitles[step].title}</Text>
-          <Text style={styles.headerDesc}>{stepTitles[step].desc}</Text>
+          <Text style={[styles.headerTitle,{color:colors.text}]}>{stepTitles[step].title}</Text>
+          <Text style={[styles.headerDesc,{color:colors.textSecondary}]}>{stepTitles[step].desc}</Text>
         </View>
       </LinearGradient>
 
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
   },
-  headerTitle: {
+  headerTitle: { fontFamily: Typography.heading,
     fontSize: FontSize['3xl'],
     fontWeight: FontWeight.bold,
     color: '#fff',

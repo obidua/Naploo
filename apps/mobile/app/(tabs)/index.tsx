@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Dimensions,
   FlatList,
+  RefreshControl,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,7 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { ScreenHeader } from '@/components/portal/ScreenHeader';
 import { SearchBar } from '@/components/SearchBar';
 import { PropertyCard } from '@/components/PropertyCard';
 import { PodCard } from '@/components/PodCard';
@@ -44,7 +46,7 @@ export default function HomeScreen() {
   }, [loadAll]);
 
   useEffect(() => {
-    ensureUserLocation({ prompt: true }).catch(() => {});
+    ensureUserLocation({ prompt: false }).catch(() => {});
   }, []);
 
   // storeProperties is used as a dependency so heroStats refresh after fetch
@@ -67,56 +69,33 @@ export default function HomeScreen() {
     ensureUserLocation({ prompt: true }).catch(() => {});
   };
 
+  const loading = useDataStore(s => s.loading);
+  const loadError = useDataStore(s => s.error);
   return (
+    <View style={[styles.container,{backgroundColor:colors.background}]}>
+    <ScreenHeader brand right={<TouchableOpacity accessibilityRole="button" accessibilityLabel="My bookings" onPress={()=>router.push('/(tabs)/bookings')} style={{width:44,height:44,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:colors.surfaceTint}}><Ionicons name="calendar-outline" size={21} color={colors.primary}/></TouchableOpacity>}/>
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingBottom: 100 }}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={()=>loadAll().catch(()=>{})} tintColor={colors.primary}/>}
+      contentContainerStyle={{ paddingBottom: 28 }}
     >
-      {/* ── Hero Section ── */}
-      <LinearGradient
-        colors={isDark ? ['#021f1d', '#052e2b', '#021f1d'] : ['#052e2b', '#0b4a42', '#0f766e']}
-        style={[styles.hero, { paddingTop: insets.top + Spacing.lg }]}
-      >
-        <View style={styles.heroHeader}>
-          <View>
-            <Text style={styles.heroLogo}>naploo</Text>
-            <Text style={styles.heroTagline}>Sleep pods & pod hotels</Text>
-            <TouchableOpacity
-              onPress={handleLocationPress}
-              activeOpacity={0.8}
-              style={styles.locationChip}
-            >
-              <Ionicons name="location" size={13} color="#fff" />
-              <Text style={styles.locationText} numberOfLines={1}>
-                {locationLabel || (locationPermission === 'denied' ? 'Tap to enable location' : 'Detecting your location')}
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity
-            onPress={() => router.push('/(tabs)/bookings')}
-            style={styles.notifBtn}
-          >
-            <Ionicons name="notifications-outline" size={24} color="#fff" />
-            <View style={styles.notifDot} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.heroStats}>
-          {heroStats.map((s) => (
-            <View key={s.label} style={styles.heroStat}>
-              <Text style={styles.heroStatNum}>{s.num}</Text>
-              <Text style={styles.heroStatLabel}>{s.label}</Text>
-            </View>
-          ))}
-        </View>
-      </LinearGradient>
-
+      <View style={styles.portalHero}>
+        <Image source={require('../../assets/portal-lobby.webp')} style={StyleSheet.absoluteFill} contentFit="cover"/>
+        <LinearGradient colors={isDark ? ['#0c2018f5','#0c2018c0','#0c201840'] : ['#faf8f5f5','#faf8f5d0','#faf8f540']} start={{x:0,y:0}} end={{x:1,y:0}} style={StyleSheet.absoluteFill}/>
+        <Text style={[styles.heroEyebrow,{color:colors.primary}]}>A LITTLE PAUSE. A BETTER JOURNEY.</Text>
+        <Text accessibilityRole="header" style={[styles.portalHeadline,{color:colors.text}]}>Find your space{'\n'}to rest.</Text>
+        <View style={[styles.heroRule,{backgroundColor:colors.primary}]}/>
+        <Text style={[styles.portalSubtitle,{color:colors.textSecondary}]}>Private pods. Flexible hours.{'\n'}A better pause for every journey.</Text>
+        <TouchableOpacity onPress={handleLocationPress} accessibilityRole="button" accessibilityLabel="Choose your current location" style={[styles.portalLocation,{backgroundColor:colors.card,borderColor:colors.border}]}><Ionicons name="location-outline" size={15} color={colors.primary}/><Text style={{fontSize:12,color:colors.textSecondary,flexShrink:1}} numberOfLines={1}>{locationLabel || 'Find pods near you'}</Text><Ionicons name="chevron-forward" size={13} color={colors.primary}/></TouchableOpacity>
+      </View>
       {/* ── Search Bar (overlapping hero) ── */}
       <View style={styles.searchWrapper}>
-        <SearchBar collapsible />
+        <SearchBar />
       </View>
 
+      {loadError && <View style={{marginHorizontal:20,marginBottom:16,padding:13,borderWidth:1,borderColor:colors.border,borderRadius:12,backgroundColor:colors.card}}><Text style={{fontSize:13,color:colors.textSecondary}}>Live stays could not refresh. Pull down to try again.</Text></View>}
       {/* ── Nearby Pods — Location Aware ── */}
       <View style={[styles.section, { paddingHorizontal: Spacing.lg }]}>
         <NearbyPodsBar />
@@ -361,6 +340,7 @@ export default function HomeScreen() {
         ))}
       </View>
     </ScrollView>
+    </View>
   );
 }
 
@@ -368,6 +348,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  portalHero:{paddingHorizontal:22,paddingTop:24,paddingBottom:58,overflow:'hidden'},
+  heroEyebrow:{fontSize:9,fontWeight:'700',letterSpacing:1.2,marginBottom:11},
+  portalHeadline:{fontFamily:Typography.heading,fontSize:36,lineHeight:40,fontWeight:'700',letterSpacing:-1},
+  heroRule:{width:43,height:3,marginTop:12,marginBottom:11,borderRadius:3},
+  portalSubtitle:{fontSize:13,lineHeight:19},
+  portalLocation:{flexDirection:'row',alignItems:'center',gap:6,alignSelf:'flex-start',marginTop:15,paddingHorizontal:10,paddingVertical:9,borderRadius:9,borderWidth:1,maxWidth:'75%'},
   // Hero
   hero: {
     paddingHorizontal: Spacing.lg,
@@ -445,7 +431,7 @@ const styles = StyleSheet.create({
   },
   // Search
   searchWrapper: {
-    marginTop: -50,
+    marginTop: -30,
     paddingHorizontal: Spacing.lg,
     marginBottom: Spacing.xl,
     ...Shadow.lg,
@@ -461,7 +447,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     marginBottom: Spacing.md,
   },
-  sectionTitle: {
+  sectionTitle: { fontFamily: Typography.heading,
     fontSize: FontSize.xl,
     fontWeight: FontWeight.bold,
   },

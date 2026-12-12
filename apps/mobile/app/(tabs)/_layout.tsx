@@ -14,7 +14,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.tabActive,
-        tabBarInactiveTintColor: '#64748b',
+        tabBarInactiveTintColor: colors.tabInactive,
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.tabBarBorder,
@@ -22,18 +22,19 @@ export default function TabsLayout() {
           height: (Platform.OS === 'ios' ? 58 : 60) + bottomInset,
           paddingBottom: bottomInset,
           paddingTop: 8,
-          elevation: 12,
-          shadowColor: '#0f172a',
-          shadowOpacity: 0.12,
+          elevation: 5,
+          shadowColor: '#17301f',
+          shadowOpacity: 0.05,
           shadowRadius: 10,
           shadowOffset: { width: 0, height: -2 },
         },
         tabBarLabelStyle: {
-          fontSize: 13,
-          fontWeight: '700',
+          fontSize: 11,
+          fontWeight: '600',
           marginTop: 3,
         },
         tabBarIconStyle: { marginTop: 2 },
+        tabBarHideOnKeyboard: true,
       }}
     >
       <Tabs.Screen
@@ -41,7 +42,7 @@ export default function TabsLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={Math.max(size, 26)} color={color} />
+            <Ionicons name="home-outline" size={24} color={color} />
           ),
         }}
       />
@@ -50,25 +51,25 @@ export default function TabsLayout() {
         options={{
           title: 'Explore',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="compass" size={Math.max(size, 26)} color={color} />
+            <Ionicons name="search-outline" size={24} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="bookings"
         options={{
-          title: 'Bookings',
+          title: 'My bookings',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="receipt" size={Math.max(size, 26)} color={color} />
+            <Ionicons name="calendar-outline" size={24} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: 'Account',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={Math.max(size, 26)} color={color} />
+            <Ionicons name="person-outline" size={24} color={color} />
           ),
         }}
       />

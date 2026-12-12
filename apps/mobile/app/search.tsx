@@ -1,5 +1,5 @@
 import { PLACE_CATEGORIES } from '@/data/placeCategories';
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,16 +10,17 @@ import {
   ScrollView,
   Keyboard,
   Animated,
+  RefreshControl,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { PropertyCard } from '@/components/PropertyCard';
 import { PodCard } from '@/components/PodCard';
-import { filterProperties, filterPods, getCities, getProperties, getPods } from '@/store/app';
+import { filterProperties, filterPods, getCities, getProperties, getPods, useDataStore } from '@/store/app';
 import { useSearchStore } from '@/store/search';
 import { formatCurrency } from '@/utils';
 import { format } from 'date-fns';
@@ -33,6 +34,12 @@ export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const urlParams = useLocalSearchParams<{ city?: string; type?: string; q?: string; category?: string }>();
   const searchStore = useSearchStore();
+  const storeProperties = useDataStore(s=>s.properties);
+  const livePods = useDataStore(s=>s.pods);
+  const loading = useDataStore(s=>s.loading);
+  const loadedAt = useDataStore(s=>s.loadedAt);
+  const loadAll = useDataStore(s=>s.loadAll);
+  useEffect(()=>{loadAll().catch(()=>{});},[loadAll]);
 
   // Initialize from search store (home page filters) or URL params
   const storeCity = searchStore.params.city;
@@ -74,7 +81,7 @@ export default function SearchScreen() {
       priceMax: priceRange[1] < 5000 ? priceRange[1] : undefined,
       sortBy,
     });
-  }, [query, selectedCity, selectedCategory, selectedType, priceRange, minRating, sortBy]);
+  }, [query, selectedCity, selectedCategory, selectedType, priceRange, minRating, sortBy, storeProperties]);
 
   const podResults = useMemo(() => {
     return filterPods({
@@ -83,7 +90,7 @@ export default function SearchScreen() {
       type: selectedPodType !== 'all' ? selectedPodType : undefined,
       sortBy: sortBy === 'price_low' ? 'price_low' : sortBy === 'price_high' ? 'price_high' : sortBy === 'rating' ? 'rating' : undefined,
     });
-  }, [query, selectedCity, selectedPodType, sortBy]);
+  }, [query, selectedCity, selectedPodType, sortBy, livePods]);
 
   const suggestions = useMemo(() => {
     if (!query || query.length < 2) return [];
@@ -323,7 +330,7 @@ export default function SearchScreen() {
       {/* Sort Options */}
       {!controlsCollapsed && <View style={styles.sortRow}>
         <Text style={[styles.resultCount, { color: colors.textTertiary }]}>
-          {viewMode === 'properties' ? results.length : podResults.length} {viewMode === 'properties' ? 'properties' : 'pods'}
+          {loading ? 'Refreshing stays…' : `${viewMode === 'properties' ? results.length : podResults.length} ${viewMode === 'properties' ? 'stays' : 'pods'}${!loadedAt ? ' · suggestions' : ''}`}
         </Text>
         <View style={styles.sortOptions}>
           {(['relevance', 'price_low', 'rating'] as SortBy[]).map((s) => (
@@ -352,6 +359,7 @@ export default function SearchScreen() {
       {viewMode === 'properties' ? (
         <FlatList
           data={results}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={() => loadAll()} tintColor={colors.primary} />}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 100 }}
@@ -370,6 +378,7 @@ export default function SearchScreen() {
       ) : (
         <FlatList
           data={podResults}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={() => loadAll()} tintColor={colors.primary} />}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 100 }}
@@ -504,6 +513,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing['6xl'],
     gap: Spacing.md,
   },
-  emptyTitle: { fontSize: FontSize.xl, fontWeight: FontWeight.bold },
+  emptyTitle: { fontFamily: Typography.heading, fontSize: FontSize.xl, fontWeight: FontWeight.bold },
   emptyDesc: { fontSize: FontSize.sm },
 });

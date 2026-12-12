@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { useAuthStore } from '@/store/auth';
 import { useBookingsStore, useFavoritesStore } from '@/store/app';
 import { useThemeStore } from '@/store/theme';
@@ -40,15 +40,15 @@ export default function ProfileScreen() {
         <View style={[styles.guestAvatar, { backgroundColor: colors.primary + '20' }]}>
           <Ionicons name="person-outline" size={48} color={colors.primary} />
         </View>
-        <Text style={[styles.guestTitle, { color: colors.text }]}>Welcome to Naploo</Text>
+        <Text style={[styles.guestTitle, { color: colors.text }]}>Your space. Your stays.</Text>
         <Text style={[styles.guestDesc, { color: colors.textSecondary }]}>
-          Login to manage bookings, earn rewards, and access exclusive deals
+          Sign in to manage your stays, save your favourite places and find your next pause.
         </Text>
         <TouchableOpacity
           onPress={() => router.push('/(auth)/login')}
           style={[styles.loginBtn, { backgroundColor: colors.primary }]}
         >
-          <Text style={styles.loginBtnText}>Login / Sign Up</Text>
+          <Text style={styles.loginBtnText}>Sign in to Naploo</Text>
         </TouchableOpacity>
       </View>
     );
@@ -58,7 +58,7 @@ export default function ProfileScreen() {
   const initials = userName.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase();
 
   const handleEditProfile = () => {
-    Alert.alert('Edit Profile', 'Profile editing coming soon! You can update your name, email, and photo.');
+    Alert.alert('Personal information', [userName, user.email, user.phone].filter(Boolean).join('\n'), [{text:'Close',style:'cancel'},{text:'Contact support',onPress:()=>Linking.openURL('mailto:support@biduapods.com')}]);
   };
 
   const menuSections = [
@@ -66,7 +66,7 @@ export default function ProfileScreen() {
       title: 'Quick Actions',
       items: [
         { icon: 'receipt-outline' as const, label: 'My Bookings', onPress: () => router.push('/(tabs)/bookings') },
-        { icon: 'heart-outline' as const, label: 'Saved Properties', badge: String(favoriteIds.size), onPress: () => router.push('/(tabs)/explore') },
+        { icon: 'heart-outline' as const, label: 'Saved Properties', badge: String(favoriteIds.size), onPress: () => router.push('/(tabs)/explore?saved=1' as any) },
         { icon: 'gift-outline' as const, label: 'Deals & Offers', onPress: () => router.push('/search') },
       ],
     },
@@ -74,7 +74,7 @@ export default function ProfileScreen() {
       title: 'Account',
       items: [
         { icon: 'person-outline' as const, label: 'Personal Information', onPress: handleEditProfile },
-        { icon: 'notifications-outline' as const, label: 'Notifications', onPress: () => Alert.alert('Notifications', 'Push notification preferences coming soon.') },
+        { icon: 'notifications-outline' as const, label: 'Notifications', onPress: () => Linking.openSettings() },
       ],
     },
     {
@@ -96,7 +96,7 @@ export default function ProfileScreen() {
       title: 'Support',
       items: [
         { icon: 'help-circle-outline' as const, label: 'Help & FAQs', onPress: () => Linking.openURL('https://naploo.com/help') },
-        { icon: 'chatbubble-outline' as const, label: 'Contact Support', onPress: () => Linking.openURL('mailto:support@naploo.com') },
+        { icon: 'chatbubble-outline' as const, label: 'Contact Support', onPress: () => Linking.openURL('mailto:support@biduapods.com') },
         { icon: 'document-text-outline' as const, label: 'Terms & Privacy', onPress: () => Linking.openURL('https://naploo.com/terms') },
         { icon: 'information-circle-outline' as const, label: 'About Naploo', onPress: () => Linking.openURL('https://naploo.com/about') },
       ],
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  guestTitle: { fontSize: FontSize.xl, fontWeight: FontWeight.bold },
+  guestTitle: { fontFamily: Typography.heading, fontSize: FontSize.xl, fontWeight: FontWeight.bold },
   guestDesc: { fontSize: FontSize.sm, textAlign: 'center', paddingHorizontal: Spacing['3xl'] },
   loginBtn: {
     paddingHorizontal: Spacing['3xl'],

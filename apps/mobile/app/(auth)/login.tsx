@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/store/auth';
 import { authApi, setTokens } from '@/services/api';
@@ -121,20 +121,20 @@ export default function LoginScreen() {
       style={styles.flex}
     >
       <LinearGradient
-        colors={isDark ? ['#042f2e', '#021a19'] : ['#0d9488', '#0f766e']}
+        colors={isDark ? [colors.hero, colors.heroEnd] : ['#faf8f5', '#ebe7d9']}
         style={[styles.gradient, { paddingTop: insets.top }]}
       >
         {/* Close button */}
         <TouchableOpacity onPress={() => router.back()} style={styles.closeBtn}>
-          <Ionicons name="close" size={28} color="#fff" />
+          <Ionicons name="close" size={26} color={colors.text} />
         </TouchableOpacity>
 
         <View style={styles.header}>
-          <Text style={styles.logo}>naploo</Text>
-          <Text style={styles.headerTitle}>
+          <Text style={[styles.logo,{color:colors.primary,letterSpacing:1}]}>NAPLOO</Text>
+          <Text style={[styles.headerTitle,{color:colors.text}]}>
             {step === 'phone' ? 'Welcome Back' : 'Verify OTP'}
           </Text>
-          <Text style={styles.headerDesc}>
+          <Text style={[styles.headerDesc,{color:colors.textSecondary}]}>
             {step === 'phone'
               ? 'Enter your mobile number to login'
               : `We've sent a 6-digit code to +91 ${phone}`}
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginBottom: Spacing.lg,
   },
-  headerTitle: {
+  headerTitle: { fontFamily: Typography.heading,
     fontSize: FontSize['3xl'],
     fontWeight: FontWeight.bold,
     color: '#fff',

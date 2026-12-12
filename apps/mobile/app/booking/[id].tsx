@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useBookingsStore } from '@/store/app';
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: Spacing.sm },
-  headerTitle: { fontSize: FontSize.lg, fontWeight: FontWeight.bold },
+  headerTitle: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.bold },
   statusBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.md,
   },
-  sectionTitle: { fontSize: FontSize.md, fontWeight: FontWeight.bold },
+  sectionTitle: { fontFamily: Typography.heading, fontSize: FontSize.md, fontWeight: FontWeight.bold },
   propertyHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  propertyName: { fontSize: FontSize.md, fontWeight: FontWeight.bold },
+  propertyName: { fontFamily: Typography.heading, fontSize: FontSize.md, fontWeight: FontWeight.bold },
   propertyAddress: { fontSize: FontSize.sm },
   propertyActions: {
     flexDirection: 'row',

@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/utils';
 
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
   },
-  title: {
+  title: { fontFamily: Typography.heading,
     fontSize: FontSize['2xl'],
     fontWeight: FontWeight.bold,
     textAlign: 'center',

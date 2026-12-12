@@ -7,12 +7,14 @@ import {
   TouchableOpacity,
   TextInput,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/store/auth';
@@ -171,7 +173,7 @@ export default function BookingConfirmScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + Spacing.sm, borderBottomColor: colors.divider }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
@@ -182,6 +184,8 @@ export default function BookingConfirmScreen() {
       </View>
 
       <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: Spacing.lg, paddingBottom: 140, gap: Spacing.lg }}
       >
@@ -404,7 +408,7 @@ export default function BookingConfirmScreen() {
           icon={<Ionicons name="lock-closed" size={16} color="#fff" />}
         />
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -419,7 +423,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: Spacing.sm },
-  headerTitle: { fontSize: FontSize.lg, fontWeight: FontWeight.bold },
+  headerTitle: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.bold },
   card: {
     borderRadius: BorderRadius.xl,
     borderWidth: 1,

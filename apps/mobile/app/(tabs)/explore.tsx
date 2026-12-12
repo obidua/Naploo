@@ -10,11 +10,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { PropertyCard } from '@/components/PropertyCard';
-import { getCities, filterProperties, useDataStore } from '@/store/app';
+import { getCities, filterProperties, useDataStore, useFavoritesStore } from '@/store/app';
 import type { Property } from '@/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -25,6 +25,10 @@ type ViewMode = 'list' | 'map';
 export default function ExploreScreen() {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
+  const route = useLocalSearchParams<{saved?:string}>();
+  const [savedOnly,setSavedOnly] = useState(route.saved==='1');
+  const favoriteIds = useFavoritesStore(s=>s.favoriteIds);
+  useEffect(()=>{setSavedOnly(route.saved==='1');},[route.saved]);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<'all' | 'hotel' | 'homestay'>('all');
   const [sortBy, setSortBy] = useState<SortOption>('rating');
@@ -44,12 +48,13 @@ export default function ExploreScreen() {
   const allCities = storeCities.length ? storeCities : getCities();
 
   const filteredProperties = useMemo(() => {
-    return filterProperties({
+    const matches = filterProperties({
       city: selectedCity,
       type: selectedType,
       sortBy: sortBy,
     });
-  }, [selectedCity, selectedType, sortBy, storeProperties]);
+    return savedOnly ? matches.filter(p=>favoriteIds.has(p.id)) : matches;
+  }, [selectedCity, selectedType, sortBy, storeProperties, savedOnly, favoriteIds]);
 
   const sortLabel: Record<SortOption, string> = {
     rating: 'Top Rated',
@@ -62,8 +67,9 @@ export default function ExploreScreen() {
     <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>Explore</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>{savedOnly ? 'Saved places' : 'Explore stays'}</Text>
         <View style={styles.headerRight}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={savedOnly?'Show all stays':'Show saved stays'} accessibilityState={{selected:savedOnly}} onPress={()=>setSavedOnly(!savedOnly)} style={{padding:10,borderRadius:10,backgroundColor:savedOnly?colors.surfaceTint:'transparent'}}><Ionicons name={savedOnly?'heart':'heart-outline'} size={22} color={colors.primary}/></TouchableOpacity>
           {/* View Toggle */}
           <View style={[styles.viewToggle, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <TouchableOpacity
@@ -263,7 +269,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md,
   },
-  headerTitle: { fontSize: FontSize['2xl'], fontWeight: FontWeight.bold },
+  headerTitle: { fontFamily: Typography.heading, fontSize: FontSize['2xl'], fontWeight: FontWeight.bold },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
 
   viewToggle: {

@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import { useTheme } from '@/theme/useTheme';
-import { FontSize, FontWeight, Spacing } from '@/theme';
+import { Typography, FontSize, FontWeight, Spacing } from '@/theme';
 import { paymentsApi, bookingsApi } from '@/services/api';
 
 // In-app native checkout. Loads the hosted Cashfree (or Razorpay) page
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   backBtn: { padding: 6, width: 40, alignItems: 'flex-start' },
-  headerTitle: { fontSize: FontSize.lg, fontWeight: FontWeight.bold, textAlign: 'center' },
+  headerTitle: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.bold, textAlign: 'center' },
   headerSub: { fontSize: FontSize.xs, marginTop: 2, textAlign: 'center' },
   loaderOverlay: {
     position: 'absolute',

@@ -1,3 +1,4 @@
+import { ScreenHeader } from '@/components/portal/ScreenHeader';
 import { podSubtotal } from '@/utils/podPricing';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
@@ -17,7 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Rating } from '@/components/ui/Rating';
@@ -291,7 +292,11 @@ export default function PropertyDetailScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+      <ScreenHeader title="Stay details" subtitle={property.city} back right={<View style={{flexDirection:'row'}}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share stay" onPress={handleShare} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name="share-outline" size={22} color={colors.primary}/></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={isFav ? 'Remove saved stay' : 'Save stay'} onPress={handleToggleFavorite} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={colors.primary}/></TouchableOpacity>
+      </View>}/>
+      <ScrollView stickyHeaderIndices={[2]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         {/* ── Image Gallery ── */}
         <View style={styles.gallery}>
           <FlatList
@@ -314,19 +319,6 @@ export default function PropertyDetailScreen() {
             )}
             keyExtractor={(_, i) => String(i)}
           />
-          <View style={[styles.galleryOverlay, { paddingTop: insets.top }]}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.galleryBtn}>
-              <Ionicons name="arrow-back" size={22} color="#fff" />
-            </TouchableOpacity>
-            <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
-              <TouchableOpacity onPress={handleShare} style={styles.galleryBtn}>
-                <Ionicons name="share-outline" size={22} color="#fff" />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={handleToggleFavorite} style={styles.galleryBtn}>
-                <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={isFav ? '#ef4444' : '#fff'} />
-              </TouchableOpacity>
-            </View>
-          </View>
           <View style={styles.dots}>
             {property.images.map((_: any, i: number) => (
               <View key={i} style={[styles.dot, { backgroundColor: i === imageIndex ? '#fff' : 'rgba(255,255,255,0.5)' }]} />
@@ -370,10 +362,12 @@ export default function PropertyDetailScreen() {
         </View>
 
         {/* ── Tabs ── */}
-        <View style={[styles.tabs, { borderBottomColor: colors.divider }]}>
-          {(['overview', 'pods', 'rooms', 'reviews'] as Tab[]).map((tab) => (
+        <View style={[styles.tabs, { backgroundColor: colors.background, borderBottomColor: colors.divider, zIndex: 2 }]}>
+          {(['overview', 'pods', ...(property.roomsCount > 0 ? ['rooms'] : []), 'reviews'] as Tab[]).map((tab) => (
             <TouchableOpacity
               key={tab}
+              accessibilityRole="tab"
+              accessibilityState={{selected: activeTab === tab}}
               onPress={() => setActiveTab(tab)}
               style={[styles.tab, activeTab === tab && { borderBottomColor: colors.primary, borderBottomWidth: 2 }]}
             >
@@ -884,7 +878,7 @@ const styles = StyleSheet.create({
   info: { padding: Spacing.lg, gap: Spacing.sm },
   infoHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   infoBadges: { flexDirection: 'row', gap: Spacing.sm },
-  propertyName: { fontSize: FontSize['2xl'], fontWeight: FontWeight.bold },
+  propertyName: { fontFamily: Typography.heading, fontSize: FontSize['2xl'], fontWeight: FontWeight.bold },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   locationText: { fontSize: FontSize.sm, flex: 1 },
   quickStats: { flexDirection: 'row', borderRadius: BorderRadius.xl, borderWidth: 1, padding: Spacing.md, marginTop: Spacing.sm },
@@ -896,7 +890,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, paddingVertical: Spacing.md, alignItems: 'center' },
   tabText: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
   tabContent: { padding: Spacing.lg, gap: Spacing.lg },
-  sectionTitle: { fontSize: FontSize.lg, fontWeight: FontWeight.bold },
+  sectionTitle: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.bold },
   sectionSubtitle: { fontSize: FontSize.sm },
   description: { fontSize: FontSize.md, lineHeight: 24 },
 

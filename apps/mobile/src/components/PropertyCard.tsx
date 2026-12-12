@@ -10,7 +10,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Rating } from '@/components/ui/Rating';
 import { Badge } from '@/components/ui/Badge';
 import { useFavoritesStore } from '@/store/app';
@@ -81,7 +81,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
     <TouchableOpacity
       onPress={handlePress}
       activeOpacity={0.9}
-      style={[styles.card, Shadow.lg, { backgroundColor: colors.card }]}
+      style={[styles.card, Shadow.sm, { backgroundColor: colors.card, borderWidth:1, borderColor:colors.border }]}
     >
       <View style={styles.imageContainer}>
         <Image
@@ -97,7 +97,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
             text={property.type === 'hotel' ? 'Hotel' : 'Homestay'}
             variant={property.type === 'hotel' ? 'primary' : 'secondary'}
           />
-          <TouchableOpacity style={styles.heartButton} onPress={() => toggle(property.id)}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={isFav?'Remove from saved places':'Save this stay'} accessibilityState={{selected:isFav}} hitSlop={8} style={styles.heartButton} onPress={(event) => {event.stopPropagation();toggle(property.id);}}>
             <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={isFav ? '#ef4444' : '#fff'} />
           </TouchableOpacity>
         </View>
@@ -110,7 +110,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
       </View>
 
       <View style={styles.content}>
-        <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
+        <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>
           {property.name}
         </Text>
 
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.sm,
   },
-  name: {
+  name: { fontFamily: Typography.heading,
     fontSize: FontSize.lg,
     fontWeight: FontWeight.bold,
   },
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  hName: {
+  hName: { fontFamily: Typography.heading,
     fontSize: FontSize.md,
     fontWeight: FontWeight.bold,
   },

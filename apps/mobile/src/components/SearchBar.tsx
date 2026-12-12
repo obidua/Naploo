@@ -278,7 +278,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
       </View>
 
       {/* ═══════ CITY MODAL ═══════ */}
-      <Modal visible={activeModal === 'city'} animationType="slide" transparent>
+      <Modal visible={activeModal === 'city'} animationType="slide" transparent onRequestClose={() => setActiveModal(null)}>
         <View style={[styles.modalOverlay]}>
           <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
             <View style={styles.modalHeader}>
@@ -342,7 +342,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
       </Modal>
 
       {/* ═══════ DATE PICKER MODAL ═══════ */}
-      <Modal visible={activeModal === 'dates'} animationType="slide" transparent>
+      <Modal visible={activeModal === 'dates'} animationType="slide" transparent onRequestClose={() => setActiveModal(null)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
             <View style={styles.modalHeader}>
@@ -403,7 +403,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
       </Modal>
 
       {/* ═══════ GUESTS & ROOMS MODAL ═══════ */}
-      <Modal visible={activeModal === 'guests'} animationType="slide" transparent>
+      <Modal visible={activeModal === 'guests'} animationType="slide" transparent onRequestClose={() => setActiveModal(null)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: colors.card, maxHeight: 480 }]}>
             <View style={styles.modalHeader}>

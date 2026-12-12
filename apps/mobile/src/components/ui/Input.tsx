@@ -26,6 +26,9 @@ export function Input({
   leftIcon,
   rightIcon,
   containerStyle,
+  onFocus,
+  onBlur,
+  style,
   ...props
 }: InputProps) {
   const { colors } = useTheme();
@@ -57,12 +60,14 @@ export function Input({
           style={[
             styles.input,
             { color: colors.text },
+            style,
             leftIcon ? { paddingLeft: 0 } : undefined,
             rightIcon ? { paddingRight: 0 } : undefined,
           ]}
           placeholderTextColor={colors.textTertiary}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          accessibilityLabel={props.accessibilityLabel || label}
+          onFocus={(event) => {setFocused(true); onFocus?.(event);}}
+          onBlur={(event) => {setFocused(false); onBlur?.(event);}}
           {...props}
         />
         {rightIcon && <View style={styles.iconRight}>{rightIcon}</View>}
@@ -92,14 +97,14 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: BorderRadius.lg,
+    borderRadius: BorderRadius.md,
     paddingHorizontal: Spacing.lg,
-    height: 58,
+    minHeight: 54,
   },
   input: {
     flex: 1,
-    fontSize: FontSize.lg,
-    height: '100%',
+    fontSize: FontSize.md,
+    minHeight: 54,
   },
   iconLeft: {
     marginRight: Spacing.md,

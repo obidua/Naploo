@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Badge } from '@/components/ui/Badge';
 import { formatCurrency } from '@/utils';
 import { IMAGE_CACHE_POLICY, IMAGE_PLACEHOLDER_BLURHASH, fastImageSource } from '@/utils/images';
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     gap: 4,
   },
-  name: {
+  name: { fontFamily: Typography.heading,
     fontSize: FontSize.md,
     fontWeight: FontWeight.bold,
   },

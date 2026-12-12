@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
-import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Badge } from '@/components/ui/Badge';
 import { useAuthStore } from '@/store/auth';
 import { useBookingsStore } from '@/store/app';
@@ -56,13 +56,13 @@ export default function BookingsScreen() {
         <Ionicons name="receipt-outline" size={64} color={colors.textTertiary} />
         <Text style={[styles.emptyTitle, { color: colors.text }]}>Your Bookings</Text>
         <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
-          Login to view your bookings and manage reservations
+          Your upcoming stays and past journeys, all in one place.
         </Text>
         <TouchableOpacity
           onPress={() => router.push('/(auth)/login')}
           style={[styles.loginBtn, { backgroundColor: colors.primary }]}
         >
-          <Text style={styles.loginBtnText}>Login / Sign Up</Text>
+          <Text style={styles.loginBtnText}>Sign in to view bookings</Text>
         </TouchableOpacity>
       </View>
     );
@@ -180,7 +180,7 @@ export default function BookingsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', flex: 1, gap: Spacing.md },
-  headerTitle: {
+  headerTitle: { fontFamily: Typography.heading,
     fontSize: FontSize['2xl'],
     fontWeight: FontWeight.bold,
     paddingHorizontal: Spacing.lg,
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   bookingNumber: { fontSize: FontSize.xs, marginBottom: 2 },
-  propertyName: { fontSize: FontSize.lg, fontWeight: FontWeight.bold },
+  propertyName: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.bold },
   bookingDivider: { height: 1, marginVertical: Spacing.md },
   bookingDetails: { gap: Spacing.sm },
   bookingDetail: {
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   totalLabel: { fontSize: FontSize.sm },
   totalAmount: { fontSize: FontSize.xl, fontWeight: FontWeight.bold },
-  emptyTitle: { fontSize: FontSize.lg, fontWeight: FontWeight.semibold },
+  emptyTitle: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.semibold },
   emptyDesc: { fontSize: FontSize.sm, textAlign: 'center', paddingHorizontal: Spacing['3xl'] },
   loginBtn: {
     paddingHorizontal: Spacing['3xl'],

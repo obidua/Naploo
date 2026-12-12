@@ -1,31 +1,39 @@
-// Naploo Design System — White & Teal Premium Theme (numerology-aligned)
+import { Platform } from 'react-native';
+
+// Customer portal design system: warm cream, forest green and restrained brass accents.
 export const Colors = {
   light: {
-    primary: '#0d9488',        // Teal 600
-    primaryLight: '#2dd4bf',   // Teal 400
-    primaryDark: '#0f766e',    // Teal 700
-    secondary: '#14b8a6',      // Teal 500
-    secondaryLight: '#5eead4', // Teal 300
+    primaryContrast: '#ffffff',
+    surfaceTint: '#e9f1e6',
+    hero: '#004d3b',
+    heroEnd: '#153e2f',
+    onHero: '#fffdf5',
+    onHeroMuted: '#cfdfcf',
+    primary: '#004d3b',        // Teal 600
+    primaryLight: '#2b8065',   // Teal 400
+    primaryDark: '#003c2e',    // Teal 700
+    secondary: '#32725b',      // Teal 500
+    secondaryLight: '#cfe1d0', // Teal 300
     // Gold accent = number 1 (Surya): prosperity. Use for highlights / fills;
     // use accentDark for text on cream (accent itself is too light for text).
-    accent: '#f59e0b',
+    accent: '#c29238',
     accentLight: '#fcd34d',
-    accentDark: '#b45309',
+    accentDark: '#8a601a',
 
     // Warm cream = number 2 (Chandra): calm, replaces cold white/grey
-    background: '#faf9f6',
-    surface: '#f4f1ea',
+    background: '#faf8f5',
+    surface: '#f0ede5',
     surfaceElevated: '#ffffff',
     card: '#ffffff',
 
-    text: '#0f172a',          // Slate 900
-    textSecondary: '#475569',  // Slate 600
-    textTertiary: '#94a3b8',   // Slate 400
+    text: '#17301f',          // Slate 900
+    textSecondary: '#4a554d',  // Slate 600
+    textTertiary: '#6a756b',   // Slate 400
     textInverse: '#ffffff',
 
-    border: '#e7e2d6',         // Warm sand
-    borderLight: '#f0ece2',
-    divider: '#e7e2d6',
+    border: '#e7e1d4',         // Warm sand
+    borderLight: '#ece7dc',
+    divider: '#e7e1d4',
 
     success: '#10b981',
     successLight: '#d1fae5',
@@ -38,15 +46,15 @@ export const Colors = {
 
     inputBg: '#ffffff',
     inputBorder: '#d6cfbd',
-    inputFocus: '#0d9488',
+    inputFocus: '#004d3b',
 
-    tabBar: '#ffffff',
-    tabBarBorder: '#e7e2d6',
-    tabActive: '#0d9488',
-    tabInactive: '#94a3b8',
+    tabBar: '#fffdf8',
+    tabBarBorder: '#e7e1d4',
+    tabActive: '#004d3b',
+    tabInactive: '#6a756b',
 
     skeleton: '#ece7da',
-    overlay: 'rgba(15, 23, 42, 0.5)',
+    overlay: 'rgba(14, 29, 20, 0.48)',
 
     starFilled: '#f59e0b',
     starEmpty: '#e7e2d6',
@@ -55,6 +63,12 @@ export const Colors = {
     badgeText: '#ffffff',
   },
   dark: {
+    primaryContrast: '#062d24',
+    surfaceTint: '#203c2e',
+    hero: '#0b2018',
+    heroEnd: '#163e2d',
+    onHero: '#fffdf5',
+    onHeroMuted: '#bfcec1',
     primary: '#2dd4bf',        // Bright teal in dark mode
     primaryLight: '#5eead4',
     primaryDark: '#14b8a6',
@@ -64,14 +78,14 @@ export const Colors = {
     accentLight: '#fcd34d',
     accentDark: '#fde68a',
 
-    background: '#042f2e',     // Deep teal-black
-    surface: '#0b3b38',        // Dark teal surface
-    surfaceElevated: '#115e59', // Elevated teal
-    card: '#0b3b38',
+    background: '#0c2018',     // Deep teal-black
+    surface: '#152d22',        // Dark teal surface
+    surfaceElevated: '#203c2e', // Elevated teal
+    card: '#152d22',
 
-    text: '#f0fdfa',
-    textSecondary: '#99f6e4',
-    textTertiary: '#5f8a86',
+    text: '#f7f4eb',
+    textSecondary: '#bfcec1',
+    textTertiary: '#9aad9c',
     textInverse: '#042f2e',
 
     border: '#115e59',
@@ -178,4 +192,9 @@ export const Shadow = {
     shadowRadius: 16,
     elevation: 8,
   },
+};
+
+export const Typography = {
+  heading: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' }),
+  body: Platform.select({ ios: 'System', android: 'sans-serif', default: 'system-ui' }),
 };
