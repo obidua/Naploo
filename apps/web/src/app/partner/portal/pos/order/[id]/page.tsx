@@ -58,11 +58,11 @@ function Body({ orderId }: { orderId: string }) {
   if (order.status === 'closed') {
     return (
       <div className="space-y-3">
-        <button onClick={() => router.back()} className="inline-flex items-center gap-1 text-sm text-slate-500"><ArrowLeft className="w-4 h-4" /> Back</button>
+        <button onClick={() => router.back()} className="inline-flex items-center gap-1 py-2 text-[15px] text-slate-500"><ArrowLeft className="w-4 h-4" /> Back</button>
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
           <CheckCircle2 className="w-7 h-7 text-emerald-700 mb-2" />
-          <h2 className="font-bold text-emerald-900">Order closed</h2>
-          <p className="text-sm text-emerald-800 mt-1">Table {order.tableNo} · {formatMoney(order.totalCharges)}</p>
+          <h1 className="text-[28px] leading-tight text-emerald-900">Order closed</h1>
+          <p className="text-[15px] text-emerald-800 mt-1">Table {order.tableNo} · {formatMoney(order.totalCharges)}</p>
         </div>
       </div>
     );
@@ -74,21 +74,21 @@ function Body({ orderId }: { orderId: string }) {
 
   return (
     <div className="space-y-4">
-      <button onClick={() => router.back()} className="inline-flex items-center gap-1 text-sm text-slate-500"><ArrowLeft className="w-4 h-4" /> Back</button>
+      <button onClick={() => router.back()} className="inline-flex items-center gap-1 py-2 text-[15px] text-slate-500"><ArrowLeft className="w-4 h-4" /> Back</button>
 
       <div className="grid lg:grid-cols-[1fr_360px] gap-4">
         {/* Menu */}
         <section className="bg-white border border-gray-200 rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
             <Search className="w-4 h-4 text-slate-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search menu…" className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search menu…" className="flex-1 text-[15px] border border-gray-200 rounded-xl px-3 py-2.5" />
           </div>
           {!menu ? <Loader2 className="w-6 h-6 animate-spin text-primary-600 mx-auto my-6" /> : (
             <div className="grid sm:grid-cols-2 gap-2 max-h-[600px] overflow-y-auto">
               {filteredItems.filter((m) => m.isAvailable).map((m) => (
                 <button key={m.id} onClick={() => addItem(m.id)} disabled={busy === m.id} className="text-left p-3 rounded-xl border border-gray-200 hover:border-primary-300 disabled:opacity-50">
-                  <div className="font-semibold text-slate-900 text-sm">{m.name}</div>
-                  <div className="text-xs text-slate-500 mt-0.5">{formatMoney(m.price)}</div>
+                  <div className="font-semibold text-slate-900 text-[15px]">{m.name}</div>
+                  <div className="text-[13px] text-slate-500 mt-0.5">{formatMoney(m.price)}</div>
                 </button>
               ))}
             </div>
@@ -99,8 +99,8 @@ function Body({ orderId }: { orderId: string }) {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="bg-white border border-gray-200 rounded-2xl">
             <div className="p-5 border-b border-gray-100">
-              <h2 className="font-bold text-slate-900">Table {order.tableNo || '—'}</h2>
-              <p className="text-xs text-slate-500">{items.length} item{items.length === 1 ? '' : 's'}</p>
+              <h1 className="text-[28px] leading-tight">Table {order.tableNo || '—'}</h1>
+              <p className="text-[13px] text-slate-500">{items.length} item{items.length === 1 ? '' : 's'}</p>
             </div>
             {items.length === 0 ? (
               <p className="px-5 py-8 text-center text-sm text-slate-500">Tap menu items to add.</p>
@@ -109,8 +109,8 @@ function Body({ orderId }: { orderId: string }) {
                 {items.map((it) => (
                   <li key={it.id} className="px-5 py-2.5 flex items-center justify-between gap-2">
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-slate-800 truncate">{it.menuName}</div>
-                      <div className="text-xs text-slate-500">{it.qty} × {formatMoney(it.unitPrice)}</div>
+                      <div className="text-[15px] font-medium text-slate-800 truncate">{it.menuName}</div>
+                      <div className="text-[13px] text-slate-500">{it.qty} × {formatMoney(it.unitPrice)}</div>
                     </div>
                     <div className="text-sm font-bold text-slate-900">{formatMoney(it.amount)}</div>
                   </li>
@@ -154,10 +154,10 @@ function CloseOrderModal({ orderId, onClose, onClosed }: { orderId: string; onCl
           <h3 className="text-lg font-semibold text-slate-900">Close order</h3>
           <button onClick={onClose}><X className="w-5 h-5 text-slate-500" /></button>
         </div>
-        <p className="text-sm text-slate-600 mb-3">Charge this order to a guest's folio (room booking) or settle directly.</p>
-        <label className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">Folio ID (optional)</label>
-        <input value={folioId} onChange={(e) => setFolioId(e.target.value)} placeholder="Paste folio ID from Today page" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 font-mono" />
-        <p className="text-[11px] text-slate-500 mt-2">Leave empty for take-away / cash settlement at counter.</p>
+        <p className="text-[15px] text-slate-600 mb-3">Charge this order to a guest's folio (room booking) or settle directly.</p>
+        <label className="block text-[13px] text-slate-500 font-semibold mb-1">Folio ID (optional)</label>
+        <input value={folioId} onChange={(e) => setFolioId(e.target.value)} placeholder="Paste folio ID from Today page" className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5 font-mono" />
+        <p className="text-[13px] text-slate-500 mt-2">Leave empty for take-away / cash settlement at counter.</p>
         <button onClick={settle} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />} Close order
         </button>

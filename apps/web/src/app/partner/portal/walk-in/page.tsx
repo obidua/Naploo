@@ -10,6 +10,7 @@ import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
 import { getMyHotel, type PartnerHotel } from '../_lib/api';
 import { pmsApi, formatMoney, type PartnerConfig, type WalkInInput } from '../_lib/pms-api';
 import { cn } from '@/lib/utils';
+import { statusLabel } from '../_lib/ui';
 
 type Tab = 'room' | 'pod';
 
@@ -28,7 +29,7 @@ function Body() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [tab, setTab] = useState<Tab>('room');
+  const [tab, setTab] = useState<Tab>('pod');
   const [unitId, setUnitId] = useState('');
   const [podBunkId, setPodBunkId] = useState('');
   const [checkInDate, setCheckInDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -205,9 +206,9 @@ function Body() {
         <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-lg">
           <div className="flex items-center gap-3 mb-2">
             <CheckCircle2 className="w-7 h-7" />
-            <h1 className="text-xl font-bold">Walk-in confirmed!</h1>
+            <h1 className="text-[28px] leading-tight !text-white">Walk-in confirmed</h1>
           </div>
-          <p className="text-white/90 text-sm">Booking <b>{done.bookingNumber}</b> created. Guest is in-house.</p>
+          <p className="text-white/90 text-[15px]">Booking <b>{done.bookingNumber}</b> created. Guest is in-house.</p>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
@@ -223,13 +224,13 @@ function Body() {
           <div className="p-4 flex flex-wrap gap-2">
             <button
               onClick={() => router.push(`/partner/portal/folio/${done.folioId}`)}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold"
             >
               Open folio
             </button>
             <button
               onClick={() => router.push('/partner/portal/today')}
-              className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-semibold"
+              className="px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm font-semibold"
             >
               Back to today
             </button>
@@ -242,7 +243,7 @@ function Body() {
                 setPayAmount('');
                 setPayReference('');
               }}
-              className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-semibold"
+              className="px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm font-semibold"
             >
               + Another walk-in
             </button>
@@ -255,8 +256,8 @@ function Body() {
   return (
     <div className="space-y-4">
       <div className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h1 className="text-xl font-bold text-slate-900">Walk-in booking</h1>
-        <p className="text-sm text-slate-500 mt-1">Front-desk: create a booking + folio in one go.</p>
+        <h1 className="text-[28px] leading-tight">Walk-in booking</h1>
+        <p className="text-[15px] text-slate-500 mt-1">Front-desk: create a booking + folio in one go.</p>
       </div>
 
       {error && <ErrorBanner message={error} />}
@@ -265,22 +266,8 @@ function Body() {
         <div className="space-y-4">
           {/* Unit type toggle */}
           <section className="bg-white border border-gray-200 rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">1. Pick a room or pod</h2>
+            <h2 className="text-base font-semibold text-slate-900 mb-3">1. Pick a pod or room</h2>
             <div className="flex gap-1 bg-slate-100 p-1 rounded-xl mb-3">
-              <button
-                onClick={() => {
-                  setTab('room');
-                  if (hotel.rooms.length > 0) setUnitId(hotel.rooms[0].id);
-                }}
-                disabled={hotel.rooms.length === 0}
-                className={cn(
-                  'flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium',
-                  tab === 'room' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500',
-                  hotel.rooms.length === 0 && 'opacity-40'
-                )}
-              >
-                <Hotel className="w-4 h-4" /> Room ({hotel.rooms.length})
-              </button>
               <button
                 onClick={() => {
                   setTab('pod');
@@ -293,12 +280,26 @@ function Body() {
                 }}
                 disabled={hotel.podSets.length === 0 && (hotel.standalonePods || []).length === 0}
                 className={cn(
-                  'flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium',
+                  'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[15px] font-medium',
                   tab === 'pod' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500',
                   hotel.podSets.length === 0 && (hotel.standalonePods || []).length === 0 && 'opacity-40'
                 )}
               >
-                <Bed className="w-4 h-4" /> Pod ({hotel.podSets.length} sets{(hotel.standalonePods || []).length ? ` + ${(hotel.standalonePods || []).length} single` : ''})
+                <Bed className="w-4 h-4" /> Pods ({hotel.podSets.length} sets{(hotel.standalonePods || []).length ? ` + ${(hotel.standalonePods || []).length} single` : ''})
+              </button>
+              <button
+                onClick={() => {
+                  setTab('room');
+                  if (hotel.rooms.length > 0) setUnitId(hotel.rooms[0].id);
+                }}
+                disabled={hotel.rooms.length === 0}
+                className={cn(
+                  'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[15px] font-medium',
+                  tab === 'room' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500',
+                  hotel.rooms.length === 0 && 'opacity-40'
+                )}
+              >
+                <Hotel className="w-4 h-4" /> Rooms ({hotel.rooms.length})
               </button>
             </div>
 
@@ -316,7 +317,7 @@ function Body() {
                       )}
                     >
                       <div className="font-semibold text-slate-900 text-sm">Room {r.roomNumber}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-[13px] text-slate-500">
                         {r.roomType} • {r.bedType} • {formatMoney(r.dailyRate)}/night
                       </div>
                     </button>
@@ -339,7 +340,7 @@ function Body() {
                           )}
                         >
                           <div className="font-semibold text-slate-900 text-sm">Pod set {s.setNumber}</div>
-                          <div className="text-xs text-slate-500">
+                          <div className="text-[13px] text-slate-500">
                             Floor {s.floor} • {s.pods.length} pods • {formatMoney(s.hourlyRate)}/hr
                           </div>
                         </button>
@@ -359,7 +360,7 @@ function Body() {
                           )}
                         >
                           <div className="font-semibold text-slate-900 text-sm">Single pod {p.displayName || p.podNumber}</div>
-                          <div className="text-xs text-slate-500">
+                          <div className="text-[13px] text-slate-500">
                             {p.podType} • up to {p.maxOccupancy} guest{(p.maxOccupancy || 1) > 1 ? 's' : ''} • {formatMoney(p.hourlyRate)}/hr
                           </div>
                         </button>
@@ -373,7 +374,7 @@ function Body() {
               const podsInSet = selectedSet.pods || [];
               return (
                 <div className="mt-3">
-                  <div className="text-xs font-semibold text-slate-700 mb-2">Pick a bunk (single pod):</div>
+                  <div className="text-[13px] font-semibold text-slate-700 mb-2">Pick a bunk (single pod):</div>
                   <div className="grid grid-cols-2 gap-2">
                     {podsInSet.map((p) => {
                       const isFree = p.status === 'available';
@@ -393,7 +394,7 @@ function Body() {
                           )}
                         >
                           <div className="text-sm font-semibold text-slate-900">{label}</div>
-                          <div className="text-[11px] text-slate-500">{p.podNumber} • {p.status}</div>
+                          <div className="text-[13px] text-slate-500">{p.podNumber} • {statusLabel(p.status)}</div>
                         </button>
                       );
                     })}
@@ -405,7 +406,7 @@ function Body() {
 
           {/* Date/time */}
           <section className="bg-white border border-gray-200 rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">2. Stay details</h2>
+            <h2 className="text-base font-semibold text-slate-900 mb-3">2. Stay details</h2>
             <div className="grid sm:grid-cols-3 gap-3">
               <Field label="Check-in date" icon={<Calendar className="w-4 h-4 text-primary-600" />}>
                 <input
@@ -467,7 +468,7 @@ function Body() {
 
           {/* Guest details */}
           <section className="bg-white border border-gray-200 rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">3. Guest details</h2>
+            <h2 className="text-base font-semibold text-slate-900 mb-3">3. Guest details</h2>
             <div className="grid sm:grid-cols-2 gap-3">
               <Field label="Full name *" icon={<User className="w-4 h-4 text-primary-600" />}>
                 <input
@@ -503,7 +504,7 @@ function Body() {
                 />
               </Field>
             </div>
-            <label className="block mt-3 text-xs text-slate-600">
+            <label className="block mt-3 text-[13px] text-slate-600">
               Special requests / notes
               <textarea
                 value={notes}
@@ -517,7 +518,7 @@ function Body() {
 
           {/* Payment */}
           <section className="bg-white border border-gray-200 rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">4. Payment</h2>
+            <h2 className="text-base font-semibold text-slate-900 mb-3">4. Payment</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
               <PayChip active={payMethod === 'cash'} onClick={() => setPayMethod('cash')} icon={<Banknote className="w-4 h-4" />} label="Cash" />
               <PayChip active={payMethod === 'upi'} onClick={() => setPayMethod('upi')} icon={<Smartphone className="w-4 h-4" />} label="UPI" />
@@ -591,12 +592,12 @@ function Body() {
                     </>
                   )}
                 </button>
-                <p className="text-[11px] text-slate-500 text-center mt-2">
+                <p className="text-[13px] text-slate-500 text-center mt-2">
                   Folio opens automatically. You can add F&B / services later.
                 </p>
               </>
             ) : (
-              <p className="text-sm text-slate-500">Select a room or pod to see pricing.</p>
+              <p className="text-sm text-slate-500">Select a pod or room to see pricing.</p>
             )}
           </div>
         </aside>
@@ -608,7 +609,7 @@ function Body() {
 function Field({ label, icon, children }: { label: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
     <label className="block border border-gray-200 rounded-xl px-3 py-2">
-      <span className="block text-[10px] uppercase tracking-wide text-slate-500 font-semibold">{label}</span>
+      <span className="block text-[13px] text-slate-500 font-semibold">{label}</span>
       <span className="flex items-center gap-2 mt-0.5">
         {icon}
         {children}
@@ -622,7 +623,7 @@ function PayChip({ active, onClick, icon, label }: { active: boolean; onClick: (
     <button
       onClick={onClick}
       className={cn(
-        'flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-medium border transition-colors',
+        'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-medium border transition-colors',
         active ? 'bg-primary-50 text-primary-700 border-primary-300' : 'bg-white text-slate-600 border-gray-200 hover:border-primary-200'
       )}
     >

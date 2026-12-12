@@ -54,14 +54,14 @@ function Body() {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><Calculator className="w-5 h-5 text-primary-600" /> Accounting</h1>
-          <p className="text-sm text-slate-500">Ledger, trial balance, GST and manual journal vouchers.</p>
+          <h1 className="text-[28px] leading-tight">Accounting</h1>
+          <p className="text-[15px] text-slate-500">Ledger, trial balance, GST and manual journal vouchers.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-          <span className="text-slate-400">→</span>
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-          <button onClick={() => setShowJv(true)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-teal-600 text-white text-sm font-semibold"><Plus className="w-4 h-4" /> Journal voucher</button>
+        <div className="flex items-center flex-wrap gap-2">
+          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2.5 border border-gray-200 rounded-lg text-[15px]" />
+          <span className="text-slate-500">to</span>
+          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2.5 border border-gray-200 rounded-lg text-[15px]" />
+          <button onClick={() => setShowJv(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-teal-600 text-white text-sm font-semibold"><Plus className="w-4 h-4" /> Journal voucher</button>
         </div>
       </div>
 
@@ -73,7 +73,7 @@ function Body() {
       </div>
 
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-        <div className="flex border-b border-gray-100 text-sm font-medium">
+        <div className="flex border-b border-gray-100 text-[15px] font-medium overflow-x-auto">
           <Tab active={tab === 'ledger'} onClick={() => setTab('ledger')} label="Ledger" icon={<FileText className="w-4 h-4" />} />
           <Tab active={tab === 'trial'} onClick={() => setTab('trial')} label="Trial balance" icon={<Scale className="w-4 h-4" />} />
           <Tab active={tab === 'gst'} onClick={() => setTab('gst')} label="GST" icon={<Receipt className="w-4 h-4" />} />
@@ -82,18 +82,18 @@ function Body() {
         {loading ? <div className="p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-primary-600 mx-auto" /></div> :
          tab === 'ledger' ? (
           <div>
-            <div className="px-4 py-2 border-b border-gray-100 flex items-center gap-2 text-sm">
+            <div className="px-4 py-2.5 border-b border-gray-100 flex flex-wrap items-center gap-2 text-[15px]">
               <span className="text-slate-500">Account:</span>
-              <select value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1 text-sm">
+              <select value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-2 text-[15px]">
                 <option value="">All accounts</option>
                 {accounts.map((a) => <option key={a.id} value={a.id}>{a.code} — {a.name}</option>)}
               </select>
-              <span className="text-xs text-slate-400 ml-auto">{entries.length} entries</span>
+              <span className="text-[13px] text-slate-500 ml-auto">{entries.length} entries</span>
             </div>
             {entries.length === 0 ? <div className="p-10 text-center text-sm text-slate-500">No ledger entries in this range.</div> :
             <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+            <table className="w-full text-[15px] min-w-[640px]">
+              <thead className="bg-slate-50 text-[13px] font-bold text-slate-600">
                 <tr className="text-left">
                   <th className="px-4 py-3">Date</th><th className="px-4 py-3">Account</th>
                   <th className="px-4 py-3">Description</th><th className="px-4 py-3">Source</th>
@@ -103,10 +103,10 @@ function Body() {
               <tbody className="divide-y divide-gray-100">
                 {entries.map((e) => (
                   <tr key={e.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-2.5 text-xs text-slate-500">{e.entry_date}</td>
-                    <td className="px-4 py-2.5"><div className="font-medium text-slate-800">{e.code} - {e.account_name}</div><div className="text-[10px] text-slate-500 uppercase">{e.account_type}</div></td>
+                    <td className="px-4 py-2.5 text-[13px] text-slate-500">{e.entry_date}</td>
+                    <td className="px-4 py-2.5"><div className="font-medium text-slate-800">{e.code} - {e.account_name}</div><div className="text-[13px] text-slate-500 capitalize">{e.account_type}</div></td>
                     <td className="px-4 py-2.5 text-slate-700">{e.description || '—'}</td>
-                    <td className="px-4 py-2.5 text-xs text-slate-500">{e.ref_type || '—'}</td>
+                    <td className="px-4 py-2.5 text-[13px] text-slate-500">{e.ref_type || '—'}</td>
                     <td className="px-4 py-2.5 text-right font-semibold">{Number(e.debit) > 0 ? fmtINR(e.debit) : ''}</td>
                     <td className="px-4 py-2.5 text-right font-semibold">{Number(e.credit) > 0 ? fmtINR(e.credit) : ''}</td>
                   </tr>
@@ -118,8 +118,8 @@ function Body() {
         ) : tab === 'trial' ? (
           tb.length === 0 ? <div className="p-10 text-center text-sm text-slate-500">No activity in this range.</div> :
           <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+          <table className="w-full text-[15px] min-w-[640px]">
+            <thead className="bg-slate-50 text-[13px] font-bold text-slate-600">
               <tr className="text-left">
                 <th className="px-4 py-3">Code</th><th className="px-4 py-3">Account</th>
                 <th className="px-4 py-3">Type</th>
@@ -133,9 +133,9 @@ function Body() {
                 const bal = Number(a.balance);
                 return (
                   <tr key={a.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-2.5 font-mono text-xs">{a.code}</td>
+                    <td className="px-4 py-2.5 font-mono text-[13px]">{a.code}</td>
                     <td className="px-4 py-2.5 font-medium text-slate-800">{a.name}</td>
-                    <td className="px-4 py-2.5 text-xs uppercase text-slate-500">{a.type}</td>
+                    <td className="px-4 py-2.5 text-[13px] capitalize text-slate-500">{a.type}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{Number(a.debit) > 0 ? fmtINR(a.debit) : ''}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{Number(a.credit) > 0 ? fmtINR(a.credit) : ''}</td>
                     <td className={`px-4 py-2.5 text-right tabular-nums font-semibold ${bal >= 0 ? 'text-slate-900' : 'text-rose-600'}`}>{fmtINR(Math.abs(bal))} {bal >= 0 ? 'Dr' : 'Cr'}</td>
@@ -149,14 +149,14 @@ function Body() {
                 <td className="px-4 py-3 text-right tabular-nums">{fmtINR(tbTotals.debit)}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{fmtINR(tbTotals.credit)}</td>
                 <td className={`px-4 py-3 text-right ${Math.abs(tbTotals.debit - tbTotals.credit) < 0.01 ? 'text-emerald-700' : 'text-rose-600'}`}>
-                  {Math.abs(tbTotals.debit - tbTotals.credit) < 0.01 ? '✓ balanced' : 'unbalanced'}
+                  {Math.abs(tbTotals.debit - tbTotals.credit) < 0.01 ? 'Balanced' : 'unbalanced'}
                 </td>
               </tr>
             </tfoot>
           </table>
           </div>
         ) : (
-          <div className="p-6 grid sm:grid-cols-2 gap-4">
+          <div className="p-4 sm:p-6 grid sm:grid-cols-2 gap-4">
             {gst ? <>
               <GstCard label="Output GST (collected)" value={fmtINR(gst.outputGst)} note={`From ${fmtINR(gst.totalCollected)} collected`} accent="emerald" />
               <GstCard label="Input GST (paid)" value={fmtINR(gst.inputGst)} note={`From ${fmtINR(gst.totalExpenses)} expenses`} accent="violet" />
@@ -174,7 +174,7 @@ function Body() {
 
 function Tab({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: React.ReactNode }) {
   return (
-    <button onClick={onClick} className={cn('px-5 py-3 inline-flex items-center gap-1.5', active ? 'border-b-2 border-teal-500 text-teal-700' : 'text-slate-500')}>
+    <button onClick={onClick} className={cn('px-5 py-3 inline-flex items-center gap-1.5 whitespace-nowrap', active ? 'border-b-2 border-teal-500 text-teal-700' : 'text-slate-500')}>
       {icon}{label}
     </button>
   );
@@ -183,8 +183,8 @@ function Tab({ active, onClick, label, icon }: { active: boolean; onClick: () =>
 function Kpi({ label, value, color, bold }: { label: string; value: string; color?: string; bold?: boolean }) {
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-3">
-      <div className="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">{label}</div>
-      <div className={cn('text-lg font-bold mt-1', color || 'text-slate-900', bold && 'text-xl')}>{value}</div>
+      <div className="text-[13px] text-slate-600 font-semibold">{label}</div>
+      <div className={cn('text-2xl font-bold mt-1', color || 'text-slate-900')}>{value}</div>
     </div>
   );
 }
@@ -194,9 +194,9 @@ function GstCard({ label, value, note, accent, big }: { label: string; value: st
   const text = { emerald: 'text-emerald-800', violet: 'text-teal-800', rose: 'text-rose-700', amber: 'text-amber-800' }[accent];
   return (
     <div className={`border ${ring} rounded-2xl p-4`}>
-      <div className={`text-xs uppercase font-semibold ${text}`}>{label}</div>
+      <div className={`text-[13px] font-semibold ${text}`}>{label}</div>
       <div className={`${big ? 'text-3xl' : 'text-2xl'} font-bold mt-1 ${text}`}>{value}</div>
-      {note && <div className="text-xs text-slate-500 mt-1">{note}</div>}
+      {note && <div className="text-[13px] text-slate-500 mt-1">{note}</div>}
     </div>
   );
 }
@@ -239,45 +239,45 @@ function JvModal({ accounts, onClose, onSaved }: { accounts: Account[]; onClose:
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-2xl p-6">
+      <div className="bg-white rounded-2xl w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold">Manual journal voucher</h3>
-          <button onClick={onClose}><X className="w-5 h-5" /></button>
+          <button onClick={onClose} aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
-        <div className="grid sm:grid-cols-2 gap-3 text-sm mb-3">
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="border border-gray-200 rounded-lg px-3 py-2" />
-          <input placeholder="Narration (description)" value={description} onChange={(e) => setDescription(e.target.value)} className="border border-gray-200 rounded-lg px-3 py-2" />
+        <div className="grid sm:grid-cols-2 gap-3 text-[15px] mb-3">
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="border border-gray-200 rounded-lg px-3 py-2.5" />
+          <input placeholder="Narration (description)" value={description} onChange={(e) => setDescription(e.target.value)} className="border border-gray-200 rounded-lg px-3 py-2.5" />
         </div>
-        <div className="space-y-1 text-sm">
-          <div className="grid grid-cols-[1fr_120px_120px_30px] gap-2 text-[11px] uppercase font-semibold text-slate-500 px-1">
+        <div className="space-y-1 text-[15px] overflow-x-auto">
+          <div className="grid grid-cols-[1fr_120px_120px_30px] gap-2 text-[13px] font-semibold text-slate-600 px-1 min-w-[480px]">
             <div>Account</div><div className="text-right">Debit</div><div className="text-right">Credit</div><div></div>
           </div>
           {lines.map((l, i) => (
-            <div key={i} className="grid grid-cols-[1fr_120px_120px_30px] gap-2">
-              <select value={l.accountId} onChange={(e) => update(i, 'accountId', e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5">
+            <div key={i} className="grid grid-cols-[1fr_120px_120px_30px] gap-2 min-w-[480px]">
+              <select value={l.accountId} onChange={(e) => update(i, 'accountId', e.target.value)} className="border border-gray-200 rounded-lg px-2 py-2.5">
                 <option value="">Select account…</option>
                 {accounts.map((a) => <option key={a.id} value={a.id}>{a.code} — {a.name} ({a.type})</option>)}
               </select>
-              <input type="number" placeholder="0" value={l.debit} onChange={(e) => update(i, 'debit', e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5 text-right tabular-nums" />
-              <input type="number" placeholder="0" value={l.credit} onChange={(e) => update(i, 'credit', e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5 text-right tabular-nums" />
+              <input type="number" placeholder="0" value={l.debit} onChange={(e) => update(i, 'debit', e.target.value)} className="border border-gray-200 rounded-lg px-2 py-2.5 text-right tabular-nums" />
+              <input type="number" placeholder="0" value={l.credit} onChange={(e) => update(i, 'credit', e.target.value)} className="border border-gray-200 rounded-lg px-2 py-2.5 text-right tabular-nums" />
               <button onClick={() => removeLine(i)} className="text-slate-400 hover:text-rose-600" disabled={lines.length <= 2}><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
-          <button onClick={addLine} className="text-xs font-semibold text-teal-700 mt-1">+ Add line</button>
-          <div className="grid grid-cols-[1fr_120px_120px_30px] gap-2 mt-2 pt-2 border-t border-gray-100 font-bold">
-            <div className="text-right text-slate-500 text-xs uppercase">Totals</div>
+          <button onClick={addLine} className="text-[13px] font-semibold text-teal-700 mt-1 py-2">+ Add line</button>
+          <div className="grid grid-cols-[1fr_120px_120px_30px] gap-2 mt-2 pt-2 border-t border-gray-100 font-bold min-w-[480px]">
+            <div className="text-right text-slate-600 text-[13px] font-semibold">Totals</div>
             <div className="text-right tabular-nums">{fmtINR(totDr)}</div>
             <div className="text-right tabular-nums">{fmtINR(totCr)}</div>
             <div></div>
           </div>
-          <div className={cn('text-xs text-right pt-1', balanced ? 'text-emerald-700' : 'text-rose-600')}>
-            {balanced ? '✓ Balanced' : `Difference ${fmtINR(Math.abs(totDr - totCr))}`}
+          <div className={cn('text-[13px] text-right pt-1', balanced ? 'text-emerald-700' : 'text-rose-600')}>
+            {balanced ? 'Balanced' : `Difference ${fmtINR(Math.abs(totDr - totCr))}`}
           </div>
         </div>
         {err && <div className="text-sm text-rose-600 mt-2">{err}</div>}
         <div className="flex justify-end gap-2 mt-4">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-200 text-sm">Cancel</button>
-          <button onClick={save} disabled={busy || !balanced} className="px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-semibold disabled:opacity-50">
+          <button onClick={onClose} className="px-4 py-2.5 rounded-lg border border-gray-200 text-sm">Cancel</button>
+          <button onClick={save} disabled={busy || !balanced} className="px-4 py-2.5 rounded-lg bg-teal-600 text-white text-sm font-semibold disabled:opacity-50">
             {busy ? 'Posting…' : 'Post voucher'}
           </button>
         </div>

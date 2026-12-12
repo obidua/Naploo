@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import PortalShell, { ErrorBanner } from './_lib/PortalShell';
 import { getMyHotel, getPartnerBookings, computeEarnings, type PartnerHotel, type PartnerBooking } from './_lib/api';
+import { StatusPill } from './_lib/ui';
 
 function formatINR(n: number): string {
   if (n >= 10000000) return `₹${(n / 10000000).toFixed(2)} Cr`;
@@ -77,7 +78,7 @@ function DashboardBody() {
       <div className="bg-white border border-gray-200 rounded-2xl p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{hotel.businessName}</h1>
+            <h1 className="text-[28px] leading-tight">{hotel.businessName}</h1>
             <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
               <MapPin className="w-4 h-4" /> {hotel.address}, {hotel.city}, {hotel.state} {hotel.pincode}
             </p>
@@ -86,17 +87,15 @@ function DashboardBody() {
             <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-lg text-sm">
               <Star className="w-4 h-4 fill-current" /> {hotel.rating || 0} ({hotel.totalReviews || 0})
             </span>
-            <span className="text-xs font-semibold uppercase bg-slate-100 text-slate-700 px-2 py-1 rounded">
-              {hotel.status}
-            </span>
+            <StatusPill status={hotel.status} />
           </div>
         </div>
       </div>
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard label="Rooms" value={String(hotel.rooms.length)} icon={<Hotel className="w-5 h-5" />} color="from-blue-500 to-cyan-500" />
         <KpiCard label="Pods" value={String(totalUnits - hotel.rooms.length)} icon={<Bed className="w-5 h-5" />} color="from-teal-500 to-teal-500" />
+        <KpiCard label="Private rooms" value={String(hotel.rooms.length)} icon={<Hotel className="w-5 h-5" />} color="from-blue-500 to-cyan-500" />
         <KpiCard label="Active bookings" value={String(activeBookings.length)} icon={<Calendar className="w-5 h-5" />} color="from-amber-500 to-orange-500" />
         <KpiCard label="Total earnings" value={formatINR(earnings.myShare)} icon={<IndianRupee className="w-5 h-5" />} color="from-green-500 to-emerald-500" />
       </div>
@@ -104,7 +103,7 @@ function DashboardBody() {
       {/* Recent bookings */}
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
-          <h2 className="text-sm font-semibold text-slate-900">Recent bookings</h2>
+          <h2 className="text-lg">Recent bookings</h2>
           <Link href="/partner/portal/bookings" className="text-xs text-primary-600 hover:underline flex items-center gap-1">
             View all <ArrowRight className="w-3 h-3" />
           </Link>
@@ -116,14 +115,14 @@ function DashboardBody() {
             {bookings.slice(0, 6).map((b) => (
               <li key={b.id} className="flex items-center justify-between px-4 py-3">
                 <div className="min-w-0">
-                  <div className="font-medium text-slate-800 text-sm truncate">{b.bookingNumber}</div>
-                  <div className="text-xs text-slate-500">
-                    {b.bookingType === 'room' ? `🛏️ Room` : `💤 Pod`} • {b.unit?.roomNumber || b.unit?.podNumber || '-'} • {b.guestCount} guest{b.guestCount > 1 ? 's' : ''}
+                  <div className="font-bold text-[color:var(--pp-ink)] text-[15px] truncate">{b.bookingNumber}</div>
+                  <div className="text-[13px] text-slate-500">
+                    {b.bookingType === 'room' ? 'Room' : 'Pod'} {b.unit?.roomNumber || b.unit?.podNumber || '-'}, {b.guestCount} guest{b.guestCount > 1 ? 's' : ''}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-bold text-slate-900">₹{Number(b.total).toLocaleString('en-IN')}</div>
-                  <div className="text-[10px] uppercase font-semibold text-slate-500">{b.status}</div>
+                  <div className="text-[15px] font-bold text-slate-900">₹{Number(b.total).toLocaleString('en-IN')}</div>
+                  <div className="mt-1"><StatusPill status={b.status} /></div>
                 </div>
               </li>
             ))}
@@ -135,8 +134,8 @@ function DashboardBody() {
         <ActionCard
           href="/partner/portal/inventory"
           icon={<Hotel className="w-5 h-5 text-primary-600" />}
-          title="Manage inventory & pricing"
-          subtitle="Add or update rooms and sleeping pods"
+          title="Manage pods, rooms and pricing"
+          subtitle="Add or update sleeping pods and private rooms"
         />
         <ActionCard
           href="/partner/portal/earnings"
@@ -155,8 +154,8 @@ function KpiCard({ label, value, icon, color }: { label: string; value: string; 
       <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center text-white mb-2`}>
         {icon}
       </div>
-      <div className="text-xs uppercase text-slate-500 tracking-wide font-semibold">{label}</div>
-      <div className="text-xl font-bold text-slate-900 mt-1">{value}</div>
+      <div className="text-[13px] text-slate-500 font-bold">{label}</div>
+      <div className="text-2xl font-bold text-slate-900 mt-1">{value}</div>
     </div>
   );
 }
@@ -167,8 +166,8 @@ function ActionCard({ href, icon, title, subtitle }: { href: string; icon: React
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center">{icon}</div>
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold text-slate-900">{title}</div>
-          <div className="text-xs text-slate-500 mt-0.5">{subtitle}</div>
+          <div className="text-[15px] font-bold text-slate-900">{title}</div>
+          <div className="text-[13px] text-slate-500 mt-0.5">{subtitle}</div>
         </div>
         <ArrowRight className="w-4 h-4 text-slate-400" />
       </div>

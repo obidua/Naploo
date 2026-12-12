@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, Plus, Receipt, X } from 'lucide-react';
 import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
 import { pmsApi } from '../_lib/pms-api';
-import { cn } from '@/lib/utils';
+import { StatusPill } from '../_lib/ui';
 
 const TAX_KIND = [
   { value: 'gst', label: 'GST' },
@@ -52,28 +52,28 @@ function Body() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Taxes</h1>
-          <p className="text-sm text-slate-500">Configure GST, service charge, cess for your property.</p>
+          <h1 className="text-[28px] leading-tight">Taxes</h1>
+          <p className="text-[15px] text-slate-500">Configure GST, service charge, cess for your property.</p>
         </div>
-        <button onClick={() => setShow(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
+        <button onClick={() => setShow(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
           <Plus className="w-4 h-4" /> Add tax
         </button>
       </div>
 
       {error && <ErrorBanner message={error} />}
 
-      <section className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+      <section className="bg-white border border-gray-200 rounded-2xl overflow-x-auto">
         {taxes.length === 0 ? (
           <div className="p-10 text-center">
             <Receipt className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-            <p className="text-sm text-slate-500">No tax rates configured yet.</p>
+            <p className="text-[15px] text-slate-500">No tax rates configured yet.</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-[15px] min-w-[640px]">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500">
+              <tr className="text-left text-[13px] font-bold text-slate-600">
                 <th className="px-5 py-3 font-semibold">Name</th>
                 <th className="px-5 py-3 font-semibold">Type</th>
                 <th className="px-5 py-3 font-semibold text-right">Rate</th>
@@ -91,12 +91,7 @@ function Body() {
                   <td className="px-5 py-3 capitalize text-slate-600">{t.appliesTo}</td>
                   <td className="px-5 py-3 text-slate-500 font-mono">{t.hsnCode || '—'}</td>
                   <td className="px-5 py-3">
-                    <span className={cn(
-                      'text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded',
-                      t.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
-                    )}>
-                      {t.isActive ? 'active' : 'inactive'}
-                    </span>
+                    <StatusPill status={t.isActive ? 'active' : 'inactive'} />
                   </td>
                 </tr>
               ))}
@@ -135,35 +130,35 @@ function AddTaxModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
       <div className="relative bg-white rounded-2xl p-5 w-full max-w-md shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-slate-900">Add tax</h3>
-          <button onClick={onClose}><X className="w-5 h-5 text-slate-500" /></button>
+          <button onClick={onClose} aria-label="Close"><X className="w-5 h-5 text-slate-500" /></button>
         </div>
         <div className="space-y-3">
           <Lbl label="Name *">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="GST Rooms 18%" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="GST Rooms 18%" className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" />
           </Lbl>
           <div className="grid grid-cols-2 gap-3">
             <Lbl label="Type">
-              <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2">
+              <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5">
                 {TAX_KIND.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
               </select>
             </Lbl>
             <Lbl label="Rate (%)">
-              <input type="number" step="0.01" value={percent} onChange={(e) => setPercent(Number(e.target.value))} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
+              <input type="number" step="0.01" value={percent} onChange={(e) => setPercent(Number(e.target.value))} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" />
             </Lbl>
           </div>
           <Lbl label="Applies to">
-            <select value={appliesTo} onChange={(e) => setAppliesTo(e.target.value)} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2">
+            <select value={appliesTo} onChange={(e) => setAppliesTo(e.target.value)} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5">
               {APPLIES_TO.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
             </select>
           </Lbl>
           <Lbl label="HSN/SAC code (optional)">
-            <input value={hsnCode} onChange={(e) => setHsnCode(e.target.value)} placeholder="996311" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 font-mono" />
+            <input value={hsnCode} onChange={(e) => setHsnCode(e.target.value)} placeholder="996311" className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5 font-mono" />
           </Lbl>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-[15px]">
             <input type="checkbox" checked={isInclusive} onChange={(e) => setIsInclusive(e.target.checked)} /> Rate is inclusive (price already includes tax)
           </label>
         </div>
-        {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
+        {error && <p className="text-[13px] text-red-600 mt-2">{error}</p>}
         <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Add tax
         </button>
@@ -175,7 +170,7 @@ function AddTaxModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
 function Lbl({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">{label}</span>
+      <span className="block text-[13px] text-slate-600 font-semibold mb-1">{label}</span>
       {children}
     </label>
   );

@@ -5,6 +5,7 @@ import { Loader2, Tag, Plus, X, Pencil, Trash2 } from 'lucide-react';
 import PortalShell from '../_lib/PortalShell';
 import { pmsQloApi, type Promotion } from '../_lib/pms-api-qlo';
 import { cn } from '@/lib/utils';
+import { StatusPill, statusLabel } from '../_lib/ui';
 
 export default function PromotionsPage() {
   return <PortalShell><Body /></PortalShell>;
@@ -25,12 +26,12 @@ function Body() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Promotions & coupons</h1>
-          <p className="text-sm text-slate-500">Create discount codes that apply at your property only.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[28px] leading-tight">Promotions & coupons</h1>
+          <p className="text-[15px] text-[color:var(--pp-muted)] mt-1">Create discount codes that apply at your property only.</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowModal(true)} className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-[15px] font-semibold">
           <Plus className="w-4 h-4" /> New promo
         </button>
       </div>
@@ -40,18 +41,19 @@ function Body() {
       ) : promos.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
           <Tag className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">No promotions yet.</p>
+          <p className="text-[15px] text-slate-500">No promotions yet.</p>
         </div>
       ) : (
         <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+          <div className="overflow-x-auto">
+          <table className="w-full text-[15px] min-w-[620px]">
+            <thead className="bg-slate-50 text-[13px] text-slate-600">
               <tr className="text-left">
-                <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Discount</th>
-                <th className="px-4 py-3">Uses</th>
-                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 font-bold">Code</th>
+                <th className="px-4 py-3 font-bold">Name</th>
+                <th className="px-4 py-3 font-bold">Discount</th>
+                <th className="px-4 py-3 font-bold">Uses</th>
+                <th className="px-4 py-3 font-bold">Status</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
@@ -65,28 +67,24 @@ function Body() {
                   </td>
                   <td className="px-4 py-3 text-slate-500">{p.uses ?? 0}{p.max_uses ? ` / ${p.max_uses}` : ''}</td>
                   <td className="px-4 py-3">
-                    <span className={cn(
-                      'inline-block px-2 py-0.5 text-[10px] uppercase font-semibold rounded',
-                      p.status === 'active' && 'bg-emerald-50 text-emerald-700',
-                      p.status === 'paused' && 'bg-amber-50 text-amber-700',
-                      p.status === 'expired' && 'bg-slate-100 text-slate-500',
-                    )}>{p.status}</span>
+                    <StatusPill status={p.status === 'paused' ? 'pending' : p.status === 'expired' ? 'inactive' : p.status} label={statusLabel(p.status)} />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button onClick={async () => {
                       await pmsQloApi.updatePromotion(p.id, { status: p.status === 'active' ? 'paused' : 'active' });
                       load();
-                    }} className="text-xs text-slate-500 hover:text-slate-700 mr-3">{p.status === 'active' ? 'Pause' : 'Resume'}</button>
+                    }} className="text-[15px] min-h-[40px] px-2 text-slate-600 hover:text-slate-800 mr-2">{p.status === 'active' ? 'Pause' : 'Resume'}</button>
                     <button onClick={async () => {
                       if (confirm(`Delete promo ${p.code}?`)) {
                         await pmsQloApi.deletePromotion(p.id); load();
                       }
-                    }} className="text-xs text-red-600 hover:text-red-700"><Trash2 className="w-3.5 h-3.5 inline" /></button>
+                    }} aria-label="Delete promo" className="text-red-600 hover:text-red-700 min-h-[40px] min-w-[40px] px-2"><Trash2 className="w-4 h-4 inline" /></button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -114,26 +112,26 @@ function PromoModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white rounded-2xl p-5 w-full max-w-md shadow-xl">
+      <div className="relative bg-white rounded-2xl p-4 sm:p-5 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-slate-900">New promotion</h3>
-          <button onClick={onClose}><X className="w-5 h-5 text-slate-500" /></button>
+          <button onClick={onClose} aria-label="Close" className="min-h-[40px] min-w-[40px] flex items-center justify-center"><X className="w-5 h-5 text-slate-500" /></button>
         </div>
         <div className="space-y-3">
           <Input label="Code" value={code} onChange={(v) => setCode(v.toUpperCase())} placeholder="SUMMER25" />
           <Input label="Name" value={name} onChange={setName} placeholder="Summer 25% off" />
           <div>
-            <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">Kind</span>
+            <span className="block text-[13px] text-slate-600 font-semibold mb-1">Kind</span>
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => setKind('percent')} className={cn('p-2 rounded-lg text-sm border', kind === 'percent' ? 'border-primary-500 bg-primary-50' : 'border-gray-200')}>Percent</button>
-              <button onClick={() => setKind('flat')} className={cn('p-2 rounded-lg text-sm border', kind === 'flat' ? 'border-primary-500 bg-primary-50' : 'border-gray-200')}>Flat ₹</button>
+              <button onClick={() => setKind('percent')} className={cn('p-2 min-h-[44px] rounded-lg text-[15px] border', kind === 'percent' ? 'border-primary-500 bg-primary-50' : 'border-gray-200')}>Percent</button>
+              <button onClick={() => setKind('flat')} className={cn('p-2 min-h-[44px] rounded-lg text-[15px] border', kind === 'flat' ? 'border-primary-500 bg-primary-50' : 'border-gray-200')}>Flat ₹</button>
             </div>
           </div>
           <Input label={`Value ${kind === 'percent' ? '(%)' : '(₹)'}`} value={String(value)} onChange={(v) => setValue(Number(v) || 0)} type="number" />
           <Input label="Min order amount (₹)" value={String(minAmount)} onChange={(v) => setMinAmount(Number(v) || 0)} type="number" />
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-[13px] text-red-600">{error}</p>}
         </div>
         <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? 'Saving…' : 'Create promo'}
@@ -146,8 +144,8 @@ function PromoModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
 function Input({ label, value, onChange, placeholder, type = 'text' }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">{label}</span>
-      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+      <span className="block text-[13px] text-slate-600 font-semibold mb-1">{label}</span>
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2 min-h-[44px] border border-gray-200 rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-primary-500" />
     </label>
   );
 }

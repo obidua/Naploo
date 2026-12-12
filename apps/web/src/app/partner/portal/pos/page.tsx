@@ -8,10 +8,6 @@ import { pmsApiExt } from '../_lib/pms-api-ext';
 import { formatMoney } from '../_lib/pms-api';
 import { cn } from '@/lib/utils';
 
-const KIND_EMOJI: Record<string, string> = {
-  restaurant: '🍽️', bar: '🍷', spa: '💆', laundry: '🧺', other: '🏷️',
-};
-
 export default function POSPage() {
   return (
     <PortalShell>
@@ -66,8 +62,8 @@ function Body() {
     return (
       <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
         <UtensilsCrossed className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-        <p className="text-sm text-slate-500 mb-3">No outlets configured. Go to Menu page to add one.</p>
-        <button onClick={() => router.push('/partner/portal/menu')} className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
+        <p className="text-[15px] text-slate-500 mb-3">No outlets configured. Go to Menu page to add one.</p>
+        <button onClick={() => router.push('/partner/portal/menu')} className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-[15px] font-semibold">
           Set up menu
         </button>
       </div>
@@ -77,28 +73,28 @@ function Body() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">F&B POS</h1>
-        <p className="text-sm text-slate-500">Open orders by table, charge to room or settle directly.</p>
+        <h1 className="text-[28px] leading-tight">F&amp;B POS</h1>
+        <p className="text-[15px] text-slate-500 mt-1">Open orders by table, charge to room or settle directly.</p>
       </div>
 
       {/* Outlet picker */}
       <div className="bg-white border border-gray-200 rounded-2xl p-3 flex flex-wrap gap-2">
         {outlets.map((o) => (
           <button key={o.id} onClick={() => setSelectedOutlet(o.id)} className={cn(
-            'px-4 py-2 rounded-xl text-sm font-medium',
+            'px-4 py-2.5 rounded-xl text-[15px] font-medium',
             selectedOutlet === o.id ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:bg-slate-50'
           )}>
-            {KIND_EMOJI[o.kind] || '🏷️'} {o.name}
+            {o.name}
           </button>
         ))}
       </div>
 
       {/* New order */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-3">Open new order</h2>
+        <h2 className="text-base font-semibold text-slate-900 mb-3">Open new order</h2>
         <div className="flex gap-2">
-          <input value={tableNo} onChange={(e) => setTableNo(e.target.value)} placeholder="Table number (e.g. T-12, Take-away)" className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2" />
-          <button onClick={createOrder} disabled={creating || !tableNo.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold disabled:opacity-60">
+          <input value={tableNo} onChange={(e) => setTableNo(e.target.value)} placeholder="Table number (e.g. T-12, Take-away)" className="flex-1 min-w-0 text-[15px] border border-gray-200 rounded-xl px-3 py-2.5" />
+          <button onClick={createOrder} disabled={creating || !tableNo.trim()} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-[15px] font-semibold disabled:opacity-60">
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Open
           </button>
         </div>
@@ -107,18 +103,18 @@ function Body() {
       {/* Open orders list */}
       <section className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Open orders</h2>
-          <span className="text-xs text-slate-500">{orders.length}</span>
+          <h2 className="text-base font-semibold text-slate-900">Open orders</h2>
+          <span className="text-[13px] text-slate-500">{orders.length}</span>
         </div>
         {orders.length === 0 ? (
-          <p className="px-5 py-8 text-center text-sm text-slate-500">No open orders.</p>
+          <p className="px-5 py-8 text-center text-[15px] text-slate-500">No open orders.</p>
         ) : (
           <ul className="divide-y divide-gray-100">
             {orders.map((o) => (
               <li key={o.id} className="px-5 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="text-sm font-semibold text-slate-900">Table {o.tableNo || '—'}</div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-[13px] text-slate-500">
                     Opened {new Date(o.openedAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
                     {o.folioId && ` · linked to folio`}
                   </div>
@@ -127,7 +123,7 @@ function Body() {
                   <div className="text-right">
                     <div className="text-sm font-bold text-slate-900">{formatMoney(o.totalCharges)}</div>
                   </div>
-                  <button onClick={() => router.push(`/partner/portal/pos/order/${o.id}`)} className="text-xs text-primary-600 hover:underline inline-flex items-center gap-1">
+                  <button onClick={() => router.push(`/partner/portal/pos/order/${o.id}`)} className="text-[14px] font-semibold py-2 text-primary-600 hover:underline inline-flex items-center gap-1">
                     Open <ArrowRight className="w-3 h-3" />
                   </button>
                 </div>

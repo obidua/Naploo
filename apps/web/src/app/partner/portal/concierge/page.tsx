@@ -46,12 +46,12 @@ function Body() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><ConciergeBell className="w-5 h-5 text-primary-600" /> Concierge</h1>
-          <p className="text-sm text-slate-500">Guest requests: pickups, tours, reservations.</p>
+          <h1 className="text-[28px] leading-tight flex items-center gap-2"><ConciergeBell className="w-6 h-6 text-primary-600" /> Concierge</h1>
+          <p className="text-[15px] text-slate-500 mt-1">Guest requests: pickups, tours, reservations.</p>
         </div>
-        <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-[15px] font-semibold">
           <Plus className="w-4 h-4" /> New request
         </button>
       </div>
@@ -74,21 +74,21 @@ function Body() {
 function Column({ title, items, color, onAdvance, advanceLabel }: { title: string; items: ConciergeRequest[]; color: string; onAdvance?: (id: string) => void; advanceLabel?: string }) {
   return (
     <section className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-      <div className={`px-4 py-2 text-xs uppercase tracking-wide font-semibold bg-${color}-50 text-${color}-700 border-b border-gray-100`}>
+      <div className={`px-4 py-2.5 text-[15px] font-bold bg-${color}-50 text-${color}-700 border-b border-gray-100`}>
         {title} ({items.length})
       </div>
       <ul className="divide-y divide-gray-100">
         {items.length === 0 ? (
-          <li className="p-8 text-center text-xs text-slate-400">No requests</li>
+          <li className="p-8 text-center text-[14px] text-slate-500">No requests</li>
         ) : items.map((r) => (
           <li key={r.id} className="p-3">
-            <div className="text-xs uppercase tracking-wide text-slate-500 font-semibold">{KINDS.find(k => k.key === r.kind)?.label || r.kind}</div>
-            <div className="font-semibold text-slate-900 text-sm mt-0.5">{r.title}</div>
-            {r.details && <p className="text-xs text-slate-600 mt-1 line-clamp-2">{r.details}</p>}
-            {r.scheduled_at && <div className="text-xs text-slate-500 mt-1 flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(r.scheduled_at).toLocaleString()}</div>}
-            {([r.first_name, r.last_name].filter(Boolean).join(' ') || r.phone) && <div className="text-xs text-slate-500 mt-0.5">Guest: {[r.first_name, r.last_name].filter(Boolean).join(' ') || r.phone}</div>}
-            {Number(r.price) > 0 && <div className="text-xs font-bold text-emerald-700 mt-1">₹{Number(r.price).toLocaleString('en-IN')}</div>}
-            {onAdvance && <button onClick={() => onAdvance(r.id)} className="text-xs font-semibold text-primary-700 hover:underline mt-2"><Check className="w-3 h-3 inline" /> {advanceLabel}</button>}
+            <div className="text-[13px] text-slate-500 font-semibold">{KINDS.find(k => k.key === r.kind)?.label || r.kind}</div>
+            <div className="font-semibold text-slate-900 text-[15px] mt-0.5">{r.title}</div>
+            {r.details && <p className="text-[14px] text-slate-600 mt-1 line-clamp-2">{r.details}</p>}
+            {r.scheduled_at && <div className="text-[13px] text-slate-500 mt-1 flex items-center gap-1"><Clock className="w-4 h-4" />{new Date(r.scheduled_at).toLocaleString()}</div>}
+            {([r.first_name, r.last_name].filter(Boolean).join(' ') || r.phone) && <div className="text-[13px] text-slate-500 mt-0.5">Guest: {[r.first_name, r.last_name].filter(Boolean).join(' ') || r.phone}</div>}
+            {Number(r.price) > 0 && <div className="text-[13px] font-bold text-emerald-700 mt-1">₹{Number(r.price).toLocaleString('en-IN')}</div>}
+            {onAdvance && <button onClick={() => onAdvance(r.id)} className="text-[14px] font-semibold text-primary-700 hover:underline mt-1 py-2"><Check className="w-4 h-4 inline" /> {advanceLabel}</button>}
           </li>
         ))}
       </ul>
@@ -120,23 +120,23 @@ function NewModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => vo
       <div className="relative bg-white rounded-2xl p-5 w-full max-w-md shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-slate-900">New concierge request</h3>
-          <button onClick={onClose}><X className="w-5 h-5 text-slate-500" /></button>
+          <button onClick={onClose} aria-label="Close"><X className="w-5 h-5 text-slate-500" /></button>
         </div>
         <div className="space-y-3">
           <label className="block">
-            <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">Kind</span>
-            <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+            <span className="block text-[13px] text-slate-500 font-semibold mb-1">Kind</span>
+            <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-[15px]">
               {KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
             </select>
           </label>
           <Field label="Title" value={title} onChange={setTitle} placeholder="Pick up from BLR airport" />
           <label className="block">
-            <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">Details (optional)</span>
-            <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            <span className="block text-[13px] text-slate-500 font-semibold mb-1">Details (optional)</span>
+            <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-primary-500" />
           </label>
           <Field label="Scheduled at (optional)" value={scheduledAt} onChange={setScheduledAt} type="datetime-local" />
           <Field label="Price (₹, optional)" value={String(price)} onChange={(v) => setPrice(Number(v) || 0)} type="number" />
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-[13px] text-red-600">{error}</p>}
         </div>
         <button onClick={save} disabled={busy} className="w-full mt-4 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? 'Creating…' : 'Create request'}
@@ -149,8 +149,8 @@ function NewModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => vo
 function Field({ label, value, onChange, placeholder, type = 'text' }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">{label}</span>
-      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+      <span className="block text-[13px] text-slate-500 font-semibold mb-1">{label}</span>
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-primary-500" />
     </label>
   );
 }

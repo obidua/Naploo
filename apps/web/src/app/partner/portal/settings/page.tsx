@@ -7,6 +7,7 @@ import { pmsApi, type PartnerConfig } from '../_lib/pms-api';
 import { cn } from '@/lib/utils';
 
 const TIER_OPTIONS = [
+  { value: 'pod_hotel', label: 'Pod Hotel', desc: 'Sleep pod chain' },
   { value: 'homestay', label: 'Homestay', desc: 'Family-run, 5-15 rooms' },
   { value: 'hostel', label: 'Hostel', desc: 'Bed-level inventory, dorms' },
   { value: 'budget_1_star', label: '1-star Budget', desc: '15-40 rooms, basic amenities' },
@@ -15,7 +16,6 @@ const TIER_OPTIONS = [
   { value: 'premium_4_star', label: '4-star Premium', desc: '80-200 rooms, multi-outlet' },
   { value: 'luxury_5_star', label: '5-star Luxury', desc: '200+ rooms, full hierarchy' },
   { value: 'service_apartment', label: 'Service Apartment', desc: 'Long-stay units' },
-  { value: 'pod_hotel', label: 'Pod Hotel', desc: 'Sleep pod chain' },
 ];
 
 const MODULES = [
@@ -119,21 +119,21 @@ function Body() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h1 className="text-xl font-bold text-slate-900">Settings</h1>
-        <p className="text-sm text-slate-500 mt-1">Property tier + which PMS modules to enable.</p>
+      <div className="mb-1">
+        <h1 className="text-[28px] leading-tight">Settings</h1>
+        <p className="text-[15px] text-[color:var(--pp-muted)] mt-1">Property tier + which PMS modules to enable.</p>
       </div>
 
       {error && <ErrorBanner message={error} />}
       {savedMsg && (
-        <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm rounded-xl p-3">
+        <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[15px] rounded-xl p-3">
           <CheckCircle2 className="w-4 h-4" /> {savedMsg}
         </div>
       )}
 
       {/* Property tier */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+        <h2 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-primary-600" /> Property tier
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -142,12 +142,12 @@ function Body() {
               key={t.value}
               onClick={() => setTier(t.value)}
               className={cn(
-                'text-left p-3 rounded-xl border transition-all',
+                'text-left p-3 min-h-[56px] rounded-xl border transition-all',
                 tier === t.value ? 'border-primary-500 bg-primary-50/50' : 'border-gray-200 hover:border-primary-200'
               )}
             >
-              <div className="font-semibold text-slate-900 text-sm">{t.label}</div>
-              <div className="text-xs text-slate-500 mt-0.5">{t.desc}</div>
+              <div className="font-semibold text-slate-900 text-[15px]">{t.label}</div>
+              <div className="text-[13px] text-slate-500 mt-0.5">{t.desc}</div>
             </button>
           ))}
         </div>
@@ -155,8 +155,8 @@ function Body() {
 
       {/* Modules */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-1">Modules</h2>
-        <p className="text-xs text-slate-500 mb-4">Toggle which features show in the sidebar. Disabled modules stay hidden.</p>
+        <h2 className="text-base font-semibold text-slate-900 mb-1">Modules</h2>
+        <p className="text-[13px] text-slate-500 mb-4">Toggle which features show in the sidebar. Disabled modules stay hidden.</p>
         <div className="grid sm:grid-cols-2 gap-2">
           {MODULES.map((m) => {
             const tierLocked = !m.always && tierAllowedModules.length > 0 && !tierAllowedModules.includes(m.key);
@@ -180,13 +180,13 @@ function Body() {
                   className="mt-1"
                 />
                 <div className="flex-1">
-                  <div className="text-sm font-semibold text-slate-800 flex items-center gap-2 flex-wrap">
+                  <div className="text-[15px] font-semibold text-slate-800 flex items-center gap-2 flex-wrap">
                     {m.label}
-                    {m.always && <span className="text-[10px] uppercase bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">always on</span>}
-                    {m.disabled && <span className="text-[10px] uppercase bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">soon</span>}
-                    {tierLocked && <span className="text-[10px] uppercase bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">upgrade tier</span>}
+                    {m.always && <span className="text-[13px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">Always on</span>}
+                    {m.disabled && <span className="text-[13px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded">Coming soon</span>}
+                    {tierLocked && <span className="text-[13px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded">Upgrade tier</span>}
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">{m.desc}</div>
+                  <div className="text-[13px] text-slate-500 mt-0.5">{m.desc}</div>
                 </div>
               </label>
             );
@@ -196,13 +196,13 @@ function Body() {
 
       {/* Times */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-3">Default times</h2>
+        <h2 className="text-base font-semibold text-slate-900 mb-3">Default times</h2>
         <div className="grid sm:grid-cols-2 gap-3">
           <Lbl label="Check-in time">
-            <input type="time" value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
+            <input type="time" value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} className="w-full text-[15px] min-h-[44px] border border-gray-200 rounded-lg px-3 py-2" />
           </Lbl>
           <Lbl label="Check-out time">
-            <input type="time" value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
+            <input type="time" value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} className="w-full text-[15px] min-h-[44px] border border-gray-200 rounded-lg px-3 py-2" />
           </Lbl>
         </div>
       </section>
@@ -210,7 +210,7 @@ function Body() {
       <button
         onClick={save}
         disabled={saving}
-        className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[48px] w-full sm:w-auto rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md disabled:opacity-60"
       >
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save settings
       </button>
@@ -221,7 +221,7 @@ function Body() {
 function Lbl({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">{label}</span>
+      <span className="block text-[13px] text-slate-600 font-semibold mb-1">{label}</span>
       {children}
     </label>
   );

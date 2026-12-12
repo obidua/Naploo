@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, IndianRupee, Plus, Check, FileText } from 'lucide-react';
 import PortalShell from '../_lib/PortalShell';
 import { erpApi, fmtINR, type SalaryPayment } from '../_lib/erp-api';
-import { cn } from '@/lib/utils';
+import { StatusPill } from '../_lib/ui';
 
 export default function SalaryPage() { return <PortalShell><Body /></PortalShell>; }
 
@@ -69,20 +69,20 @@ function Body() {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><IndianRupee className="w-5 h-5 text-primary-600" /> Salary & Payroll</h1>
-          <p className="text-sm text-slate-500">{payments.length} payslips · {totals.paidCount} paid</p>
+          <h1 className="text-[28px] leading-tight">Salary & Payroll</h1>
+          <p className="text-[15px] text-slate-500">{payments.length} payslips · {totals.paidCount} paid</p>
         </div>
-        <div className="flex items-center gap-2">
-          <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-          <button onClick={generate} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
+        <div className="flex items-center flex-wrap gap-2">
+          <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} className="px-3 py-2.5 border border-gray-200 rounded-lg text-[15px]" />
+          <button onClick={generate} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Generate for {period}
           </button>
         </div>
       </div>
 
-      {msg && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm rounded-xl p-2 text-center">{msg}</div>}
+      {msg && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[15px] rounded-xl p-2.5 text-center">{msg}</div>}
 
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Total gross" value={fmtINR(totals.gross)} />
         <Kpi label="Net paid" value={fmtINR(totals.net)} />
         <Kpi label="PF deducted" value={fmtINR(totals.pf)} />
@@ -97,9 +97,9 @@ function Body() {
           <p className="text-sm text-slate-500 mb-3">No payslips for {period}. Click &quot;Generate&quot; to compute pay based on attendance + salary structures.</p>
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-x-auto">
+          <table className="w-full text-[15px] min-w-[820px]">
+            <thead className="bg-slate-50 text-[13px] font-bold text-slate-600">
               <tr className="text-left">
                 <th className="px-4 py-3">Employee</th><th className="px-4 py-3 text-right">Days</th>
                 <th className="px-4 py-3 text-right">Gross</th><th className="px-4 py-3 text-right">PF</th>
@@ -110,20 +110,16 @@ function Body() {
             <tbody className="divide-y divide-gray-100">
               {payments.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3"><div className="font-medium text-slate-900">{p.full_name}</div><div className="text-xs text-slate-500">{p.emp_code}</div></td>
+                  <td className="px-4 py-3"><div className="font-medium text-slate-900">{p.full_name}</div><div className="text-[13px] text-slate-500">{p.emp_code}</div></td>
                   <td className="px-4 py-3 text-right">{p.days_paid}</td>
                   <td className="px-4 py-3 text-right">{fmtINR(p.gross)}</td>
                   <td className="px-4 py-3 text-right text-slate-500">{fmtINR(p.pf_deducted)}</td>
                   <td className="px-4 py-3 text-right text-slate-500">{fmtINR(p.esi_deducted)}</td>
                   <td className="px-4 py-3 text-right font-bold text-emerald-700">{fmtINR(p.net_pay)}</td>
-                  <td className="px-4 py-3"><span className={cn('text-[10px] uppercase font-bold px-2 py-0.5 rounded',
-                    p.status === 'paid' && 'bg-emerald-50 text-emerald-700',
-                    p.status === 'draft' && 'bg-amber-50 text-amber-700',
-                    p.status === 'approved' && 'bg-blue-50 text-blue-700',
-                  )}>{p.status}</span></td>
-                  <td className="px-4 py-3 text-right">
-                    <button onClick={() => openPayslip(p)} className="text-xs font-semibold text-teal-700 hover:underline mr-3">Payslip</button>
-                    {p.status !== 'paid' && <button onClick={() => markPaid(p)} className="text-xs font-semibold text-emerald-700 hover:underline"><Check className="w-3 h-3 inline" /> Mark paid</button>}
+                  <td className="px-4 py-3"><StatusPill status={p.status} /></td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <button onClick={() => openPayslip(p)} className="text-[13px] font-semibold text-teal-700 hover:underline mr-3 py-2">Payslip</button>
+                    {p.status !== 'paid' && <button onClick={() => markPaid(p)} className="text-[13px] font-semibold text-emerald-700 hover:underline py-2"><Check className="w-3.5 h-3.5 inline" /> Mark paid</button>}
                   </td>
                 </tr>
               ))}
@@ -138,8 +134,8 @@ function Body() {
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-3">
-      <div className="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">{label}</div>
-      <div className="text-lg font-bold text-slate-900 mt-1">{value}</div>
+      <div className="text-[13px] text-slate-600 font-semibold">{label}</div>
+      <div className="text-2xl font-bold text-slate-900 mt-1">{value}</div>
     </div>
   );
 }

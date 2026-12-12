@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Calendar, User } from 'lucide-react';
 import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
+import { StatusPill } from '../_lib/ui';
 import { getMyHotel, getPartnerBookings, type PartnerBooking } from '../_lib/api';
 
 export default function PartnerBookingsPage() {
@@ -84,10 +85,10 @@ function Body() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-slate-900">{b.bookingNumber}</span>
-                  <StatusBadge status={b.status} />
+                  <StatusPill status={b.status} />
                 </div>
-                <div className="text-xs text-slate-500 mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                  <span>{b.bookingType === 'pod' ? '💤 Pod' : '🛏️ Room'} {b.unit?.roomNumber || b.unit?.podNumber || '-'}</span>
+                <div className="text-[13px] text-slate-500 mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  <span>{b.bookingType === 'pod' ? 'Pod' : 'Room'} {b.unit?.roomNumber || b.unit?.podNumber || '-'}</span>
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3 h-3" /> {new Date(b.checkIn).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} → {new Date(b.checkOut).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                   </span>
@@ -103,21 +104,5 @@ function Body() {
         </div>
       )}
     </div>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const colors: Record<string, string> = {
-    confirmed: 'bg-emerald-50 text-emerald-700',
-    pending: 'bg-amber-50 text-amber-700',
-    checked_in: 'bg-blue-50 text-blue-700',
-    checked_out: 'bg-slate-100 text-slate-600',
-    cancelled: 'bg-red-50 text-red-700',
-    no_show: 'bg-red-50 text-red-700',
-  };
-  return (
-    <span className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded ${colors[status] || 'bg-slate-100 text-slate-600'}`}>
-      {status.replace('_', ' ')}
-    </span>
   );
 }

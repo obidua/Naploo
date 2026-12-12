@@ -62,12 +62,12 @@ function Body() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Housekeeping board</h1>
-          <p className="text-sm text-slate-500">Click a room/pod to change its cleaning status.</p>
+          <h1 className="text-[28px] leading-tight">Housekeeping board</h1>
+          <p className="text-[15px] text-slate-500 mt-1">Click a pod or room to change its cleaning status.</p>
         </div>
-        <button onClick={load} className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-gray-200 text-sm text-slate-700">
+        <button onClick={load} className="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-gray-200 text-[15px] text-slate-700" aria-label="Refresh">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -79,31 +79,15 @@ function Body() {
         {STATUSES.map((s) => (
           <div key={s.value} className={cn('rounded-xl p-3 border text-center', s.color)}>
             <div className="text-2xl font-bold">{counts[s.value] || 0}</div>
-            <div className="text-[11px] uppercase font-semibold mt-0.5">{s.label}</div>
+            <div className="text-[13px] font-semibold mt-0.5">{s.label}</div>
           </div>
         ))}
       </div>
 
-      {/* Rooms grid */}
-      <section className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-primary-600" /> Rooms ({rooms.length})
-        </h2>
-        {rooms.length === 0 ? (
-          <p className="text-sm text-slate-500 text-center py-4">No rooms.</p>
-        ) : (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-            {rooms.map((r: any) => (
-              <RoomCell key={r.id} target="room" id={r.id} label={r.number} status={r.status} onChange={changeStatus} />
-            ))}
-          </div>
-        )}
-      </section>
-
       {/* Pod sets */}
       {podSets.length > 0 && (
         <section className="bg-white border border-gray-200 rounded-2xl p-5">
-          <h2 className="text-sm font-semibold text-slate-900 mb-3">Pod sets ({podSets.length})</h2>
+          <h2 className="text-base font-semibold text-slate-900 mb-3">Pod sets ({podSets.length})</h2>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
             {podSets.map((p: any) => (
               <RoomCell key={p.id} target="pod" id={p.id} label={p.setNumber} status={p.status} onChange={changeStatus} />
@@ -115,7 +99,7 @@ function Body() {
       {/* Standalone pods */}
       {standalonePods.length > 0 && (
         <section className="bg-white border border-gray-200 rounded-2xl p-5">
-          <h2 className="text-sm font-semibold text-slate-900 mb-3">Single pods ({standalonePods.length})</h2>
+          <h2 className="text-base font-semibold text-slate-900 mb-3">Single pods ({standalonePods.length})</h2>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
             {standalonePods.map((p: any) => (
               <RoomCell key={p.id} target="pod" id={p.id} label={p.podNumber} status={p.status} onChange={changeStatus} />
@@ -123,6 +107,22 @@ function Body() {
           </div>
         </section>
       )}
+      {/* Rooms grid */}
+      <section className="bg-white border border-gray-200 rounded-2xl p-5">
+        <h2 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-primary-600" /> Rooms ({rooms.length})
+        </h2>
+        {rooms.length === 0 ? (
+          <p className="text-[15px] text-slate-500 text-center py-4">No rooms.</p>
+        ) : (
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+            {rooms.map((r: any) => (
+              <RoomCell key={r.id} target="room" id={r.id} label={r.number} status={r.status} onChange={changeStatus} />
+            ))}
+          </div>
+        )}
+      </section>
+
     </div>
   );
 }
@@ -141,7 +141,7 @@ function RoomCell({
         className={cn('w-full aspect-square rounded-xl border-2 flex flex-col items-center justify-center text-sm font-semibold transition-all hover:scale-105', statusColor(status))}
       >
         {label}
-        <span className="text-[10px] mt-1 opacity-70 uppercase truncate w-full px-1 text-center">{statusLabel(status)}</span>
+        <span className="text-[13px] mt-1 opacity-80 truncate w-full px-1 text-center">{statusLabel(status)}</span>
       </button>
       {open && (
         <div className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl p-1 min-w-[140px]">
@@ -153,7 +153,7 @@ function RoomCell({
                 setOpen(false);
               }}
               className={cn(
-                'w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-slate-50',
+                'w-full text-left text-[13px] px-3 py-2.5 rounded-lg hover:bg-slate-50',
                 status === s.value && 'bg-primary-50 text-primary-700 font-semibold'
               )}
             >

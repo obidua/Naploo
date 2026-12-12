@@ -5,6 +5,7 @@ import { Loader2, BookOpen, Lock, Calendar as CalIcon, IndianRupee, Banknote, Bo
 import PortalShell from '../_lib/PortalShell';
 import { erpApi, fmtINR, type DailyStatement } from '../_lib/erp-api';
 import { cn } from '@/lib/utils';
+import { StatusPill } from '../_lib/ui';
 
 export default function StatementPage() { return <PortalShell><Body /></PortalShell>; }
 
@@ -42,23 +43,23 @@ function Body() {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><BookCheck className="w-5 h-5 text-primary-600" /> Daily statement</h1>
-          <p className="text-sm text-slate-500">{closed ? '🔒 Closed (locked)' : 'Live numbers'} · {date}</p>
+          <h1 className="text-[28px] leading-tight">Daily statement</h1>
+          <p className="text-[15px] text-slate-500">{closed ? 'Closed (locked)' : 'Live numbers'} · {date}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center flex-wrap gap-2">
           <CalIcon className="w-4 h-4 text-slate-500" />
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} max={today} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} max={today} className="px-3 py-2.5 border border-gray-200 rounded-lg text-[15px]" />
           {!closed && (
-            <button onClick={closeDay} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-semibold disabled:opacity-60">
+            <button onClick={closeDay} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-semibold disabled:opacity-60">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />} Close day
             </button>
           )}
-          <button onClick={() => window.print()} className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-gray-200 text-sm text-slate-600"><Printer className="w-4 h-4" /></button>
+          <button onClick={() => window.print()} aria-label="Print statement" className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl border border-gray-200 text-sm text-slate-600"><Printer className="w-4 h-4" /></button>
         </div>
       </div>
 
       {/* Top KPIs */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Total revenue" value={fmtINR(stmt.total_revenue)} color="from-blue-500 to-cyan-500" icon={<ArrowUpRight className="w-5 h-5" />} />
         <Kpi label="Total collected" value={fmtINR(stmt.total_collected)} color="from-emerald-500 to-teal-500" icon={<Banknote className="w-5 h-5" />} />
         <Kpi label="Total expenses" value={fmtINR(stmt.total_expenses)} color="from-amber-500 to-orange-500" icon={<ArrowDownRight className="w-5 h-5" />} />
@@ -101,18 +102,18 @@ function Body() {
 
       {!closed && (
         <div className="bg-white border border-gray-200 rounded-2xl p-4">
-          <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">Day notes (optional)</span>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Anything unusual today?" className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          <span className="block text-[13px] text-slate-600 font-semibold mb-1">Day notes (optional)</span>
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Anything unusual today?" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-primary-500" />
         </div>
       )}
 
       {/* History */}
       {history.length > 0 && (
-        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-          <div className="px-5 py-3 border-b border-gray-100"><h3 className="text-sm font-semibold text-slate-900">Last 14 days</h3></div>
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-              <tr className="text-left"><th className="px-4 py-2">Date</th><th className="px-4 py-2 text-right">Revenue</th><th className="px-4 py-2 text-right">Expenses</th><th className="px-4 py-2 text-right">Net</th><th className="px-4 py-2">Status</th></tr>
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-x-auto">
+          <div className="px-5 py-3 border-b border-gray-100"><h3 className="text-[15px] font-semibold text-slate-900">Last 14 days</h3></div>
+          <table className="w-full text-[15px] min-w-[520px]">
+            <thead className="bg-slate-50 text-[13px] font-bold text-slate-600">
+              <tr className="text-left"><th className="px-4 py-2.5">Date</th><th className="px-4 py-2 text-right">Revenue</th><th className="px-4 py-2 text-right">Expenses</th><th className="px-4 py-2 text-right">Net</th><th className="px-4 py-2">Status</th></tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {history.map((h) => (
@@ -121,7 +122,7 @@ function Body() {
                   <td className="px-4 py-2 text-right">{fmtINR(h.total_revenue)}</td>
                   <td className="px-4 py-2 text-right text-slate-500">{fmtINR(h.total_expenses)}</td>
                   <td className={cn('px-4 py-2 text-right font-semibold', Number(h.net_profit) >= 0 ? 'text-emerald-700' : 'text-red-700')}>{fmtINR(h.net_profit)}</td>
-                  <td className="px-4 py-2"><span className={cn('text-[10px] uppercase font-bold px-2 py-0.5 rounded', h.closed_at ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700')}>{h.closed_at ? 'Closed' : 'Open'}</span></td>
+                  <td className="px-4 py-2"><StatusPill status={h.closed_at ? 'completed' : 'pending'} label={h.closed_at ? 'Closed' : 'Open'} /></td>
                 </tr>
               ))}
             </tbody>
@@ -136,8 +137,8 @@ function Kpi({ label, value, color, icon }: { label: string; value: string; colo
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-4">
       <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center text-white mb-2`}>{icon}</div>
-      <div className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">{label}</div>
-      <div className="text-xl font-bold text-slate-900 mt-1">{value}</div>
+      <div className="text-[13px] text-slate-600 font-semibold">{label}</div>
+      <div className="text-2xl font-bold text-slate-900 mt-1">{value}</div>
     </div>
   );
 }
@@ -145,8 +146,8 @@ function Kpi({ label, value, color, icon }: { label: string; value: string; colo
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-      <div className="px-5 py-3 border-b border-gray-100"><h3 className="text-sm font-semibold text-slate-900">{title}</h3></div>
-      <div className="p-5 space-y-2">{children}</div>
+      <div className="px-5 py-3 border-b border-gray-100"><h3 className="text-[15px] font-semibold text-slate-900">{title}</h3></div>
+      <div className="p-5 space-y-2.5 text-[15px]">{children}</div>
     </div>
   );
 }

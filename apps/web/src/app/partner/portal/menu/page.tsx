@@ -6,13 +6,14 @@ import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
 import { pmsApiExt } from '../_lib/pms-api-ext';
 import { formatMoney } from '../_lib/pms-api';
 import { cn } from '@/lib/utils';
+import { StatusPill } from '../_lib/ui';
 
 const OUTLET_KINDS = [
-  { value: 'restaurant', label: '🍽️ Restaurant' },
-  { value: 'bar', label: '🍷 Bar' },
-  { value: 'spa', label: '💆 Spa' },
-  { value: 'laundry', label: '🧺 Laundry' },
-  { value: 'other', label: '🏷️ Other' },
+  { value: 'restaurant', label: 'Restaurant' },
+  { value: 'bar', label: 'Bar' },
+  { value: 'spa', label: 'Spa' },
+  { value: 'laundry', label: 'Laundry' },
+  { value: 'other', label: 'Other' },
 ];
 
 export default function MenuPage() {
@@ -59,12 +60,12 @@ function Body() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Menu & outlets</h1>
-          <p className="text-sm text-slate-500">F&B outlets, menu categories, items.</p>
+          <h1 className="text-[28px] leading-tight">Menu &amp; outlets</h1>
+          <p className="text-[15px] text-slate-500 mt-1">F&amp;B outlets, menu categories, items.</p>
         </div>
-        <button onClick={() => setShowOutlet(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
+        <button onClick={() => setShowOutlet(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-[15px] font-semibold">
           <Plus className="w-4 h-4" /> New outlet
         </button>
       </div>
@@ -74,7 +75,7 @@ function Body() {
       {outlets.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
           <UtensilsCrossed className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">No outlets yet. Add a restaurant, bar, or spa to start.</p>
+          <p className="text-[15px] text-slate-500">No outlets yet. Add a restaurant, bar, or spa to start.</p>
         </div>
       ) : (
         <>
@@ -82,10 +83,10 @@ function Body() {
           <div className="bg-white border border-gray-200 rounded-2xl p-3 flex flex-wrap gap-2">
             {outlets.map((o) => (
               <button key={o.id} onClick={() => setSelectedOutlet(o.id)} className={cn(
-                'px-3 py-2 rounded-xl text-sm font-medium',
+                'px-3 py-2.5 rounded-xl text-[15px] font-medium',
                 selectedOutlet === o.id ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:bg-slate-50'
               )}>
-                {OUTLET_KINDS.find((k) => k.value === o.kind)?.label.split(' ')[0]} {o.name}
+                {o.name}
               </button>
             ))}
           </div>
@@ -94,18 +95,18 @@ function Body() {
           {selectedOutlet && menu && (
             <section className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
               <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900">Menu</h2>
+                <h2 className="text-base font-semibold text-slate-900">Menu</h2>
                 <div className="flex gap-2">
-                  <button onClick={() => setShowCategory(true)} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-gray-200 hover:border-primary-300">
-                    <Plus className="w-3 h-3" /> Category
+                  <button onClick={() => setShowCategory(true)} className="inline-flex items-center gap-1 text-[14px] px-3 py-2.5 rounded-lg border border-gray-200 hover:border-primary-300">
+                    <Plus className="w-4 h-4" /> Category
                   </button>
-                  <button onClick={() => setShowItem(true)} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-primary-600 to-teal-600 text-white">
-                    <Plus className="w-3 h-3" /> Menu item
+                  <button onClick={() => setShowItem(true)} className="inline-flex items-center gap-1 text-[14px] px-3 py-2.5 rounded-lg bg-gradient-to-r from-primary-600 to-teal-600 text-white">
+                    <Plus className="w-4 h-4" /> Menu item
                   </button>
                 </div>
               </div>
               {menu.items.length === 0 ? (
-                <p className="px-5 py-8 text-center text-sm text-slate-500">No menu items yet.</p>
+                <p className="px-5 py-8 text-center text-[15px] text-slate-500">No menu items yet.</p>
               ) : (
                 <>
                   {menu.categories.length === 0 ? (
@@ -115,7 +116,7 @@ function Body() {
                       const items = menu.items.filter((i) => i.categoryId === cat.id);
                       return (
                         <div key={cat.id} className="border-b border-gray-100 last:border-b-0">
-                          <h3 className="px-5 py-2 text-xs uppercase tracking-wide font-bold text-slate-700 bg-slate-50">{cat.name}</h3>
+                          <h3 className="px-5 py-2 text-[13px] font-bold text-slate-700 bg-slate-50">{cat.name}</h3>
                           <ItemGrid items={items} onChange={loadMenu} />
                         </div>
                       );
@@ -123,7 +124,7 @@ function Body() {
                   )}
                   {menu.items.filter((i) => !i.categoryId).length > 0 && (
                     <div className="border-t border-gray-100">
-                      <h3 className="px-5 py-2 text-xs uppercase tracking-wide font-bold text-slate-700 bg-slate-50">Uncategorized</h3>
+                      <h3 className="px-5 py-2 text-[13px] font-bold text-slate-700 bg-slate-50">Uncategorized</h3>
                       <ItemGrid items={menu.items.filter((i) => !i.categoryId)} onChange={loadMenu} />
                     </div>
                   )}
@@ -152,16 +153,14 @@ function ItemGrid({ items, onChange }: { items: any[]; onChange: () => void }) {
         <article key={item.id} className="border border-gray-200 rounded-xl p-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h4 className="font-semibold text-slate-900 truncate">{item.name}</h4>
-              {item.description && <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">{item.description}</p>}
+              <h4 className="font-semibold text-slate-900 text-[15px] truncate">{item.name}</h4>
+              {item.description && <p className="text-[13px] text-slate-500 line-clamp-2 mt-0.5">{item.description}</p>}
             </div>
             <span className="text-lg font-bold text-slate-900 whitespace-nowrap">{formatMoney(item.price)}</span>
           </div>
           <div className="flex items-center justify-between mt-2">
-            <span className={cn('text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded', item.isAvailable ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500')}>
-              {item.isAvailable ? 'available' : 'unavailable'}
-            </span>
-            <button onClick={async () => { await pmsApiExt.updateMenuItem(item.id, { isAvailable: !item.isAvailable }); onChange(); }} className="text-xs text-primary-600 hover:underline">
+            <StatusPill status={item.isAvailable ? 'available' : 'unavailable'} />
+            <button onClick={async () => { await pmsApiExt.updateMenuItem(item.id, { isAvailable: !item.isAvailable }); onChange(); }} className="text-[14px] font-semibold py-2 text-primary-600 hover:underline">
               {item.isAvailable ? 'Hide' : 'Show'}
             </button>
           </div>
@@ -188,15 +187,15 @@ function OutletModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
 
   return (
     <Modal title="New outlet" onClose={onClose}>
-      <Lbl label="Name *"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="The Imperial Restaurant" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" /></Lbl>
+      <Lbl label="Name *"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="The Imperial Restaurant" className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" /></Lbl>
       <div className="mt-3">
         <Lbl label="Type">
-          <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2">
+          <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5">
             {OUTLET_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
           </select>
         </Lbl>
       </div>
-      {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
+      {error && <p className="text-[13px] text-red-600 mt-2">{error}</p>}
       <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Create outlet
       </button>
@@ -218,7 +217,7 @@ function CategoryModal({ outletId, onClose, onSaved }: { outletId: string; onClo
 
   return (
     <Modal title="New category" onClose={onClose}>
-      <Lbl label="Category name *"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Starters / Mains / Drinks" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" /></Lbl>
+      <Lbl label="Category name *"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Starters / Mains / Drinks" className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" /></Lbl>
       <button onClick={save} disabled={busy || !name.trim()} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
       </button>
@@ -250,15 +249,15 @@ function ItemModal({ outletId, categories, onClose, onSaved }: { outletId: strin
   return (
     <Modal title="New menu item" onClose={onClose}>
       <div className="space-y-3">
-        <Lbl label="Name *"><input value={name} onChange={(e) => setName(e.target.value)} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" /></Lbl>
-        <Lbl label="Description"><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" /></Lbl>
+        <Lbl label="Name *"><input value={name} onChange={(e) => setName(e.target.value)} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" /></Lbl>
+        <Lbl label="Description"><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" /></Lbl>
         <div className="grid grid-cols-2 gap-3">
-          <Lbl label="Price (₹) *"><input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" /></Lbl>
-          <Lbl label="Category"><select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2"><option value="">Uncategorized</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Lbl>
+          <Lbl label="Price (₹) *"><input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" /></Lbl>
+          <Lbl label="Category"><select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5"><option value="">Uncategorized</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Lbl>
         </div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={taxable} onChange={(e) => setTaxable(e.target.checked)} /> Taxable</label>
+        <label className="flex items-center gap-2 text-[15px]"><input type="checkbox" checked={taxable} onChange={(e) => setTaxable(e.target.checked)} /> Taxable</label>
       </div>
-      {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
+      {error && <p className="text-[13px] text-red-600 mt-2">{error}</p>}
       <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save item
       </button>
@@ -284,7 +283,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 function Lbl({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">{label}</span>
+      <span className="block text-[13px] text-slate-500 font-semibold mb-1">{label}</span>
       {children}
     </label>
   );

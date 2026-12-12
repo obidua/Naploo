@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, Plus, Sparkles, X } from 'lucide-react';
 import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
 import { pmsApi, formatMoney } from '../_lib/pms-api';
-import { cn } from '@/lib/utils';
+import { StatusPill, statusLabel } from '../_lib/ui';
 
 const SERVICE_KIND = [
   { value: 'extra_bed', label: 'Extra bed' },
@@ -49,12 +49,12 @@ function Body() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Extras & services</h1>
-          <p className="text-sm text-slate-500">Define add-on services that can be charged to a folio.</p>
+          <h1 className="text-[28px] leading-tight">Extras &amp; services</h1>
+          <p className="text-[15px] text-slate-500 mt-1">Define add-on services that can be charged to a folio.</p>
         </div>
-        <button onClick={() => setShow(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-sm font-semibold">
+        <button onClick={() => setShow(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white text-[15px] font-semibold">
           <Plus className="w-4 h-4" /> Add service
         </button>
       </div>
@@ -65,7 +65,7 @@ function Body() {
         {items.length === 0 ? (
           <div className="p-10 text-center">
             <Sparkles className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-            <p className="text-sm text-slate-500">No extras yet — add laundry, breakfast, etc.</p>
+            <p className="text-[15px] text-slate-500">No extras yet — add laundry, breakfast, etc.</p>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4">
@@ -73,19 +73,14 @@ function Body() {
               <article key={s.id} className="border border-gray-200 rounded-2xl p-4 bg-white">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-semibold text-slate-900">{s.name}</h3>
-                    <p className="text-xs text-slate-500 capitalize">{s.kind.replace('_', ' ')}</p>
+                    <h3 className="font-semibold text-slate-900 text-[15px]">{s.name}</h3>
+                    <p className="text-[13px] text-slate-500">{statusLabel(s.kind)}</p>
                   </div>
-                  <span className={cn(
-                    'text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded',
-                    s.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
-                  )}>
-                    {s.isActive ? 'active' : 'inactive'}
-                  </span>
+                  <StatusPill status={s.isActive ? 'active' : 'inactive'} />
                 </div>
                 <div className="mt-3 flex items-baseline justify-between">
                   <span className="text-xl font-bold text-slate-900">{formatMoney(s.price)}</span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-[13px] text-slate-500">
                     {s.isPerNight && 'per night '}
                     {s.isPerPerson && 'per person '}
                     {s.taxable ? '+ tax' : 'tax-free'}
@@ -131,16 +126,16 @@ function AddServiceModal({ onClose, onSaved }: { onClose: () => void; onSaved: (
         </div>
         <div className="space-y-3">
           <Lbl label="Name *">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Breakfast buffet" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Breakfast buffet" className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" />
           </Lbl>
           <div className="grid grid-cols-2 gap-3">
             <Lbl label="Type">
-              <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2">
+              <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5">
                 {SERVICE_KIND.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
               </select>
             </Lbl>
             <Lbl label="Price (₹) *">
-              <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
+              <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full text-[15px] border border-gray-200 rounded-lg px-3 py-2.5" />
             </Lbl>
           </div>
           <div className="space-y-2">
@@ -149,7 +144,7 @@ function AddServiceModal({ onClose, onSaved }: { onClose: () => void; onSaved: (
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isPerPerson} onChange={(e) => setIsPerPerson(e.target.checked)} /> Charge per person</label>
           </div>
         </div>
-        {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
+        {error && <p className="text-[13px] text-red-600 mt-2">{error}</p>}
         <button onClick={save} disabled={busy} className="w-full mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold disabled:opacity-60">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Add service
         </button>
@@ -161,7 +156,7 @@ function AddServiceModal({ onClose, onSaved }: { onClose: () => void; onSaved: (
 function Lbl({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">{label}</span>
+      <span className="block text-[13px] text-slate-500 font-semibold mb-1">{label}</span>
       {children}
     </label>
   );

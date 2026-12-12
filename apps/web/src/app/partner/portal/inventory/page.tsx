@@ -27,7 +27,7 @@ function InventoryBody() {
   const [hotel, setHotel] = useState<PartnerHotel | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'rooms' | 'pods'>('rooms');
+  const [tab, setTab] = useState<'rooms' | 'pods'>('pods');
   const [adding, setAdding] = useState(false);
 
   const reload = useCallback(async () => {
@@ -66,16 +66,16 @@ function InventoryBody() {
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <div className="flex border-b border-gray-200">
           <button
-            onClick={() => setTab('rooms')}
-            className={`flex-1 px-4 py-3 text-sm font-medium ${tab === 'rooms' ? 'text-primary-700 border-b-2 border-primary-600 bg-primary-50/30' : 'text-slate-500 hover:text-slate-800'}`}
+            onClick={() => setTab('pods')}
+            className={`flex-1 px-4 py-3 text-[15px] font-bold ${tab === 'pods' ? 'text-primary-700 border-b-2 border-primary-600 bg-primary-50/30' : 'text-slate-500 hover:text-slate-800'}`}
           >
-            🛏️ Rooms ({hotel.rooms.length})
+            Sleeping pods ({hotel.podSets.length} sets, {hotel.standalonePods?.length || 0} single)
           </button>
           <button
-            onClick={() => setTab('pods')}
-            className={`flex-1 px-4 py-3 text-sm font-medium ${tab === 'pods' ? 'text-primary-700 border-b-2 border-primary-600 bg-primary-50/30' : 'text-slate-500 hover:text-slate-800'}`}
+            onClick={() => setTab('rooms')}
+            className={`flex-1 px-4 py-3 text-[15px] font-bold ${tab === 'rooms' ? 'text-primary-700 border-b-2 border-primary-600 bg-primary-50/30' : 'text-slate-500 hover:text-slate-800'}`}
           >
-            💤 Sleeping pods ({hotel.podSets.length} sets + {hotel.standalonePods?.length || 0} single)
+            Private rooms ({hotel.rooms.length})
           </button>
         </div>
 

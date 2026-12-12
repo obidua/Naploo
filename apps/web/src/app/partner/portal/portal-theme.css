@@ -97,3 +97,8 @@
 @media (max-width: 1023px) {
   .pp table { font-size: 13px; }
 }
+
+/* quiet scrollbars inside the workspace */
+.pp aside, .pp .pp-drawer, .pp .overflow-y-auto, .pp .overflow-x-auto { scrollbar-width: thin; scrollbar-color: #c4d6c6 transparent; }
+.pp aside::-webkit-scrollbar, .pp .pp-drawer::-webkit-scrollbar { width: 6px; }
+.pp aside::-webkit-scrollbar-thumb, .pp .pp-drawer::-webkit-scrollbar-thumb { background: #c4d6c6; border-radius: 6px; }

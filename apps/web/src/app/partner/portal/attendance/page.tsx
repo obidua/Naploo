@@ -5,6 +5,7 @@ import { Loader2, ClipboardCheck, Calendar as CalIcon, Check, X as XIcon } from 
 import PortalShell from '../_lib/PortalShell';
 import { erpApi, type Employee, type AttendanceLog } from '../_lib/erp-api';
 import { cn } from '@/lib/utils';
+import { statusLabel } from '../_lib/ui';
 
 const STATUSES = ['present', 'absent', 'half_day', 'paid_leave', 'unpaid_leave', 'holiday', 'week_off'];
 
@@ -50,16 +51,16 @@ function Body() {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><ClipboardCheck className="w-5 h-5 text-primary-600" /> Attendance</h1>
-          <p className="text-sm text-slate-500">Daily attendance for active employees.</p>
+          <h1 className="text-[28px] leading-tight">Attendance</h1>
+          <p className="text-[15px] text-slate-500">Daily attendance for active employees.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center flex-wrap gap-2">
           <CalIcon className="w-4 h-4 text-slate-500" />
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="px-3 py-2.5 border border-gray-200 rounded-lg text-[15px]" />
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Kpi label="Present" value={counts.present} color="emerald" />
         <Kpi label="Half day" value={counts.half_day} color="amber" />
         <Kpi label="On leave" value={counts.on_leave} color="blue" />
@@ -69,9 +70,9 @@ function Body() {
       {loading ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-primary-600 mx-auto" /></div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-x-auto">
+          <table className="w-full text-[15px] min-w-[560px]">
+            <thead className="bg-slate-50 text-[13px] font-bold text-slate-600">
               <tr className="text-left"><th className="px-4 py-3">Employee</th><th className="px-4 py-3">Designation</th><th className="px-4 py-3 text-center">Status</th></tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -81,20 +82,20 @@ function Body() {
                   <tr key={e.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
                       <div className="font-medium text-slate-900">{e.full_name}</div>
-                      <div className="text-xs text-slate-500">{e.emp_code}</div>
+                      <div className="text-[13px] text-slate-500">{e.emp_code}</div>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{e.designation || '—'}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-center flex-wrap gap-1">
                         {STATUSES.map((s) => (
                           <button key={s} onClick={() => mark(e.id, s)} className={cn(
-                            'px-2 py-1 rounded text-[10px] uppercase font-bold border transition',
+                            'px-3 py-2 rounded-lg text-[13px] font-semibold border transition',
                             l?.status === s
                               ? s === 'present' || s === 'half_day' ? 'bg-emerald-600 border-emerald-600 text-white'
                                 : s === 'absent' ? 'bg-red-600 border-red-600 text-white'
                                 : 'bg-blue-600 border-blue-600 text-white'
                               : 'bg-white border-gray-200 text-slate-500 hover:border-slate-300'
-                          )}>{s.replace('_', ' ')}</button>
+                          )}>{statusLabel(s)}</button>
                         ))}
                       </div>
                     </td>
@@ -112,7 +113,7 @@ function Body() {
 function Kpi({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <div className={`bg-${color}-50 border border-${color}-200 rounded-xl p-3`}>
-      <div className={`text-[10px] uppercase tracking-wide text-${color}-700 font-semibold`}>{label}</div>
+      <div className={`text-[13px] text-${color}-700 font-semibold`}>{label}</div>
       <div className={`text-2xl font-bold text-${color}-900 mt-1`}>{value}</div>
     </div>
   );
