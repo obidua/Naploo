@@ -95,6 +95,8 @@ async function computeTax(partnerId: string, subtotal: number, applies: 'room' |
     .select()
     .from(taxesConfig)
     .where(and(eq(taxesConfig.partnerId, partnerId), eq(taxesConfig.isActive, true)));
+  // No tax rows configured yet (new partner): default to 12% GST so a bill is never tax-free by accident.
+  if (rows.length === 0) return round2(subtotal * 0.12);
   let tax = 0;
   for (const r of rows) {
     if (r.appliesTo === 'all' || r.appliesTo === applies) {
@@ -324,7 +326,9 @@ const app = new Elysia()
       lockedRoomId = room.id;
     }
 
-    const stayCharge = round2(baseRate * units);
+    // Multi-hour pod discount: KEEP IN SYNC with booking-service computeQuote and apps/web/src/lib/podPricing.ts
+    const POD_HOUR_MULTIPLIERS: Record<number, number> = { 1: 1, 2: 1.8, 3: 2.5, 4: 3.2, 6: 4.5, 8: 5.5, 12: 7 };
+    const stayCharge = bookingType === 'pod' ? round2(baseRate * (POD_HOUR_MULTIPLIERS[units] ?? units)) : round2(baseRate * units);
     const discount = round2(body.discount || 0);
     const taxableBase = Math.max(0, stayCharge - discount);
     const tax = await computeTax(partnerId, taxableBase, 'room');

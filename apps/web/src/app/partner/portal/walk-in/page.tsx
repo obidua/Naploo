@@ -11,6 +11,7 @@ import { getMyHotel, type PartnerHotel } from '../_lib/api';
 import { pmsApi, formatMoney, type PartnerConfig, type WalkInInput } from '../_lib/pms-api';
 import { cn } from '@/lib/utils';
 import { statusLabel } from '../_lib/ui';
+import { podSubtotal } from '@/lib/podPricing';
 
 type Tab = 'room' | 'pod';
 
@@ -110,7 +111,7 @@ function Body() {
     } else {
       const standalone = (hotel.standalonePods || []).find((p) => p.id === unitId);
       if (standalone) {
-        const base = standalone.hourlyRate * hours;
+        const base = podSubtotal(standalone.hourlyRate, hours);
         const taxable = Math.max(0, base - discount);
         const gst = Math.round(taxable * 0.12);
         return {
@@ -126,7 +127,7 @@ function Body() {
       }
       const set = hotel.podSets.find((s) => s.id === unitId);
       if (!set) return null;
-      const base = set.hourlyRate * hours;
+      const base = podSubtotal(set.hourlyRate, hours);
       const taxable = Math.max(0, base - discount);
       const gst = Math.round(taxable * 0.12);
       return {
@@ -174,7 +175,7 @@ function Body() {
         ? {
             payment: {
               method: payMethod,
-              amount: typeof payAmount === 'number' ? payAmount : preview.total,
+              ...(typeof payAmount === 'number' ? { amount: payAmount } : {}),
               reference: payReference || undefined,
             },
           }
@@ -203,7 +204,7 @@ function Body() {
   if (done) {
     return (
       <div className="space-y-4">
-        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-lg">
+        <div className="bg-primary-600 text-white rounded-2xl p-6 shadow-lg">
           <div className="flex items-center gap-3 mb-2">
             <CheckCircle2 className="w-7 h-7" />
             <h1 className="text-[28px] leading-tight !text-white">Walk-in confirmed</h1>
