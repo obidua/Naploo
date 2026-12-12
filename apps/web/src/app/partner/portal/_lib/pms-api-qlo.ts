@@ -62,6 +62,8 @@ export const pmsQloApi = {
     api.post<{ success: boolean }>(`/api/v1/pms/reviews/${id}/reply`, { reply }),
 
   // Gallery
+  uploadPhoto: (input: { dataUrl: string; caption?: string; category?: string }) =>
+    api.post<{ success: boolean; image: HotelImage; message?: string }>('/api/v1/pms/gallery/upload', input),
   listGallery: () =>
     api.get<{ success: boolean; images: HotelImage[] }>('/api/v1/pms/gallery'),
   uploadImage: (input: { url: string; caption?: string; altText?: string; category?: string; sortOrder?: number; isCover?: boolean }) =>
