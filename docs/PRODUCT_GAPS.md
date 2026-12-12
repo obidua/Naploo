@@ -1,0 +1,118 @@
+# Naploo: product gaps and roadmap
+
+Date: 2026-12-12. Sources: a static read of this repo, and live end-to-end tests on naploo.com
+(vendor approval, listing, walk-in, customer booking, check-in, payment, checkout, invoice).
+Severity: **P0** security or money, **P1** core flow broken or missing, **P2** parity with
+mature booking and PMS products, **P3** polish.
+
+Items marked (verified) were reproduced or confirmed in code by hand. Others come from the
+static audit and should be re-checked before fixing.
+
+## How the pieces link today
+
+| Surface | Reads and writes | State |
+|---|---|---|
+| Customer web | gateway: search, quote, bookings, payments | Real |
+| Customer mobile | same gateway, plus local fallbacks | Partly fake (see L2, L3) |
+| Partner web portal | gateway `/hotels/me`, `/pms/*` | Real, now covers the full desk flow |
+| Partner mobile app | local store with generated data | **Not connected** (L1) |
+| Admin panel | gateway `/admin/*` | Real for users, partners, bookings, payments, payouts |
+| Investor app | `/investors/*` | Real, no token refresh |
+
+One `bookings` table feeds web, mobile, partner portal and admin. The partner mobile app is the
+only surface that does not see it.
+
+## P0: security and money
+
+| ID | Gap | Where | Fix |
+|---|---|---|---|
+| S1 | Cashfree webhook has no signature check; anyone can post a PAID status and confirm a booking (verified) | `services/payment-service/src/index.ts` `/payments/cashfree/webhook` | Verify the signature header and re-fetch the order from Cashfree before confirming |
+| S2 | Booking confirm, check-in and check-out in booking-service have no role or ownership check (verified). Any user can confirm a booking without paying or cancel someone else's | `services/booking-service/src/index.ts` (`/bookings/:id/*`) | Owner or partner-of-property only; confirm only from the payment service |
+| S3 | Any logged-in user can refund payments and list payments | gateway treats `/payments/*` as "authed" | Role and ownership checks on refund and list |
+| S4 | Hotel-service and PMS folio endpoints do not check that the caller owns the hotel: room and pod edits, folio charges, payments and checkout, invoice PDF. (Check-in and check-out in pms-service were fixed on 2026-12-12.) | `services/hotel-service`, `services/pms-service` | Shared `assertPartnerOwns(resource)` helper |
+| S5 | Auth-service runs in development mode, so `/send-otp` returns the OTP on screen, OTPs use `Math.random`, no per-code attempt limit (verified: OTP shows on the login page) | `ecosystem.config.cjs`, `services/auth-service` | `NODE_ENV=production`, real SMS (MSG91 key), `crypto` random, attempt lockout |
+| S6 | Mock-mode Razorpay verification accepts any signature when keys are absent | `payment-service` `/payments/verify` | Fail closed outside development |
+| S7 | `.env.bak.20260606_212417` is tracked in git with a test key and DB URL (verified). JWT secrets fall back to published defaults | repo root, `auth-service`, `api-gateway` | Rotate, remove from history, refuse to boot without secrets |
+| S8 | Partner applications API falls back to a hardcoded admin key | `apps/web/src/app/api/partner-applications/route.ts` | Require `ADMIN_API_KEY` |
+| S9 | Investor earnings can be credited twice (verify plus two webhooks, no idempotency) | `payment-service` `notifyInvestorIfPodOwner` | Idempotency key per payment |
+| S10 | `couponDiscount` is trusted from the client; amount paid is never compared with the booking total | booking and payment services | Look up the coupon server-side, compare amounts |
+| S11 | CORS is `origin: true` with credentials on every service | all services | Allow-list the real origins |
+| S12 | Refresh tokens are not rotated; admin session expired mid-test (verified) | `auth-service`, `apps/web/src/app/admin/page.tsx` | Rotate on use, silent refresh for admin |
+
+## P1: core flow
+
+| ID | Gap | Notes |
+|---|---|---|
+| F1 | **No notifications are sent** for booking confirmed, cancelled or checked-in. The notify service exists but nothing calls it, and without keys it reports `sent: true` while only logging | Wire booking events to SMS and email; report mock mode honestly |
+| F2 | **Unlock OTP does not exist**, but the confirmation page promises one 30 minutes before the slot | Generate per booking, deliver by SMS, validate at the lock or desk |
+| F3 | Unpaid `pending` bookings hold inventory forever; no expiry job, no no-show job | Scheduler: expire pending after N minutes, mark no-shows |
+| F4 | Double booking is checked in app code only (select then insert); two simultaneous requests can both win | Postgres exclusion constraint on (unit, time range) |
+| F5 | Search results ignore dates and bookings; the card says "2 pods available" even when one is taken (verified) | Availability-aware search; real pod counts |
+| F6 | Customers cannot submit reviews; several tables (`reviews`, `coupons`, `hotel_images`, `promotions`, `cms_pages`, `notifications_log`) are used in raw SQL but are not in the schema or migrations | Review form after checkout; add tables to migrations |
+| F7 | Refund failures after cancel are not retried; Cashfree refund webhooks not handled; no per-hotel cancellation policy | Refund queue, webhook, policy field |
+| F8 | Customers cannot download an invoice or receipt (print only); partners only get printable HTML | PDF invoice with GSTIN for both sides |
+| F9 | No guest ID or KYC capture at check-in; a `pending` booking can be checked in | ID capture step, require confirmed or paid-at-desk |
+| F10 | Partner payout: no bank details capture, settlement is generated and marked paid by hand | Bank details with verification, payout statements, then automated transfer |
+| F11 | No photo upload for hotels, rooms or pods; the gallery takes a typed URL | Object storage (S3), upload endpoint, image resizing |
+| F12 | No password set or reset flow for partner and admin accounts; staff invites set no credential | Set-password link, reset, optional OTP login for staff |
+| F13 | `/apply` partner application, `/contact` and `/tickets` pages are simulated and save nothing | Persist and notify the team |
+
+## P1: linking between apps
+
+| ID | Gap | Fix |
+|---|---|---|
+| L1 | Partner mobile app uses generated local data; no screen calls `/pms/*`; check-in and out never reach the server | Rebuild its data layer on `/pms/today`, `/walk-in`, `/folios`, `/bookings/lookup` |
+| L2 | Customer mobile can show a "confirmed" booking that does not exist on the server (local fallback when the API call fails) | Remove the fallback; show a retry state |
+| L3 | Mobile pod availability is fake; no availability API call | Use `/availability/*` as the web does |
+| L4 | Coupons: admin creates them, web and mobile use hardcoded lists | One server validation endpoint |
+| L5 | Pod price multipliers are copied into booking service, web, mobile and now pms-service | Return the price from the quote API and delete the copies |
+| L6 | Investor app: no refresh token, token in AsyncStorage, base URL points at the apex domain | Secure store, refresh, `api.` host |
+| L7 | Admin "Pod sets", "Rooms", "Locations", "Commissions" tabs are empty because no admin endpoints feed them | Add the endpoints or hide the tabs |
+
+## P2: parity with open-source and commercial PMS
+
+Compared against feature lists of QloApps (PMS, booking engine, hotel website, front-desk calendar,
+housekeeping, invoicing and taxes, staff, several payment gateways, walk-in booking, email
+notifications, channel manager as an add-on), Kamra PMS (front desk, booking engine, folios and
+tax billing, housekeeping, POS) and Minical. These come from directory pages and project wikis,
+not from reading their code, so treat them as a checklist, not a spec.
+
+| Area | Naploo today | Gap |
+|---|---|---|
+| Rate plans, seasonal and weekend pricing, min stay, blackout dates | Single hourly or nightly rate; multi-hour pack discount in code | Rate calendar per unit with rules |
+| Channel manager | OTA API keys and an `/ota/v1` endpoint exist | Two-way sync, mapping UI, error log |
+| Front-desk calendar | Calendar page exists | Drag to move or extend a stay, tape chart view |
+| Housekeeping | Status board | Task assignment, checklists, auto "dirty" on checkout |
+| Staff roles | Roles exist | Per-module permissions, audit log |
+| Taxes | Tax config page; default 12% GST now applies when empty | HSN or SAC, GST slabs by rate, GSTR export |
+| Email and SMS templates | None | Editable templates per event |
+| Cancellation and no-show policy | Fixed 100/50/0 rule | Per property policy and fee |
+| Reports | Basic reports | Occupancy, ADR, RevPAR, cash book, export |
+| Multi-property and groups | One hotel per partner user | Chains and shared staff |
+| Multi-language | None | Hindi first |
+| Promotions and loyalty | Hardcoded coupons, loyalty page | Rules engine, wallet |
+
+## P3: polish and content (from the test runs)
+
+- Test pod "Naploo Demo Pod (₹10 Test)", Sea View Homestay and Comfy Home Stay are public, against the pod-first rule.
+- Investor page title still claims "25-40% ROI".
+- Salary page uses `prompt()` and `alert()`; concierge uses dynamic Tailwind class names that may not be generated.
+- Partner portal login page inherits the "List your property" title.
+- Earnings page has hardcoded commission and GST percentages in its copy.
+- "Pay at property" bookings stay `pending` until the desk checks the guest in.
+
+## Fixed during the 2026-12-12 test run
+
+Walk-in billing (GST, discount, overpay), readable confirmation and invoice banners, admin Approve button,
+editable property profile, guest name and unit on front-desk lists, booking lookup by ID or phone,
+folio opened at check-in for online bookings, "collect and check out" routing, booked pods and rooms
+shown on the property page before checkout, ownership and state checks on pms check-in and check-out,
+folio quantity times rate matches amount.
+
+## Suggested order
+
+1. S1 to S4, S7 (one focused security pass, about 2 to 3 days).
+2. F1, F2, F3, F4 (notifications, unlock OTP, expiry, no double booking).
+3. F5, F6, F8, F9 (search truth, reviews, invoices, ID capture).
+4. L1 to L4 (mobile apps on the real API).
+5. F10, F11, F12, then P2 items by what hotels ask for.
