@@ -896,7 +896,15 @@ const app = new Elysia()
     if (!b || !(await bookingBelongsToPartner(b, link.partnerId))) { set.status = 404; return { success: false, message: 'Booking not found' }; }
     if (b.status === 'checked_in') { set.status = 409; return { success: false, message: 'This guest is already checked in' }; }
     if (!['pending', 'confirmed'].includes(b.status as string)) { set.status = 409; return { success: false, message: `Cannot check in a ${String(b.status).replace('_', ' ')} booking` }; }
-    if (b.status === 'pending') { set.status = 409; return { success: false, code: 'NOT_CONFIRMED', message: 'This booking is not confirmed yet. Confirm it (or collect payment) before checking the guest in.' }; }
+    if (b.status === 'pending') {
+      // Pay-at-property bookings have no online payment and may be checked in (the folio collects payment).
+      // A pending booking with an unfinished online payment must wait for that payment.
+      const attempts = await db.select({ status: payments.status }).from(payments).where(eq(payments.bookingId, b.id));
+      if (attempts.length > 0 && !attempts.some((p) => ['completed', 'partially_refunded'].includes(p.status as string))) {
+        set.status = 409;
+        return { success: false, code: 'PAYMENT_PENDING', message: 'The guest started an online payment that has not completed. Wait for it, or ask the guest to pay at the desk after cancelling and rebooking.' };
+      }
+    }
     const given = (body as any)?.guestId as GuestIdInput | undefined;
     if (given) {
       const bad = validGuestId(given);

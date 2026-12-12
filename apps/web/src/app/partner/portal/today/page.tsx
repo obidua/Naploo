@@ -222,7 +222,7 @@ function Body() {
           bookings={arrivalsToday}
           actionLabel="Check in"
           action={(b) => quickCheckIn(b.id)}
-          actionDisabled={(b) => b.status === 'checked_in' || b.status === 'checked_out'}
+          actionDisabled={(b) => !['pending', 'confirmed'].includes(b.status)}
           busy={busy}
         />
         <BookingsList
@@ -231,7 +231,7 @@ function Body() {
           bookings={departuresToday}
           actionLabel="Check out"
           action={(b) => quickCheckOut(b.id)}
-          actionDisabled={(b) => b.status === 'checked_out'}
+          actionDisabled={(b) => b.status !== 'checked_in'}
           busy={busy}
         />
       </div>
@@ -242,7 +242,7 @@ function Body() {
         bookings={inHouse}
         actionLabel="Check out"
         action={(b) => quickCheckOut(b.id)}
-        actionDisabled={(b) => b.status === 'checked_out'}
+        actionDisabled={(b) => b.status !== 'checked_in'}
         busy={busy}
       />
 

@@ -215,7 +215,7 @@ export default function BookingDetailScreen() {
       </Card>
 
       {/* Actions */}
-      {booking.status === 'confirmed' && (
+      {(booking.status === 'confirmed' || booking.status === 'pending') && (
         <Button title="Check In Guest" onPress={handleCheckIn} loading={loading} style={{ marginTop: Spacing.lg }} />
       )}
       {booking.status === 'checked_in' && (
