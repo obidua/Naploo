@@ -537,10 +537,11 @@ export async function getCancellationQuote(id: string): Promise<CancellationQuot
   return res.data?.success ? res.data : null;
 }
 
-export async function cancelBookingWithResult(id: string, reason?: string): Promise<{ ok: boolean; refundAmount?: number; error?: string }> {
-  const res = await api.post<{ success: boolean; refund?: { attempted?: boolean; ok?: boolean; amount?: number } }>(`/api/v1/bookings/${id}/cancel`, { reason });
+export async function cancelBookingWithResult(id: string, reason?: string): Promise<{ ok: boolean; refundAmount?: number; refundDelayed?: number; error?: string }> {
+  const res = await api.post<{ success: boolean; refund?: { attempted?: boolean; ok?: boolean; amount?: number; response?: { queued?: boolean } } }>(`/api/v1/bookings/${id}/cancel`, { reason });
   if (!res.data?.success) return { ok: false, error: res.error || 'Could not cancel the booking. Please try again.' };
   const r = res.data.refund;
+  if (r?.attempted && !r.ok && r.response?.queued) return { ok: true, refundDelayed: r.amount };
   return { ok: true, refundAmount: r?.attempted && r.ok ? r.amount : undefined };
 }
 

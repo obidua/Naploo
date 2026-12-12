@@ -100,7 +100,7 @@ export default function MyBookingsPage() {
     setCancelBusy(false);
     setCancelFor(null);
     if (r.ok) {
-      setNotice({ ok: true, text: r.refundAmount ? `Booking cancelled. A refund of ₹${r.refundAmount.toLocaleString('en-IN')} is on its way to your original payment method.` : 'Booking cancelled.' });
+      setNotice({ ok: true, text: r.refundDelayed ? `Booking cancelled. Your refund of ₹${r.refundDelayed.toLocaleString('en-IN')} is delayed on our side and will be retried automatically. If it has not reached you in 3 days, raise a ticket.` : r.refundAmount ? `Booking cancelled. A refund of ₹${r.refundAmount.toLocaleString('en-IN')} is on its way to your original payment method.` : 'Booking cancelled.' });
       load();
     } else {
       setNotice({ ok: false, text: r.error || 'Could not cancel the booking. Please try again.' });

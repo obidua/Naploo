@@ -221,6 +221,100 @@ async function createCashfreeRefund(payment: typeof payments.$inferSelect, amoun
   return { provider: 'cashfree', refundId, gateway: data };
 }
 
+
+// ─── Refund retry queue ───────────────────────────────────────
+db.execute(sql`CREATE TABLE IF NOT EXISTS refund_queue (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  payment_id uuid NOT NULL,
+  booking_id uuid,
+  amount numeric(12,2) NOT NULL,
+  reason text,
+  status varchar(20) NOT NULL DEFAULT 'pending',
+  attempts int NOT NULL DEFAULT 0,
+  last_error text,
+  next_try_at timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now()
+)`).catch((e: any) => console.error('refund_queue init failed', e?.message));
+const MAX_REFUND_ATTEMPTS = 8;
+
+async function queueRefund(payment: typeof payments.$inferSelect, amount: number, reason: string | null, error: string) {
+  try {
+    await db.execute(sql`INSERT INTO refund_queue (payment_id, booking_id, amount, reason, last_error, attempts, next_try_at)
+      VALUES (${payment.id}, ${payment.bookingId ?? null}, ${amount}, ${reason}, ${String(error).slice(0, 500)}, 1, now() + interval '2 minutes')`);
+  } catch (e: any) { console.error('queueRefund failed', e?.message); }
+}
+
+let refundWorkerBusy = false;
+async function processRefundQueue() {
+  if (refundWorkerBusy) return;
+  refundWorkerBusy = true;
+  try {
+    const r: any = await db.execute(sql`SELECT * FROM refund_queue WHERE status = 'pending' AND next_try_at <= now() ORDER BY created_at LIMIT 10`);
+    for (const job of (Array.isArray(r) ? r : r.rows ?? [])) {
+      // Claim it so a second worker cannot take it
+      const claimed: any = await db.execute(sql`UPDATE refund_queue SET next_try_at = now() + interval '10 minutes', updated_at = now() WHERE id = ${job.id} AND status = 'pending' AND next_try_at <= now() RETURNING id`);
+      if (!(Array.isArray(claimed) ? claimed : claimed.rows ?? []).length) continue;
+      const attempts = Number(job.attempts) + 1;
+      try {
+        const res = await fetch(`http://127.0.0.1:${process.env.PAYMENT_SERVICE_PORT || 3003}/payments/${job.payment_id}/refund`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: Number(job.amount), reason: job.reason || 'Booking cancelled', source: 'retry_queue' }),
+        });
+        if (res.ok) {
+          await db.execute(sql`UPDATE refund_queue SET status = 'done', attempts = ${attempts}, last_error = NULL, updated_at = now() WHERE id = ${job.id}`);
+          continue;
+        }
+        const msg = (await res.text().catch(() => '')).slice(0, 500) || `HTTP ${res.status}`;
+        if (res.status === 400) { // refund no longer valid (already refunded, amount too high): stop retrying
+          await db.execute(sql`UPDATE refund_queue SET status = 'abandoned', attempts = ${attempts}, last_error = ${msg}, updated_at = now() WHERE id = ${job.id}`);
+          continue;
+        }
+        throw new Error(msg);
+      } catch (e: any) {
+        const failed = attempts >= MAX_REFUND_ATTEMPTS;
+        const minutes = Math.min(720, 2 ** attempts * 2);
+        await db.execute(sql`UPDATE refund_queue SET status = ${failed ? 'failed' : 'pending'}, attempts = ${attempts}, last_error = ${String(e?.message || e).slice(0, 500)},
+          next_try_at = now() + (${minutes} * interval '1 minute'), updated_at = now() WHERE id = ${job.id}`);
+        if (failed) console.error('REFUND NEEDS MANUAL ACTION', job.payment_id, job.amount);
+      }
+    }
+  } catch (e: any) { console.error('refund worker error', e?.message); }
+  finally { refundWorkerBusy = false; }
+}
+setInterval(processRefundQueue, 60_000);
+
+
+// Cashfree refunds finish later than the API call. Ask Cashfree for the real result; never trust the webhook body.
+async function reconcileCashfreeRefund(orderId: string, refundId: string) {
+  if (!CASHFREE_ENABLED) return;
+  const res = await fetch(`${CASHFREE_BASE_URL}/orders/${encodeURIComponent(orderId)}/refunds/${encodeURIComponent(refundId)}`, {
+    headers: { 'x-client-id': CASHFREE_APP_ID, 'x-client-secret': CASHFREE_SECRET_KEY, 'x-api-version': CASHFREE_API_VERSION },
+  });
+  if (!res.ok) return;
+  const real: any = await res.json().catch(() => null);
+  const st = String(real?.refund_status || '').toUpperCase();
+  const [payment] = await db.select().from(payments).where(eq(payments.razorpayOrderId, orderId));
+  if (!payment) return;
+  const meta = paymentMetadata(payment);
+  const list: any[] = Array.isArray(meta.refunds) ? meta.refunds : [];
+  const idx = list.findIndex((x) => x?.gatewayRefund?.refundId === refundId);
+  if (idx === -1) return;
+  const entry = list[idx];
+  if (entry.gatewayStatus === st) return;
+  entry.gatewayStatus = st;
+  let patch: Record<string, unknown> = { metadata: JSON.stringify({ ...meta, refunds: list }), updatedAt: new Date() };
+  if ((st === 'FAILED' || st === 'CANCELLED') && !entry.reversed) {
+    entry.reversed = true;
+    const back = Math.max(0, Number(payment.refundedAmount || 0) - Number(entry.amount || 0));
+    patch = { ...patch, refundedAmount: String(back), status: back > 0.01 ? 'partially_refunded' : 'completed', metadata: JSON.stringify({ ...meta, refunds: list }) };
+    await db.update(payments).set(patch as any).where(eq(payments.id, payment.id));
+    await queueRefund(payment, Number(entry.amount), entry.reason ?? 'Refund retry after gateway failure', `Cashfree reported ${st}`);
+    return;
+  }
+  await db.update(payments).set(patch as any).where(eq(payments.id, payment.id));
+}
+
 async function createRazorpayRefund(payment: typeof payments.$inferSelect, amount: number, reason?: string) {
   if (RAZORPAY_MOCK) return { provider: 'razorpay', refundId: `rfnd_MOCK${Date.now().toString(36)}`, gateway: { mock: true } };
   if (!payment.razorpayPaymentId) throw new Error('Razorpay payment id is missing');
@@ -569,6 +663,12 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
     // The posted body is untrusted (this route is public). We only use it to learn the order id,
     // then ask Cashfree itself for the real status before confirming anything.
     const data = body as any;
+    // Refund status events: confirm with Cashfree, and if the refund failed, give the money back to the queue
+    const refundEvt = data?.data?.refund;
+    if (refundEvt?.refund_id && refundEvt?.order_id) {
+      await reconcileCashfreeRefund(String(refundEvt.order_id), String(refundEvt.refund_id)).catch((e: any) => console.warn('refund webhook', e?.message));
+      return { success: true, received: true };
+    }
     const orderId = data?.data?.order?.order_id || data?.order_id;
     if (!orderId || typeof orderId !== 'string') return { success: true, ignored: true };
 
@@ -707,6 +807,12 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
           ? await createCashfreeRefund(payment, refundAmount, body?.reason)
           : await createRazorpayRefund(payment, refundAmount, body?.reason);
       } catch (e: any) {
+        // A cancellation must not lose the refund: keep it and retry in the background.
+        if (body?.source === 'booking_cancel' || body?.source === 'retry_queue') {
+          if (body?.source === 'booking_cancel') await queueRefund(payment, refundAmount, body?.reason ?? null, e.message);
+          set.status = 202;
+          return { success: false, queued: true, message: 'Refund could not be sent to the gateway yet. It will be retried automatically.' };
+        }
         set.status = 502;
         return { success: false, message: e.message };
       }
@@ -751,6 +857,13 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
       })),
     }
   )
+
+  .get('/payments/refund-queue', async ({ headers, set }) => {
+    const role = String((headers as any)['x-user-role'] || '');
+    if (!['admin', 'super_admin'].includes(role)) { set.status = 403; return { success: false, message: 'Admin access required' }; }
+    const r: any = await db.execute(sql`SELECT * FROM refund_queue ORDER BY created_at DESC LIMIT 100`);
+    return { success: true, items: Array.isArray(r) ? r : r.rows ?? [] };
+  })
 
   .get('/payments/:id', async ({ params, headers, set }) => {
     const [p] = await db.select().from(payments).where(eq(payments.id, params.id));
