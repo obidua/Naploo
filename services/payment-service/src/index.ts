@@ -3,7 +3,7 @@ import { cors } from '@elysiajs/cors';
 import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import { payments, bookings, users, pods, podSets, investors, investmentEarnings, investments } from '@naploo/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, ne } from 'drizzle-orm';
 // Imports for investor notification hook
 
 const NOTIFY = process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3008';
@@ -72,6 +72,16 @@ async function notifyInvestorIfPodOwner(bookingId: string) {
 import { createHmac } from 'crypto';
 
 type PaymentProvider = 'razorpay' | 'cashfree';
+
+// The gateway sets x-user-id / x-user-role from the verified JWT. Admins see everything; others only their own rows.
+// Requests with no x-user-id come from other services on localhost (booking-service refund, etc.).
+function canSee(headers: Record<string, unknown>, ownerId: string | null | undefined): boolean {
+  const uid = headers['x-user-id'] as string | undefined;
+  const role = headers['x-user-role'] as string | undefined;
+  if (!uid) return true;
+  if (role === 'admin' || role === 'super_admin') return true;
+  return !!ownerId && ownerId === uid;
+}
 
 // ─── Provider config ─────────────────────────────────────────
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || '';
@@ -262,11 +272,15 @@ const app = new Elysia()
   // ─── Create payment order for a booking ─────────────────────
   .post(
     '/payments/create-order',
-    async ({ body, set }) => {
+    async ({ body, headers, set }) => {
       const [booking] = await db.select().from(bookings).where(eq(bookings.id, body.bookingId));
       if (!booking) {
         set.status = 404;
         return { success: false, message: 'Booking not found' };
+      }
+      if (!canSee(headers as Record<string, unknown>, booking.userId)) {
+        set.status = 403;
+        return { success: false, message: 'You do not have access to this booking' };
       }
       if (booking.status !== 'pending') {
         set.status = 400;
@@ -536,19 +550,36 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
 
   // ─── Cashfree webhook ──────────────────────────────────────
   .post('/payments/cashfree/webhook', async ({ body }) => {
+    // The posted body is untrusted (this route is public). We only use it to learn the order id,
+    // then ask Cashfree itself for the real status before confirming anything.
     const data = body as any;
     const orderId = data?.data?.order?.order_id || data?.order_id;
-    const orderStatus = data?.data?.order?.order_status || data?.order_status;
-    if (!orderId) return { success: true, ignored: true };
+    if (!orderId || typeof orderId !== 'string') return { success: true, ignored: true };
 
     const [payment] = await db.select().from(payments).where(eq(payments.razorpayOrderId, orderId));
-    if (payment && orderStatus === 'PAID' && payment.status !== 'completed') {
-      await db.update(payments).set({
+    if (!payment || payment.status === 'completed') return { success: true, received: true };
+
+    let order: any;
+    try {
+      order = await getCashfreeOrder(orderId);
+    } catch (e: any) {
+      console.warn('Cashfree webhook: order lookup failed', orderId, e?.message);
+      return { success: true, received: true, verified: false };
+    }
+
+    if (order.order_status === 'PAID') {
+      // Compare what Cashfree collected with what we asked for
+      if (Math.round(Number(order.order_amount) * 100) !== Math.round(Number(payment.amount) * 100)) {
+        console.error('Cashfree webhook: amount mismatch', orderId, order.order_amount, payment.amount);
+        return { success: true, received: true, verified: false };
+      }
+      // Only the request that flips pending -> completed continues (no double investor credit)
+      const flipped = await db.update(payments).set({
         status: 'completed',
-        metadata: JSON.stringify({ ...paymentMetadata(payment), orderStatus, webhookReceivedAt: new Date().toISOString() }),
+        metadata: JSON.stringify({ ...paymentMetadata(payment), orderStatus: order.order_status, webhookReceivedAt: new Date().toISOString() }),
         updatedAt: new Date(),
-      }).where(eq(payments.id, payment.id));
-      if (payment.bookingId) {
+      }).where(and(eq(payments.id, payment.id), ne(payments.status, 'completed'))).returning();
+      if (flipped.length && payment.bookingId) {
         await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId));
         notifyInvestorIfPodOwner(payment.bookingId).catch(() => {});
       }
@@ -702,18 +733,23 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
     }
   )
 
-  .get('/payments/:id', async ({ params, set }) => {
+  .get('/payments/:id', async ({ params, headers, set }) => {
     const [p] = await db.select().from(payments).where(eq(payments.id, params.id));
     if (!p) {
       set.status = 404;
       return { success: false, message: 'Payment not found' };
     }
+    if (!canSee(headers as Record<string, unknown>, p.userId)) {
+      set.status = 403;
+      return { success: false, message: 'You do not have access to this payment' };
+    }
     return { success: true, payment: p };
   })
 
-  .get('/payments', async ({ query }) => {
+  .get('/payments', async ({ query, headers, set }) => {
+    const h = headers as Record<string, unknown>;
     const col = query.bookingId ? eq(payments.bookingId, query.bookingId) : eq(payments.userId, query.userId!);
-    const rows = await db.select().from(payments).where(col);
+    const rows = (await db.select().from(payments).where(col)).filter((r) => canSee(h, r.userId));
     return { success: true, count: rows.length, payments: rows };
   }, { query: t.Object({ bookingId: t.Optional(t.String()), userId: t.Optional(t.String()) }) })
 

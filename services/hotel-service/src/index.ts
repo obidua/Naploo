@@ -164,6 +164,20 @@ const occupancyForType = (type?: string, override?: number) => {
 
 const autoPodNumber = (prefix: string, suffix: string) => `${prefix}-${suffix}`;
 
+
+// ─── Ownership guard ───────────────────────────────────────────
+// The gateway puts the verified user id/role in x-user-id / x-user-role. A partner may only touch
+// their own property; admins may touch any.
+async function ownsPartner(headers: Record<string, unknown>, partnerId: string | null | undefined): Promise<boolean> {
+  const uid = headers['x-user-id'] as string | undefined;
+  const role = headers['x-user-role'] as string | undefined;
+  if (!uid || !partnerId) return false;
+  if (role === 'admin' || role === 'super_admin') return true;
+  const [mine] = await db.select({ id: partners.id }).from(partners).where(and(eq(partners.userId, uid), eq(partners.id, partnerId)));
+  return !!mine;
+}
+const FORBIDDEN = { success: false, message: 'You can only manage your own property' };
+
 const app = new Elysia()
   .use(cors({ origin: true, credentials: true }))
   .use(
@@ -377,7 +391,8 @@ const app = new Elysia()
   // Create / add a room to a hotel
   .post(
     '/hotels/:id/rooms',
-    async ({ params, body, set }) => {
+    async ({ params, body, headers, set }) => {
+      if (!(await ownsPartner(headers as Record<string, unknown>, params.id))) { set.status = 403; return FORBIDDEN; }
       const [partner] = await db.select().from(partners).where(eq(partners.id, params.id));
       if (!partner) {
         set.status = 404;
@@ -429,7 +444,10 @@ const app = new Elysia()
   // Update a room (incl. pricing + status)
   .patch(
     '/rooms/:id',
-    async ({ params, body, set }) => {
+    async ({ params, body, headers, set }) => {
+      const [roomRow] = await db.select({ p: rooms.partnerId }).from(rooms).where(eq(rooms.id, params.id));
+      if (!roomRow) { set.status = 404; return { success: false, message: 'Room not found' }; }
+      if (!(await ownsPartner(headers as Record<string, unknown>, roomRow.p))) { set.status = 403; return FORBIDDEN; }
       const update: Record<string, unknown> = { updatedAt: new Date() };
       if (body.name !== undefined) update.name = body.name;
       if (body.roomType !== undefined) update.roomType = body.roomType;
@@ -474,7 +492,8 @@ const app = new Elysia()
   // Add a pod set (2 stacked pods) or a standalone single pod to a hotel
   .post(
     '/hotels/:id/pod-sets',
-    async ({ params, body, set }) => {
+    async ({ params, body, headers, set }) => {
+      if (!(await ownsPartner(headers as Record<string, unknown>, params.id))) { set.status = 403; return FORBIDDEN; }
       const [partner] = await db.select().from(partners).where(eq(partners.id, params.id));
       if (!partner) {
         set.status = 404;
@@ -576,7 +595,10 @@ const app = new Elysia()
   // Update a pod set (pricing / active)
   .patch(
     '/pod-sets/:id',
-    async ({ params, body, set }) => {
+    async ({ params, body, headers, set }) => {
+      const [setRow] = await db.select({ p: podSets.partnerId }).from(podSets).where(eq(podSets.id, params.id));
+      if (!setRow) { set.status = 404; return { success: false, message: 'Pod set not found' }; }
+      if (!(await ownsPartner(headers as Record<string, unknown>, setRow.p))) { set.status = 403; return FORBIDDEN; }
       const update: Record<string, unknown> = { updatedAt: new Date() };
       if (body.hourlyRate !== undefined) update.hourlyRate = String(body.hourlyRate);
       if (body.section !== undefined) update.section = body.section;

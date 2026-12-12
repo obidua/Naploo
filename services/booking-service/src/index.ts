@@ -24,6 +24,40 @@ function podHourMultiplier(hours: number): number {
   return POD_HOUR_MULTIPLIERS[hours] ?? hours;
 }
 
+
+// ─── Access control ────────────────────────────────────────────
+// The gateway sets x-user-id / x-user-role from the verified JWT (never from the client).
+const ADMIN_ROLES = ['admin', 'super_admin'];
+type Access = { ok: boolean; admin: boolean; owner: boolean; partner: boolean };
+
+async function bookingAccess(b: typeof bookings.$inferSelect, headers: Record<string, unknown>): Promise<Access> {
+  const uid = headers['x-user-id'] as string | undefined;
+  const role = headers['x-user-role'] as string | undefined;
+  if (!uid) return { ok: false, admin: false, owner: false, partner: false };
+  const admin = !!role && ADMIN_ROLES.includes(role);
+  const owner = b.userId === uid;
+  let partner = false;
+  if (!admin && !owner && role === 'partner') {
+    const [mine] = await db.select({ id: partners.id }).from(partners).where(eq(partners.userId, uid));
+    if (mine) {
+      let partnerId: string | null | undefined;
+      if (b.roomId) partnerId = (await db.select({ p: rooms.partnerId }).from(rooms).where(eq(rooms.id, b.roomId)))[0]?.p;
+      else if (b.podId) {
+        const [pd] = await db.select({ p: pods.partnerId, setId: pods.podSetId }).from(pods).where(eq(pods.id, b.podId));
+        partnerId = pd?.p;
+        if (!partnerId && pd?.setId) partnerId = (await db.select({ p: podSets.partnerId }).from(podSets).where(eq(podSets.id, pd.setId)))[0]?.p;
+      }
+      partner = !!partnerId && partnerId === mine.id;
+    }
+  }
+  return { ok: admin || owner || partner, admin, owner, partner };
+}
+
+function forbid(set: any) {
+  set.status = 403;
+  return { success: false, message: 'You do not have access to this booking' };
+}
+
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
@@ -329,7 +363,14 @@ const app = new Elysia()
   )
 
   // ─── Bookings for a partner (portal) ────────────────────────
-  .get('/partner/:partnerId/bookings', async ({ params }) => {
+  .get('/partner/:partnerId/bookings', async ({ params, headers, set }) => {
+    const uid = headers['x-user-id'] as string | undefined;
+    const role = headers['x-user-role'] as string | undefined;
+    if (!uid) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    if (!(role && ADMIN_ROLES.includes(role))) {
+      const [mine] = await db.select({ id: partners.id }).from(partners).where(and(eq(partners.userId, uid), eq(partners.id, params.partnerId)));
+      if (!mine) { set.status = 403; return { success: false, message: 'You do not have access to this property' }; }
+    }
     const pRooms = await db.select({ id: rooms.id }).from(rooms).where(eq(rooms.partnerId, params.partnerId));
     const pSets = await db.select({ id: podSets.id }).from(podSets).where(eq(podSets.partnerId, params.partnerId));
     const setIds = pSets.map((s) => s.id);
@@ -350,12 +391,13 @@ const app = new Elysia()
   })
 
   // ─── Get one booking ────────────────────────────────────────
-  .get('/bookings/:id', async ({ params, set }) => {
+  .get('/bookings/:id', async ({ params, headers, set }) => {
     const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
     if (!b) {
       set.status = 404;
       return { success: false, message: 'Booking not found' };
     }
+    if (!(await bookingAccess(b, headers as Record<string, unknown>)).ok) return forbid(set);
     const [enriched] = await enrich([b]);
     return { success: true, booking: enriched };
   })
@@ -367,6 +409,7 @@ const app = new Elysia()
       set.status = 404;
       return { success: false, message: 'Booking not found' };
     }
+    if (!(await bookingAccess(b, headers as Record<string, unknown>)).ok) return forbid(set);
     if (['cancelled', 'checked_out', 'no_show'].includes(b.status)) {
       set.status = 400;
       return { success: false, message: `Cannot cancel a ${b.status} booking` };
@@ -381,9 +424,9 @@ const app = new Elysia()
   }, { body: t.Optional(t.Object({ reason: t.Optional(t.String()) })) })
 
   // ─── Status transitions (confirm / check-in / check-out) ────
-  .post('/bookings/:id/confirm', async ({ params, set }) => updateStatus(params.id, 'confirmed', set))
-  .post('/bookings/:id/check-in', async ({ params, set }) => updateStatus(params.id, 'checked_in', set, { actualCheckIn: new Date() }))
-  .post('/bookings/:id/check-out', async ({ params, set }) => updateStatus(params.id, 'checked_out', set, { actualCheckOut: new Date() }))
+  .post('/bookings/:id/confirm', async ({ params, headers, set }) => staffTransition(params.id, 'confirmed', headers, set))
+  .post('/bookings/:id/check-in', async ({ params, headers, set }) => staffTransition(params.id, 'checked_in', headers, set, { actualCheckIn: new Date() }))
+  .post('/bookings/:id/check-out', async ({ params, headers, set }) => staffTransition(params.id, 'checked_out', headers, set, { actualCheckOut: new Date() }))
 
   .listen({
     hostname: process.env.BOOKING_SERVICE_HOST || '127.0.0.1',
@@ -391,6 +434,18 @@ const app = new Elysia()
   });
 
 // ─── Shared helpers ───────────────────────────────────────────
+// Confirm / check-in / check-out are staff actions: the property's partner or an admin only.
+async function staffTransition(id: string, status: string, headers: Record<string, unknown>, set: any, extra: Record<string, unknown> = {}) {
+  const [b] = await db.select().from(bookings).where(eq(bookings.id, id));
+  if (!b) {
+    set.status = 404;
+    return { success: false, message: 'Booking not found' };
+  }
+  const access = await bookingAccess(b, headers);
+  if (!(access.admin || access.partner)) return forbid(set);
+  return updateStatus(id, status, set, extra);
+}
+
 async function updateStatus(id: string, status: string, set: any, extra: Record<string, unknown> = {}) {
   const [updated] = await db
     .update(bookings)

@@ -70,3 +70,7 @@ apps/partner/ios/
 # Local runtime data (partner applications, etc.)
 apps/web/.data/
 docs/*.pdf
+
+# env backups must never be committed
+.env.bak*
+.env.*.bak

@@ -89,6 +89,16 @@ async function resolvePartnerForUser(userId: string) {
   return null;
 }
 
+// A folio is only visible to the property's own staff/owner (or an admin).
+async function canAccessFolio(headers: Record<string, unknown>, folio: { partnerId: string }): Promise<boolean> {
+  const uid = headers['x-user-id'] as string | undefined;
+  const role = headers['x-user-role'] as string | undefined;
+  if (!uid) return false;
+  if (role === 'admin' || role === 'super_admin') return true;
+  const link = await resolvePartnerForUser(uid);
+  return !!link && link.partnerId === folio.partnerId;
+}
+
 // Compute total tax for taxable subtotal using partner's tax config
 
 // All bookings (rooms + pods) that belong to a partner, newest first.
@@ -591,6 +601,7 @@ const app = new Elysia()
     if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
     const [folio] = await db.select().from(folios).where(eq(folios.id, params.id));
     if (!folio) { set.status = 404; return { success: false, message: 'Folio not found' }; }
+    if (!(await canAccessFolio(headers as Record<string, unknown>, folio))) { set.status = 403; return { success: false, message: 'This folio belongs to another property' }; }
     const charges = await db.select().from(folioCharges).where(eq(folioCharges.folioId, folio.id)).orderBy(folioCharges.createdAt);
     const payments = await db.select().from(folioPayments).where(eq(folioPayments.folioId, folio.id)).orderBy(folioPayments.createdAt);
     const [booking] = await db.select().from(bookings).where(eq(bookings.id, folio.bookingId));
@@ -602,6 +613,7 @@ const app = new Elysia()
     if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
     const [folio] = await db.select().from(folios).where(eq(folios.id, params.id));
     if (!folio) { set.status = 404; return { success: false, message: 'Folio not found' }; }
+    if (!(await canAccessFolio(headers as Record<string, unknown>, folio))) { set.status = 403; return { success: false, message: 'This folio belongs to another property' }; }
     if (folio.status !== 'open') { set.status = 400; return { success: false, message: 'Cannot add charges to a closed folio' }; }
 
     const amount = round2(body.qty * body.unitPrice);
@@ -644,6 +656,7 @@ const app = new Elysia()
     if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
     const [folio] = await db.select().from(folios).where(eq(folios.id, params.id));
     if (!folio) { set.status = 404; return { success: false, message: 'Folio not found' }; }
+    if (!(await canAccessFolio(headers as Record<string, unknown>, folio))) { set.status = 403; return { success: false, message: 'This folio belongs to another property' }; }
 
     const [payment] = await db.insert(folioPayments).values({
       folioId: folio.id,
@@ -701,6 +714,7 @@ const app = new Elysia()
     if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
     const [folio] = await db.select().from(folios).where(eq(folios.id, params.id));
     if (!folio) { set.status = 404; return { success: false, message: 'Folio not found' }; }
+    if (!(await canAccessFolio(headers as Record<string, unknown>, folio))) { set.status = 403; return { success: false, message: 'This folio belongs to another property' }; }
     if (folio.status === 'closed') { set.status = 400; return { success: false, message: 'Folio is already closed' }; }
     if (Number(folio.balance) > 0 && !body?.allowDues) {
       set.status = 400;

@@ -61,6 +61,7 @@ function accessFor(method: string, seg: string, fullPath?: string): Access {
     if (method === 'GET' && fullPath.startsWith('/payments/checkout/')) return 'public';
     if (method === 'POST' && (fullPath === '/payments/verify' || fullPath === '/payments/webhook')) return 'public';
     if (method === 'POST' && (fullPath === '/payments/cashfree/verify' || fullPath === '/payments/cashfree/webhook')) return 'public';
+    if (method === 'POST' && /^\/payments\/[^/]+\/refund$/.test(fullPath)) return 'admin';
   }
   // Authenticated customer areas
   if (['bookings', 'payments', 'investors', 'associates', 'referrals'].includes(seg)) return 'authed';

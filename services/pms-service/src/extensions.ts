@@ -422,6 +422,9 @@ export function registerExtensions(app: any) {
     .get('/invoices/:id/pdf', async ({ params, set, headers }: any) => {
       const [inv] = await db.select().from(invoices).where(eq(invoices.id, params.id));
       if (!inv) { set.status = 404; return 'Invoice not found'; }
+      const adminRole = headers['x-user-role'] === 'admin' || headers['x-user-role'] === 'super_admin';
+      const me = adminRole ? null : await resolvePartner(headers);
+      if (!adminRole && (!me || me.partnerId !== inv.partnerId)) { set.status = 403; return 'This invoice belongs to another property'; }
       const [folio] = await db.select().from(folios).where(eq(folios.id, inv.folioId));
       const [partner] = await db.select().from(partners).where(eq(partners.id, inv.partnerId));
       const charges = await db.select().from(folioCharges).where(eq(folioCharges.folioId, inv.folioId));
