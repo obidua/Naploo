@@ -542,6 +542,12 @@ export async function cancelBookingWithResult(id: string, reason?: string): Prom
   return { ok: true, refundAmount: r?.attempted && r.ok ? r.amount : undefined };
 }
 
+export async function getBookingInvoiceHtml(id: string): Promise<{ html?: string; error?: string }> {
+  const res = await api.get<{ success: boolean; html: string }>(`/api/v1/bookings/${id}/invoice`);
+  if (res.data?.success && res.data.html) return { html: res.data.html };
+  return { error: res.error || 'The invoice is not available yet.' };
+}
+
 export interface GuestReview { id: string; rating: number; title?: string | null; body?: string | null; reply?: string | null; createdAt: string; guest: string }
 
 export async function getHotelReviews(hotelId: string): Promise<GuestReview[]> {

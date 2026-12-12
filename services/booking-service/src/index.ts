@@ -2,7 +2,7 @@ import { Elysia, t } from 'elysia';
 import { cors } from '@elysiajs/cors';
 import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
-import { bookings, rooms, pods, podSets, partners, payments } from '@naploo/db/schema';
+import { bookings, rooms, pods, podSets, partners, payments, users } from '@naploo/db/schema';
 import { eq, and, inArray, or, lt, gt, desc, isNull, sql } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
 import { unlockFieldsForOwner } from '../../_shared/unlock';
@@ -439,6 +439,77 @@ const app = new Elysia()
       WHERE partners.id = ${partnerId}`);
     return { success: true };
   }, { body: t.Object({ rating: t.Number(), title: t.Optional(t.String()), body: t.Optional(t.String()) }) })
+
+  // ─── Tax invoice for a paid booking (HTML, printable / save as PDF) ───
+  .get('/bookings/:id/invoice', async ({ params, headers, set }) => {
+    const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
+    if (!b) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    if (!(await bookingAccess(b, headers as Record<string, unknown>)).ok) return forbid(set);
+    if (!['confirmed', 'checked_in', 'checked_out'].includes(b.status)) {
+      set.status = 409;
+      return { success: false, message: 'An invoice is available once the booking is confirmed' };
+    }
+    const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+    const inr = (n: number) => '\u20B9' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let partnerId: string | null | undefined;
+    let unitName = '';
+    if (b.roomId) {
+      const [r] = await db.select({ p: rooms.partnerId, name: rooms.name }).from(rooms).where(eq(rooms.id, b.roomId));
+      partnerId = r?.p; unitName = r?.name || 'Room';
+    } else if (b.podId) {
+      const [pd] = await db.select({ p: pods.partnerId, setId: pods.podSetId, name: pods.displayName }).from(pods).where(eq(pods.id, b.podId));
+      partnerId = pd?.p; unitName = pd?.name || 'Sleep pod';
+      if (!partnerId && pd?.setId) partnerId = (await db.select({ p: podSets.partnerId }).from(podSets).where(eq(podSets.id, pd.setId)))[0]?.p;
+    }
+    const [partner] = partnerId ? await db.select().from(partners).where(eq(partners.id, partnerId)) : [];
+    const [guest] = await db.select().from(users).where(eq(users.id, b.userId));
+    const [paid] = await db.select({ method: payments.paymentMethod, amount: payments.amount })
+      .from(payments)
+      .where(and(eq(payments.bookingId, b.id), inArray(payments.status, ['completed', 'partially_refunded'] as any)))
+      .limit(1);
+
+    const subtotal = Number(b.subtotal), extra = Number(b.extraCharges || 0), disc = Number(b.discount || 0) + Number(b.couponDiscount || 0);
+    const gst = Number(b.gst), total = Number(b.total);
+    const taxable = Math.max(0, total - gst);
+    const rate = taxable > 0 ? Math.round((gst / taxable) * 100) : 12;
+    const dt = (d: Date) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+    const stay = b.bookingType === 'room' ? `${b.nights || 1} night${(b.nights || 1) > 1 ? 's' : ''}` : `${b.hours || 1} hour${(b.hours || 1) > 1 ? 's' : ''}`;
+    const guestName = `${guest?.firstName ?? ''} ${guest?.lastName ?? ''}`.trim() || guest?.phone || 'Guest';
+    const invNo = 'INV-' + b.bookingNumber;
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Invoice ${esc(invNo)}</title>
+<style>
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:760px;margin:28px auto;color:#1f2a27;padding:0 20px;font-size:13px}
+.top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #0f5a47;padding-bottom:16px;margin-bottom:18px}
+.brand{font-size:22px;font-weight:700;color:#0f5a47}.muted{color:#5f6b67}
+h2{font-size:12px;color:#5f6b67;margin:18px 0 6px;font-weight:600}
+table{width:100%;border-collapse:collapse}th{text-align:left;background:#eef5f2;padding:8px}td{padding:8px;border-bottom:1px solid #e6ebe9}
+.r{text-align:right}.tot{width:300px;margin-left:auto;margin-top:12px}.tot td{border:0;padding:4px 8px}.tot .g td{border-top:2px solid #1f2a27;font-weight:700;font-size:15px}
+.foot{margin-top:28px;border-top:1px solid #e6ebe9;padding-top:10px;font-size:11px;color:#5f6b67;text-align:center}
+button{background:#0f5a47;color:#fff;border:0;border-radius:6px;padding:8px 16px;font-size:13px;cursor:pointer}@media print{button{display:none}}
+</style></head><body>
+<div class="r" style="margin-bottom:10px"><button onclick="window.print()">Print or save as PDF</button></div>
+<div class="top"><div>
+<div class="brand">${esc(partner?.businessName ?? 'Naploo stay')}</div>
+<div class="muted">${esc(partner?.address ?? '')}<br>${esc(partner?.city ?? '')}${partner?.state ? ', ' + esc(partner.state) : ''} ${esc(partner?.pincode ?? '')}</div>
+${partner?.gstNumber ? `<div><b>GSTIN:</b> ${esc(partner.gstNumber)}</div>` : ''}
+</div><div class="r"><div class="muted">Tax invoice</div><div style="font-size:18px;font-weight:700">${esc(invNo)}</div>
+<div class="muted">Date: ${esc(dt(b.createdAt))}</div><div class="muted">Booking: ${esc(b.bookingNumber)}</div></div></div>
+<div style="display:flex;justify-content:space-between;gap:20px"><div><h2>Billed to</h2>${esc(guestName)}<br>${esc(guest?.phone ?? '')}<br>${esc(guest?.email ?? '')}</div>
+<div><h2>Stay</h2>${esc(unitName)}<br>In: ${esc(dt(b.checkIn))}<br>Out: ${esc(dt(b.checkOut))}</div></div>
+<h2>Charges</h2>
+<table><thead><tr><th>Description</th><th class="r">Amount</th></tr></thead><tbody>
+<tr><td>${esc(unitName)}, ${esc(stay)}</td><td class="r">${inr(subtotal)}</td></tr>
+${extra > 0 ? `<tr><td>Extra charges</td><td class="r">${inr(extra)}</td></tr>` : ''}
+${disc > 0 ? `<tr><td>Discount${b.couponCode ? ' (' + esc(b.couponCode) + ')' : ''}</td><td class="r">-${inr(disc)}</td></tr>` : ''}
+</tbody></table>
+<table class="tot"><tr><td>Taxable value</td><td class="r">${inr(taxable)}</td></tr>
+<tr><td>GST @ ${rate}%</td><td class="r">${inr(gst)}</td></tr>
+<tr class="g"><td>Total</td><td class="r">${inr(total)}</td></tr></table>
+<h2>Payment</h2><div>${paid ? `Paid online${paid.method ? ' (' + esc(String(paid.method).toUpperCase()) + ')' : ''}: ${inr(Number(paid.amount))}` : 'Payable at the property'}</div>
+<div class="foot">This is a computer-generated invoice and needs no signature.<br>Booked through Naploo.</div>
+</body></html>`;
+    return { success: true, invoiceNumber: invNo, html };
+  })
 
   // ─── What would cancelling refund? (shown before the guest confirms) ───
   .get('/bookings/:id/cancellation-quote', async ({ params, headers, set }) => {

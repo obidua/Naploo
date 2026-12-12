@@ -10,13 +10,20 @@ import {
   Loader2, MapPin, ReceiptText, ShieldCheck, Star, User, XCircle, CalendarCheck,
 } from 'lucide-react';
 import { useAuthStore, useAuthHydrated } from '@/store/auth';
-import { listMyBookings, getCancellationQuote, cancelBookingWithResult, getBookingReview, submitReview, type CancellationQuote } from '@/lib/naploo';
+import { listMyBookings, getCancellationQuote, cancelBookingWithResult, getBookingReview, submitReview, getBookingInvoiceHtml, type CancellationQuote } from '@/lib/naploo';
 import type { Booking } from '@/store/bookings';
 import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
 import ui from '@/components/portal/Portal.module.css';
 import s from './bookings.module.css';
 
 type Tab = 'upcoming' | 'past';
+
+async function onInvoice (id: string) {
+  const w = window.open('', '_blank');
+  const r = await getBookingInvoiceHtml(id);
+  if (!r.html) { w?.close(); window.alert(r.error); return; }
+  if (w) { w.document.open(); w.document.write(r.html); w.document.close(); }
+};
 
 export default function MyBookingsPage() {
   const router = useRouter();
@@ -325,6 +332,11 @@ function BookingList({ bookings, onCancel, onReview, reviewed }: { bookings: Boo
               <Link href={`/booking/confirmation/${b.id}`} className={s.btnSm}>
                 <ReceiptText size={16} aria-hidden="true" /> View receipt
               </Link>
+              {(b.status === 'confirmed' || b.status === 'completed') && (
+                <button type="button" onClick={() => onInvoice(b.id)} className={s.btnSm}>
+                  <ReceiptText size={16} aria-hidden="true" /> Download invoice
+                </button>
+              )}
               {b.status === 'completed' && reviewed[b.id] === false && (
                 <button type="button" onClick={() => onReview(b)} className={s.btnSm}>Rate your stay</button>
               )}
