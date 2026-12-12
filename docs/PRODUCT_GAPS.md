@@ -48,14 +48,14 @@ only surface that does not see it.
 | F3 (done 2026-12-12: 60 second job in booking-service) | Unpaid `pending` bookings hold inventory forever; no expiry job, no no-show job | Scheduler: expire pending after N minutes, mark no-shows |
 | F4 | Double booking is checked in app code only (select then insert); two simultaneous requests can both win | Postgres exclusion constraint on (unit, time range) |
 | F5 (done 2026-12-12 for the web; mobile app still shows its own numbers) | Search results ignored dates and bookings; the card says "2 pods available" even when one is taken (verified) | Availability-aware search; real pod counts |
-| F6 | Customers cannot submit reviews; several tables (`reviews`, `coupons`, `hotel_images`, `promotions`, `cms_pages`, `notifications_log`) are used in raw SQL but are not in the schema or migrations | Review form after checkout; add tables to migrations |
+| F6 (done 2026-12-12: guests rate after check-out, shown on the property page, rating feeds the search card; partner reply and admin moderation already existed) | Customers cannot submit reviews; several tables (`reviews`, `coupons`, `hotel_images`, `promotions`, `cms_pages`, `notifications_log`) are used in raw SQL but are not in the schema or migrations | Review form after checkout; add tables to migrations |
 | F7 | Refund failures after cancel are not retried; Cashfree refund webhooks not handled; no per-hotel cancellation policy | Refund queue, webhook, policy field |
 | F8 | Customers cannot download an invoice or receipt (print only); partners only get printable HTML | PDF invoice with GSTIN for both sides |
 | F9 | No guest ID or KYC capture at check-in; a `pending` booking can be checked in | ID capture step, require confirmed or paid-at-desk |
 | F10 | Partner payout: no bank details capture, settlement is generated and marked paid by hand | Bank details with verification, payout statements, then automated transfer |
 | F11 | No photo upload for hotels, rooms or pods; the gallery takes a typed URL | Object storage (S3), upload endpoint, image resizing |
 | F12 | No password set or reset flow for partner and admin accounts; staff invites set no credential | Set-password link, reset, optional OTP login for staff |
-| F14 | Web customers have no Cancel button: the web client defines a PATCH cancel call that nothing uses and the service only has POST. Mobile uses POST. (verified by search; PATCH returns 404) | Add a cancel action to My bookings with the refund preview |
+| F14 (not a gap: web cancel already existed; added a refund preview dialog 2026-12-12) | Cancel on web used a plain confirm box with no refund info | Done |
 | F13 | `/apply` partner application, `/contact` and `/tickets` pages are simulated and save nothing | Persist and notify the team |
 
 ## P1: linking between apps
