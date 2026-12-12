@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
 import ui from '@/components/portal/Portal.module.css';
@@ -137,6 +137,7 @@ const faqCategories = [
 
 export default function FAQsPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  useEffect(() => { setSearchTerm(new URLSearchParams(window.location.search).get('q') || ''); }, []);
   const term = searchTerm.trim().toLowerCase();
 
   const groups = faqCategories
@@ -164,7 +165,7 @@ export default function FAQsPage() {
       </PageHero>
 
       <div className={ui.wrap}>
-        {groups.length === 0 && <p className={ui.lead}>No questions match your search.</p>}
+        {searchTerm && !faqCategories.some(c => c.faqs.some(f => `${f.q} ${f.a}`.toLowerCase().includes(searchTerm.toLowerCase()))) && <div className={ui.panel}><h2 className={ui.h2}>No matching answers</h2><p>Try a shorter search, or contact our team for help.</p><button type="button" className={ui.btn} onClick={()=>setSearchTerm('')}>Show all questions</button></div>}
         {groups.map((category) => (
           <section key={category.name} className={s.group}>
             <h2 className={ui.h2}>{category.name}</h2>

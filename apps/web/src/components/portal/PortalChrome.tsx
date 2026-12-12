@@ -8,6 +8,7 @@ import { EMAILS, PHONES, ADDRESS } from "@/data/company";
 import { useAuthStore } from "@/store/auth";
 import styles from "../home/RestPortal.module.css";
 import page from "./Portal.module.css";
+import SectionNav from "./SectionNav";
 
 export function PortalHeader() {
   const { isAuthenticated } = useAuthStore();
@@ -16,6 +17,12 @@ export function PortalHeader() {
   const pathname = usePathname();
   useEffect(() => setReady(true), []);
   useEffect(() => setMenu(false), [pathname]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(false); };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [menu]);
   return (
     <div className={`${styles.page} ${styles.stickyBar}`} style={{ minHeight: "auto" }}>
       <header className={styles.header}>
@@ -24,6 +31,7 @@ export function PortalHeader() {
           <small>Sleep Pods & Pod Hotels</small>
         </Link>
         <nav
+          id="portal-main-menu"
           className={`${styles.nav} ${menu ? styles.navOpen : ""}`}
           aria-label="Main navigation"
         >
@@ -52,6 +60,7 @@ export function PortalHeader() {
           className={styles.menu}
           aria-label="Toggle navigation"
           aria-expanded={menu}
+          aria-controls="portal-main-menu"
           onClick={() => setMenu(!menu)}
         >
           {menu ? <X /> : <Menu />}
@@ -172,7 +181,7 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section
+    <><section
       className={page.hero}
       style={{
         backgroundImage: `linear-gradient(90deg,rgba(250,248,242,.97),rgba(250,248,242,.78) 40%,rgba(250,248,242,0) 72%),url("${image}")`,
@@ -183,7 +192,7 @@ export function PageHero({
         {subtitle && <p>{subtitle}</p>}
         {children}
       </div>
-    </section>
+    </section><SectionNav /></>
   );
 }
 
@@ -201,6 +210,7 @@ export function PortalCta({
 }) {
   return (
     <section
+      data-portal-cta
       className={page.cta}
       style={{ backgroundImage: `linear-gradient(90deg,#004535 30%,#004535aa 65%,#00453533),url("/images/naploo-lobby.webp")` }}
     >

@@ -6,7 +6,7 @@
 .toc a { display: block; padding: 6px 0; font-size: 15px; line-height: 1.35; color: #4a554d; text-decoration: none; }
 .toc a:hover { color: #004d3b; text-decoration: underline; }
 .article { font-size: 17px; line-height: 1.65; color: #2f3a33; min-width: 0; overflow-wrap: anywhere; }
-.section { padding: 0 0 28px; margin: 0 0 28px; border-bottom: 1px solid #e7e1d4; scroll-margin-top: 24px; }
+.section { padding: 0 0 28px; margin: 0 0 28px; border-bottom: 1px solid #e7e1d4; scroll-margin-top: calc(var(--portal-header-height) + var(--portal-section-height) + 18px); }
 .section:last-child { border-bottom: 0; margin-bottom: 0; }
 .section h2 { font-family: Georgia, "Times New Roman", serif; font-size: 28px; line-height: 1.25; color: #004d3b; margin: 0 0 14px; font-weight: 600; }
 .section h3 { font-family: Georgia, "Times New Roman", serif; font-size: 20px; color: #17301f; margin: 0 0 6px; font-weight: 600; }

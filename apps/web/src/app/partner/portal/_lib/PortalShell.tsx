@@ -116,7 +116,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
     {wizardOpen && <OnboardingWizard onDone={() => setWizardOpen(false)} />}
     <main className="min-h-screen bg-slate-50 pt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[250px_1fr] gap-6 py-6">
-        <aside className="lg:sticky lg:top-24 lg:self-start space-y-3">
+        <aside className="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto lg:overscroll-contain space-y-3">
           <div className="bg-white border border-gray-200 rounded-2xl p-4">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-teal-600 flex items-center justify-center">
@@ -179,7 +179,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        <section>{children}</section>
+        <section className="min-w-0">{children}</section>
       </div>
     </main>
     </>

@@ -44,15 +44,15 @@ export default function HqExpensesPage() {
   return (
     <main className="min-h-screen bg-slate-50 p-6 pt-24 max-w-7xl mx-auto">
       <Link href="/admin/erp" className="inline-flex items-center gap-1 text-sm text-slate-500 mb-2 hover:text-slate-800"><ArrowLeft className="w-4 h-4" /> ERP rollup</Link>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><IndianRupee className="w-6 h-6 text-emerald-600" /> HQ expenses</h1>
           <p className="text-sm text-slate-500">Head-office spending. Books are kept separate from partner property expenses.</p>
         </div>
-        <div className="flex gap-2 items-center text-sm">
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5" />
+        <div className="flex flex-wrap gap-2 items-center text-sm min-w-0">
+          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="min-w-0 max-w-full border border-gray-200 rounded-lg px-2 py-1.5" />
           <span className="text-slate-400">→</span>
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5" />
+          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="min-w-0 max-w-full border border-gray-200 rounded-lg px-2 py-1.5" />
           <button onClick={() => setShowAdd(true)} className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold">
             <Plus className="w-4 h-4" /> Add expense
           </button>
@@ -123,7 +123,7 @@ function AddModal({ cats, onClose, onSaved }: { cats: Category[]; onClose: () =>
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-xl p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-4">
           <h3 className="text-lg font-bold">Add HQ expense</h3>
           <button onClick={onClose}><X className="w-5 h-5" /></button>
         </div>

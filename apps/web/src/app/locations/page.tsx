@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 };
 
-import React from 'react';
+import React, { Suspense } from 'react';
+import SearchBar from '@/components/search/SearchBar';
 import Link from 'next/link';
 import {
   ArrowRight, BedDouble, Building2, CalendarDays, Check, ChevronDown, Clock, Clock3, Layers3,
@@ -123,57 +124,9 @@ export default function LocationsPage() {
         title="Pod stays, everywhere you travel."
         subtitle="Find and book sleep pods and pod hotels at airports, stations, city hubs and business districts across India."
       >
-        <form className={s.form} action="/search" method="get">
-          <div className={s.tabs} role="radiogroup" aria-label="Stay type">
-            <label>
-              <input type="radio" name="mode" value="pods" defaultChecked />
-              <span><Clock3 size={17} /> Hourly stays</span>
-            </label>
-            <label>
-              <input type="radio" name="mode" value="rooms" />
-              <span><BedDouble size={17} /> Overnight stays</span>
-            </label>
-          </div>
-          <div className={s.search}>
-            <label className={s.wide}>
-              <MapPin size={20} />
-              <span>
-                <b>Where do you want to rest?</b>
-                <input name="location" placeholder="City, airport, station or area" />
-              </span>
-            </label>
-            <label>
-              <CalendarDays size={20} />
-              <span>
-                <b>Check-in</b>
-                <input type="date" name="checkIn" aria-label="Check-in date" />
-              </span>
-            </label>
-            <label>
-              <Clock3 size={20} />
-              <span>
-                <b>Duration</b>
-                <select name="duration" defaultValue="3">
-                  {[1, 2, 3, 4, 6, 8, 12].map((n) => (
-                    <option key={n} value={n}>{n} {n === 1 ? 'hour' : 'hours'}</option>
-                  ))}
-                </select>
-              </span>
-            </label>
-            <label>
-              <UserRound size={20} />
-              <span>
-                <b>Guests</b>
-                <select name="guests">
-                  {[1, 2, 3, 4].map((n) => (
-                    <option key={n} value={n}>{n} {n === 1 ? 'guest' : 'guests'}</option>
-                  ))}
-                </select>
-              </span>
-            </label>
-            <button type="submit"><Search size={18} /> Search stays</button>
-          </div>
-        </form>
+        <div style={{ marginTop: 22, maxWidth: 980 }}>
+          <Suspense fallback={<p>Loading search…</p>}><SearchBar variant="compact" /></Suspense>
+        </div>
       </PageHero>
 
       <div className={ui.wrap}>
@@ -181,7 +134,7 @@ export default function LocationsPage() {
           <h2 className={ui.h2}>Explore by location type</h2>
           <div className={s.types}>
             {locationTypes.map(({ label, icon: Icon }) => (
-              <Link key={label} href={`/search?mode=pods&location=${encodeURIComponent(label)}`}>
+              <Link key={label} href={`/search?mode=pods&location=${encodeURIComponent(label === 'Airports' ? 'airport' : label === 'Railway stations' ? 'station' : '')}`}>
                 <Icon size={18} /> {label}
               </Link>
             ))}
@@ -192,7 +145,7 @@ export default function LocationsPage() {
           <div className={s.head}>
             <div>
               <h2 className={ui.h2}>Featured destinations</h2>
-              <p className={ui.lead}>Popular cities with pod stays.</p>
+              <p className={ui.lead}>Explore popular destinations. Check search results for current properties, prices and availability.</p>
             </div>
           </div>
           {locations.map((location) => (
@@ -200,11 +153,11 @@ export default function LocationsPage() {
               <div className={s.cityTile}>
                 <h3>{location.city}</h3>
                 <p>{location.state}</p>
-                <span>{location.spots.reduce((acc, spot) => acc + spot.pods, 0)} pods</span>
+                <span>Explore stays</span>
               </div>
               <div className={s.spots}>
                 {location.spots.map((spot) => (
-                  <Link key={spot.name} href="/pods" className={s.spot}>
+                  <Link key={spot.name} href={`/search?mode=pods&location=${encodeURIComponent(location.city === 'New Delhi' ? 'Delhi' : location.city)}`} className={s.spot}>
                     <div>
                       <h4>{spot.name}</h4>
                       <small>
@@ -214,7 +167,7 @@ export default function LocationsPage() {
                     </div>
                     <div className={s.spotMeta}>
                       <div className={s.rating}><Star size={15} fill="currentColor" /> {spot.rating}</div>
-                      {spot.pods} pods
+                      Search stays →
                     </div>
                   </Link>
                 ))}

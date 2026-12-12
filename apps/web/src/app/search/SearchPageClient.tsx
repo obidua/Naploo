@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
@@ -53,13 +53,34 @@ export default function SearchPageClient() {
   const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(mode === 'rooms' ? 10000 : 1000);
   const [amenities, setAmenities] = useState<string[]>([]);
-  const [propType] = useState<'hotel' | 'homestay' | ''>(type);
+  const propType = type;
   const [stayKind, setStayKind] = useState<StayKind>('');
   const [sortBy, setSortBy] = useState<'recommended' | 'price-asc' | 'price-desc' | 'rating'>('recommended');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [allResults, setAllResults] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const filterSheet = useRef<HTMLDivElement>(null);
+  useEffect(() => { setMinPrice(0); setMaxPrice(mode === 'rooms' ? 10000 : 1000); setStayKind(''); }, [mode]);
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const sheet = filterSheet.current;
+    sheet?.querySelector<HTMLElement>('button')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFiltersOpen(false);
+      if (e.key !== 'Tab' || !sheet) return;
+      const controls = Array.from(sheet.querySelectorAll<HTMLElement>('button, input, select, a[href]')).filter(el => !el.hasAttribute('disabled'));
+      const first = controls[0], last = controls[controls.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', onKey); previous?.focus(); };
+  }, [filtersOpen]);
 
   // Fetch from the live API whenever the server-side params change
   useEffect(() => {
@@ -175,11 +196,16 @@ export default function SearchPageClient() {
         title="Find your pod stay"
         subtitle="Sleep pods and pods with private rooms, booked by the hour or overnight."
       >
-        <div className={s.searchSlot}>
+        <div className={s.searchSlot} id="edit-search">
           <SearchBar variant="compact" />
         </div>
       </PageHero>
 
+      <div className={s.searchDock}>
+        <div><strong>{location || 'Explore all destinations'}</strong><span>{heroSubtitle}</span></div>
+        <a href="#edit-search">Edit search</a>
+        <button type="button" className={s.filterToggle} onClick={() => setFiltersOpen(true)}><Filter size={16}/> Filters{amenities.length ? ` (${amenities.length})` : ''}</button>
+      </div>
       <div className={s.layout}>
         <aside className={s.sidebar} aria-label="Filters">
           {panel}
@@ -234,6 +260,8 @@ export default function SearchPageClient() {
               <div className={s.empty}>
                 <strong>No stays match your filters</strong>
                 Try widening your price range or removing filters.
+                <button type="button" className={s.clear} onClick={clearFilters}>Clear filters</button>
+                {location && <Link className={s.clear} href="/search?mode=pods">Explore all destinations</Link>}
               </div>
             )}
             {!loading &&
@@ -326,7 +354,7 @@ export default function SearchPageClient() {
 
       <PortalCta />
 
-      <div className={cn(s.sheet, filtersOpen && s.sheetOpen)} role="dialog" aria-modal="true" aria-label="Filters">
+      <div ref={filterSheet} className={cn(s.sheet, filtersOpen && s.sheetOpen)} role="dialog" aria-modal="true" aria-label="Filters">
         <div className={s.scrim} onClick={() => setFiltersOpen(false)} />
         <div className={s.sheetBody}>
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

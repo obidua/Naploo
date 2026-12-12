@@ -27,7 +27,7 @@ export interface SearchState {
 function todayIso(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
 function nowHHmm() {
@@ -50,6 +50,23 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
     guests: initial?.guests ?? Number(sp?.get('guests') || 1),
     rooms: initial?.rooms ?? Number(sp?.get('rooms') || 1),
   });
+
+  const query = sp?.toString() || '';
+  useEffect(() => {
+    const params = new URLSearchParams(query);
+    setState(current => ({...current,
+      location: params.get('location') ?? initial?.location ?? '',
+      mode: params.get('mode') === 'rooms' ? 'rooms' : (initial?.mode || 'pods'),
+      checkIn: params.get('checkIn') || initial?.checkIn || todayIso(),
+      checkOut: params.get('checkOut') || initial?.checkOut || todayIso(1),
+      startTime: params.get('startTime') || initial?.startTime || nowHHmm(),
+      duration: Number(params.get('duration') || initial?.duration || 3),
+      guests: Number(params.get('guests') || initial?.guests || 1),
+      rooms: Number(params.get('rooms') || initial?.rooms || 1),
+    }));
+    // URL navigation (including browser back/forward) owns the submitted search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   const [openSug, setOpenSug] = useState(false);
   const [openGuests, setOpenGuests] = useState(false);
@@ -118,6 +135,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
   return (
     <form
       onSubmit={handleSubmit}
+      aria-label="Search stays"
       className={cn(
         'w-full',
         variant === 'hero' ? 'bg-white rounded-3xl shadow-2xl p-4 md:p-5 border border-gray-100' : 'bg-white rounded-2xl shadow-md p-3 border border-gray-100',
@@ -142,6 +160,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
             <MapPin className="w-4 h-4 text-primary-600 shrink-0" />
             <input
               type="text"
+              aria-label="City, hotel or area"
               value={state.location}
               onChange={(e) => {
                 update('location', e.target.value);
@@ -187,6 +206,8 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
                 <Calendar className="w-4 h-4 text-primary-600 shrink-0" />
                 <input
                   type="date"
+                  aria-label="Check-in date"
+                  required
                   min={todayIso()}
                   value={state.checkIn}
                   onChange={(e) => {
@@ -209,6 +230,8 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
                 <Calendar className="w-4 h-4 text-primary-600 shrink-0" />
                 <input
                   type="date"
+                  aria-label="Check-out date"
+                  required
                   min={state.checkIn}
                   value={state.checkOut}
                   onChange={(e) => update('checkOut', e.target.value)}
@@ -227,6 +250,8 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
                 <Calendar className="w-4 h-4 text-primary-600 shrink-0" />
                 <input
                   type="date"
+                  aria-label="Check-in date"
+                  required
                   min={todayIso()}
                   value={state.checkIn}
                   onChange={(e) => update('checkIn', e.target.value)}
@@ -241,6 +266,8 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
               <div className="flex items-center px-4 pb-3">
                 <input
                   type="time"
+                  aria-label="Start time"
+                  required
                   value={state.startTime}
                   onChange={(e) => update('startTime', e.target.value)}
                   className="w-full min-w-[88px] bg-transparent outline-none text-slate-800 text-sm [color-scheme:light]"
@@ -253,6 +280,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
               </label>
               <div className="flex items-center gap-2 px-4 pb-3">
                 <select
+                  aria-label="Duration"
                   value={state.duration}
                   onChange={(e) => update('duration', Number(e.target.value))}
                   className="w-full bg-transparent outline-none text-slate-800 text-sm min-w-0"
@@ -275,6 +303,8 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
           </label>
           <button
             type="button"
+            aria-label="Choose guests and rooms"
+            aria-expanded={openGuests}
             onClick={() => setOpenGuests((o) => !o)}
             className="w-full flex items-center gap-2 px-4 pb-3 text-left"
           >

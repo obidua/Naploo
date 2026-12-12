@@ -52,17 +52,17 @@ export default function AdminErpPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 p-6 pt-24 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
             <FileSpreadsheet className="w-6 h-6 text-emerald-600" /> ERP rollup
           </h1>
           <p className="text-sm text-slate-500">Cross-partner P&amp;L. Revenue, expenses, payroll and net per property.</p>
         </div>
-        <div className="flex gap-2 items-center text-sm">
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5" />
+        <div className="flex flex-wrap gap-2 items-center text-sm min-w-0">
+          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="min-w-0 max-w-full border border-gray-200 rounded-lg px-2 py-1.5" />
           <span className="text-slate-400">→</span>
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5" />
+          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="min-w-0 max-w-full border border-gray-200 rounded-lg px-2 py-1.5" />
           <Link href="/admin/erp/hq-employees" className="ml-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 text-white text-sm">
             HQ employees <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>

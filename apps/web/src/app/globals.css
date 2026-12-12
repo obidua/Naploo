@@ -403,3 +403,17 @@ html {
     display: none;
   }
 }
+
+/* Shared scroll geometry: header, section navigation, and mobile safe areas. */
+:root { --portal-header-height: 63px; --portal-section-height: 54px; }
+html { scroll-padding-top: 0; }
+[id] { scroll-margin-top: calc(var(--portal-header-height) + var(--portal-section-height) + 18px); }
+@media (max-width: 640px) { :root { --portal-header-height: 66px; --portal-section-height: 52px; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; min-width: 0; }
+}

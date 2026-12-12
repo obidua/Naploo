@@ -57,3 +57,5 @@
   .tab { flex: 1 1 auto; padding: 0 14px; }
   .snap { grid-template-columns: 1fr 1fr; }
 }
+
+.tabs{position:sticky;top:var(--portal-header-height);z-index:25;background:#faf8f5f5;backdrop-filter:blur(8px);padding:10px 0;border-bottom:1px solid #e7e1d4;flex-wrap:nowrap;overflow-x:auto}.tab{flex-shrink:0}.addr{overflow-wrap:anywhere}.body{min-width:0}

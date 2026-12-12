@@ -31,6 +31,7 @@ import type { StayMode } from '@/data/search';
 import { PortalCta } from '@/components/portal/PortalChrome';
 import { podSubtotal } from '@/lib/podPricing';
 import s from './property.module.css';
+import SectionNav from '@/components/portal/SectionNav';
 
 const amenityIcon: Record<string, React.ComponentType<{ className?: string }>> = {
   WiFi: Wifi,
@@ -153,8 +154,10 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   const heroImage = (i: number) => property.images[i] || property.images[0] || '/images/naploo-lobby.webp';
   const podFrom = pods[0]?.price ?? property.podStartPrice;
   const roomFrom = rooms[0]?.pricePerNight ?? property.roomStartPrice;
+  const amenities = property.amenities.length ? property.amenities : Array.from(new Set(pods.flatMap(p => p.amenities)));
   const kindLabel = pods.length > 0 && rooms.length > 0 ? 'Pods + private rooms' : 'Sleep pod';
   const today = new Date().toISOString().slice(0, 10);
+  const sectionLinks = [{id:'property-overview',label:'Overview'},{id:'property-options',label:'Stay options'},{id:'property-units',label:'Pods & rooms'},{id:'property-amenities',label:'Amenities'},{id:'property-policies',label:'House rules'}];
   const tabs = (['pods', 'rooms'] as const).filter((t) => (t === 'rooms' ? rooms.length > 0 : pods.length > 0));
 
   return (
@@ -168,7 +171,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
           <span className="cur" style={{ color: '#17301f', fontWeight: 700 }}>{property.name}</span>
         </nav>
 
-        <div className={s.gallery}>
+        <div className={cn(s.gallery, property.images.length === 1 && s.gallerySingle, property.images.length > 1 && property.images.length < 4 && s.galleryCompact)}>
           <div className={s.galMain}>
             <Image src={heroImage(activeImage)} alt={property.name} fill priority sizes="(max-width: 900px) 100vw, 60vw" style={{ objectFit: 'cover' }} />
           </div>
@@ -185,6 +188,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
           ))}
         </div>
 
+        <SectionNav links={sectionLinks} />
         <div className={s.layout}>
           <div className={s.main}>
             <section style={{ marginTop: 0 }}>
@@ -210,12 +214,12 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
             </section>
 
             <section>
-              <h2 className={s.h2}>Overview</h2>
+              <h2 id="property-overview" className={s.h2}>Overview</h2>
               <p className={s.text}>{property.description}</p>
             </section>
 
             <section>
-              <h2 className={s.h2}>Available stay options</h2>
+              <h2 id="property-options" className={s.h2}>Available stay options</h2>
               <div className={s.options}>
                 {pods.length > 0 && (
                   <button type="button" className={cn(s.option, activeTab === 'pods' && s.optionOn)} onClick={() => setActiveTab('pods')}>
@@ -245,8 +249,8 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
             </section>
 
             <section>
-              <h2 className={s.h2}>Pods and rooms at this property</h2>
-              <div className={s.tabs} role="tablist">
+              <h2 id="property-units" className={s.h2}>Pods and rooms at this property</h2>
+              <div className={s.tabs} role="tablist" aria-label="Accommodation type">
                 {tabs.map((t) => (
                   <button
                     key={t}
@@ -362,9 +366,9 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
             </section>
 
             <section>
-              <h2 className={s.h2}>Amenities</h2>
+              <h2 id="property-amenities" className={s.h2}>Amenities</h2>
               <div className={s.amen}>
-                {property.amenities.map((a) => {
+                {amenities.map((a) => {
                   const Icon = amenityIcon[a] || ShieldCheck;
                   return (
                     <div key={a}>
@@ -377,10 +381,10 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
             </section>
 
             <section>
-              <h2 className={s.h2}>Stay policies</h2>
+              <h2 id="property-policies" className={s.h2}>Stay policies</h2>
               <div className={s.rules}>
                 <ul>
-                  <li><CheckCircle2 size={16} /> Free cancellation up to 24 hrs before check-in for refundable rooms.</li>
+                  <li><CheckCircle2 size={16} /> Check the cancellation terms for your selected stay before completing payment.</li>
                   <li><CheckCircle2 size={16} /> Valid government ID is required at check-in.</li>
                   <li><CheckCircle2 size={16} /> Pod stays use OTP-based smart locks. Share the OTP only with your group.</li>
                   <li><CheckCircle2 size={16} /> Smoking and pets are not permitted inside pods.</li>
@@ -389,7 +393,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
             </section>
           </div>
 
-          <aside className={s.side} aria-label="Booking">
+          <aside className={s.side} id="booking-panel" aria-label="Booking">
             <div className={s.book}>
               <div className={s.bookHead}>
                 <h2>Book your stay</h2>
@@ -494,9 +498,9 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
 
                 <div className={s.checks}>
                   <div><Zap size={16} /> Instant confirmation</div>
-                  <div><ShieldCheck size={16} /> Private, OTP smart-lock access</div>
-                  <div><CheckCircle2 size={16} /> Free cancellation up to 24 hrs</div>
-                  <div><Clock size={16} /> Open 24/7</div>
+                  <div><ShieldCheck size={16} /> Private rest spaces</div>
+                  <div><CheckCircle2 size={16} /> Cancellation terms shown at checkout</div>
+                  <div><Clock size={16} /> Check property arrival instructions</div>
                 </div>
               </div>
             </div>
@@ -510,6 +514,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
           </aside>
         </div>
       </div>
+      <a className={s.mobileBook} href="#booking-panel"><span>{activeTab === 'pods' ? `${duration} hr from ₹${podPriceForDuration(podFrom).toLocaleString('en-IN')}` : `From ₹${roomFrom.toLocaleString('en-IN')} / night`}</span><strong>Choose your stay →</strong></a>
       <PortalCta href="/search?mode=pods" label="Search more stays" />
     </div>
   );

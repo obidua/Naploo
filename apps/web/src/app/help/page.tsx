@@ -76,7 +76,12 @@ export default function HelpPage() {
       <PageHero
         title="How can we help?"
         subtitle="Find answers to common questions or get in touch with our support team."
-      />
+      >
+        <form action="/faqs" style={{display:'flex',gap:8,marginTop:20,maxWidth:580}}>
+          <input name="q" aria-label="Search help articles" placeholder="Search booking, payment or check-in help" required style={{flex:1,minWidth:0,padding:'12px 16px',border:'1px solid #cdd6c7',borderRadius:9,background:'#fffdf8',fontSize:14}}/>
+          <button type="submit" className={ui.btn}>Search</button>
+        </form>
+      </PageHero>
 
       <div className={ui.wrap}>
         <div className={s.contacts}>
@@ -112,7 +117,7 @@ export default function HelpPage() {
                 {category.articles.map((article) => (
                   <li key={article}>
                     <ChevronRight size={16} aria-hidden="true" />
-                    {article}
+                    <Link href={`/faqs?q=${encodeURIComponent(article)}`}>{article}</Link>
                   </li>
                 ))}
               </ul>
