@@ -121,6 +121,8 @@ export const pmsApi = {
     ),
 
   // Booking lifecycle
+  lookupBooking: (q: string) =>
+    api.get<{ success: boolean; bookings: any[] }>(`/api/v1/pms/bookings/lookup?q=${encodeURIComponent(q)}`),
   checkIn: (bookingId: string) =>
     api.post<{ success: boolean; booking: any }>(`/api/v1/pms/bookings/${bookingId}/check-in`, {}),
   checkOut: (bookingId: string) =>

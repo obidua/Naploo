@@ -90,6 +90,71 @@ async function resolvePartnerForUser(userId: string) {
 }
 
 // Compute total tax for taxable subtotal using partner's tax config
+
+// All bookings (rooms + pods) that belong to a partner, newest first.
+async function listPartnerBookings(partnerId: string, limit = 200) {
+  const partnerRooms = await db.select({ id: rooms.id }).from(rooms).where(eq(rooms.partnerId, partnerId));
+  const partnerSets = await db.select({ id: podSets.id }).from(podSets).where(eq(podSets.partnerId, partnerId));
+  const setIds = partnerSets.map((s) => s.id);
+  const partnerPods = await db
+    .select({ id: pods.id })
+    .from(pods)
+    .where(or(eq(pods.partnerId, partnerId), setIds.length ? inArray(pods.podSetId, setIds) : eq(pods.partnerId, partnerId)));
+  const roomIds = partnerRooms.map((r) => r.id);
+  const podIds = partnerPods.map((p) => p.id);
+  if (!roomIds.length && !podIds.length) return [];
+  return db
+    .select()
+    .from(bookings)
+    .where(or(
+      roomIds.length ? inArray(bookings.roomId, roomIds) : sql`false`,
+      podIds.length ? inArray(bookings.podId, podIds) : sql`false`
+    ))
+    .orderBy(desc(bookings.createdAt))
+    .limit(limit);
+}
+
+// Front-desk view: add guest name/phone and the pod or room label to each booking.
+async function withGuestAndUnit<T extends { userId: string | null; podId: string | null; roomId: string | null }>(list: T[]) {
+  const uids = [...new Set(list.map((b) => b.userId).filter(Boolean) as string[])];
+  const pids = [...new Set(list.map((b) => b.podId).filter(Boolean) as string[])];
+  const rids = [...new Set(list.map((b) => b.roomId).filter(Boolean) as string[])];
+  const us = uids.length ? await db.select({ id: users.id, firstName: users.firstName, lastName: users.lastName, phone: users.phone }).from(users).where(inArray(users.id, uids)) : [];
+  const ps = pids.length ? await db.select({ id: pods.id, podNumber: pods.podNumber, position: pods.position }).from(pods).where(inArray(pods.id, pids)) : [];
+  const rs = rids.length ? await db.select({ id: rooms.id, roomNumber: rooms.roomNumber }).from(rooms).where(inArray(rooms.id, rids)) : [];
+  const uMap = new Map(us.map((u) => [u.id, u]));
+  const pMap = new Map(ps.map((p) => [p.id, p]));
+  const rMap = new Map(rs.map((r) => [r.id, r]));
+  return list.map((b) => {
+    const u = b.userId ? uMap.get(b.userId) : undefined;
+    const p = b.podId ? pMap.get(b.podId) : undefined;
+    const r = b.roomId ? rMap.get(b.roomId) : undefined;
+    return {
+      ...b,
+      guestName: u ? `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Guest' : 'Guest',
+      guestPhone: u?.phone || null,
+      unitLabel: p ? `Pod ${p.podNumber}${p.position ? ` (${p.position})` : ''}` : r ? `Room ${r.roomNumber}` : null,
+    };
+  });
+}
+
+async function bookingBelongsToPartner(b: { podId: string | null; roomId: string | null }, partnerId: string) {
+  if (b.roomId) {
+    const [r] = await db.select({ partnerId: rooms.partnerId }).from(rooms).where(eq(rooms.id, b.roomId));
+    return r?.partnerId === partnerId;
+  }
+  if (b.podId) {
+    const [p] = await db.select({ partnerId: pods.partnerId, podSetId: pods.podSetId }).from(pods).where(eq(pods.id, b.podId));
+    if (!p) return false;
+    if (p.partnerId === partnerId) return true;
+    if (p.podSetId) {
+      const [ps] = await db.select({ partnerId: podSets.partnerId }).from(podSets).where(eq(podSets.id, p.podSetId));
+      return ps?.partnerId === partnerId;
+    }
+  }
+  return false;
+}
+
 async function computeTax(partnerId: string, subtotal: number, applies: 'room' | 'fnb' | 'service'): Promise<number> {
   const rows = await db
     .select()
@@ -659,28 +724,7 @@ const app = new Elysia()
     const startOfDay = new Date(now); startOfDay.setHours(0, 0, 0, 0);
     const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999);
 
-    // Collect partner-owned room/pod IDs
-    const partnerRooms = await db.select({ id: rooms.id }).from(rooms).where(eq(rooms.partnerId, partnerId));
-    const partnerSets = await db.select({ id: podSets.id }).from(podSets).where(eq(podSets.partnerId, partnerId));
-    const setIds = partnerSets.map((s) => s.id);
-    const partnerPods = await db
-      .select({ id: pods.id })
-      .from(pods)
-      .where(or(eq(pods.partnerId, partnerId), setIds.length ? inArray(pods.podSetId, setIds) : eq(pods.partnerId, partnerId)));
-    const roomIds = partnerRooms.map((r) => r.id);
-    const podIds = partnerPods.map((p) => p.id);
-
-    const myBookings = !roomIds.length && !podIds.length
-      ? []
-      : await db
-          .select()
-          .from(bookings)
-          .where(or(
-            roomIds.length ? inArray(bookings.roomId, roomIds) : sql`false`,
-            podIds.length ? inArray(bookings.podId, podIds) : sql`false`
-          ))
-          .orderBy(desc(bookings.createdAt))
-          .limit(200);
+    const myBookings = await withGuestAndUnit(await listPartnerBookings(partnerId));
 
     const arrivalsToday = myBookings.filter((b) =>
       new Date(b.checkIn) >= startOfDay && new Date(b.checkIn) <= endOfDay
@@ -714,12 +758,34 @@ const app = new Elysia()
     };
   })
 
+  // Find a guest's booking by booking ID or phone (front desk, guest at the door)
+  .get('/bookings/lookup', async ({ headers, query, set }) => {
+    const userId = headers['x-user-id'] as string | undefined;
+    if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link) { set.status = 403; return { success: false, message: 'Partner access required' }; }
+    const q = (query.q || '').trim().toLowerCase();
+    if (q.length < 3) return { success: true, bookings: [] };
+    const all = await withGuestAndUnit(await listPartnerBookings(link.partnerId, 500));
+    const digits = q.replace(/\D/g, '');
+    const found = all.filter((b) =>
+      b.bookingNumber.toLowerCase().includes(q) ||
+      (digits.length >= 4 && (b.guestPhone || '').replace(/\D/g, '').endsWith(digits)) ||
+      b.guestName.toLowerCase().includes(q)
+    ).slice(0, 10);
+    return { success: true, bookings: found };
+  }, { query: t.Object({ q: t.Optional(t.String()) }) })
+
   // ═══ Booking lifecycle ═══════════════════════════════════════
   .post('/bookings/:id/check-in', async ({ params, headers, set }) => {
     const userId = headers['x-user-id'] as string | undefined;
     if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link) { set.status = 403; return { success: false, message: 'Partner access required' }; }
     const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
-    if (!b) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    if (!b || !(await bookingBelongsToPartner(b, link.partnerId))) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    if (b.status === 'checked_in') { set.status = 409; return { success: false, message: 'This guest is already checked in' }; }
+    if (!['pending', 'confirmed'].includes(b.status as string)) { set.status = 409; return { success: false, message: `Cannot check in a ${String(b.status).replace('_', ' ')} booking` }; }
     const [updated] = await db.update(bookings).set({
       status: 'checked_in',
       actualCheckIn: new Date(),
@@ -731,8 +797,11 @@ const app = new Elysia()
   .post('/bookings/:id/check-out', async ({ params, headers, set }) => {
     const userId = headers['x-user-id'] as string | undefined;
     if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link) { set.status = 403; return { success: false, message: 'Partner access required' }; }
     const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
-    if (!b) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    if (!b || !(await bookingBelongsToPartner(b, link.partnerId))) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    if (b.status !== 'checked_in') { set.status = 409; return { success: false, message: 'Only a checked-in guest can be checked out' }; }
     const [updated] = await db.update(bookings).set({
       status: 'checked_out',
       actualCheckOut: new Date(),
