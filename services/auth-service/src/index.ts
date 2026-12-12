@@ -3,6 +3,14 @@ import { cors } from '@elysiajs/cors';
 import { jwt } from '@elysiajs/jwt';
 import { db } from '@naploo/db';
 import { users, otps, refreshTokens } from '@naploo/db/schema';
+import { randomInt } from 'crypto';
+
+// phone -> consecutive wrong OTP attempts (in memory; resets on restart, which is acceptable for a 10 minute lock)
+const otpFailures = new Map<string, { count: number; first: number; until: number }>();
+
+if (process.env.NODE_ENV !== 'production') {
+  console.warn('WARNING: auth-service is not in production mode: OTPs are returned in API responses. Set NODE_ENV=production once SMS (MSG91) keys are configured.');
+}
 import { eq, and, gt, desc } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 
@@ -77,7 +85,7 @@ const app = new Elysia()
     }
 
     // Generate 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = randomInt(100000, 1000000).toString(); // CSPRNG, not Math.random
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
 
     // Store OTP in database
@@ -89,7 +97,7 @@ const app = new Elysia()
     });
 
     // Send OTP via notification-service (MSG91 in prod, mock in dev)
-    console.log(`📱 OTP for ${normalizedPhone}: ${otp}`);
+    if (process.env.NODE_ENV !== 'production') console.log(`📱 OTP for ${normalizedPhone}: ${otp}`);
     const notifyUrl = process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3008';
     fetch(`${notifyUrl}/notify/otp`, {
       method: 'POST',
@@ -116,6 +124,13 @@ const app = new Elysia()
     // Normalize phone
     const normalizedPhone = phone.startsWith('+91') ? phone : `+91${phone.replace(/^0+/, '')}`;
 
+    // Brute-force protection: 5 wrong codes per phone locks verification for 10 minutes
+    const lock = otpFailures.get(normalizedPhone);
+    if (lock && lock.until > Date.now()) {
+      set.status = 429;
+      return { success: false, message: 'Too many wrong codes. Please wait 10 minutes and request a new OTP.' };
+    }
+
     // Find valid OTP (not expired, not already verified)
     const validOtp = await db
       .select()
@@ -132,6 +147,11 @@ const app = new Elysia()
       .limit(1);
 
     if (validOtp.length === 0) {
+      const now = Date.now();
+      const f = otpFailures.get(normalizedPhone);
+      const fresh = f && now - f.first < 10 * 60 * 1000;
+      const count = (fresh ? f!.count : 0) + 1;
+      otpFailures.set(normalizedPhone, { count, first: fresh ? f!.first : now, until: count >= 5 ? now + 10 * 60 * 1000 : 0 });
       set.status = 401;
       return {
         success: false,
@@ -139,6 +159,7 @@ const app = new Elysia()
       };
     }
 
+    otpFailures.delete(normalizedPhone);
     // Mark OTP as verified
     await db
       .update(otps)
