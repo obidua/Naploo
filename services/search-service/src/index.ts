@@ -2,8 +2,8 @@ import { Elysia, t } from 'elysia';
 import { cors } from '@elysiajs/cors';
 import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
-import { partners, rooms, podSets, pods } from '@naploo/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { partners, rooms, podSets, pods, bookings } from '@naploo/db/schema';
+import { eq, and, inArray, lt, gt } from 'drizzle-orm';
 
 function parseJson<T>(value: unknown, fallback: T): T {
   if (value == null) return fallback;
@@ -34,12 +34,22 @@ function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): num
 }
 
 // Build hotel cards (summary) for a set of active partners
-async function buildCards(rows: any[]) {
+// `window` (optional): the stay the guest is looking for. When given, each card also reports how many
+// pods / rooms are actually free in it, so "N available" accounts for existing bookings.
+async function buildCards(rows: any[], window?: { from: Date; to: Date }) {
   const ids = rows.map((r) => r.id);
   if (!ids.length) return [];
   const allRooms = await db.select().from(rooms);
   const allSets = await db.select().from(podSets);
   const allPods = await db.select().from(pods);
+  const busyUnits = new Set<string>();
+  if (window) {
+    const taken = await db
+      .select({ podId: bookings.podId, roomId: bookings.roomId })
+      .from(bookings)
+      .where(and(inArray(bookings.status, ['pending', 'confirmed', 'checked_in'] as any), lt(bookings.checkIn, window.to), gt(bookings.checkOut, window.from)));
+    for (const b of taken) { if (b.podId) busyUnits.add(b.podId); if (b.roomId) busyUnits.add(b.roomId); }
+  }
   return rows.map((p) => {
     const pRooms = allRooms.filter((r) => r.partnerId === p.id && r.isActive);
     const pSets = allSets.filter((s) => s.partnerId === p.id && s.isActive);
@@ -49,7 +59,14 @@ async function buildCards(rows: any[]) {
       ...pSets.map((s) => Number(s.hourlyRate)),
       ...pStandalonePods.map((pod) => Number(pod.hourlyRate)),
     ].filter((n) => !isNaN(n));
+    // Real pods of this property (set pods + standalone), not "2 per set"
+    const setIds = new Set(pSets.map((x) => x.id));
+    const realPods = allPods.filter((pod) => (pod.podSetId ? setIds.has(pod.podSetId) : pod.partnerId === p.id) && pod.status !== 'inactive' && pod.status !== 'maintenance');
+    const podsAvailable = window ? realPods.filter((pod) => !busyUnits.has(pod.id)).length : realPods.length;
+    const roomsAvailable = window ? pRooms.filter((r) => !busyUnits.has(r.id)).length : pRooms.length;
     return {
+      podsAvailable,
+      roomsAvailable,
       id: p.id,
       businessName: p.businessName,
       businessType: p.businessType,
@@ -68,11 +85,18 @@ async function buildCards(rows: any[]) {
       roomCount: pRooms.length,
       podSetCount: pSets.length,
       standalonePodCount: pStandalonePods.length,
-      podCount: pSets.length * 2 + pStandalonePods.length,
+      podCount: realPods.length,
       hasPods: pSets.length > 0 || pStandalonePods.length > 0,
       hasRooms: pRooms.length > 0,
     };
   });
+}
+
+function parseWindow(q: any): { from: Date; to: Date } | undefined {
+  if (!q.from || !q.to) return undefined;
+  const from = new Date(String(q.from));
+  const to = new Date(String(q.to));
+  return isNaN(from.getTime()) || isNaN(to.getTime()) || !(from < to) ? undefined : { from, to };
 }
 
 function applyFilters(cards: any[], q: any) {
@@ -117,7 +141,7 @@ const app = new Elysia()
       const conds = [eq(partners.status, 'active')];
       if (query.city) conds.push(eq(partners.city, query.city));
       const rows = await db.select().from(partners).where(and(...conds));
-      let cards = await buildCards(rows);
+      let cards = await buildCards(rows, parseWindow(query));
       cards = applyFilters(cards, query);
 
       // Sort
@@ -137,6 +161,8 @@ const app = new Elysia()
         minPrice: t.Optional(t.String()),
         maxPrice: t.Optional(t.String()),
         sort: t.Optional(t.String()),
+        from: t.Optional(t.String()),
+        to: t.Optional(t.String()),
       }),
     }
   )

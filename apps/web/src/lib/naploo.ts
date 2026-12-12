@@ -29,6 +29,8 @@ interface HotelCard {
   roomCount?: number;
   podSetCount?: number;
   podCount?: number;
+  podsAvailable?: number;
+  roomsAvailable?: number;
   standalonePodCount?: number;
   distanceKm?: number;
   summary?: {
@@ -102,6 +104,8 @@ function cardToProperty(h: HotelCard): Property {
     amenities: h.amenities ?? [],
     podsCount: h.podCount ?? h.summary?.podCount ?? ((h.podSetCount ?? h.summary?.podSetCount ?? 0) * 2 + (h.standalonePodCount ?? h.summary?.standalonePodCount ?? 0)),
     roomsCount: h.roomCount ?? h.summary?.roomCount ?? 0,
+    podsFree: h.podsAvailable,
+    roomsFree: h.roomsAvailable,
     podStartPrice: minPod ?? 0,
     roomStartPrice: minRoom ?? 0,
   };
@@ -254,6 +258,9 @@ export interface HotelSearchInput {
   mode?: StayMode;
   type?: 'hotel' | 'homestay' | '';
   sortBy?: 'recommended' | 'price-asc' | 'price-desc' | 'rating';
+  /** The stay being looked for (ISO). Makes the API report units actually free in it. */
+  from?: string;
+  to?: string;
 }
 
 export async function searchHotels(input: HotelSearchInput): Promise<Property[]> {
@@ -262,6 +269,7 @@ export async function searchHotels(input: HotelSearchInput): Promise<Property[]>
   if (input.type) q.set('type', input.type);
   if (input.mode === 'pods') q.set('hasPods', 'true');
   if (input.mode === 'rooms') q.set('hasRooms', 'true');
+  if (input.from && input.to) { q.set('from', input.from); q.set('to', input.to); }
   if (input.sortBy === 'price-asc') q.set('sort', 'price_asc');
   else if (input.sortBy === 'price-desc') q.set('sort', 'price_desc');
   const res = await api.get<{ success: boolean; results: HotelCard[] }>(`/api/v1/search?${q.toString()}`);

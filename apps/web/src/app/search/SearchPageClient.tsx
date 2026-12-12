@@ -82,11 +82,26 @@ export default function SearchPageClient() {
     return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', onKey); previous?.focus(); };
   }, [filtersOpen]);
 
+  // The stay being searched, same arithmetic as the property page, so counts agree with what it shows
+  const stay = (() => {
+    if (mode === 'pods') {
+      if (!checkIn || !startTime) return null;
+      const a = new Date(`${checkIn}T${startTime}:00`);
+      return isNaN(a.getTime()) ? null : { from: a.toISOString(), to: new Date(a.getTime() + duration * 3600000).toISOString() };
+    }
+    if (!checkIn || !checkOut) return null;
+    const a = new Date(`${checkIn}T14:00:00`);
+    const b = new Date(`${checkOut}T11:00:00`);
+    return isNaN(a.getTime()) || isNaN(b.getTime()) || !(a < b) ? null : { from: a.toISOString(), to: b.toISOString() };
+  })();
+  const windowFrom = stay?.from;
+  const windowTo = stay?.to;
+
   // Fetch from the live API whenever the server-side params change
   useEffect(() => {
     let active = true;
     setLoading(true);
-    searchHotels({ location, mode, type: propType, sortBy })
+    searchHotels({ location, mode, type: propType, sortBy, from: windowFrom, to: windowTo })
       .then((list) => {
         if (active) {
           setAllResults(list);
@@ -102,7 +117,7 @@ export default function SearchPageClient() {
     return () => {
       active = false;
     };
-  }, [location, mode, propType, sortBy]);
+  }, [location, mode, propType, sortBy, windowFrom, windowTo]);
 
   // Client-side price + amenity filtering and sort (mode-aware)
   const results = useMemo(() => {
@@ -137,7 +152,9 @@ export default function SearchPageClient() {
           return score(b) - score(a);
         });
     }
-    return sorted;
+    // Properties with nothing free for the searched stay go to the bottom (order otherwise unchanged)
+    const free = (p: Property) => (mode === 'rooms' ? p.roomsFree : p.podsFree);
+    return [...sorted.filter((p) => free(p) !== 0), ...sorted.filter((p) => free(p) === 0)];
   }, [allResults, mode, minPrice, maxPrice, amenities, stayKind, sortBy]);
 
   const nights =
@@ -268,7 +285,10 @@ export default function SearchPageClient() {
               results.map((p) => {
                 const price = mode === 'rooms' ? p.roomStartPrice : p.podStartPrice;
                 const totalEstimate = mode === 'rooms' ? price * nights : podSubtotal(price, duration);
-                const avail = mode === 'pods' ? p.podsCount : p.roomsCount;
+                const total = mode === 'pods' ? p.podsCount : p.roomsCount;
+                const free = mode === 'pods' ? p.podsFree : p.roomsFree;
+                const avail = free ?? total;
+                const unit = mode === 'pods' ? 'pods' : 'rooms';
                 const withRooms = p.podsCount > 0 && p.roomsCount > 0;
                 return (
                   <Link key={p.id} href={buildPropertyHref(p.id)} className={s.card}>
@@ -305,7 +325,7 @@ export default function SearchPageClient() {
                       </div>
                       <div className={s.foot}>
                         <span className={cn(s.avail, avail === 0 && s.none)}>
-                          {mode === 'pods' ? `${p.podsCount} pods available` : `${p.roomsCount} rooms available`}
+                          {free === undefined ? `${total} ${unit}` : free === 0 ? 'Sold out for your dates' : `${free} of ${total} ${unit} free for your stay`}
                         </span>
                         <div className={s.priceBox}>
                           <div className={s.price}>

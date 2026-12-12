@@ -18,6 +18,9 @@ export interface Property {
   amenities: string[];
   podsCount: number;
   roomsCount: number;
+  /** Units free for the searched stay; only set when the search had a date and time. */
+  podsFree?: number;
+  roomsFree?: number;
   podStartPrice: number;
   roomStartPrice: number;
 }
