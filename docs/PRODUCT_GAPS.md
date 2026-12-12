@@ -26,13 +26,13 @@ only surface that does not see it.
 
 | ID | Gap | Where | Fix |
 |---|---|---|---|
-| S1 | Cashfree webhook has no signature check; anyone can post a PAID status and confirm a booking (verified) | `services/payment-service/src/index.ts` `/payments/cashfree/webhook` | Verify the signature header and re-fetch the order from Cashfree before confirming |
-| S2 | Booking confirm, check-in and check-out in booking-service have no role or ownership check (verified). Any user can confirm a booking without paying or cancel someone else's | `services/booking-service/src/index.ts` (`/bookings/:id/*`) | Owner or partner-of-property only; confirm only from the payment service |
-| S3 | Any logged-in user can refund payments and list payments | gateway treats `/payments/*` as "authed" | Role and ownership checks on refund and list |
-| S4 | Hotel-service and PMS folio endpoints do not check that the caller owns the hotel: room and pod edits, folio charges, payments and checkout, invoice PDF. (Check-in and check-out in pms-service were fixed on 2026-12-12.) | `services/hotel-service`, `services/pms-service` | Shared `assertPartnerOwns(resource)` helper |
+| S1 (fixed 2026-12-12) | Cashfree webhook has no signature check; anyone can post a PAID status and confirm a booking (verified) | `services/payment-service/src/index.ts` `/payments/cashfree/webhook` | Verify the signature header and re-fetch the order from Cashfree before confirming |
+| S2 (fixed 2026-12-12) | Booking confirm, check-in and check-out in booking-service have no role or ownership check (verified). Any user can confirm a booking without paying or cancel someone else's | `services/booking-service/src/index.ts` (`/bookings/:id/*`) | Owner or partner-of-property only; confirm only from the payment service |
+| S3 (fixed 2026-12-12) | Any logged-in user can refund payments and list payments | gateway treats `/payments/*` as "authed" | Role and ownership checks on refund and list |
+| S4 (fixed 2026-12-12) | Hotel-service and PMS folio endpoints do not check that the caller owns the hotel: room and pod edits, folio charges, payments and checkout, invoice PDF. (Check-in and check-out in pms-service were fixed on 2026-12-12.) | `services/hotel-service`, `services/pms-service` | Shared `assertPartnerOwns(resource)` helper |
 | S5 | Auth-service runs in development mode, so `/send-otp` returns the OTP on screen, OTPs use `Math.random`, no per-code attempt limit (verified: OTP shows on the login page) | `ecosystem.config.cjs`, `services/auth-service` | `NODE_ENV=production`, real SMS (MSG91 key), `crypto` random, attempt lockout |
 | S6 | Mock-mode Razorpay verification accepts any signature when keys are absent | `payment-service` `/payments/verify` | Fail closed outside development |
-| S7 | `.env.bak.20260606_212417` is tracked in git with a test key and DB URL (verified). JWT secrets fall back to published defaults | repo root, `auth-service`, `api-gateway` | Rotate, remove from history, refuse to boot without secrets |
+| S7 (fixed 2026-12-12) | `.env.bak.20260606_212417` is tracked in git with a test key and DB URL (verified). JWT secrets fall back to published defaults | repo root, `auth-service`, `api-gateway` | Rotate, remove from history, refuse to boot without secrets |
 | S8 | Partner applications API falls back to a hardcoded admin key | `apps/web/src/app/api/partner-applications/route.ts` | Require `ADMIN_API_KEY` |
 | S9 | Investor earnings can be credited twice (verify plus two webhooks, no idempotency) | `payment-service` `notifyInvestorIfPodOwner` | Idempotency key per payment |
 | S10 | `couponDiscount` is trusted from the client; amount paid is never compared with the booking total | booking and payment services | Look up the coupon server-side, compare amounts |
@@ -55,6 +55,7 @@ only surface that does not see it.
 | F10 | Partner payout: no bank details capture, settlement is generated and marked paid by hand | Bank details with verification, payout statements, then automated transfer |
 | F11 | No photo upload for hotels, rooms or pods; the gallery takes a typed URL | Object storage (S3), upload endpoint, image resizing |
 | F12 | No password set or reset flow for partner and admin accounts; staff invites set no credential | Set-password link, reset, optional OTP login for staff |
+| F14 | Web customers have no Cancel button: the web client defines a PATCH cancel call that nothing uses and the service only has POST. Mobile uses POST. (verified by search; PATCH returns 404) | Add a cancel action to My bookings with the refund preview |
 | F13 | `/apply` partner application, `/contact` and `/tickets` pages are simulated and save nothing | Persist and notify the team |
 
 ## P1: linking between apps
@@ -100,6 +101,14 @@ not from reading their code, so treat them as a checklist, not a spec.
 - Partner portal login page inherits the "List your property" title.
 - Earnings page has hardcoded commission and GST percentages in its copy.
 - "Pay at property" bookings stay `pending` until the desk checks the guest in.
+
+## Security pass, 2026-12-12 (commit d7cda6d)
+
+Verified live on naploo.com with the test customer and test vendor: a customer gets 403 when
+checking in or confirming a booking, 403 on refunds and on partner endpoints; the vendor still
+reads its own bookings, folio and rooms (200) and gets 403 for another property's bookings.
+Still open from that group: **rotate the keys in the old `.env.bak.20260606_212417`** (it is
+untracked now but remains in git history), S5, S6, S8 to S12.
 
 ## Fixed during the 2026-12-12 test run
 
