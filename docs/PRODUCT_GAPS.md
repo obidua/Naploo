@@ -53,7 +53,7 @@ only surface that does not see it.
 | F8 | Customers cannot download an invoice or receipt (print only); partners only get printable HTML | PDF invoice with GSTIN for both sides |
 | F9 | No guest ID or KYC capture at check-in; a `pending` booking can be checked in | ID capture step, require confirmed or paid-at-desk |
 | F10 | Partner payout: no bank details capture, settlement is generated and marked paid by hand | Bank details with verification, payout statements, then automated transfer |
-| F11 | No photo upload for hotels, rooms or pods; the gallery takes a typed URL | Object storage (S3), upload endpoint, image resizing |
+| F11 (done 2026-12-12: upload to server disk at /home/awsclint/Naploo-uploads, served at /uploads; move to S3 or a CDN bucket before scaling beyond one server; no room-level or pod-level photos yet) | No photo upload for hotels, rooms or pods; the gallery takes a typed URL | Object storage (S3), upload endpoint, image resizing |
 | F12 | No password set or reset flow for partner and admin accounts; staff invites set no credential | Set-password link, reset, optional OTP login for staff |
 | F14 (not a gap: web cancel already existed; added a refund preview dialog 2026-12-12) | Cancel on web used a plain confirm box with no refund info | Done |
 | F13 | `/apply` partner application, `/contact` and `/tickets` pages are simulated and save nothing | Persist and notify the team |
