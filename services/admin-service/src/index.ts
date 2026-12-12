@@ -319,8 +319,8 @@ const appBase = new Elysia()
     return { success: true, holderName: row.holder_name, bankName: row.bank_name, ifsc: row.ifsc, accountNumber, verified: row.verified, partnerId: row.partner_id };
   })
 
-  .post('/partners/:partnerId/bank-verified', async ({ params, body, set }) => {
-    const r: any = await db.execute(sql`UPDATE partner_bank_accounts SET verified = ${body.verified}, verified_at = ${body.verified ? sql`now()` : null} WHERE partner_id = ${params.partnerId} RETURNING partner_id`);
+  .post('/partners/:id/bank-verified', async ({ params, body, set }) => {
+    const r: any = await db.execute(sql`UPDATE partner_bank_accounts SET verified = ${body.verified}, verified_at = ${body.verified ? sql`now()` : null} WHERE partner_id = ${params.id} RETURNING partner_id`);
     if (!(Array.isArray(r) ? r : r.rows || []).length) { set.status = 404; return { success: false, message: 'No bank details on file' }; }
     return { success: true };
   }, { body: t.Object({ verified: t.Boolean() }) })
