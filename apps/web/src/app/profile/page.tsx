@@ -5,15 +5,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Calendar, LogOut, ChevronRight, Phone, Mail, HelpCircle, Search } from 'lucide-react';
 import { authApi } from '@/lib/api';
-import { useAuthStore } from '@/store/auth';
+import { useAuthStore, useAuthHydrated } from '@/store/auth';
 import styles from './Profile.module.css';
 
 export default function ProfilePage() {
   const { user, token, refreshToken, logout, setUser } = useAuthStore();
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const hydrated = useAuthHydrated();
 
   useEffect(() => {
+    if (!hydrated) return;
     if (!user || !token) {
       router.push('/login');
       setLoading(false);
@@ -42,7 +44,7 @@ export default function ProfilePage() {
     }).catch(() => {
       // Token might be expired, try to stay on page with cached data
     }).finally(() => setLoading(false));
-  }, [router, user, token, setUser]);
+  }, [router, user, token, setUser, hydrated]);
 
   const handleLogout = async () => {
     try {

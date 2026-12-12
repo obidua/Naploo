@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useEffect, useState } from 'react';
 
 interface User {
   id: string;
@@ -77,3 +78,18 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+/**
+ * True once the persisted auth state has been read from localStorage.
+ * On a page reload the first client render uses the empty server snapshot, so
+ * route guards must wait for this before deciding the visitor is logged out.
+ */
+export function useAuthHydrated(): boolean {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    const p = useAuthStore.persist;
+    if (p.hasHydrated()) setHydrated(true);
+    return p.onFinishHydration(() => setHydrated(true));
+  }, []);
+  return hydrated;
+}

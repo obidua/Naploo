@@ -94,7 +94,8 @@ export default function LoginPage() {
           });
           setTokens(result.data.accessToken, result.data.refreshToken);
           
-          window.location.href = '/profile';
+          const next = new URLSearchParams(window.location.search).get('next');
+          window.location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/profile';
         } else {
           setError(result.data?.message || result.error || 'Invalid OTP');
         }

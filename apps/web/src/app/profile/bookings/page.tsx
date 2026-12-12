@@ -8,7 +8,7 @@ import {
   BedDouble, CalendarDays, CheckCircle2, ChevronRight, Clock, Flag, Headset,
   Loader2, MapPin, ReceiptText, ShieldCheck, Star, User, XCircle, CalendarCheck,
 } from 'lucide-react';
-import { useAuthStore } from '@/store/auth';
+import { useAuthStore, useAuthHydrated } from '@/store/auth';
 import { listMyBookings, cancelBooking as apiCancelBooking } from '@/lib/naploo';
 import type { Booking } from '@/store/bookings';
 import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
@@ -20,6 +20,7 @@ type Tab = 'upcoming' | 'past';
 export default function MyBookingsPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
+  const hydrated = useAuthHydrated();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('upcoming');
@@ -36,12 +37,13 @@ export default function MyBookingsPage() {
   }, [user?.id]);
 
   useEffect(() => {
+    if (!hydrated) return;
     if (!isAuthenticated) {
       router.push('/login?next=/profile/bookings');
       return;
     }
     load();
-  }, [isAuthenticated, router, load]);
+  }, [hydrated, isAuthenticated, router, load]);
 
   async function handleCancel(id: string) {
     if (!confirm('Cancel this booking?')) return;
