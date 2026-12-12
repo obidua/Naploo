@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
+import { OtpInput } from '@/components/OtpInput';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/store/auth';
 import { authApi, setTokens } from '@/services/api';
@@ -33,12 +34,11 @@ export default function SignupScreen() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [otp, setOtp] = useState('');
+  const [otpError, setOtpError] = useState('');
   const [loading, setLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [devOtp, setDevOtp] = useState('');
-
-  const otpRefs = useRef<(TextInput | null)[]>([]);
 
   const handleContinue = () => {
     if (!firstName.trim()) {
@@ -69,27 +69,38 @@ export default function SignupScreen() {
     }
   };
 
-  const handleVerifyOtp = async () => {
-    const otpCode = otp.join('');
-    if (otpCode.length !== 6) return;
+  const handleVerifyOtp = async (code?: string) => {
+    const otpCode = code || otp;
+    if (otpCode.length !== 6 || loading) return;
     setLoading(true);
+    setOtpError('');
     try {
-      const res = await authApi.verifyOtp(`+91${phone}`, otpCode);
+      const res = await authApi.verifyOtp(`+91${phone}`, otpCode, firstName.trim());
       await setTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken });
-      await setUser({ ...res.user, firstName, lastName, email });
+      // Save the full name and email on the server too (the OTP call only stores a single name).
+      let user = res.user;
+      try {
+        const upd = await authApi.updateProfile({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          ...(email.trim() ? { email: email.trim() } : {}),
+        });
+        if (upd.success && upd.user) user = upd.user;
+      } catch {
+        // The account exists; the name can be edited later from the profile.
+      }
+      await setUser({ ...user, firstName: user.firstName || firstName.trim(), lastName: user.lastName || lastName.trim() });
       router.replace('/(tabs)');
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Invalid OTP');
+      setOtpError(
+        err?.message && err.message !== 'Request failed'
+          ? `${err.message}. Check the code and try again.`
+          : 'Could not verify the code. Check your connection and try again.'
+      );
+      setOtp('');
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleOtpChange = (index: number, value: string) => {
-    const newOtp = [...otp];
-    newOtp[index] = value.slice(-1);
-    setOtp(newOtp);
-    if (value && index < 5) otpRefs.current[index + 1]?.focus();
   };
 
   const stepTitles = {
@@ -235,36 +246,21 @@ export default function SignupScreen() {
               </View>
             ) : null}
 
-            <View style={styles.otpRow}>
-              {otp.map((digit, index) => (
-                <TextInput
-                  key={index}
-                  ref={(ref) => { otpRefs.current[index] = ref; }}
-                  value={digit}
-                  onChangeText={(val) => handleOtpChange(index, val)}
-                  keyboardType="number-pad"
-                  maxLength={index === 0 ? 6 : 1}
-                  autoComplete={index === 0 ? 'sms-otp' : 'off'}
-                  textContentType={index === 0 ? 'oneTimeCode' : 'none'}
-                  accessibilityLabel={`OTP digit ${index + 1}`}
-                  style={[
-                    styles.otpInput,
-                    {
-                      backgroundColor: colors.inputBg,
-                      borderColor: digit ? colors.primary : colors.inputBorder,
-                      color: colors.text,
-                      borderWidth: digit ? 2 : 1,
-                    },
-                  ]}
-                  autoFocus={index === 0}
-                />
-              ))}
-            </View>
+            <OtpInput
+              value={otp}
+              onChange={(v) => {
+                setOtp(v);
+                if (otpError) setOtpError('');
+              }}
+              onComplete={(code) => handleVerifyOtp(code)}
+              error={otpError}
+              editable={!loading}
+            />
             <Button
               title="Create Account"
-              onPress={handleVerifyOtp}
+              onPress={() => handleVerifyOtp()}
               loading={loading}
-              disabled={otp.join('').length !== 6}
+              disabled={otp.length !== 6}
               fullWidth
               size="lg"
               variant="secondary"

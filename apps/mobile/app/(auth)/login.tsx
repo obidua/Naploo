@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
+import { OtpInput } from '@/components/OtpInput';
 import { useAuthStore } from '@/store/auth';
 import { authApi, setTokens } from '@/services/api';
 
@@ -29,12 +30,11 @@ export default function LoginScreen() {
 
   const [step, setStep] = useState<Step>('phone');
   const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [otp, setOtp] = useState('');
+  const [otpError, setOtpError] = useState('');
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [devOtp, setDevOtp] = useState('');
-
-  const otpRefs = useRef<(TextInput | null)[]>([]);
 
   const startCountdown = () => {
     setCountdown(30);
@@ -58,6 +58,8 @@ export default function LoginScreen() {
     try {
       const res = await authApi.sendOtp(`+91${phone}`);
       if (res.otp) setDevOtp(res.otp);
+      setOtp('');
+      setOtpError('');
       setStep('otp');
       startCountdown();
     } catch (err: any) {
@@ -67,51 +69,25 @@ export default function LoginScreen() {
     }
   };
 
-  const handleVerifyOtp = async () => {
-    const otpCode = otp.join('');
-    if (otpCode.length !== 6) {
-      Alert.alert('Invalid OTP', 'Please enter the 6-digit OTP');
-      return;
-    }
+  const handleVerifyOtp = async (code?: string) => {
+    const otpCode = code || otp;
+    if (otpCode.length !== 6 || loading) return;
     setLoading(true);
+    setOtpError('');
     try {
       const res = await authApi.verifyOtp(`+91${phone}`, otpCode);
       await setTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken });
       await setUser(res.user);
       router.replace('/(tabs)');
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Invalid OTP');
+      setOtpError(
+        err?.message && err.message !== 'Request failed'
+          ? `${err.message}. Check the code and try again.`
+          : 'Could not verify the code. Check your connection and try again.'
+      );
+      setOtp('');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      // Paste handling
-      const digits = value.replace(/\D/g, '').slice(0, 6).split('');
-      const newOtp = [...otp];
-      digits.forEach((d, i) => {
-        if (i + index < 6) newOtp[i + index] = d;
-      });
-      setOtp(newOtp);
-      const nextIndex = Math.min(index + digits.length, 5);
-      otpRefs.current[nextIndex]?.focus();
-      return;
-    }
-
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-
-    if (value && index < 5) {
-      otpRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleOtpKeyPress = (index: number, key: string) => {
-    if (key === 'Backspace' && !otp[index] && index > 0) {
-      otpRefs.current[index - 1]?.focus();
     }
   };
 
@@ -206,38 +182,22 @@ export default function LoginScreen() {
               </View>
             ) : null}
 
-            <View style={styles.otpRow}>
-              {otp.map((digit, index) => (
-                <TextInput
-                  key={index}
-                  ref={(ref) => { otpRefs.current[index] = ref; }}
-                  value={digit}
-                  onChangeText={(val) => handleOtpChange(index, val)}
-                  onKeyPress={({ nativeEvent }) => handleOtpKeyPress(index, nativeEvent.key)}
-                  keyboardType="number-pad"
-                  maxLength={index === 0 ? 6 : 1}
-                  autoComplete={index === 0 ? 'sms-otp' : 'off'}
-                  textContentType={index === 0 ? 'oneTimeCode' : 'none'}
-                  accessibilityLabel={`OTP digit ${index + 1}`}
-                  style={[
-                    styles.otpInput,
-                    {
-                      backgroundColor: colors.inputBg,
-                      borderColor: digit ? colors.primary : colors.inputBorder,
-                      color: colors.text,
-                      borderWidth: digit ? 2 : 1,
-                    },
-                  ]}
-                  autoFocus={index === 0}
-                />
-              ))}
-            </View>
+            <OtpInput
+              value={otp}
+              onChange={(v) => {
+                setOtp(v);
+                if (otpError) setOtpError('');
+              }}
+              onComplete={(code) => handleVerifyOtp(code)}
+              error={otpError}
+              editable={!loading}
+            />
 
             <Button
               title="Verify & Login"
-              onPress={handleVerifyOtp}
+              onPress={() => handleVerifyOtp()}
               loading={loading}
-              disabled={otp.join('').length !== 6}
+              disabled={otp.length !== 6}
               fullWidth
               size="lg"
             />
@@ -257,7 +217,8 @@ export default function LoginScreen() {
             <TouchableOpacity
               onPress={() => {
                 setStep('phone');
-                setOtp(['', '', '', '', '', '']);
+                setOtp('');
+                setOtpError('');
               }}
             >
               <Text style={[styles.changePhone, { color: colors.textSecondary }]}>

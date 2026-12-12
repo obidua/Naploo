@@ -96,8 +96,8 @@ interface DataState {
 
 const DEAL_IMG = `${IMAGE_BASE}/Pods_Images/For%20Website%20main%20images/Main%20Pods%20Image.png`;
 const DEALS_STATIC = [
-  { id: 'd1', title: 'First Pod Free!', subtitle: '10% off your stay with code WELCOME10', code: 'WELCOME10', color: '#0d9488', image: DEAL_IMG },
-  { id: 'd3', title: 'NAPLOO50', subtitle: 'Flat ₹50 off any booking', code: 'NAPLOO50', color: '#10b981', image: DEAL_IMG },
+  { id: 'd1', title: '10% off your stay', subtitle: 'Use code WELCOME10 at checkout', code: 'WELCOME10', color: '#0d9488', image: DEAL_IMG },
+  { id: 'd3', title: 'Flat ₹50 off', subtitle: 'Use code NAPLOO50 at checkout', code: 'NAPLOO50', color: '#10b981', image: DEAL_IMG },
 ];
 
 export const useDataStore = create<DataState>((set, get) => ({

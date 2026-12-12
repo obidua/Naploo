@@ -386,15 +386,19 @@ export default function PropertyDetailScreen() {
             <Text style={[styles.sectionTitle, { color: colors.text }]}>About</Text>
             <Text style={[styles.description, { color: colors.textSecondary }]}>{property.description}</Text>
 
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Amenities</Text>
-            <View style={styles.amenitiesGrid}>
-              {property.amenities.map((a: string) => (
-                <View key={a} style={[styles.amenityItem, { backgroundColor: colors.surface }]}>
-                  <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-                  <Text style={[styles.amenityLabel, { color: colors.textSecondary }]}>{a}</Text>
+            {property.amenities.length > 0 && (
+              <>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Amenities</Text>
+                <View style={styles.amenitiesGrid}>
+                  {property.amenities.map((a: string) => (
+                    <View key={a} style={[styles.amenityItem, { backgroundColor: colors.surface }]}>
+                      <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+                      <Text style={[styles.amenityLabel, { color: colors.textSecondary }]}>{a}</Text>
+                    </View>
+                  ))}
                 </View>
-              ))}
-            </View>
+              </>
+            )}
 
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Policies</Text>
             {property.policies.map((p: string) => (

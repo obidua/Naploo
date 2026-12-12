@@ -208,7 +208,7 @@ export default function ExploreScreen() {
 
       {/* Results count */}
       <Text style={[styles.resultCount, { color: colors.textTertiary }]}>
-        {filteredProperties.length} properties found
+        {filteredProperties.length} {filteredProperties.length === 1 ? 'property' : 'properties'} found
       </Text>
 
       {/* Map View */}
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
 
-  filterScroll: { maxHeight: 44, marginBottom: Spacing.sm },
+  filterScroll: { flexGrow: 0, flexShrink: 0, marginBottom: Spacing.sm },
   filterChip: {
     paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: BorderRadius.full, borderWidth: 1,
   },
