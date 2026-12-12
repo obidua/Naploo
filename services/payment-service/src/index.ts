@@ -4,6 +4,7 @@ import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import { payments, bookings, users, pods, podSets, investors, investmentEarnings, investments } from '@naploo/db/schema';
 import { eq, and, ne } from 'drizzle-orm';
+import { notifyBookingEvent } from '../../_shared/notify';
 // Imports for investor notification hook
 
 const NOTIFY = process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3008';
@@ -541,6 +542,7 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
       if (payment.bookingId) {
         await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId));
         notifyInvestorIfPodOwner(payment.bookingId).catch(() => {});
+        if (payment.status !== 'completed') notifyBookingEvent(payment.bookingId, 'confirmed').catch(() => {});
       }
 
       return { success: true, paid: true, orderStatus: order.order_status, payment: updated, bookingConfirmed: !!payment.bookingId };
@@ -582,6 +584,7 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
       if (flipped.length && payment.bookingId) {
         await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId));
         notifyInvestorIfPodOwner(payment.bookingId).catch(() => {});
+        notifyBookingEvent(payment.bookingId, 'confirmed').catch(() => {});
       }
     }
     return { success: true, received: true };
@@ -622,6 +625,7 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
         await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId));
         // Fire-and-forget investor notification
         notifyInvestorIfPodOwner(payment.bookingId).catch(() => {});
+        if (payment.status !== 'completed') notifyBookingEvent(payment.bookingId, 'confirmed').catch(() => {});
       }
 
       return { success: true, payment: updated, bookingConfirmed: !!payment.bookingId };
@@ -649,7 +653,8 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
       const [payment] = await db.select().from(payments).where(eq(payments.razorpayOrderId, entity.order_id));
       if (payment && payment.status !== 'completed') {
         await db.update(payments).set({ status: 'completed', razorpayPaymentId: entity.id, updatedAt: new Date() }).where(eq(payments.id, payment.id));
-        if (payment.bookingId) { await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId)); notifyInvestorIfPodOwner(payment.bookingId).catch(() => {}); }
+        if (payment.bookingId) { await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId)); notifyInvestorIfPodOwner(payment.bookingId).catch(() => {});
+        if (payment.status !== 'completed') notifyBookingEvent(payment.bookingId, 'confirmed').catch(() => {}); }
       }
     }
     return { success: true, received: true };

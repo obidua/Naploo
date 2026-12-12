@@ -28,7 +28,7 @@ async function sendSms(phone: string, message: string): Promise<{ sent: boolean;
   const mobile = normalizePhone(phone);
   if (SMS_MOCK) {
     console.log(`📱 [MOCK SMS] → ${mobile}: ${message}`);
-    return { sent: true, mock: true };
+    return { sent: false, mock: true, detail: 'provider not configured; message was only logged' };
   }
   // MSG91 flow API for transactional SMS
   const res = await fetch('https://control.msg91.com/api/v5/flow/', {
@@ -50,7 +50,7 @@ async function sendOtp(phone: string, otp: string): Promise<{ sent: boolean; moc
   const mobile = normalizePhone(phone);
   if (SMS_MOCK) {
     console.log(`🔐 [MOCK OTP] → ${mobile}: ${otp}`);
-    return { sent: true, mock: true };
+    return { sent: false, mock: true, detail: 'provider not configured; message was only logged' };
   }
   const url = new URL('https://control.msg91.com/api/v5/otp');
   url.searchParams.set('template_id', MSG91_OTP_TEMPLATE_ID);
@@ -68,7 +68,7 @@ async function sendOtp(phone: string, otp: string): Promise<{ sent: boolean; moc
 async function sendEmail(to: string, subject: string, html: string): Promise<{ sent: boolean; mock: boolean; detail?: string }> {
   if (EMAIL_MOCK) {
     console.log(`📧 [MOCK EMAIL] → ${to} | ${subject}`);
-    return { sent: true, mock: true };
+    return { sent: false, mock: true, detail: 'provider not configured; message was only logged' };
   }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -83,7 +83,7 @@ async function sendEmail(to: string, subject: string, html: string): Promise<{ s
 function bookingConfirmationHtml(b: any): string {
   return `
   <div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto">
-    <h2 style="color:#4f46e5">Booking Confirmed 🎉</h2>
+    <h2 style="color:#4f46e5">Booking confirmed</h2>
     <p>Hi ${b.guestName || 'there'}, your Naploo booking is confirmed.</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0">
       <tr><td style="padding:6px 0;color:#666">Booking No.</td><td style="text-align:right"><b>${b.bookingNumber}</b></td></tr>
@@ -148,6 +148,66 @@ const app = new Elysia()
       hotelName: t.Optional(t.String()),
       checkIn: t.Optional(t.String()),
       total: t.Optional(t.Union([t.String(), t.Number()])),
+      guestName: t.Optional(t.String()),
+      phone: t.Optional(t.String()),
+      email: t.Optional(t.String()),
+    }),
+  })
+
+  // Booking lifecycle messages: received, confirmed, cancelled, checked_in, checked_out
+  .post('/notify/booking-event', async ({ body }) => {
+    const when = body.checkIn
+      ? new Date(body.checkIn).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })
+      : '';
+    const where = [body.unitLabel, body.hotelName].filter(Boolean).join(' at ') || 'your stay';
+    const n = body.bookingNumber;
+    const copy: Record<string, { sms: string; subject: string; line: string }> = {
+      received: {
+        sms: `Naploo: Booking ${n} received for ${where}, ${when}. Total Rs.${body.total}. Pay at the property or online from My bookings.`,
+        subject: `Naploo booking ${n} received`,
+        line: `We have received your booking for ${where} on ${when}. Total ₹${body.total}. You can pay at the property or online from My bookings.`,
+      },
+      confirmed: {
+        sms: `Naploo: Booking ${n} confirmed for ${where}, ${when}. Show this booking ID at the desk.`,
+        subject: `Naploo booking ${n} confirmed`,
+        line: `Your booking for ${where} on ${when} is confirmed. Show booking ID ${n} at the front desk.`,
+      },
+      cancelled: {
+        sms: `Naploo: Booking ${n} is cancelled.${body.refundAmount ? ` Refund of Rs.${body.refundAmount} will return to your original payment method.` : ''}`,
+        subject: `Naploo booking ${n} cancelled`,
+        line: `Your booking ${n} has been cancelled.${body.refundAmount ? ` A refund of ₹${body.refundAmount} will go back to your original payment method.` : ''}`,
+      },
+      checked_in: {
+        sms: `Naploo: You are checked in for booking ${n} at ${body.hotelName || 'the property'}. Rest well.`,
+        subject: `Checked in: Naploo booking ${n}`,
+        line: `You are checked in at ${body.hotelName || 'the property'} for booking ${n}. Rest well.`,
+      },
+      checked_out: {
+        sms: `Naploo: Thanks for staying with us (booking ${n}). Your receipt is under My bookings.`,
+        subject: `Thanks for staying: Naploo booking ${n}`,
+        line: `Thanks for staying at ${body.hotelName || 'the property'}. Your receipt is available under My bookings.`,
+      },
+    };
+    const c = copy[body.event];
+    if (!c) return { success: false, message: 'Unknown event' };
+    const results: Record<string, unknown> = {};
+    if (body.phone) results.sms = await sendSms(body.phone, c.sms);
+    if (body.email) {
+      const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto"><h2 style="color:#004d3b">${c.subject}</h2><p>Hi ${body.guestName || 'there'},</p><p>${c.line}</p><p style="color:#888;font-size:13px">Team Naploo</p></div>`;
+      results.email = await sendEmail(body.email, c.subject, html);
+    }
+    const delivered = Object.values(results).some((r: any) => r?.sent);
+    return { success: true, delivered, results };
+  }, {
+    body: t.Object({
+      event: t.String(),
+      bookingNumber: t.String(),
+      bookingType: t.Optional(t.String()),
+      hotelName: t.Optional(t.String()),
+      unitLabel: t.Optional(t.String()),
+      checkIn: t.Optional(t.String()),
+      total: t.Optional(t.Union([t.String(), t.Number()])),
+      refundAmount: t.Optional(t.Number()),
       guestName: t.Optional(t.String()),
       phone: t.Optional(t.String()),
       email: t.Optional(t.String()),

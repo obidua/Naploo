@@ -4,6 +4,7 @@ import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import { bookings, rooms, pods, podSets, partners, payments } from '@naploo/db/schema';
 import { eq, and, inArray, or, lt, gt, desc } from 'drizzle-orm';
+import { notifyBookingEvent } from '../../_shared/notify';
 
 // ─── Revenue / tax config ─────────────────────────────────────
 const POD_OWNER_SHARE = 0.6; // 60% to pod owner (investor/partner/naploo)
@@ -324,6 +325,7 @@ const app = new Elysia()
         })
         .returning();
 
+      notifyBookingEvent(created.id, 'received').catch(() => {});
       set.status = 201;
       return { success: true, booking: created };
     },
@@ -420,6 +422,7 @@ const app = new Elysia()
       .where(eq(bookings.id, params.id))
       .returning();
     const refund = await initiateCancellationRefund(b, body?.reason ?? null, headers as Record<string, unknown>);
+    notifyBookingEvent(b.id, 'cancelled', { refundAmount: (refund as any)?.attempted ? Number((refund as any).amount) : undefined }).catch(() => {});
     return { success: true, booking: updated, refund };
   }, { body: t.Optional(t.Object({ reason: t.Optional(t.String()) })) })
 
@@ -443,7 +446,10 @@ async function staffTransition(id: string, status: string, headers: Record<strin
   }
   const access = await bookingAccess(b, headers);
   if (!(access.admin || access.partner)) return forbid(set);
-  return updateStatus(id, status, set, extra);
+  const res = await updateStatus(id, status, set, extra);
+  const evt = ({ confirmed: 'confirmed', checked_in: 'checked_in', checked_out: 'checked_out' } as const)[status as 'confirmed'];
+  if (evt && (res as any)?.success) notifyBookingEvent(id, evt).catch(() => {});
+  return res;
 }
 
 async function updateStatus(id: string, status: string, set: any, extra: Record<string, unknown> = {}) {

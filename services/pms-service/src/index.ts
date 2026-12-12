@@ -9,6 +9,7 @@ import {
   services, serviceOrders,
 } from '@naploo/db/schema';
 import { eq, and, desc, sql, inArray, or, lt, gt } from 'drizzle-orm';
+import { notifyBookingEvent } from '../../_shared/notify';
 import { randomUUID } from 'crypto';
 import { registerExtensions, registerApiKeys } from "./extensions";
 import { registerQloParity } from "./qlo-parity";
@@ -848,6 +849,7 @@ const app = new Elysia()
       actualCheckIn: new Date(),
       updatedAt: new Date(),
     }).where(eq(bookings.id, params.id)).returning();
+    notifyBookingEvent(params.id, 'checked_in').catch(() => {});
     return { success: true, booking: updated };
   })
 
@@ -864,6 +866,7 @@ const app = new Elysia()
       actualCheckOut: new Date(),
       updatedAt: new Date(),
     }).where(eq(bookings.id, params.id)).returning();
+    notifyBookingEvent(params.id, 'checked_out').catch(() => {});
     return { success: true, booking: updated };
   })
 
