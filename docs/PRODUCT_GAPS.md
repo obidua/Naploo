@@ -43,7 +43,7 @@ only surface that does not see it.
 
 | ID | Gap | Notes |
 |---|---|---|
-| F1 | **No notifications are sent** for booking confirmed, cancelled or checked-in. The notify service exists but nothing calls it, and without keys it reports `sent: true` while only logging | Wire booking events to SMS and email; report mock mode honestly |
+| F1 (wired 2026-12-12; delivery waits for MSG91 and Resend keys) | **No notifications were sent** for booking confirmed, cancelled or checked-in. The notify service exists but nothing calls it, and without keys it reports `sent: true` while only logging | Wire booking events to SMS and email; report mock mode honestly |
 | F2 | **Unlock OTP does not exist**, but the confirmation page promises one 30 minutes before the slot | Generate per booking, deliver by SMS, validate at the lock or desk |
 | F3 | Unpaid `pending` bookings hold inventory forever; no expiry job, no no-show job | Scheduler: expire pending after N minutes, mark no-shows |
 | F4 | Double booking is checked in app code only (select then insert); two simultaneous requests can both win | Postgres exclusion constraint on (unit, time range) |
