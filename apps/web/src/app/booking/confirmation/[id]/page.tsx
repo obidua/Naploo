@@ -1,5 +1,6 @@
 'use client';
 
+import { formatSlotTime } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -104,7 +105,7 @@ export default function ConfirmationPage({ params }: { params: { id: string } })
             {booking.kind === 'pod' ? (
               <>
                 <Field icon={<Calendar size={20} />} label="Date and time">
-                  {booking.startTime?.replace('T', ' ').slice(0, 16)}
+                  {formatSlotTime(booking.startTime)}
                 </Field>
                 <Field icon={<Clock size={20} />} label="Duration">
                   {booking.durationHours} hour{(booking.durationHours || 0) > 1 ? 's' : ''}

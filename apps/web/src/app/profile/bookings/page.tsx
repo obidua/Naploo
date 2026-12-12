@@ -1,5 +1,6 @@
 'use client';
 
+import { formatSlotTime } from '@/lib/utils';
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -204,7 +205,7 @@ function BookingList({ bookings, onCancel }: { bookings: Booking[]; onCancel: (i
             <div className={s.meta}>
               {b.kind === 'pod' ? (
                 <>
-                  <span><CalendarDays size={16} aria-hidden="true" />{b.startTime?.replace('T', ' ').slice(0, 16)}</span>
+                  <span><CalendarDays size={16} aria-hidden="true" />{formatSlotTime(b.startTime)}</span>
                   <span><Clock size={16} aria-hidden="true" />{b.durationHours} hr</span>
                 </>
               ) : (

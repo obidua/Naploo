@@ -42,3 +42,11 @@ export function getInitials(name: string): string {
     .toUpperCase()
     .slice(0, 2);
 }
+
+/** Format a UTC ISO slot start in the visitor's local time, e.g. "14 Dec 2026, 2:00 pm". */
+export function formatSlotTime(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso).replace('T', ' ').slice(0, 16);
+  return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+}
