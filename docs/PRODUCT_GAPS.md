@@ -47,7 +47,7 @@ only surface that does not see it.
 | F2 (done 2026-12-12: code shown to guest, checked at desk; no lock hardware or SMS delivery yet) | **Unlock OTP did not exist**, but the confirmation page promises one 30 minutes before the slot | Generate per booking, deliver by SMS, validate at the lock or desk |
 | F3 (done 2026-12-12: 60 second job in booking-service) | Unpaid `pending` bookings hold inventory forever; no expiry job, no no-show job | Scheduler: expire pending after N minutes, mark no-shows |
 | F4 | Double booking is checked in app code only (select then insert); two simultaneous requests can both win | Postgres exclusion constraint on (unit, time range) |
-| F5 | Search results ignore dates and bookings; the card says "2 pods available" even when one is taken (verified) | Availability-aware search; real pod counts |
+| F5 (done 2026-12-12 for the web; mobile app still shows its own numbers) | Search results ignored dates and bookings; the card says "2 pods available" even when one is taken (verified) | Availability-aware search; real pod counts |
 | F6 | Customers cannot submit reviews; several tables (`reviews`, `coupons`, `hotel_images`, `promotions`, `cms_pages`, `notifications_log`) are used in raw SQL but are not in the schema or migrations | Review form after checkout; add tables to migrations |
 | F7 | Refund failures after cancel are not retried; Cashfree refund webhooks not handled; no per-hotel cancellation policy | Refund queue, webhook, policy field |
 | F8 | Customers cannot download an invoice or receipt (print only); partners only get printable HTML | PDF invoice with GSTIN for both sides |
