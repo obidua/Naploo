@@ -621,6 +621,18 @@ function UsersView() {
 function PartnersView() {
   const D = useAdminData();
   const [search, setSearch] = useState('');
+  const [approving, setApproving] = useState<string | null>(null);
+  const approvePartner = async (id: string, name: string) => {
+    if (!window.confirm(`Approve ${name}? They will become visible to customers.`)) return;
+    setApproving(id);
+    const res = await api.post<{ success: boolean; message?: string }>(`/api/v1/admin/partners/${id}/approve`, {});
+    setApproving(null);
+    if (res.error || !res.data?.success) {
+      window.alert(res.error || res.data?.message || 'Could not approve this partner.');
+      return;
+    }
+    await useAdminData.getState().loadAll();
+  };
   const filtered = D.mockPartners.filter(p => !search || p.businessName.toLowerCase().includes(search.toLowerCase()) || p.city.toLowerCase().includes(search.toLowerCase()));
   return (
     <div className="space-y-6">
@@ -642,7 +654,7 @@ function PartnersView() {
             <td className="text-right text-sm font-semibold text-slate-700 px-5">₹{(p.monthlyRevenue / 1000).toFixed(0)}K</td>
             <td className="text-center"><span className="text-sm text-amber-500 font-medium">{p.rating > 0 ? `${p.rating}★` : '—'}</span></td>
             <td className="text-center"><StatusBadge status={p.status} map={statusColors} /></td>
-            <td className="text-right px-5"><div className="flex items-center justify-end gap-1"><button className="px-2.5 py-1 text-[10px] font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100">View</button>{p.status === 'pending' && <button className="px-2.5 py-1 text-[10px] font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100">Approve</button>}</div></td>
+            <td className="text-right px-5"><div className="flex items-center justify-end gap-1"><button className="px-2.5 py-1 text-[10px] font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100">View</button>{p.status === 'pending' && <button onClick={() => approvePartner(p.id, p.businessName)} disabled={approving === p.id} className="px-2.5 py-1 text-[10px] font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100 disabled:opacity-60">{approving === p.id ? 'Approving...' : 'Approve'}</button>}</div></td>
           </tr>
         ))}
       </DataTable>
