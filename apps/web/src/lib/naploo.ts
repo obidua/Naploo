@@ -242,6 +242,8 @@ function backendBookingToUi(b: any): Booking {
     guestPhone: '',
     status: STATUS_MAP[b.status] ?? 'pending',
     bookingCode: b.bookingNumber,
+    unlockCode: b.unlockCode,
+    unlockOpensAt: b.unlockOpensAt,
     createdAt: b.createdAt,
   };
 }

@@ -28,6 +28,9 @@ function Body() {
     openFolios: any[];
   } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [unlockNo, setUnlockNo] = useState('');
+  const [unlockCode, setUnlockCode] = useState('');
+  const [unlockMsg, setUnlockMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
@@ -60,6 +63,14 @@ function Body() {
   useEffect(() => {
     load();
   }, []);
+
+  async function verifyUnlock() {
+    setUnlockMsg(null);
+    const r = await pmsApi.verifyUnlock(unlockNo.trim(), unlockCode.trim());
+    if (r.error || !r.data) { setUnlockMsg({ ok: false, text: r.error || 'Could not verify the code' }); return; }
+    const who = r.data.booking ? ` for ${r.data.booking.guestName || 'guest'} (${r.data.booking.unitLabel || 'pod'})` : '';
+    setUnlockMsg({ ok: r.data.valid, text: r.data.valid ? `Code is valid${who}` : r.data.message });
+  }
 
   async function quickCheckIn(bookingId: string) {
     setBusy(bookingId);
@@ -116,6 +127,17 @@ function Body() {
       </div>
 
       {actionError && <ErrorBanner message={actionError} />}
+
+      {/* Verify a guest's unlock code */}
+      <section className="bg-white border border-gray-200 rounded-2xl p-4">
+        <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">Check a guest's unlock code</label>
+        <div className="flex flex-wrap gap-2">
+          <input value={unlockNo} onChange={(e) => setUnlockNo(e.target.value)} placeholder="Booking ID" className="flex-1 min-w-[160px] border border-gray-300 rounded-xl px-3 py-2.5 min-h-[44px] text-[15px]" />
+          <input value={unlockCode} onChange={(e) => setUnlockCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6 digit code" inputMode="numeric" className="w-36 border border-gray-300 rounded-xl px-3 py-2.5 min-h-[44px] text-[15px]" />
+          <button onClick={verifyUnlock} disabled={unlockNo.trim().length < 6 || unlockCode.length !== 6} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-primary-600 text-white text-[15px] font-semibold disabled:opacity-50">Verify</button>
+        </div>
+        {unlockMsg && <p className={cn('text-[14px] mt-2', unlockMsg.ok ? 'text-emerald-700' : 'text-red-700')}>{unlockMsg.text}</p>}
+      </section>
 
       {/* Find a booking */}
       <section className="bg-white border border-gray-200 rounded-2xl p-4">

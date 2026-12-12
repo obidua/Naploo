@@ -10,6 +10,7 @@ import {
 } from '@naploo/db/schema';
 import { eq, and, desc, sql, inArray, or, lt, gt } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
+import { checkUnlockCode } from '../../_shared/unlock';
 import { randomUUID } from 'crypto';
 import { registerExtensions, registerApiKeys } from "./extensions";
 import { registerQloParity } from "./qlo-parity";
@@ -869,6 +870,19 @@ const app = new Elysia()
     notifyBookingEvent(params.id, 'checked_out').catch(() => {});
     return { success: true, booking: updated };
   })
+
+  // Desk check of a guest's unlock code (booking number + 6 digit code)
+  .post('/unlock/verify', async ({ headers, body, set }) => {
+    const userId = headers['x-user-id'] as string | undefined;
+    if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link) { set.status = 403; return { success: false, message: 'Partner access required' }; }
+    const [b] = await db.select().from(bookings).where(eq(bookings.bookingNumber, body.bookingNumber.trim().toUpperCase()));
+    if (!b || !(await bookingBelongsToPartner(b, link.partnerId))) { set.status = 404; return { success: false, message: 'Booking not found at this property' }; }
+    const r = checkUnlockCode(b as any, body.code);
+    const enriched = (await withGuestAndUnit([b]))[0];
+    return { success: r.ok, valid: r.ok, message: r.ok ? 'Code is valid' : r.reason, booking: r.ok ? enriched : undefined };
+  }, { body: t.Object({ bookingNumber: t.String(), code: t.String() }) })
 
   // ═══ Housekeeping ════════════════════════════════════════════
   .post('/housekeeping/status', async ({ headers, body, set }) => {

@@ -152,10 +152,21 @@ export default function ConfirmationPage({ params }: { params: { id: string } })
 
         <div className={styles.info}>
           {booking.kind === 'pod' ? (
-            <p style={{ margin: 0 }}>
-              You'll receive a unique <strong>OTP unlock code</strong> 30 minutes before your slot. Please carry a
-              valid government ID.
-            </p>
+            booking.unlockCode ? (
+              <div>
+                <p style={{ margin: 0 }}>Your pod unlock code is ready. Show it at the desk or enter it at the pod.</p>
+                <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: 6, margin: '10px 0 4px', fontVariantNumeric: 'tabular-nums' }}>{booking.unlockCode}</div>
+                <p style={{ margin: 0, fontSize: 14 }}>Valid until your slot ends. Please carry a valid government ID.</p>
+              </div>
+            ) : booking.unlockOpensAt ? (
+              <p style={{ margin: 0 }}>
+                Your unlock code appears here at {new Date(booking.unlockOpensAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true })}, 30 minutes before your slot. Please carry a valid government ID.
+              </p>
+            ) : isPending ? (
+              <p style={{ margin: 0 }}>Complete payment, or pay at the desk, to get your unlock code 30 minutes before your slot. Please carry a valid government ID.</p>
+            ) : (
+              <p style={{ margin: 0 }}>Please carry a valid government ID.</p>
+            )
           ) : (
             <p style={{ margin: 0 }}>Check-in counter opens at 12:00 PM. Please carry a valid government ID at check-in.</p>
           )}

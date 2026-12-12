@@ -32,6 +32,8 @@ export interface Booking {
   guestEmail?: string;
   status: BookingStatus;
   bookingCode: string;
+  unlockCode?: string; // present only while the pod unlock window is open
+  unlockOpensAt?: string; // ISO
   createdAt: string; // ISO
 }
 

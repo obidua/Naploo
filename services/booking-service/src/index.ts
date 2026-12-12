@@ -3,8 +3,9 @@ import { cors } from '@elysiajs/cors';
 import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import { bookings, rooms, pods, podSets, partners, payments } from '@naploo/db/schema';
-import { eq, and, inArray, or, lt, gt, desc } from 'drizzle-orm';
+import { eq, and, inArray, or, lt, gt, desc, isNull } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
+import { unlockFieldsForOwner } from '../../_shared/unlock';
 
 // ─── Revenue / tax config ─────────────────────────────────────
 const POD_OWNER_SHARE = 0.6; // 60% to pod owner (investor/partner/naploo)
@@ -358,7 +359,7 @@ const app = new Elysia()
         .from(bookings)
         .where(eq(bookings.userId, userId))
         .orderBy(desc(bookings.createdAt));
-      const enriched = await enrich(rows);
+      const enriched = (await enrich(rows)).map((e: any, i: number) => ({ ...e, ...unlockFieldsForOwner(rows[i] as any) }));
       return { success: true, count: enriched.length, bookings: enriched };
     },
     { query: t.Object({ userId: t.Optional(t.String()) }) }
@@ -400,8 +401,9 @@ const app = new Elysia()
       return { success: false, message: 'Booking not found' };
     }
     if (!(await bookingAccess(b, headers as Record<string, unknown>)).ok) return forbid(set);
+    const access = await bookingAccess(b, headers as Record<string, unknown>);
     const [enriched] = await enrich([b]);
-    return { success: true, booking: enriched };
+    return { success: true, booking: access.owner ? { ...enriched, ...unlockFieldsForOwner(b as any) } : enriched };
   })
 
   // ─── Cancel ─────────────────────────────────────────────────
@@ -435,6 +437,60 @@ const app = new Elysia()
     hostname: process.env.BOOKING_SERVICE_HOST || '127.0.0.1',
     port: Number(process.env.BOOKING_SERVICE_PORT || 3002),
   });
+
+
+// ─── Housekeeping job: free inventory held by bookings that will never happen ───
+// 1. Online payment started but never finished: cancel after 30 minutes.
+// 2. Nobody arrived: pods 30 minutes after the slot start, rooms once the whole stay has passed -> no_show.
+// Pay-at-property bookings stay pending until their slot passes, so a guest can still pay at the desk.
+const PAYMENT_HOLD_MS = 30 * 60 * 1000;
+const POD_GRACE_MS = 30 * 60 * 1000;
+
+async function expireStaleBookings() {
+  try {
+    const now = Date.now();
+    const pendingOld = await db
+      .select({ id: bookings.id })
+      .from(bookings)
+      .where(and(eq(bookings.status, 'pending'), lt(bookings.createdAt, new Date(now - PAYMENT_HOLD_MS))));
+    let abandoned = 0;
+    if (pendingOld.length) {
+      const ids = pendingOld.map((b) => b.id);
+      const pays = await db.select({ bookingId: payments.bookingId, status: payments.status }).from(payments).where(inArray(payments.bookingId, ids));
+      const attempted = new Set(pays.map((p) => p.bookingId));
+      const paid = new Set(pays.filter((p) => ['completed', 'partially_refunded'].includes(p.status as string)).map((p) => p.bookingId));
+      const toCancel = ids.filter((id) => attempted.has(id) && !paid.has(id));
+      if (toCancel.length) {
+        await db
+          .update(bookings)
+          .set({ status: 'cancelled', cancelledAt: new Date(), cancelReason: 'Online payment was not completed', updatedAt: new Date() })
+          .where(and(inArray(bookings.id, toCancel), eq(bookings.status, 'pending')));
+        abandoned = toCancel.length;
+      }
+    }
+
+    const missed = await db
+      .update(bookings)
+      .set({ status: 'no_show', updatedAt: new Date() })
+      .where(
+        and(
+          inArray(bookings.status, ['pending', 'confirmed'] as any),
+          isNull(bookings.actualCheckIn),
+          or(
+            and(eq(bookings.bookingType, 'pod'), lt(bookings.checkIn, new Date(now - POD_GRACE_MS))),
+            and(eq(bookings.bookingType, 'room'), lt(bookings.checkOut, new Date(now)))
+          )
+        )
+      )
+      .returning({ id: bookings.id });
+
+    if (abandoned || missed.length) console.log(`booking expiry: ${abandoned} abandoned payment(s) cancelled, ${missed.length} no-show(s)`);
+  } catch (e: any) {
+    console.error('booking expiry job failed:', e?.message);
+  }
+}
+setTimeout(expireStaleBookings, 10_000);
+setInterval(expireStaleBookings, 60_000);
 
 // ─── Shared helpers ───────────────────────────────────────────
 // Confirm / check-in / check-out are staff actions: the property's partner or an admin only.

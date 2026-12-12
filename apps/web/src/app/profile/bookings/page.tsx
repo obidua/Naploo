@@ -217,6 +217,12 @@ function BookingList({ bookings, onCancel }: { bookings: Booking[]; onCancel: (i
               <span><User size={16} aria-hidden="true" />{b.guests} guest{b.guests > 1 ? 's' : ''}</span>
             </div>
 
+            {b.unlockCode && (
+              <div className={s.meta} style={{ fontWeight: 600 }}>
+                <span>Unlock code: <span style={{ letterSpacing: 3, fontVariantNumeric: 'tabular-nums' }}>{b.unlockCode}</span></span>
+              </div>
+            )}
+
             <div className={s.actions}>
               <Link href={`/booking/confirmation/${b.id}`} className={s.btnSm}>
                 <ReceiptText size={16} aria-hidden="true" /> View receipt
