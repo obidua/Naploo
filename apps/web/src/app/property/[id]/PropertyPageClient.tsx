@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getHotel } from '@/lib/naploo';
+import { api } from '@/lib/api';
 import type { Room } from '@/data/rooms';
 import type { Pod } from '@/components/pods/PodCard';
 import type { Property } from '@/components/pods/PropertyCard';
@@ -68,6 +69,31 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   const [guests, setGuests] = useState<number>(guestsParam);
   const [numRooms, setNumRooms] = useState<number>(roomsParam);
   const [bookingVisible, setBookingVisible] = useState(false);
+  // Units already taken for the chosen slot (the static "available" flag does not know about bookings)
+  const [slotBusy, setSlotBusy] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let live = true;
+    const ids = [...pods.map((p) => ({ kind: 'pod' as const, id: p.id })), ...rooms.map((r) => ({ kind: 'room' as const, id: r.id }))];
+    if (!ids.length) return;
+    const podIn = new Date(`${checkIn}T${startTime}:00`);
+    const podOut = new Date(podIn.getTime() + duration * 3600000);
+    const roomIn = new Date(`${checkIn}T14:00:00`);
+    const roomOut = new Date(`${checkOut}T11:00:00`);
+    Promise.all(
+      ids.map(async (u) => {
+        const [a, b] = u.kind === 'pod' ? [podIn, podOut] : [roomIn, roomOut];
+        if (isNaN(a.getTime()) || isNaN(b.getTime()) || !(a < b)) return null;
+        const q = u.kind === 'pod'
+          ? `/api/v1/availability/pod?podId=${u.id}&checkIn=${encodeURIComponent(a.toISOString())}&checkOut=${encodeURIComponent(b.toISOString())}`
+          : `/api/v1/availability/room?roomId=${u.id}&checkIn=${encodeURIComponent(a.toISOString())}&checkOut=${encodeURIComponent(b.toISOString())}`;
+        const r = await api.get<{ available: boolean }>(q);
+        return r.data && r.data.available === false ? u.id : null;
+      })
+    ).then((busy) => {
+      if (live) setSlotBusy(new Set(busy.filter(Boolean) as string[]));
+    });
+    return () => { live = false; };
+  }, [pods, rooms, checkIn, checkOut, startTime, duration]);
   useEffect(() => {
     if (!property) return;
     const panel = document.getElementById('booking-panel');
@@ -315,8 +341,8 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                               <span className={s.rate}>
                                 <Star size={14} className={s.star} /> {pod.rating} ({pod.reviews})
                               </span>
-                              <button type="button" className={s.btn} onClick={() => bookPod(pod)} disabled={!pod.available}>
-                                {pod.available ? 'Book pod' : 'Occupied'}
+                              <button type="button" className={s.btn} onClick={() => bookPod(pod)} disabled={!pod.available || slotBusy.has(pod.id)}>
+                                {!pod.available ? 'Occupied' : slotBusy.has(pod.id) ? 'Booked for this time' : 'Book pod'}
                               </button>
                             </div>
                           </div>
@@ -362,8 +388,8 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                               {room.refundable && <span><CheckCircle2 size={14} /> Free cancellation</span>}
                               {room.breakfast && <span><CheckCircle2 size={14} /> Breakfast included</span>}
                             </div>
-                            <button type="button" className={s.btn} onClick={() => bookRoom(room)} disabled={room.available === 0}>
-                              {room.available > 0 ? 'Reserve' : 'Sold out'}
+                            <button type="button" className={s.btn} onClick={() => bookRoom(room)} disabled={room.available === 0 || slotBusy.has(room.id)}>
+                              {room.available > 0 && !slotBusy.has(room.id) ? 'Reserve' : 'Sold out for these dates'}
                             </button>
                           </div>
                         </div>
