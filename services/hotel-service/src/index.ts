@@ -324,6 +324,19 @@ const app = new Elysia()
   )
 
   // ─── Hotel detail with full inventory ───────────────────────
+  // Published guest reviews for a property (public)
+  .get('/hotels/:id/reviews', async ({ params }) => {
+    const r: any = await db.execute(sql`
+      SELECT r.id, r.rating, r.title, r.body, r.partner_reply, r.created_at, u.first_name
+      FROM reviews r LEFT JOIN users u ON u.id = r.user_id
+      WHERE r.partner_id = ${params.id} AND r.status = 'published'
+      ORDER BY r.created_at DESC LIMIT 30`);
+    const rows = (r.rows ?? r).map((x: any) => ({
+      id: x.id, rating: x.rating, title: x.title, body: x.body, reply: x.partner_reply, createdAt: x.created_at, guest: x.first_name || 'Guest',
+    }));
+    return { success: true, count: rows.length, reviews: rows };
+  })
+
   .get('/hotels/:id', async ({ params, set }) => {
     const [p] = await db.select().from(partners).where(eq(partners.id, params.id));
     if (!p) {

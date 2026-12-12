@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, createContext, useContext, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -67,7 +67,27 @@ const TIER_LABEL: Record<string, string> = {
   pod_hotel: 'Pod Hotel',
 };
 
+// The layout renders the shell once, so the header, sidebar and partner config stay mounted while the
+// owner moves between pages. A page that still wraps itself in <PortalShell> simply passes through.
+const InsideShell = createContext(false);
+
+export function PortalFrame({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (pathname.startsWith('/partner/portal/login')) return <>{children}</>;
+  return (
+    <ShellFrame>
+      <InsideShell.Provider value={true}>{children}</InsideShell.Provider>
+    </ShellFrame>
+  );
+}
+
 export default function PortalShell({ children }: { children: ReactNode }) {
+  const inside = useContext(InsideShell);
+  if (inside) return <>{children}</>;
+  return <ShellFrame>{children}</ShellFrame>;
+}
+
+function ShellFrame({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isAuthenticated, logout } = useAuthStore();

@@ -23,7 +23,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getHotel } from '@/lib/naploo';
+import { getHotel, getHotelReviews, type GuestReview } from '@/lib/naploo';
 import { api } from '@/lib/api';
 import type { Room } from '@/data/rooms';
 import type { Pod } from '@/components/pods/PodCard';
@@ -415,6 +415,8 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
               </div>
             </section>
 
+            <GuestReviews hotelId={String(property?.id || '')} />
+
             <section>
               <h2 id="property-policies" className={s.h2}>Stay policies</h2>
               <div className={s.rules}>
@@ -564,5 +566,36 @@ function Field({ label, icon, children }: { label: string; icon: React.ReactNode
         {children}
       </span>
     </label>
+  );
+}
+
+
+function GuestReviews({ hotelId }: { hotelId: string }) {
+  const [list, setList] = useState<GuestReview[] | null>(null);
+  useEffect(() => {
+    if (!hotelId) return;
+    let live = true;
+    getHotelReviews(hotelId).then((r) => live && setList(r)).catch(() => live && setList([]));
+    return () => { live = false; };
+  }, [hotelId]);
+  if (!list || list.length === 0) return null;
+  return (
+    <section>
+      <h2 id="property-reviews" className={s.h2}>Guest reviews</h2>
+      <div style={{ display: 'grid', gap: 14 }}>
+        {list.slice(0, 6).map((r) => (
+          <article key={r.id} style={{ borderBottom: '1px solid #dfe8df', paddingBottom: 14 }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 16 }}>
+              <strong>{r.guest}</strong>
+              <span aria-label={`${r.rating} out of 5`} style={{ color: '#9a6b00' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
+              <span style={{ color: '#5b6b60', fontSize: 14 }}>{new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+            </div>
+            {r.title && <p style={{ margin: '6px 0 0', fontWeight: 600 }}>{r.title}</p>}
+            {r.body && <p style={{ margin: '4px 0 0', lineHeight: 1.5 }}>{r.body}</p>}
+            {r.reply && <p style={{ margin: '8px 0 0', padding: '8px 12px', background: '#e9f1ea', borderRadius: 10, fontSize: 15 }}><strong>Reply from the property:</strong> {r.reply}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

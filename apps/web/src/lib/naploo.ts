@@ -520,3 +520,41 @@ export async function cancelBooking(id: string, reason?: string): Promise<boolea
   const res = await api.post<{ success: boolean }>(`/api/v1/bookings/${id}/cancel`, { reason });
   return !!res.data?.success;
 }
+
+export interface CancellationQuote {
+  cancellable: boolean;
+  message?: string;
+  paidOnline?: boolean;
+  refundAmount?: number;
+  policy?: string;
+  total?: number;
+}
+
+export async function getCancellationQuote(id: string): Promise<CancellationQuote | null> {
+  const res = await api.get<CancellationQuote & { success: boolean }>(`/api/v1/bookings/${id}/cancellation-quote`);
+  return res.data?.success ? res.data : null;
+}
+
+export async function cancelBookingWithResult(id: string, reason?: string): Promise<{ ok: boolean; refundAmount?: number; error?: string }> {
+  const res = await api.post<{ success: boolean; refund?: { attempted?: boolean; ok?: boolean; amount?: number } }>(`/api/v1/bookings/${id}/cancel`, { reason });
+  if (!res.data?.success) return { ok: false, error: res.error || 'Could not cancel the booking. Please try again.' };
+  const r = res.data.refund;
+  return { ok: true, refundAmount: r?.attempted && r.ok ? r.amount : undefined };
+}
+
+export interface GuestReview { id: string; rating: number; title?: string | null; body?: string | null; reply?: string | null; createdAt: string; guest: string }
+
+export async function getHotelReviews(hotelId: string): Promise<GuestReview[]> {
+  const res = await api.get<{ success: boolean; reviews: GuestReview[] }>(`/api/v1/hotels/${hotelId}/reviews`);
+  return res.data?.reviews || [];
+}
+
+export async function getBookingReview(id: string): Promise<{ canReview: boolean; review: { rating: number } | null } | null> {
+  const res = await api.get<{ success: boolean; canReview: boolean; review: { rating: number } | null }>(`/api/v1/bookings/${id}/review`);
+  return res.data?.success ? res.data : null;
+}
+
+export async function submitReview(id: string, input: { rating: number; title?: string; body?: string }): Promise<{ ok: boolean; error?: string }> {
+  const res = await api.post<{ success: boolean; message?: string }>(`/api/v1/bookings/${id}/review`, input);
+  return res.data?.success ? { ok: true } : { ok: false, error: res.error || res.data?.message || 'Could not save your review' };
+}

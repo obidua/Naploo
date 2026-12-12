@@ -3,7 +3,7 @@ import { cors } from '@elysiajs/cors';
 import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import { bookings, rooms, pods, podSets, partners, payments } from '@naploo/db/schema';
-import { eq, and, inArray, or, lt, gt, desc, isNull } from 'drizzle-orm';
+import { eq, and, inArray, or, lt, gt, desc, isNull, sql } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
 import { unlockFieldsForOwner } from '../../_shared/unlock';
 
@@ -406,6 +406,64 @@ const app = new Elysia()
     return { success: true, booking: access.owner ? { ...enriched, ...unlockFieldsForOwner(b as any) } : enriched };
   })
 
+  // ─── Reviews: a guest rates a stay after check-out ──────────
+  .get('/bookings/:id/review', async ({ params, headers, set }) => {
+    const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
+    if (!b) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    if (!(await bookingAccess(b, headers as Record<string, unknown>)).ok) return forbid(set);
+    const r: any = await db.execute(sql`SELECT id, rating, title, body, partner_reply, created_at FROM reviews WHERE booking_id = ${b.id} LIMIT 1`);
+    const row = (r.rows ?? r)[0];
+    return { success: true, canReview: b.status === 'checked_out' && !row, review: row || null };
+  })
+
+  .post('/bookings/:id/review', async ({ params, body, headers, set }) => {
+    const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
+    if (!b) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    const access = await bookingAccess(b, headers as Record<string, unknown>);
+    if (!access.owner) return forbid(set);
+    if (b.status !== 'checked_out') { set.status = 409; return { success: false, message: 'You can review a stay after you have checked out' }; }
+    if (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) { set.status = 400; return { success: false, message: 'Rating must be 1 to 5' }; }
+    const partnerId = await partnerIdOfBooking(b);
+    if (!partnerId) { set.status = 409; return { success: false, message: 'This booking has no property to review' }; }
+    const title = body.title?.trim().slice(0, 200) || null;
+    const text = body.body?.trim().slice(0, 2000) || null;
+    const ins: any = await db.execute(sql`
+      INSERT INTO reviews (booking_id, partner_id, user_id, rating, title, body, status)
+      VALUES (${b.id}, ${partnerId}, ${b.userId}, ${body.rating}, ${title}, ${text}, 'published')
+      ON CONFLICT (booking_id) WHERE booking_id IS NOT NULL DO NOTHING
+      RETURNING id`);
+    if (!(ins.rows ?? ins).length) { set.status = 409; return { success: false, message: 'You have already reviewed this stay' }; }
+    await db.execute(sql`
+      UPDATE partners SET rating = sub.avg, total_reviews = sub.cnt
+      FROM (SELECT ROUND(AVG(rating)::numeric, 1) AS avg, COUNT(*)::int AS cnt FROM reviews WHERE partner_id = ${partnerId} AND status = 'published') sub
+      WHERE partners.id = ${partnerId}`);
+    return { success: true };
+  }, { body: t.Object({ rating: t.Number(), title: t.Optional(t.String()), body: t.Optional(t.String()) }) })
+
+  // ─── What would cancelling refund? (shown before the guest confirms) ───
+  .get('/bookings/:id/cancellation-quote', async ({ params, headers, set }) => {
+    const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
+    if (!b) { set.status = 404; return { success: false, message: 'Booking not found' }; }
+    if (!(await bookingAccess(b, headers as Record<string, unknown>)).ok) return forbid(set);
+    if (['cancelled', 'checked_out', 'no_show', 'checked_in'].includes(b.status)) {
+      return { success: true, cancellable: false, message: b.status === 'checked_in' ? 'You are already checked in' : `This booking is ${b.status.replace('_', ' ')}` };
+    }
+    const policy = cancellationRefundAmount(b);
+    const [paid] = await db
+      .select({ id: payments.id })
+      .from(payments)
+      .where(and(eq(payments.bookingId, b.id), inArray(payments.status, ['completed', 'partially_refunded'] as any)))
+      .limit(1);
+    return {
+      success: true,
+      cancellable: true,
+      paidOnline: !!paid,
+      refundAmount: paid ? policy.amount : 0,
+      policy: policy.policy,
+      total: Number(b.total),
+    };
+  })
+
   // ─── Cancel ─────────────────────────────────────────────────
   .post('/bookings/:id/cancel', async ({ params, body, headers, set }) => {
     const [b] = await db.select().from(bookings).where(eq(bookings.id, params.id));
@@ -491,6 +549,37 @@ async function expireStaleBookings() {
 }
 setTimeout(expireStaleBookings, 10_000);
 setInterval(expireStaleBookings, 60_000);
+
+
+async function partnerIdOfBooking(b: typeof bookings.$inferSelect): Promise<string | null> {
+  if (b.roomId) return (await db.select({ p: rooms.partnerId }).from(rooms).where(eq(rooms.id, b.roomId)))[0]?.p ?? null;
+  if (b.podId) {
+    const [pd] = await db.select({ p: pods.partnerId, setId: pods.podSetId }).from(pods).where(eq(pods.id, b.podId));
+    if (pd?.p) return pd.p;
+    if (pd?.setId) return (await db.select({ p: podSets.partnerId }).from(podSets).where(eq(podSets.id, pd.setId)))[0]?.p ?? null;
+  }
+  return null;
+}
+
+// reviews was created by hand on the live database; make sure any fresh database has it too
+(async () => {
+  try {
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS reviews (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      booking_id uuid REFERENCES bookings(id) ON DELETE SET NULL,
+      partner_id uuid REFERENCES partners(id) ON DELETE CASCADE,
+      user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+      rating integer NOT NULL CHECK (rating >= 1 AND rating <= 5),
+      cleanliness integer, comfort integer, staff_score integer, value_score integer,
+      title varchar(200), body text, partner_reply text, replied_at timestamptz,
+      status varchar(20) NOT NULL DEFAULT 'published',
+      created_at timestamptz DEFAULT now())`);
+    await db.execute(sql`CREATE INDEX IF NOT EXISTS idx_reviews_partner ON reviews (partner_id)`);
+    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS uq_reviews_booking ON reviews (booking_id) WHERE booking_id IS NOT NULL`);
+  } catch (e: any) {
+    console.error('reviews table setup failed:', e?.message);
+  }
+})();
 
 // ─── Shared helpers ───────────────────────────────────────────
 // Confirm / check-in / check-out are staff actions: the property's partner or an admin only.

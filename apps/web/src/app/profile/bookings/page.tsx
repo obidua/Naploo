@@ -10,7 +10,7 @@ import {
   Loader2, MapPin, ReceiptText, ShieldCheck, Star, User, XCircle, CalendarCheck,
 } from 'lucide-react';
 import { useAuthStore, useAuthHydrated } from '@/store/auth';
-import { listMyBookings, cancelBooking as apiCancelBooking } from '@/lib/naploo';
+import { listMyBookings, getCancellationQuote, cancelBookingWithResult, getBookingReview, submitReview, type CancellationQuote } from '@/lib/naploo';
 import type { Booking } from '@/store/bookings';
 import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
 import ui from '@/components/portal/Portal.module.css';
@@ -46,11 +46,58 @@ export default function MyBookingsPage() {
     load();
   }, [hydrated, isAuthenticated, router, load]);
 
+  // Cancel flow: show what would be refunded, then confirm
+  const [cancelFor, setCancelFor] = useState<{ booking: Booking; quote: CancellationQuote | null } | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Review flow for completed stays
+  const [reviewFor, setReviewFor] = useState<Booking | null>(null);
+  const [stars, setStars] = useState(0);
+  const [rTitle, setRTitle] = useState('');
+  const [rBody, setRBody] = useState('');
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewed, setReviewed] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    bookings.filter((b) => b.status === 'completed' && reviewed[b.id] === undefined).forEach((b) => {
+      getBookingReview(b.id).then((r) => r && setReviewed((m) => ({ ...m, [b.id]: !r.canReview })));
+    });
+  }, [bookings, reviewed]);
+
+  async function sendReview() {
+    if (!reviewFor || stars < 1) return;
+    setReviewBusy(true);
+    const r = await submitReview(reviewFor.id, { rating: stars, title: rTitle, body: rBody });
+    setReviewBusy(false);
+    if (r.ok) {
+      setReviewed((m) => ({ ...m, [reviewFor.id]: true }));
+      setReviewFor(null); setStars(0); setRTitle(''); setRBody('');
+      setNotice({ ok: true, text: 'Thank you. Your review is now on the property page.' });
+    } else {
+      setNotice({ ok: false, text: r.error || 'Could not save your review' });
+    }
+  }
+
   async function handleCancel(id: string) {
-    if (!confirm('Cancel this booking?')) return;
-    const ok = await apiCancelBooking(id);
-    if (ok) load();
-    else alert('Could not cancel the booking. Please try again.');
+    const booking = bookings.find((b) => b.id === id);
+    if (!booking) return;
+    setNotice(null);
+    setCancelFor({ booking, quote: await getCancellationQuote(id) });
+  }
+
+  async function confirmCancel() {
+    if (!cancelFor) return;
+    setCancelBusy(true);
+    const r = await cancelBookingWithResult(cancelFor.booking.id);
+    setCancelBusy(false);
+    setCancelFor(null);
+    if (r.ok) {
+      setNotice({ ok: true, text: r.refundAmount ? `Booking cancelled. A refund of ₹${r.refundAmount.toLocaleString('en-IN')} is on its way to your original payment method.` : 'Booking cancelled.' });
+      load();
+    } else {
+      setNotice({ ok: false, text: r.error || 'Could not cancel the booking. Please try again.' });
+    }
   }
 
   const upcoming = bookings.filter((b) => b.status === 'confirmed' || b.status === 'pending');
@@ -64,6 +111,57 @@ export default function MyBookingsPage() {
         subtitle="Manage your stays and bookings, all in one place."
         image="/pods/home/pod-inside.jpg"
       />
+
+      {notice && (
+        <div className={ui.wrap}>
+          <p role="status" style={{ margin: '16px 0 0', padding: '12px 16px', borderRadius: 12, fontSize: 16, background: notice.ok ? '#e9f1ea' : '#fdecec', color: notice.ok ? '#17301f' : '#8a1c1c' }}>{notice.text}</p>
+        </div>
+      )}
+
+      {cancelFor && (
+        <div role="dialog" aria-modal="true" aria-label="Cancel booking" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', display: 'grid', placeItems: 'center', zIndex: 60, padding: 16 }} onClick={() => !cancelBusy && setCancelFor(null)}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: 24, maxWidth: 440, width: '100%' }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ margin: 0, fontSize: 20 }}>Cancel this booking?</h3>
+            <p style={{ margin: '8px 0 0', fontSize: 16 }}>{cancelFor.booking.itemName} at {cancelFor.booking.propertyName}, booking ID {cancelFor.booking.bookingCode}.</p>
+            <p style={{ margin: '12px 0 0', fontSize: 16, lineHeight: 1.5 }}>
+              {!cancelFor.quote
+                ? 'We could not check the refund right now. You can still cancel.'
+                : !cancelFor.quote.paidOnline
+                  ? 'You have not paid online for this booking, so nothing will be refunded or charged.'
+                  : cancelFor.quote.refundAmount === cancelFor.quote.total
+                    ? `You get a full refund of ₹${(cancelFor.quote.refundAmount || 0).toLocaleString('en-IN')}.`
+                    : cancelFor.quote.refundAmount
+                      ? `Your slot starts soon, so you get a 50% refund of ₹${cancelFor.quote.refundAmount.toLocaleString('en-IN')}.`
+                      : 'Your slot has already started, so this booking is not refundable.'}
+            </p>
+            <p style={{ margin: '8px 0 0', fontSize: 14, color: '#5b6b60' }}>Full refund if you cancel at least 2 hours before the start, 50% inside the last 2 hours.</p>
+            <div style={{ display: 'flex', gap: 10, marginTop: 20, justifyContent: 'flex-end' }}>
+              <button type="button" className={s.btnSm} onClick={() => setCancelFor(null)} disabled={cancelBusy}>Keep booking</button>
+              <button type="button" className={`${s.btnSm} ${s.danger}`} onClick={confirmCancel} disabled={cancelBusy}>{cancelBusy ? 'Cancelling' : 'Cancel booking'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {reviewFor && (
+        <div role="dialog" aria-modal="true" aria-label="Rate your stay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', display: 'grid', placeItems: 'center', zIndex: 60, padding: 16 }} onClick={() => !reviewBusy && setReviewFor(null)}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: 24, maxWidth: 460, width: '100%' }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ margin: 0, fontSize: 20 }}>How was your stay?</h3>
+            <p style={{ margin: '6px 0 0', fontSize: 16 }}>{reviewFor.propertyName}</p>
+            <div role="radiogroup" aria-label="Rating" style={{ display: 'flex', gap: 6, margin: '14px 0' }}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => setStars(n)} style={{ fontSize: 32, lineHeight: 1, background: 'none', border: 0, cursor: 'pointer', color: n <= stars ? '#9a6b00' : '#c9d3c9', minWidth: 44, minHeight: 44 }}>★</button>
+              ))}
+            </div>
+            <input value={rTitle} onChange={(e) => setRTitle(e.target.value)} maxLength={120} placeholder="Headline (optional)" style={{ width: '100%', border: '1px solid #cfd8cf', borderRadius: 10, padding: '10px 12px', fontSize: 16, minHeight: 44 }} />
+            <textarea value={rBody} onChange={(e) => setRBody(e.target.value)} maxLength={1500} rows={4} placeholder="What went well, what could be better? (optional)" style={{ width: '100%', border: '1px solid #cfd8cf', borderRadius: 10, padding: '10px 12px', fontSize: 16, marginTop: 10 }} />
+            <div style={{ display: 'flex', gap: 10, marginTop: 16, justifyContent: 'flex-end' }}>
+              <button type="button" className={s.btnSm} onClick={() => setReviewFor(null)} disabled={reviewBusy}>Not now</button>
+              <button type="button" className={s.btnSm} onClick={sendReview} disabled={reviewBusy || stars < 1}>{reviewBusy ? 'Saving' : 'Post review'}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className={ui.wrap}>
         <div className={s.layout}>
@@ -120,7 +218,7 @@ export default function MyBookingsPage() {
                   {tab === 'upcoming' && <Link href="/search" className={ui.btn}>Find a stay</Link>}
                 </div>
               ) : (
-                <BookingList bookings={shown} onCancel={handleCancel} />
+                <BookingList bookings={shown} onCancel={handleCancel} onReview={(b) => { setStars(0); setReviewFor(b); }} reviewed={reviewed} />
               )}
             </div>
           </section>
@@ -180,7 +278,7 @@ export default function MyBookingsPage() {
   );
 }
 
-function BookingList({ bookings, onCancel }: { bookings: Booking[]; onCancel: (id: string) => void }) {
+function BookingList({ bookings, onCancel, onReview, reviewed }: { bookings: Booking[]; onCancel: (id: string) => void; onReview: (b: Booking) => void; reviewed: Record<string, boolean> }) {
   return (
     <div className={s.list}>
       {bookings.map((b) => (
@@ -227,6 +325,9 @@ function BookingList({ bookings, onCancel }: { bookings: Booking[]; onCancel: (i
               <Link href={`/booking/confirmation/${b.id}`} className={s.btnSm}>
                 <ReceiptText size={16} aria-hidden="true" /> View receipt
               </Link>
+              {b.status === 'completed' && reviewed[b.id] === false && (
+                <button type="button" onClick={() => onReview(b)} className={s.btnSm}>Rate your stay</button>
+              )}
               {(b.status === 'confirmed' || b.status === 'pending') && (
                 <button type="button" onClick={() => onCancel(b.id)} className={`${s.btnSm} ${s.danger}`}>
                   <XCircle size={16} aria-hidden="true" /> Cancel booking
