@@ -7,7 +7,7 @@ import {
   IndianRupee, Wallet, CreditCard, Banknote, Smartphone, ArrowRight, AlertCircle,
 } from 'lucide-react';
 import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
-import { getMyHotel, type PartnerHotel } from '../_lib/api';
+import { getMyHotel, getPartnerBookings, type PartnerHotel, type PartnerBooking } from '../_lib/api';
 import { pmsApi, formatMoney, type PartnerConfig, type WalkInInput } from '../_lib/pms-api';
 import { cn } from '@/lib/utils';
 import { statusLabel } from '../_lib/ui';
@@ -27,6 +27,7 @@ function Body() {
   const router = useRouter();
   const [hotel, setHotel] = useState<PartnerHotel | null>(null);
   const [config, setConfig] = useState<PartnerConfig | null>(null);
+  const [existing, setExisting] = useState<PartnerBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -64,6 +65,7 @@ function Body() {
         return;
       }
       setHotel(hRes);
+      getPartnerBookings(hRes.id).then((b) => active && setExisting(b));
       if (cRes.data) setConfig(cRes.data);
       // Default to time from config
       if (cRes.data?.checkInTime) setCheckInTime(cRes.data.checkInTime.slice(0, 5));
@@ -378,7 +380,13 @@ function Body() {
                   <div className="text-[13px] font-semibold text-slate-700 mb-2">Pick a bunk (single pod):</div>
                   <div className="grid grid-cols-2 gap-2">
                     {podsInSet.map((p) => {
-                      const isFree = p.status === 'available';
+                      const startMs = new Date(`${checkInDate}T${checkInTime}:00`).getTime();
+                      const endMs = startMs + hours * 3600000;
+                      const taken = existing.some((b) =>
+                        b.unit?.podNumber === p.podNumber &&
+                        ['pending', 'confirmed', 'checked_in'].includes(b.status) &&
+                        new Date(b.checkIn).getTime() < endMs && new Date(b.checkOut).getTime() > startMs);
+                      const isFree = p.status === 'available' && !taken;
                       const isSelected = podBunkId === p.id;
                       const label = p.position === 'upper' ? 'Upper bunk' : p.position === 'lower' ? 'Lower bunk' : (p.position || 'Bunk');
                       return (
@@ -395,7 +403,7 @@ function Body() {
                           )}
                         >
                           <div className="text-sm font-semibold text-slate-900">{label}</div>
-                          <div className="text-[13px] text-slate-500">{p.podNumber} • {statusLabel(p.status)}</div>
+                          <div className="text-[13px] text-slate-500">{p.podNumber} • {taken ? 'Booked for this time' : statusLabel(p.status)}</div>
                         </button>
                       );
                     })}
@@ -408,7 +416,7 @@ function Body() {
           {/* Date/time */}
           <section className="bg-white border border-gray-200 rounded-2xl p-5">
             <h2 className="text-base font-semibold text-slate-900 mb-3">2. Stay details</h2>
-            <div className="grid sm:grid-cols-3 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <Field label="Check-in date" icon={<Calendar className="w-4 h-4 text-primary-600" />}>
                 <input
                   type="date"

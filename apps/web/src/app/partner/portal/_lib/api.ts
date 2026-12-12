@@ -90,6 +90,16 @@ export async function getMyHotel(): Promise<PartnerHotel | null> {
   return r.data?.hotel ?? null;
 }
 
+export type PropertyProfile = Partial<Pick<PartnerHotel, 'businessName' | 'description' | 'address' | 'city' | 'state' | 'pincode'>> & {
+  contactPerson?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+};
+
+export async function updateMyHotel(input: PropertyProfile) {
+  return api.patch<{ success: boolean; hotel?: PartnerHotel; message?: string }>('/api/v1/hotels/me', input);
+}
+
 export async function getPartnerBookings(partnerId: string): Promise<PartnerBooking[]> {
   const r = await api.get<{ bookings: PartnerBooking[] }>(`/api/v1/partner/${partnerId}/bookings`);
   return r.data?.bookings ?? [];

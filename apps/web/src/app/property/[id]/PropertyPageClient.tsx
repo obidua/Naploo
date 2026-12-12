@@ -296,7 +296,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                               <div className={s.priceCol}>
                                 <strong>₹{total.toLocaleString('en-IN')}</strong>
                                 <span>
-                                  ₹{pod.price} per hour × {duration} hr
+                                  {duration} hr stay · ₹{pod.price} for the first hour
                                 </span>
                               </div>
                             </div>

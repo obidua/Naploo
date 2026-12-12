@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, Save, Sparkles, CheckCircle2 } from 'lucide-react';
 import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
 import { pmsApi, type PartnerConfig } from '../_lib/pms-api';
+import { getMyHotel, updateMyHotel, type PropertyProfile } from '../_lib/api';
 import { cn } from '@/lib/utils';
 
 const TIER_OPTIONS = [
@@ -33,6 +34,77 @@ const MODULES = [
   { key: 'concierge', label: 'Concierge', desc: 'Tours, taxi bookings, recommendations' },
   { key: 'channel_manager', label: 'Channel Manager', desc: 'Sync to OTAs (Phase 2)', disabled: true },
 ];
+
+const PROFILE_FIELDS: { key: keyof PropertyProfile; label: string; hint?: string; wide?: boolean; area?: boolean }[] = [
+  { key: 'businessName', label: 'Property name', hint: 'Shown on search results and your property page', wide: true },
+  { key: 'description', label: 'About your property', hint: 'Two or three lines on location, what guests get and how to reach you', wide: true, area: true },
+  { key: 'address', label: 'Street address', wide: true },
+  { key: 'city', label: 'City' },
+  { key: 'state', label: 'State' },
+  { key: 'pincode', label: 'Pincode', hint: '6 digits' },
+  { key: 'contactPerson', label: 'Contact person' },
+  { key: 'contactPhone', label: 'Contact phone' },
+  { key: 'contactEmail', label: 'Contact email' },
+];
+
+function ProfileCard() {
+  const [form, setForm] = useState<PropertyProfile>({});
+  const [loaded, setLoaded] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    getMyHotel().then((h: any) => {
+      if (h) {
+        setForm({
+          businessName: h.businessName || '', description: h.description || '', address: h.address || '',
+          city: h.city || '', state: h.state || '', pincode: h.pincode || '',
+          contactPerson: h.contactPerson || '', contactPhone: h.contactPhone || '', contactEmail: h.contactEmail || '',
+        });
+      }
+      setLoaded(true);
+    });
+  }, []);
+
+  async function save() {
+    setSaving(true);
+    setMsg(null);
+    const res = await updateMyHotel(form);
+    setSaving(false);
+    if (res.error || !res.data?.success) {
+      setMsg({ ok: false, text: res.error || res.data?.message || 'Could not save your property details.' });
+      return;
+    }
+    setMsg({ ok: true, text: 'Property details saved. Guests see the update straight away.' });
+  }
+
+  if (!loaded) return null;
+  return (
+    <section className="bg-white border border-gray-200 rounded-2xl p-5">
+      <h2 className="text-base font-semibold text-slate-900 mb-1">Property profile</h2>
+      <p className="text-[14px] text-[color:var(--pp-muted)] mb-4">This is what guests see when they find and book your property.</p>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {PROFILE_FIELDS.map((f) => (
+          <label key={f.key} className={cn('block', f.wide && 'sm:col-span-3')}>
+            <span className="block text-[13px] font-medium text-slate-700 mb-1">{f.label}</span>
+            {f.area ? (
+              <textarea rows={3} value={(form[f.key] as string) || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-[15px]" />
+            ) : (
+              <input value={(form[f.key] as string) || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-[15px] min-h-[44px]" />
+            )}
+            {f.hint && <span className="block text-[12px] text-[color:var(--pp-muted)] mt-1">{f.hint}</span>}
+          </label>
+        ))}
+      </div>
+      <div className="flex items-center gap-3 mt-4">
+        <button onClick={save} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-primary-600 text-white text-[15px] font-semibold disabled:opacity-60">
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save property details
+        </button>
+        {msg && <span className={cn('text-[14px]', msg.ok ? 'text-emerald-700' : 'text-red-600')}>{msg.text}</span>}
+      </div>
+    </section>
+  );
+}
 
 export default function SettingsPage() {
   return (
@@ -121,7 +193,7 @@ function Body() {
     <div className="space-y-4">
       <div className="mb-1">
         <h1 className="text-[28px] leading-tight">Settings</h1>
-        <p className="text-[15px] text-[color:var(--pp-muted)] mt-1">Property tier + which PMS modules to enable.</p>
+        <p className="text-[15px] text-[color:var(--pp-muted)] mt-1">Your property details, tier and the modules you use.</p>
       </div>
 
       {error && <ErrorBanner message={error} />}
@@ -130,6 +202,8 @@ function Body() {
           <CheckCircle2 className="w-4 h-4" /> {savedMsg}
         </div>
       )}
+
+      <ProfileCard />
 
       {/* Property tier */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">

@@ -257,6 +257,58 @@ const app = new Elysia()
     };
   })
 
+  // ─── Update my property profile (what customers see) ────────
+  .patch(
+    '/hotels/me',
+    async ({ headers, body, set }) => {
+      const userId = headers['x-user-id'] as string | undefined;
+      if (!userId) {
+        set.status = 401;
+        return { success: false, message: 'Authentication required' };
+      }
+      const [p] = await db.select().from(partners).where(eq(partners.userId, userId));
+      if (!p) {
+        set.status = 404;
+        return { success: false, message: 'No partner profile for this user' };
+      }
+      const clean = (v?: string) => (v === undefined ? undefined : v.trim());
+      const update: Record<string, unknown> = { updatedAt: new Date() };
+      const fields = ['businessName', 'description', 'address', 'city', 'state', 'pincode', 'contactPerson', 'contactPhone', 'contactEmail'] as const;
+      for (const f of fields) {
+        const v = clean((body as any)[f]);
+        if (v === undefined) continue;
+        if (['businessName', 'address', 'city', 'state', 'pincode'].includes(f) && v === '') {
+          set.status = 400;
+          return { success: false, message: `${f} cannot be empty` };
+        }
+        update[f] = v === '' ? null : v;
+      }
+      if (update.contactEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(update.contactEmail))) {
+        set.status = 400;
+        return { success: false, message: 'Enter a valid contact email' };
+      }
+      if (update.pincode && !/^\d{6}$/.test(String(update.pincode))) {
+        set.status = 400;
+        return { success: false, message: 'Pincode must be 6 digits' };
+      }
+      const [updated] = await db.update(partners).set(update as any).where(eq(partners.id, p.id)).returning();
+      return { success: true, hotel: shapeHotel(updated) };
+    },
+    {
+      body: t.Object({
+        businessName: t.Optional(t.String()),
+        description: t.Optional(t.String()),
+        address: t.Optional(t.String()),
+        city: t.Optional(t.String()),
+        state: t.Optional(t.String()),
+        pincode: t.Optional(t.String()),
+        contactPerson: t.Optional(t.String()),
+        contactPhone: t.Optional(t.String()),
+        contactEmail: t.Optional(t.String()),
+      }),
+    }
+  )
+
   // ─── Hotel detail with full inventory ───────────────────────
   .get('/hotels/:id', async ({ params, set }) => {
     const [p] = await db.select().from(partners).where(eq(partners.id, params.id));
