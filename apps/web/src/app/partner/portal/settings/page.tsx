@@ -6,6 +6,7 @@ import PortalShell, { ErrorBanner } from '../_lib/PortalShell';
 import { pmsApi, type PartnerConfig } from '../_lib/pms-api';
 import { getMyHotel, updateMyHotel, type PropertyProfile } from '../_lib/api';
 import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
 
 const TIER_OPTIONS = [
   { value: 'pod_hotel', label: 'Pod Hotel', desc: 'Sleep pod chain' },
@@ -102,6 +103,38 @@ function ProfileCard() {
         </button>
         {msg && <span className={cn('text-[14px]', msg.ok ? 'text-emerald-700' : 'text-red-600')}>{msg.text}</span>}
       </div>
+    </section>
+  );
+}
+
+function PasswordCard() {
+  const [cur, setCur] = useState('');
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (pw !== pw2) { setMsg({ ok: false, text: 'The two passwords do not match' }); return; }
+    setBusy(true); setMsg(null);
+    const r = await api.post<{ success: boolean; message?: string }>('/api/v1/auth/password/change', { currentPassword: cur || undefined, newPassword: pw });
+    setBusy(false);
+    if (r.data?.success) { setMsg({ ok: true, text: r.data.message || 'Saved' }); setCur(''); setPw(''); setPw2(''); }
+    else setMsg({ ok: false, text: r.error || r.data?.message || 'Could not save the password' });
+  }
+  const f = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-[15px]';
+  return (
+    <section className="bg-white border border-gray-200 rounded-2xl p-5">
+      <h2 className="text-[17px] font-semibold text-slate-900 mb-1">Password</h2>
+      <p className="text-[14px] text-slate-500 mb-3">Set or change the password you use with your email to sign in. Leave the current password empty if you have not set one yet.</p>
+      <form onSubmit={save} className="grid sm:grid-cols-3 gap-3">
+        <label className="text-[14px] text-slate-600">Current password<input type="password" autoComplete="current-password" className={f} value={cur} onChange={(e) => setCur(e.target.value)} /></label>
+        <label className="text-[14px] text-slate-600">New password<input type="password" autoComplete="new-password" className={f} value={pw} onChange={(e) => setPw(e.target.value)} minLength={10} required /></label>
+        <label className="text-[14px] text-slate-600">Confirm new password<input type="password" autoComplete="new-password" className={f} value={pw2} onChange={(e) => setPw2(e.target.value)} required /></label>
+        <div className="sm:col-span-3"><button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-[15px] disabled:opacity-60">{busy ? 'Saving' : 'Save password'}</button>
+        <span className="ml-3 text-[13px] text-slate-500">At least 10 characters, with a letter and a number.</span></div>
+      </form>
+      {msg && <p role="alert" className={`mt-3 text-[14px] ${msg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</p>}
     </section>
   );
 }
@@ -204,6 +237,7 @@ function Body() {
       )}
 
       <ProfileCard />
+      <PasswordCard />
 
       {/* Property tier */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">

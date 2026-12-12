@@ -3,7 +3,8 @@ import { cors } from '@elysiajs/cors';
 import { jwt } from '@elysiajs/jwt';
 import { db } from '@naploo/db';
 import { users, otps, refreshTokens } from '@naploo/db/schema';
-import { randomInt } from 'crypto';
+import { randomInt, createHash, timingSafeEqual } from 'crypto';
+import { sql } from 'drizzle-orm';
 
 // phone -> consecutive wrong OTP attempts (in memory; resets on restart, which is acceptable for a 10 minute lock)
 const otpFailures = new Map<string, { count: number; first: number; until: number }>();
@@ -15,6 +16,29 @@ import { eq, and, gt, desc } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 
 import { ALLOWED_ORIGINS } from '../../_shared/cors';
+
+
+// ─── Password reset (partner and staff accounts) ─────────────
+// Code goes to the phone on the account. Admin accounts are excluded on purpose: while phone OTPs
+// are shown in responses (dev mode), a reset by OTP would let anyone plant a password on an admin.
+db.execute(sql`CREATE TABLE IF NOT EXISTS password_resets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  code_hash text NOT NULL,
+  attempts int NOT NULL DEFAULT 0,
+  used boolean NOT NULL DEFAULT false,
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz DEFAULT now()
+)`).catch((e: any) => console.error('password_resets init failed', e?.message));
+const hashCode = (c: string) => createHash('sha256').update(c).digest('hex');
+const rowsOf = (r: any): any[] => (Array.isArray(r) ? r : r?.rows ?? []);
+const RESET_ROLES = ['partner']; // partner owners and their staff
+function passwordProblem(pw: string): string | null {
+  if (pw.length < 10) return 'Password must be at least 10 characters';
+  if (pw.length > 128) return 'Password is too long';
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Password needs at least one letter and one number';
+  return null;
+}
 
 const app = new Elysia()
   .use(cors({
@@ -384,6 +408,65 @@ const app = new Elysia()
   }, {
     body: t.Object({ email: t.String(), password: t.String() }),
   })
+
+  // ─── Forgot password: send a code to the phone on the account ───
+  .post('/password/reset-request', async ({ body }) => {
+    const generic = { success: true, message: 'If this email belongs to a partner account, a code has been sent to its registered phone.' };
+    const email = body.email.toLowerCase().trim();
+    const [u] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    if (!u || !u.phone || u.status !== 'active' || !RESET_ROLES.includes(String(u.role))) return generic;
+    const recent = rowsOf(await db.execute(sql`SELECT 1 FROM password_resets WHERE user_id = ${u.id} AND created_at > now() - interval '1 hour'`));
+    if (recent.length >= 3) return generic;
+    const code = randomInt(100000, 1000000).toString();
+    await db.execute(sql`INSERT INTO password_resets (user_id, code_hash, expires_at) VALUES (${u.id}, ${hashCode(code)}, now() + interval '10 minutes')`);
+    const notifyUrl = process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3008';
+    fetch(`${notifyUrl}/notify/otp`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: u.phone, otp: code }),
+    }).catch((e) => console.error('notification-service unreachable:', e?.message));
+    // Same convention as /send-otp: the code is echoed only outside production.
+    return { ...generic, ...(process.env.NODE_ENV !== 'production' && { otp: code }) };
+  }, { body: t.Object({ email: t.String({ maxLength: 200 }) }) })
+
+  .post('/password/reset', async ({ body, set }) => {
+    const bad = passwordProblem(body.newPassword);
+    if (bad) { set.status = 400; return { success: false, message: bad }; }
+    const email = body.email.toLowerCase().trim();
+    const [u] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    const fail = () => { set.status = 400; return { success: false, message: 'That code is wrong or has expired. Request a new one.' }; };
+    if (!u || !RESET_ROLES.includes(String(u.role))) return fail();
+    const r = rowsOf(await db.execute(sql`SELECT id, code_hash, attempts FROM password_resets WHERE user_id = ${u.id} AND used = false AND expires_at > now() ORDER BY created_at DESC LIMIT 1`))[0];
+    if (!r || r.attempts >= 5) return fail();
+    const a = Buffer.from(hashCode(body.otp.trim())), b = Buffer.from(r.code_hash);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      await db.execute(sql`UPDATE password_resets SET attempts = attempts + 1 WHERE id = ${r.id}`);
+      return fail();
+    }
+    const hash = await Bun.password.hash(body.newPassword);
+    await db.update(users).set({ passwordHash: hash, updatedAt: new Date() } as any).where(eq(users.id, u.id));
+    await db.execute(sql`UPDATE password_resets SET used = true WHERE user_id = ${u.id}`);
+    await db.delete(refreshTokens).where(eq(refreshTokens.userId, u.id)); // sign out everywhere
+    return { success: true, message: 'Password updated. Sign in with your new password.' };
+  }, { body: t.Object({ email: t.String({ maxLength: 200 }), otp: t.String({ maxLength: 10 }), newPassword: t.String({ maxLength: 200 }) }) })
+
+  // ─── Signed-in user sets or changes their own password ───
+  .post('/password/change', async ({ body, headers, jwt, set }) => {
+    const ah = headers.authorization;
+    const payload = ah?.startsWith('Bearer ') ? await jwt.verify(ah.slice(7)).catch(() => null) : null;
+    if (!payload || !(payload as any).userId) { set.status = 401; return { success: false, message: 'Sign in first' }; }
+    const [u] = await db.select().from(users).where(eq(users.id, (payload as any).userId as string)).limit(1);
+    if (!u) { set.status = 404; return { success: false, message: 'User not found' }; }
+    if (!u.email) { set.status = 400; return { success: false, message: 'Add an email address to your account first' }; }
+    const bad = passwordProblem(body.newPassword);
+    if (bad) { set.status = 400; return { success: false, message: bad }; }
+    // An account that already has a password must prove it knows it.
+    if (u.passwordHash) {
+      const ok = await Bun.password.verify(body.currentPassword || '', u.passwordHash as string).catch(() => false);
+      if (!ok) { set.status = 403; return { success: false, message: 'Current password is wrong' }; }
+    }
+    await db.update(users).set({ passwordHash: await Bun.password.hash(body.newPassword), updatedAt: new Date() } as any).where(eq(users.id, u.id));
+    return { success: true, message: u.passwordHash ? 'Password changed.' : 'Password set. You can now sign in with your email and password.' };
+  }, { body: t.Object({ currentPassword: t.Optional(t.String({ maxLength: 200 })), newPassword: t.String({ maxLength: 200 }) }) })
 
   // ─── Get Current User (Protected) ──────────────────────────
   .get('/me', async ({ headers, jwt, set }) => {

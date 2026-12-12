@@ -73,7 +73,7 @@ const InsideShell = createContext(false);
 
 export function PortalFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname.startsWith('/partner/portal/login')) return <>{children}</>;
+  if (pathname.startsWith('/partner/portal/login') || pathname.startsWith('/partner/portal/reset-password')) return <>{children}</>;
   return (
     <ShellFrame>
       <InsideShell.Provider value={true}>{children}</InsideShell.Provider>

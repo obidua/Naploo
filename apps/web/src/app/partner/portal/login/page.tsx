@@ -154,6 +154,7 @@ export default function PartnerLoginPage() {
             >
               {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in</> : <>Sign in <ArrowRight className="w-4 h-4" /></>}
             </button>
+            <p className="text-sm"><Link href="/partner/portal/reset-password" className="font-bold text-[color:var(--pp-green)] underline">Forgot your password?</Link></p>
             <p className="text-sm text-[color:var(--pp-muted)]">
               Not a partner yet? <Link href="/partner" className="font-bold text-[color:var(--pp-green)] underline">Apply to list your pod property</Link>
             </p>
