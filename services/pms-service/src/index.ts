@@ -225,6 +225,7 @@ async function computeTax(partnerId: string, subtotal: number, applies: 'room' |
 }
 
 // Overlap check for room or pod bookings
+import { encryptField } from '../../_shared/secret';
 import { isOverlapViolation, OVERLAP_MESSAGE } from '../../_shared/overlap';
 const ACTIVE_STATUSES = ['pending', 'confirmed', 'checked_in'] as const;
 async function findFreePod(podSetId: string, checkIn: Date, checkOut: Date): Promise<string | null> {
@@ -295,6 +296,23 @@ async function saveGuestId(bookingId: string, partnerId: string, g: GuestIdInput
     ON CONFLICT (booking_id) DO UPDATE SET id_type = EXCLUDED.id_type, id_last4 = EXCLUDED.id_last4, name_on_id = EXCLUDED.name_on_id, checked_by = EXCLUDED.checked_by`);
 }
 const guestIdSchema = t.Object({ idType: t.String(), idLast4: t.String(), nameOnId: t.String() });
+
+
+// ─── Partner bank account (where settlements are paid) ───────
+// The account number is encrypted at rest and only ever returned masked. Admin reads it
+// through the admin service when paying, and marks it verified after checking it.
+db.execute(sql`CREATE TABLE IF NOT EXISTS partner_bank_accounts (
+  partner_id uuid PRIMARY KEY,
+  holder_name varchar(120) NOT NULL,
+  bank_name varchar(100) NOT NULL,
+  ifsc varchar(11) NOT NULL,
+  account_enc text NOT NULL,
+  account_last4 varchar(4) NOT NULL,
+  verified boolean NOT NULL DEFAULT false,
+  verified_at timestamptz,
+  updated_by uuid,
+  updated_at timestamptz DEFAULT now()
+)`).catch((e: any) => console.error('partner_bank_accounts init failed', e?.message));
 
 const app = new Elysia()
   .use(cors({ origin: true, credentials: true }))
@@ -927,6 +945,52 @@ const app = new Elysia()
     notifyBookingEvent(params.id, 'checked_in').catch(() => {});
     return { success: true, booking: updated };
   }, { body: t.Optional(t.Object({ guestId: t.Optional(guestIdSchema) })) })
+
+  // ─── Bank account for settlements (owner only) ───
+  .get('/bank-account', async ({ headers, set }) => {
+    const userId = headers['x-user-id'] as string | undefined;
+    if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link || link.role !== 'owner') { set.status = 403; return { success: false, message: 'Only the property owner can view bank details' }; }
+    const r: any = await db.execute(sql`SELECT holder_name, bank_name, ifsc, account_last4, verified, updated_at FROM partner_bank_accounts WHERE partner_id = ${link.partnerId}`);
+    const row = (Array.isArray(r) ? r : r.rows || [])[0];
+    return { success: true, account: row ? { holderName: row.holder_name, bankName: row.bank_name, ifsc: row.ifsc, accountMasked: 'XXXXXX' + row.account_last4, verified: row.verified, updatedAt: row.updated_at } : null };
+  })
+  .put('/bank-account', async ({ headers, body, set }) => {
+    const userId = headers['x-user-id'] as string | undefined;
+    if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link || link.role !== 'owner') { set.status = 403; return { success: false, message: 'Only the property owner can change bank details' }; }
+    const holder = String(body.holderName || '').trim().replace(/\s+/g, ' ');
+    const bank = String(body.bankName || '').trim();
+    const ifsc = String(body.ifsc || '').trim().toUpperCase();
+    const acct = String(body.accountNumber || '').replace(/\s/g, '');
+    if (holder.length < 3 || holder.length > 120) { set.status = 400; return { success: false, message: 'Enter the account holder name as on the bank account' }; }
+    if (bank.length < 2) { set.status = 400; return { success: false, message: 'Enter the bank name' }; }
+    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) { set.status = 400; return { success: false, message: 'IFSC must be 11 characters, for example HDFC0001234' }; }
+    if (!/^\d{9,18}$/.test(acct)) { set.status = 400; return { success: false, message: 'Account number must be 9 to 18 digits' }; }
+    if (acct !== String(body.confirmAccountNumber || '').replace(/\s/g, '')) { set.status = 400; return { success: false, message: 'The two account numbers do not match' }; }
+    let enc: string;
+    try { enc = encryptField(acct); } catch { set.status = 503; return { success: false, message: 'Bank details cannot be saved right now' }; }
+    // Any change resets verification, so a changed account is always re-checked before money moves.
+    await db.execute(sql`INSERT INTO partner_bank_accounts (partner_id, holder_name, bank_name, ifsc, account_enc, account_last4, verified, updated_by)
+      VALUES (${link.partnerId}, ${holder}, ${bank}, ${ifsc}, ${enc}, ${acct.slice(-4)}, false, ${userId})
+      ON CONFLICT (partner_id) DO UPDATE SET holder_name = EXCLUDED.holder_name, bank_name = EXCLUDED.bank_name, ifsc = EXCLUDED.ifsc,
+        account_enc = EXCLUDED.account_enc, account_last4 = EXCLUDED.account_last4, verified = false, verified_at = NULL, updated_by = EXCLUDED.updated_by, updated_at = now()`);
+    return { success: true, message: 'Bank details saved. Naploo verifies them before the first payout.' };
+  }, { body: t.Object({ holderName: t.String(), bankName: t.String(), ifsc: t.String(), accountNumber: t.String(), confirmAccountNumber: t.String() }) })
+
+  // Settlements generated for this property's owner
+  .get('/settlements', async ({ headers, set }) => {
+    const userId = headers['x-user-id'] as string | undefined;
+    if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const link = await resolvePartnerForUser(userId);
+    if (!link || link.role !== 'owner') { set.status = 403; return { success: false, message: 'Only the property owner can view settlements' }; }
+    const [p] = await db.select({ userId: partners.userId }).from(partners).where(eq(partners.id, link.partnerId));
+    const r: any = await db.execute(sql`SELECT id, amount, tds_deducted, net_amount, status, transfer_id, transfer_mode, processed_at, failure_reason, period_start, period_end, created_at
+      FROM payouts WHERE user_id = ${p?.userId ?? null} AND payout_type = 'partner' ORDER BY created_at DESC LIMIT 100`);
+    return { success: true, settlements: Array.isArray(r) ? r : r.rows || [] };
+  })
 
   // Masked ID record for a booking (staff of the property only)
   .get('/bookings/:id/guest-id', async ({ params, headers, set }) => {

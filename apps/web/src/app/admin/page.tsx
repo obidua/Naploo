@@ -1048,6 +1048,15 @@ function PayoutsView() {
     if (res.error || res.data?.success === false) { alert(res.error || res.data?.message || 'Payout update failed'); return; }
     await useAdminData.getState().loadAll();
   }
+  async function checkBank(id: string) {
+    const r = await api.get<{ success: boolean; holderName?: string; bankName?: string; ifsc?: string; accountNumber?: string | null; verified?: boolean; partnerId?: string; message?: string }>(`/api/v1/admin/payouts/${id}/bank`);
+    if (!r.data?.success) { alert(r.error || r.data?.message || 'No bank details on file'); return; }
+    const d = r.data;
+    const text = `${d.holderName}\n${d.bankName}  IFSC ${d.ifsc}\nAccount ${d.accountNumber ?? '(cannot be decrypted)'}\nStatus: ${d.verified ? 'verified' : 'not verified'}\n\n${d.verified ? 'Press OK to keep it verified, Cancel to mark it not verified.' : 'Press OK to mark this bank account verified (check it first), Cancel to leave it unverified.'}`;
+    const ok = window.confirm(text);
+    const res = await api.post<{ success: boolean }>(`/api/v1/admin/partners/${d.partnerId}/bank-verified`, { verified: ok });
+    if (res.error) alert(res.error);
+  }
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -1070,6 +1079,7 @@ function PayoutsView() {
             <td className="px-5 py-3 text-[10px] text-slate-400">{p.periodStart} —<br/>{p.periodEnd}</td>
             <td className="text-center"><StatusBadge status={p.status} map={statusColors} /></td>
             <td className="text-right px-5">
+              {p.payoutType === 'partner' && <button onClick={() => checkBank(p.id)} className="mr-1 px-2.5 py-1 text-[10px] font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">Bank</button>}
               {p.status === 'pending' && <button onClick={() => processPayout(p.id, 'processing')} className="px-2.5 py-1 text-[10px] font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100">Process</button>}
               {p.status === 'processing' && <button onClick={() => processPayout(p.id, 'completed')} className="px-2.5 py-1 text-[10px] font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100">Mark paid</button>}
             </td>

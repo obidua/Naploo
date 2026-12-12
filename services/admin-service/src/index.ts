@@ -1,5 +1,6 @@
 import { Elysia, t } from 'elysia';
 import { registerAdminQlo } from "./qlo-parity";
+import { decryptField } from "../../_shared/secret";
 import { registerPublicSupport } from "./public-support";
 import { registerAdminQlo2 } from "./qlo2";
 import { registerAdminErp } from "./erp-rollup";
@@ -307,8 +308,30 @@ const appBase = new Elysia()
     })),
   })
 
+  // Bank details for one payout (admin only, via the gateway). Full number is decrypted only here.
+  .get('/payouts/:id/bank', async ({ params, set }) => {
+    const r: any = await db.execute(sql`SELECT b.holder_name, b.bank_name, b.ifsc, b.account_enc, b.account_last4, b.verified, b.partner_id
+      FROM payouts p JOIN partners pr ON pr.user_id = p.user_id JOIN partner_bank_accounts b ON b.partner_id = pr.id WHERE p.id = ${params.id} LIMIT 1`);
+    const row = (Array.isArray(r) ? r : r.rows || [])[0];
+    if (!row) { set.status = 404; return { success: false, message: 'This partner has not added bank details' }; }
+    let accountNumber: string | null = null;
+    try { accountNumber = decryptField(row.account_enc); } catch { /* key missing or changed */ }
+    return { success: true, holderName: row.holder_name, bankName: row.bank_name, ifsc: row.ifsc, accountNumber, verified: row.verified, partnerId: row.partner_id };
+  })
+
+  .post('/partners/:partnerId/bank-verified', async ({ params, body, set }) => {
+    const r: any = await db.execute(sql`UPDATE partner_bank_accounts SET verified = ${body.verified}, verified_at = ${body.verified ? sql`now()` : null} WHERE partner_id = ${params.partnerId} RETURNING partner_id`);
+    if (!(Array.isArray(r) ? r : r.rows || []).length) { set.status = 404; return { success: false, message: 'No bank details on file' }; }
+    return { success: true };
+  }, { body: t.Object({ verified: t.Boolean() }) })
+
   .post('/payouts/:id/process', async ({ params, body, set }) => {
     const status = body.status || 'processing';
+    if (status === 'processing' || status === 'completed') {
+      const chk: any = await db.execute(sql`SELECT b.verified FROM payouts p JOIN partners pr ON pr.user_id = p.user_id LEFT JOIN partner_bank_accounts b ON b.partner_id = pr.id WHERE p.id = ${params.id} AND p.payout_type = 'partner' LIMIT 1`);
+      const row = (Array.isArray(chk) ? chk : chk.rows || [])[0];
+      if (row && !row.verified) { set.status = 409; return { success: false, message: 'Partner bank details are missing or not verified yet' }; }
+    }
     const [updated] = await db.update(payouts).set({
       status: status as any,
       transferId: body.transferId ?? null,
