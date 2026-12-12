@@ -487,7 +487,8 @@ const app = new Elysia()
         kind: bookingType === 'pod' ? 'pod' : 'room',
         description: unitDescription,
         qty: units,
-        unitPrice: String(baseRate),
+        // effective rate per unit, so qty x rate always equals the amount (pod packs are discounted)
+        unitPrice: String(round2(stayCharge / Math.max(1, units))),
         amount: String(stayCharge),
         taxable: true,
         addedBy: userId,

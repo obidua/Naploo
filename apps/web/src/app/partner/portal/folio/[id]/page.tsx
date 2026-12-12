@@ -358,9 +358,9 @@ function CheckoutModal({ folioId, balance, onClose, onClosed }: { folioId: strin
   if (invoice) {
     return (
       <Modal title="Invoice generated" onClose={onClosed}>
-        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-xl p-4 mb-3">
+        <div className="text-white rounded-xl p-4 mb-3" style={{ background: '#004d3b' }}>
           <Receipt className="w-7 h-7 mb-2" />
-          <div className="text-[13px] opacity-80">Invoice #</div>
+          <div className="text-[13px] opacity-90">Invoice number</div>
           <div className="text-xl font-bold font-mono">{invoice.invoiceNumber}</div>
         </div>
         <div className="space-y-1 text-sm">
