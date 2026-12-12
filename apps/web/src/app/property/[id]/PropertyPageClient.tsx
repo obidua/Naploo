@@ -67,6 +67,15 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   const [checkOut, setCheckOut] = useState<string>(checkOutParam);
   const [guests, setGuests] = useState<number>(guestsParam);
   const [numRooms, setNumRooms] = useState<number>(roomsParam);
+  const [bookingVisible, setBookingVisible] = useState(false);
+  useEffect(() => {
+    if (!property) return;
+    const panel = document.getElementById('booking-panel');
+    if (!panel) return;
+    const observer = new IntersectionObserver(([entry]) => setBookingVisible(entry.isIntersecting), {rootMargin:'-120px 0px -150px 0px',threshold:0});
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [property]);
 
   useEffect(() => {
     let active = true;
@@ -514,7 +523,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
           </aside>
         </div>
       </div>
-      <a className={s.mobileBook} href="#booking-panel"><span>{activeTab === 'pods' ? `${duration} hr from ₹${podPriceForDuration(podFrom).toLocaleString('en-IN')}` : `From ₹${roomFrom.toLocaleString('en-IN')} / night`}</span><strong>Choose your stay →</strong></a>
+      <a className={s.mobileBook} href={bookingVisible ? '#property-units' : '#booking-panel'}><span>{activeTab === 'pods' ? `${duration} hr from ₹${podPriceForDuration(podFrom).toLocaleString('en-IN')}` : `From ₹${roomFrom.toLocaleString('en-IN')} / night`}</span><strong>{bookingVisible ? 'View stay options →' : 'Choose your stay →'}</strong></a>
       <PortalCta href="/search?mode=pods" label="Search more stays" />
     </div>
   );

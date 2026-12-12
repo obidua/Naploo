@@ -1516,3 +1516,6 @@
     min-width: 28px;
   }
 }
+
+/* The shared header reuses page typography, but must not inherit mobile page padding. */
+.stickyBar { padding: 0 !important; }
