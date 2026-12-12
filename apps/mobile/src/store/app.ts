@@ -96,8 +96,7 @@ interface DataState {
 
 const DEAL_IMG = `${IMAGE_BASE}/Pods_Images/For%20Website%20main%20images/Main%20Pods%20Image.png`;
 const DEALS_STATIC = [
-  { id: 'd1', title: 'First Pod Free!', subtitle: 'Book your first pod stay & get ₹100 off', code: 'WELCOME10', color: '#0d9488', image: DEAL_IMG },
-  { id: 'd2', title: 'Weekend Special', subtitle: 'Flat 30% off bookings', code: 'WEEKEND30', color: '#ec4899', image: DEAL_IMG },
+  { id: 'd1', title: 'First Pod Free!', subtitle: '10% off your stay with code WELCOME10', code: 'WELCOME10', color: '#0d9488', image: DEAL_IMG },
   { id: 'd3', title: 'NAPLOO50', subtitle: 'Flat ₹50 off any booking', code: 'NAPLOO50', color: '#10b981', image: DEAL_IMG },
 ];
 
@@ -251,23 +250,6 @@ export const useBookingsStore = create<BookingsState>((set, get) => ({
   },
 }));
 
-// ─── Coupons (static — same codes the web checkout accepts) ──
-const COUPONS = [
-  { code: 'WELCOME10', discountType: 'percent' as const, discountValue: 10, minAmount: 0, maxDiscount: 500, description: '10% off your stay' },
-  { code: 'NAPLOO50', discountType: 'flat' as const, discountValue: 50, minAmount: 0, maxDiscount: 50, description: 'Flat ₹50 off' },
-  { code: 'WEEKEND30', discountType: 'percent' as const, discountValue: 30, minAmount: 1000, maxDiscount: 1000, description: '30% off weekend bookings' },
-];
-
-export function validateCoupon(code: string, amount: number): { valid: boolean; discount: number; message: string } {
-  const coupon = COUPONS.find((c) => c.code === code.toUpperCase().trim());
-  if (!coupon) return { valid: false, discount: 0, message: 'Invalid coupon code' };
-  if (amount < coupon.minAmount) return { valid: false, discount: 0, message: `Minimum amount ₹${coupon.minAmount} required` };
-  const discount =
-    coupon.discountType === 'flat'
-      ? Math.min(coupon.discountValue, coupon.maxDiscount)
-      : Math.min(Math.round((amount * coupon.discountValue) / 100), coupon.maxDiscount);
-  return { valid: true, discount, message: coupon.description };
-}
 
 // ─── Public accessors (backwards-compatible with static API) ─
 export function getProperties(): Property[] {

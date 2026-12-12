@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,6 @@ import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/store/auth';
-import { useBookingsStore, validateCoupon } from '@/store/app';
 import { formatCurrency } from '@/utils';
 import { bookingsApi, paymentsApi } from '@/services/api';
 
@@ -41,7 +40,6 @@ export default function BookingConfirmScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { user, isAuthenticated } = useAuthStore();
-  const addBooking = useBookingsStore((s) => s.addBooking);
 
   const [guestName, setGuestName] = useState(
     user ? [user.firstName, user.lastName].filter(Boolean).join(' ') : ''
@@ -50,67 +48,57 @@ export default function BookingConfirmScreen() {
   const [guestEmail, setGuestEmail] = useState(user?.email || '');
   const [couponCode, setCouponCode] = useState('');
   const [couponApplied, setCouponApplied] = useState(false);
+  const [appliedCode, setAppliedCode] = useState('');
+  const [quote, setQuote] = useState<any | null>(null);
+  const [quoteError, setQuoteError] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const rate = Number(params.rate) || 0;
   const duration = Number(params.duration) || 1;
   const roomQty = Number(params.roomQty) || 1;
-  const subtotal = rate * duration * (params.type === 'room' ? roomQty : 1);
-  const [discount, setDiscount] = useState(0);
-  const gst = Math.round((subtotal - discount) * 0.12);
-  const total = subtotal - discount + gst;
+  // Prices come from the server quote so they always match what is charged.
+  const subtotal = Number(quote?.subtotal) || 0;
+  const discount = Number(quote?.discount) || 0;
+  const gst = Number(quote?.gst) || 0;
+  const total = Number(quote?.total) || 0;
 
-  const handleApplyCoupon = () => {
-    if (!couponCode.trim()) return;
-    const result = validateCoupon(couponCode, subtotal);
-    if (result.valid) {
-      setCouponApplied(true);
-      setDiscount(result.discount);
-      Alert.alert('Coupon Applied!', `${result.message} — You save ${formatCurrency(result.discount)}`);
-    } else {
-      Alert.alert('Invalid Coupon', result.message);
+  const fetchQuote = async (code: string): Promise<any | null> => {
+    try {
+      const q: any = await bookingsApi.quote({
+        kind: params.type as 'pod' | 'room',
+        itemId: params.itemId,
+        checkInISO: params.checkIn || new Date().toISOString(),
+        hours: params.type === 'pod' ? duration : undefined,
+        nights: params.type === 'room' ? duration : undefined,
+        guests: Number(params.guests) || 1,
+        couponCode: code || undefined,
+      });
+      return q?.success ? q : null;
+    } catch (e: any) {
+      setQuoteError(e?.message || 'Could not get the price');
+      return null;
     }
   };
 
-  // Optimistic local fallback used when the backend booking/payment call
-  // cannot be made (e.g. no auth, mock data, or the API is unreachable).
-  const finalizeLocal = (paid: boolean) => {
-    const booking = addBooking({
-      userId: user?.id || 'guest',
-      propertyId: params.propertyId,
-      propertyName: params.propertyName,
-      propertyImage: '',
-      bookingType: params.type as 'pod' | 'room',
-      podId: params.type === 'pod' ? params.itemId : undefined,
-      roomId: params.type === 'room' ? params.itemId : undefined,
-      checkIn: params.checkIn || new Date().toISOString(),
-      checkOut: params.checkOut || new Date(Date.now() + duration * 3600000).toISOString(),
-      duration,
-      guestCount: Number(params.guests) || 1,
-      baseRate: rate,
-      subtotal,
-      extraCharges: 0,
-      discount,
-      gst,
-      totalAmount: total,
-      status: paid ? 'confirmed' : 'pending',
-      paymentStatus: paid ? 'paid' : 'pending',
-      city: params.city,
-    });
-    router.replace({
-      pathname: '/booking/success',
-      params: {
-        bookingNumber: booking.bookingNumber,
-        propertyName: params.propertyName,
-        propertyId: params.propertyId,
-        itemName: params.itemName,
-        type: params.type,
-        total: String(total),
-        city: params.city,
-        duration: params.duration,
-      },
-    });
+  useEffect(() => {
+    let live = true;
+    setQuoteError('');
+    fetchQuote(appliedCode).then((q) => { if (live && q) setQuote(q); });
+    return () => { live = false; };
+  }, [params.itemId, params.checkIn, duration, appliedCode]);
+
+  const handleApplyCoupon = async () => {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return;
+    const q = await fetchQuote(code);
+    if (q && Number(q.discount) > 0) {
+      setQuote(q);
+      setAppliedCode(code);
+      setCouponApplied(true);
+      Alert.alert('Coupon applied', `You save ${formatCurrency(Number(q.discount))}`);
+    } else {
+      Alert.alert('Invalid coupon', 'This code is not valid for this booking.');
+    }
   };
 
   const handleProceedToPayment = async () => {
@@ -124,38 +112,37 @@ export default function BookingConfirmScreen() {
     }
     setLoading(true);
     try {
-      // 1) Create a real booking on the backend so the payment service has a
-      //    bookingId + total to settle. If the item id is not a real DB id
-      //    (e.g. synthetic pod-slot id from the seat map), this call will
-      //    fail and we fall back to the local optimistic flow below.
-      const bookRes = await bookingsApi
-        .create({
+      // 1) Create the booking on the server. If it fails (slot just taken, pod
+      //    under maintenance, network), tell the guest and stay here.
+      let realBooking: any = null;
+      try {
+        const bookRes: any = await bookingsApi.create({
           kind: params.type as 'pod' | 'room',
           itemId: params.itemId,
           checkInISO: params.checkIn || new Date().toISOString(),
           hours: params.type === 'pod' ? duration : undefined,
           nights: params.type === 'room' ? duration : undefined,
           guests: Number(params.guests) || 1,
-          couponDiscount: discount,
-        })
-        .catch(() => null);
-
-      const realBooking: any = bookRes?.success ? (bookRes as any).booking : null;
+          couponCode: appliedCode || undefined,
+        });
+        realBooking = bookRes?.success ? bookRes.booking : null;
+      } catch (e: any) {
+        setLoading(false);
+        Alert.alert('Could not book', e?.message || 'Please check your connection and try again.');
+        return;
+      }
       if (!realBooking?.id) {
         setLoading(false);
-        // Backend booking unavailable — fall back to local confirmation so
-        // demo flow keeps working.
-        finalizeLocal(true);
+        Alert.alert('Could not book', 'The booking was not created. Please try again.');
         return;
       }
 
-      // 2) Create a payment order (provider chosen server-side; defaults to
-      //    Cashfree per services/payment-service/.env PAYMENT_PROVIDER=cashfree).
+      // 2) Start payment. The booking stays pending until payment completes.
       const orderRes: any = await paymentsApi.createOrder(realBooking.id).catch(() => null);
       if (!orderRes?.success) {
         setLoading(false);
-        Alert.alert('Payment unavailable', 'Could not start checkout. Saving as pending.');
-        finalizeLocal(false);
+        Alert.alert('Payment could not start', 'Your booking is held as pending. Open My Bookings to pay or cancel it.');
+        router.replace('/(tabs)/bookings');
         return;
       }
 
@@ -365,9 +352,10 @@ export default function BookingConfirmScreen() {
           <Text style={[styles.cardTitle, { color: colors.text }]}>Price Breakdown</Text>
           <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
+          {quoteError ? <Text style={{ color: colors.error || '#b42318', marginBottom: Spacing.sm }}>{quoteError}</Text> : null}
           <View style={styles.priceRow}>
             <Text style={[styles.priceLabel, { color: colors.textSecondary }]}>
-              {formatCurrency(rate)} × {duration} {params.type === 'pod' ? 'hr' : 'night'}
+              {duration} {params.type === 'pod' ? (duration > 1 ? 'hours' : 'hour') : (duration > 1 ? 'nights' : 'night')}
             </Text>
             <Text style={[styles.priceValue, { color: colors.text }]}>{formatCurrency(subtotal)}</Text>
           </View>
@@ -411,6 +399,7 @@ export default function BookingConfirmScreen() {
           title="Proceed to Pay"
           onPress={handleProceedToPayment}
           loading={loading}
+          disabled={!quote || loading}
           size="lg"
           icon={<Ionicons name="lock-closed" size={16} color="#fff" />}
         />

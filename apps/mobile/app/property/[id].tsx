@@ -23,7 +23,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Rating } from '@/components/ui/Rating';
 import { PodSeatMap } from '@/components/PodSeatMap';
 import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
-import { getPropertyById, getPodsByProperty, getPodLayout, getPodLayoutFromSets, loadPropertyDetail } from '@/data/properties';
+import { getPodLayoutFromSets, loadPropertyDetail } from '@/data/properties';
+import { propertiesApi } from '@/services/api';
 import { useDataStore } from '@/store/app';
 import { useFavoritesStore } from '@/store/app';
 import { useSearchStore } from '@/store/search';
@@ -37,58 +38,6 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 type Tab = 'overview' | 'pods' | 'rooms' | 'reviews';
 
 // Generate rooms dynamically by property
-function generateRooms(propertyId: string, count: number, startPrice: number): Room[] {
-  const types: Array<{ type: Room['type']; bed: Room['bedType']; mult: number }> = [
-    { type: 'standard', bed: 'double', mult: 1 },
-    { type: 'deluxe', bed: 'queen', mult: 1.5 },
-    { type: 'suite', bed: 'king', mult: 2.5 },
-    { type: 'family', bed: 'king', mult: 2 },
-  ];
-  return Array.from({ length: Math.min(count, types.length) }, (_, i) => {
-    const t = types[i % types.length];
-    return {
-      id: `${propertyId}-r${i + 1}`,
-      propertyId,
-      roomNumber: `${(i + 1) * 100 + 1}`,
-      type: t.type,
-      bedType: t.bed,
-      floor: i + 1,
-      capacity: t.type === 'family' ? 4 : 2,
-      dailyRate: Math.round(startPrice * t.mult),
-      extraGuestCharge: Math.round(startPrice * 0.2),
-      amenities: ['WiFi', 'AC', 'TV', 'Bathroom', ...(i >= 1 ? ['Mini Bar'] : []), ...(i >= 2 ? ['Balcony', 'Jacuzzi'] : [])],
-      images: [],
-      description: `${t.type.charAt(0).toUpperCase() + t.type.slice(1)} room with premium amenities`,
-      status: 'available' as const,
-    };
-  });
-}
-
-// Generate reviews dynamically
-function generateReviews(propertyId: string, rating: number, count: number): Review[] {
-  const names = ['Arjun M.', 'Priya S.', 'Rahul K.', 'Sneha T.', 'Vikram P.', 'Anita R.'];
-  const comments = [
-    'Amazing pod experience! Very clean and comfortable. Will come back again.',
-    'Great location and the pods are super futuristic. Loved the AC and privacy.',
-    'Perfect for a transit stay. Quick check-in, clean pods, good WiFi.',
-    'Really impressed with the hygiene standards. Pod was cozy and quiet.',
-    'Best budget accommodation. The pods have everything you need.',
-    'Cool concept! The sleeping pod was way better than expected.',
-  ];
-  const types: Review['travelType'][] = ['solo', 'couple', 'business', 'friends', 'family'];
-  return Array.from({ length: Math.min(count, 6) }, (_, i) => ({
-    id: `${propertyId}-review-${i + 1}`,
-    userId: `user-${i + 1}`,
-    userName: names[i % names.length],
-    propertyId,
-    bookingId: `b-${i + 1}`,
-    rating: Math.max(3, Math.min(5, rating + (i % 3 === 0 ? -0.5 : i % 3 === 1 ? 0.5 : 0))),
-    comment: comments[i % comments.length],
-    travelType: types[i % types.length],
-    createdAt: new Date(Date.now() - (i + 1) * 86400000 * 7).toISOString(),
-  }));
-}
-
 export default function PropertyDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, isDark } = useTheme();
@@ -100,6 +49,9 @@ export default function PropertyDetailScreen() {
   const [livePods, setLivePods] = useState<Pod[]>([]);
   const [livePodSets, setLivePodSets] = useState<any[]>([]);
   const [liveProperty, setLiveProperty] = useState<any | null>(null);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [busyPodIds, setBusyPodIds] = useState<Set<string>>(new Set());
   const [loadingDetail, setLoadingDetail] = useState(true);
 
   useEffect(() => {
@@ -116,26 +68,32 @@ export default function PropertyDetailScreen() {
         setLoadingDetail(false);
       })
       .catch(() => setLoadingDetail(false));
+    propertiesApi.getRooms(id).then((r: any) => setRooms(r.data || [])).catch(() => setRooms([]));
+    propertiesApi.getReviews(id).then((rs) => setReviews(rs.map((x) => ({
+      id: x.id, userId: '', userName: x.guest || 'Guest', propertyId: id, bookingId: '',
+      rating: x.rating, comment: [x.title, x.body].filter(Boolean).join('. '), createdAt: x.createdAt,
+    })))).catch(() => setReviews([]));
   }, [id]);
 
   // Prefer the detailed fetch; fall back to the list entry while it loads.
-  const property = liveProperty || storeProperties.find((p) => p.id === id) || getPropertyById(id);
-  const propertyPods = useMemo(() => (livePods.length ? livePods : property ? getPodsByProperty(property.id) : []), [property, livePods]);
+  const property = liveProperty || storeProperties.find((p) => p.id === id);
+  const propertyPods = livePods;
   // Prefer the real backend-driven layout (uses partner-configured per-set
   // hourlyRate). Only fall back to the synthesized grid if the detail call
   // has not returned podSets yet.
-  const podLayout = useMemo(
-    () => {
-      if (!property) return undefined;
-      if (livePodSets && livePodSets.length > 0) {
-        return getPodLayoutFromSets(property.id, livePodSets);
-      }
-      return getPodLayout(property.id);
-    },
-    [property, livePodSets]
-  );
-  const rooms = useMemo(() => (property ? generateRooms(property.id, property.roomsCount, property.roomStartPrice) : []), [property]);
-  const reviews = useMemo(() => (property ? generateReviews(property.id, property.rating, 6) : []), [property]);
+  const podLayout = useMemo(() => {
+    if (!property || !livePodSets || livePodSets.length === 0) return undefined;
+    const base = getPodLayoutFromSets(property.id, livePodSets);
+    if (busyPodIds.size === 0) return base;
+    // Pods that are already booked for the chosen time show as occupied.
+    return {
+      ...base,
+      layout: base.layout.map((row: PodRow) => ({
+        ...row,
+        slots: row.slots.map((slot: any) => (slot.podId && busyPodIds.has(slot.podId) && slot.status === 'available' ? { ...slot, status: 'occupied' as const } : slot)),
+      })),
+    };
+  }, [property, livePodSets, busyPodIds]);
   const { toggle: toggleFav, isFavorite } = useFavoritesStore();
   const isFav = property ? isFavorite(property.id) : false;
 
@@ -153,7 +111,7 @@ export default function PropertyDetailScreen() {
     return 1;
   });
   const [guests, setGuests] = useState(searchParams.guests || 1);
-  const [roomQty, setRoomQty] = useState(searchParams.rooms || 1);
+  const roomQty = 1; // one room per booking
   const [bedTypeFilter, setBedTypeFilter] = useState<'all' | 'single' | 'double'>('all');
   const [roomCheckIn, setRoomCheckIn] = useState(() => {
     if (searchParams.checkIn) return parseISO(searchParams.checkIn);
@@ -193,6 +151,23 @@ export default function PropertyDetailScreen() {
     }
     return '14:00';
   });
+
+  // Which pods are already booked for the chosen start time and length (server availability).
+  useEffect(() => {
+    if (!livePodSets || livePodSets.length === 0) { setBusyPodIds(new Set()); return; }
+    const [h, m] = bookingTime.split(':').map(Number);
+    const start = new Date(bookingDate);
+    start.setHours(h, m, 0, 0);
+    const end = addHours(start, podHours);
+    const ids: string[] = livePodSets.flatMap((ps: any) => (ps.pods || []).map((p: any) => p.id)).filter(Boolean);
+    let live = true;
+    const timer = setTimeout(() => {
+      Promise.all(ids.map(async (pid) => ((await propertiesApi.podAvailable(pid, start.toISOString(), end.toISOString())) ? null : pid))).then((res) => {
+        if (live) setBusyPodIds(new Set(res.filter(Boolean) as string[]));
+      });
+    }, 300);
+    return () => { live = false; clearTimeout(timer); };
+  }, [livePodSets, bookingDate, bookingTime, podHours]);
 
   useEffect(() => {
     if (property) prefetchImages(property.images, 8);
@@ -743,21 +718,6 @@ export default function PropertyDetailScreen() {
                     </TouchableOpacity>
                   </View>
                 </View>
-                <View style={styles.durationRow}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-                    <Ionicons name="key-outline" size={18} color={colors.primary} />
-                    <Text style={[styles.durationLabel, { color: colors.text }]}>Rooms</Text>
-                  </View>
-                  <View style={styles.durationControls}>
-                    <TouchableOpacity onPress={() => setRoomQty(Math.max(1, roomQty - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
-                      <Ionicons name="remove" size={18} color={colors.text} />
-                    </TouchableOpacity>
-                    <Text style={[styles.durationValue, { color: colors.primary }]}>{roomQty}</Text>
-                    <TouchableOpacity onPress={() => setRoomQty(roomQty + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
-                      <Ionicons name="add" size={18} color={colors.text} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
               </View>
             </View>
 
@@ -836,6 +796,9 @@ export default function PropertyDetailScreen() {
                 <Text style={[styles.reviewTotal, { color: colors.textTertiary }]}>{property.reviewsCount} reviews</Text>
               </View>
             </View>
+            {reviews.length === 0 && (
+              <Text style={{ color: colors.textTertiary, textAlign: 'center', paddingVertical: Spacing.lg }}>No reviews yet. Guests can review after their stay.</Text>
+            )}
             {reviews.map((review) => (
               <View key={review.id} style={[styles.reviewCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
                 <View style={styles.reviewHeader}>
@@ -846,7 +809,7 @@ export default function PropertyDetailScreen() {
                     <Text style={[styles.reviewName, { color: colors.text }]}>{review.userName}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                       <Rating rating={review.rating} showCount={false} size="sm" />
-                      <Text style={[styles.reviewMeta, { color: colors.textTertiary }]}>· {review.travelType}</Text>
+                      
                     </View>
                   </View>
                   <Text style={[styles.reviewDate, { color: colors.textTertiary }]}>

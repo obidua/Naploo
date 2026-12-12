@@ -306,24 +306,34 @@ export const propertiesApi = {
     const data = await request<{ success: boolean; podSets: any[]; standalonePods?: any[] }>(`/api/v1/hotels/${encodeURIComponent(propertyId)}/pods`, { auth: false });
     return { success: true, data: [...(data.podSets || []), ...(data.standalonePods || []).map((p: any) => ({ ...adaptStandalonePod(p, { id: propertyId, businessName: '', images: [] }), hourlyRate: p.hourlyRate }))] };
   },
+  getReviews: async (propertyId: string) => {
+    const data = await request<{ success: boolean; reviews: { id: string; rating: number; title?: string | null; body?: string | null; createdAt: string; guest: string }[] }>(`/api/v1/hotels/${encodeURIComponent(propertyId)}/reviews`, { auth: false });
+    return data.reviews || [];
+  },
+  podAvailable: async (podId: string, checkInISO: string, checkOutISO: string): Promise<boolean> => {
+    try {
+      const r = await request<{ success: boolean; available: boolean }>(`/api/v1/availability/pod?podId=${encodeURIComponent(podId)}&checkIn=${encodeURIComponent(checkInISO)}&checkOut=${encodeURIComponent(checkOutISO)}`, { auth: false });
+      return r.available !== false;
+    } catch { return true; }
+  },
   getCities: () => request<{ cities: { city: string; state: string; count: number }[] }>(`/api/v1/cities`, { auth: false }),
 };
 
 // ─── Bookings ─────────────────────────────────────────────────
 export const bookingsApi = {
-  quote: (input: { kind: 'pod' | 'room'; itemId: string; checkInISO: string; hours?: number; nights?: number; guests?: number; couponDiscount?: number }) =>
+  quote: (input: { kind: 'pod' | 'room'; itemId: string; checkInISO: string; hours?: number; nights?: number; guests?: number; couponCode?: string }) =>
     request<any>('/api/v1/quote', {
       method: 'POST',
       body: input.kind === 'pod'
-        ? { bookingType: 'pod', podId: input.itemId, checkIn: input.checkInISO, hours: input.hours, guestCount: input.guests, couponDiscount: input.couponDiscount ?? 0 }
-        : { bookingType: 'room', roomId: input.itemId, checkIn: input.checkInISO, nights: input.nights, guestCount: input.guests, couponDiscount: input.couponDiscount ?? 0 },
+        ? { bookingType: 'pod', podId: input.itemId, checkIn: input.checkInISO, hours: input.hours, guestCount: input.guests, couponCode: input.couponCode || undefined }
+        : { bookingType: 'room', roomId: input.itemId, checkIn: input.checkInISO, nights: input.nights, guestCount: input.guests, couponCode: input.couponCode || undefined },
     }),
-  create: (input: { kind: 'pod' | 'room'; itemId: string; checkInISO: string; hours?: number; nights?: number; guests?: number; couponDiscount?: number }) =>
+  create: (input: { kind: 'pod' | 'room'; itemId: string; checkInISO: string; hours?: number; nights?: number; guests?: number; couponCode?: string }) =>
     request<{ success: boolean; booking: any }>('/api/v1/bookings', {
       method: 'POST',
       body: input.kind === 'pod'
-        ? { bookingType: 'pod', podId: input.itemId, checkIn: input.checkInISO, hours: input.hours, guestCount: input.guests, couponDiscount: input.couponDiscount ?? 0 }
-        : { bookingType: 'room', roomId: input.itemId, checkIn: input.checkInISO, nights: input.nights, guestCount: input.guests, couponDiscount: input.couponDiscount ?? 0 },
+        ? { bookingType: 'pod', podId: input.itemId, checkIn: input.checkInISO, hours: input.hours, guestCount: input.guests, couponCode: input.couponCode || undefined }
+        : { bookingType: 'room', roomId: input.itemId, checkIn: input.checkInISO, nights: input.nights, guestCount: input.guests, couponCode: input.couponCode || undefined },
     }),
   list: async () => {
     const data = await request<{ success: boolean; bookings: any[] }>(`/api/v1/bookings`);
