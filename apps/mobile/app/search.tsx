@@ -289,7 +289,7 @@ export default function SearchScreen() {
           {/* Type filter */}
           <TouchableOpacity
             onPress={() => {
-              const types = ['all', 'hotel', 'homestay'];
+              const types = ['all', 'hotel'];
               setSelectedType(types[(types.indexOf(selectedType) + 1) % types.length]);
             }}
             style={[styles.filterChip, {
