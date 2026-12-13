@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Modal,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Modal } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/useTheme';
 import { BorderRadius, FontSize, FontWeight, Spacing, Shadow } from '@/theme';
@@ -67,7 +61,7 @@ export function BookingDateTimePicker({
             const isSelected = format(date, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
             const isToday = format(date, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
             return (
-              <TouchableOpacity
+              <Touch
                 key={date.toISOString()}
                 onPress={() => onDateChange(date)}
                 style={[
@@ -87,7 +81,7 @@ export function BookingDateTimePicker({
                 <Text style={[styles.dateMonth, { color: isSelected ? 'rgba(255,255,255,0.7)' : colors.textTertiary }]}>
                   {format(date, 'MMM')}
                 </Text>
-              </TouchableOpacity>
+              </Touch>
             );
           })}
         </ScrollView>
@@ -96,7 +90,7 @@ export function BookingDateTimePicker({
       {/* Time + Duration Row */}
       <View style={styles.timeRow}>
         {/* Check-in Time */}
-        <TouchableOpacity
+        <Touch
           onPress={() => setShowTimePicker(true)}
           style={[styles.timeBox, { backgroundColor: colors.surface, borderColor: colors.border }]}
         >
@@ -107,27 +101,27 @@ export function BookingDateTimePicker({
               {formatTimeDisplay(selectedTime)}
             </Text>
           </View>
-        </TouchableOpacity>
+        </Touch>
 
         {/* Duration */}
         <View style={[styles.durationBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.timeBoxLabel, { color: colors.textTertiary }]}>Duration</Text>
           <View style={styles.durationControls}>
-            <TouchableOpacity
+            <Touch
               onPress={() => onDurationChange(Math.max(1, duration - 1))}
               style={[styles.durationBtn, { borderColor: colors.border }]}
             >
               <Ionicons name="remove" size={14} color={colors.text} />
-            </TouchableOpacity>
+            </Touch>
             <Text style={[styles.durationVal, { color: colors.primary }]}>
               {duration}h
             </Text>
-            <TouchableOpacity
+            <Touch
               onPress={() => onDurationChange(Math.min(12, duration + 1))}
               style={[styles.durationBtn, { borderColor: colors.border }]}
             >
               <Ionicons name="add" size={14} color={colors.text} />
-            </TouchableOpacity>
+            </Touch>
           </View>
         </View>
 
@@ -145,7 +139,7 @@ export function BookingDateTimePicker({
 
       {/* Time Picker Modal */}
       <Modal visible={showTimePicker} transparent animationType="slide">
-        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowTimePicker(false)}>
+        <Touch style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowTimePicker(false)}>
           <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
             <View style={styles.modalHandle}>
               <View style={[styles.handle, { backgroundColor: colors.border }]} />
@@ -156,7 +150,7 @@ export function BookingDateTimePicker({
                 {TIME_SLOTS.map((time) => {
                   const isSelected = time === selectedTime;
                   return (
-                    <TouchableOpacity
+                    <Touch
                       key={time}
                       onPress={() => { onTimeChange(time); setShowTimePicker(false); }}
                       style={[
@@ -170,13 +164,13 @@ export function BookingDateTimePicker({
                       <Text style={[styles.timeSlotText, { color: isSelected ? '#fff' : colors.text }]}>
                         {formatTimeDisplay(time)}
                       </Text>
-                    </TouchableOpacity>
+                    </Touch>
                   );
                 })}
               </View>
             </ScrollView>
           </View>
-        </TouchableOpacity>
+        </Touch>
       </Modal>
     </View>
   );

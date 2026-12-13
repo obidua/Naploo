@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-  type ViewStyle,
-  type TextStyle,
-} from 'react-native';
+import { Text, StyleSheet, ActivityIndicator, type ViewStyle, type TextStyle } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { useTheme } from '@/theme/useTheme';
 import { BorderRadius, FontSize, FontWeight, Spacing } from '@/theme';
 
@@ -62,7 +56,7 @@ export function Button({
   const isDisabled = disabled || loading;
 
   return (
-    <TouchableOpacity
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{disabled:isDisabled,busy:loading}}
@@ -103,7 +97,7 @@ export function Button({
           {iconRight}
         </>
       )}
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

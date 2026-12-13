@@ -1,17 +1,8 @@
 import { ScreenHeader } from '@/components/portal/ScreenHeader';
 import { podSubtotal } from '@/utils/podPricing';
 import React, { useState, useMemo, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Dimensions,
-  FlatList,
-  Alert,
-  Share,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Dimensions, FlatList, Alert, Share } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -336,8 +327,8 @@ export default function PropertyDetailScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScreenHeader title="Stay details" subtitle={property.city} back right={<View style={{flexDirection:'row'}}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share stay" onPress={handleShare} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name="share-outline" size={22} color={colors.primary}/></TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={isFav ? 'Remove saved stay' : 'Save stay'} onPress={handleToggleFavorite} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={colors.primary}/></TouchableOpacity>
+        <Touch accessibilityRole="button" accessibilityLabel="Share stay" onPress={handleShare} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name="share-outline" size={22} color={colors.primary}/></Touch>
+        <Touch accessibilityRole="button" accessibilityLabel={isFav ? 'Remove saved stay' : 'Save stay'} onPress={handleToggleFavorite} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={colors.primary}/></Touch>
       </View>}/>
       <ScrollView stickyHeaderIndices={[2]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         {/* ── Image Gallery ── */}
@@ -408,7 +399,7 @@ export default function PropertyDetailScreen() {
         <View style={{ backgroundColor: colors.background, zIndex: 2 }}>
         <View style={[styles.tabs, { borderBottomColor: colors.divider }]}>
           {(['overview', 'pods', ...(property.roomsCount > 0 ? ['rooms'] : []), 'reviews'] as Tab[]).map((tab) => (
-            <TouchableOpacity
+            <Touch
               key={tab}
               accessibilityRole="tab"
               accessibilityState={{selected: activeTab === tab}}
@@ -418,7 +409,7 @@ export default function PropertyDetailScreen() {
               <Text style={[styles.tabText, { color: activeTab === tab ? colors.primary : colors.textTertiary }]}>
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </View>
         </View>
@@ -474,7 +465,7 @@ export default function PropertyDetailScreen() {
 
             {/* Quick Book CTAs — Pod (hourly) AND Room (nightly) */}
             <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
-              {property.podsCount > 0 && (<TouchableOpacity
+              {property.podsCount > 0 && (<Touch
                 onPress={() => setActiveTab('pods')}
                 style={[styles.quickBookCta, { flex: 1, backgroundColor: colors.primary + '10', borderColor: colors.primary }]}
               >
@@ -487,9 +478,9 @@ export default function PropertyDetailScreen() {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>)}
+              </Touch>)}
 
-              {property.roomsCount > 0 && (<TouchableOpacity
+              {property.roomsCount > 0 && (<Touch
                 onPress={() => setActiveTab('rooms')}
                 style={[styles.quickBookCta, { flex: 1, backgroundColor: '#10b98110', borderColor: '#10b981' }]}
               >
@@ -502,7 +493,7 @@ export default function PropertyDetailScreen() {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>)}
+              </Touch>)}
             </View>
           </View>
         )}
@@ -541,7 +532,7 @@ export default function PropertyDetailScreen() {
               {!(hallCount && hallCount > 0) && (
               <View style={styles.bedTypeRow}>
                 {(['all', 'single', 'double'] as const).map((t) => (
-                  <TouchableOpacity
+                  <Touch
                     key={t}
                     onPress={() => setBedTypeFilter(t)}
                     style={[
@@ -560,7 +551,7 @@ export default function PropertyDetailScreen() {
                     <Text style={{ color: bedTypeFilter === t ? '#fff' : colors.textSecondary, fontSize: FontSize.sm }}>
                       {t === 'all' ? 'All Pods' : t === 'single' ? 'Single' : 'Double'}
                     </Text>
-                  </TouchableOpacity>
+                  </Touch>
                 ))}
               </View>
               )}
@@ -627,13 +618,13 @@ export default function PropertyDetailScreen() {
                     <Text style={{ color: colors.textTertiary, fontSize: 11 }}>These pods fit up to {seatCap} guest{seatCap > 1 ? 's' : ''}</Text>
                   </View>
                   <View style={styles.durationControls}>
-                    <TouchableOpacity onPress={() => setGuests(Math.max(seatSel.length, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <Touch onPress={() => setGuests(Math.max(seatSel.length, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="remove" size={18} color={colors.text} />
-                    </TouchableOpacity>
+                    </Touch>
                     <Text style={[styles.durationValue, { color: colors.primary }]}>{guests}</Text>
-                    <TouchableOpacity onPress={() => setGuests(Math.min(seatCap, guests + 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <Touch onPress={() => setGuests(Math.min(seatCap, guests + 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="add" size={18} color={colors.text} />
-                    </TouchableOpacity>
+                    </Touch>
                   </View>
                 </View>
                 <View style={[styles.bookingSummary, { borderTopColor: colors.divider }]}>
@@ -748,7 +739,7 @@ export default function PropertyDetailScreen() {
                   const isBetween = date > roomCheckIn && date < roomCheckOut;
                   const isToday = format(date, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd');
                   return (
-                    <TouchableOpacity
+                    <Touch
                       key={date.toISOString()}
                       onPress={() => {
                         if (!isCheckIn && !isCheckOut) {
@@ -774,7 +765,7 @@ export default function PropertyDetailScreen() {
                       </Text>
                       {isCheckIn && <Text style={{ fontSize: 8, color: 'rgba(255,255,255,0.8)', marginTop: 2 }}>IN</Text>}
                       {isCheckOut && <Text style={{ fontSize: 8, color: 'rgba(255,255,255,0.8)', marginTop: 2 }}>OUT</Text>}
-                    </TouchableOpacity>
+                    </Touch>
                   );
                 })}
               </ScrollView>
@@ -795,13 +786,13 @@ export default function PropertyDetailScreen() {
                     <Text style={[styles.durationLabel, { color: colors.text }]}>Nights</Text>
                   </View>
                   <View style={styles.durationControls}>
-                    <TouchableOpacity onPress={() => handleRoomNightsChange(Math.max(1, roomNights - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <Touch onPress={() => handleRoomNightsChange(Math.max(1, roomNights - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="remove" size={18} color={colors.text} />
-                    </TouchableOpacity>
+                    </Touch>
                     <Text style={[styles.durationValue, { color: colors.primary }]}>{roomNights}</Text>
-                    <TouchableOpacity onPress={() => handleRoomNightsChange(roomNights + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <Touch onPress={() => handleRoomNightsChange(roomNights + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="add" size={18} color={colors.text} />
-                    </TouchableOpacity>
+                    </Touch>
                   </View>
                 </View>
                 <View style={styles.durationRow}>
@@ -810,13 +801,13 @@ export default function PropertyDetailScreen() {
                     <Text style={[styles.durationLabel, { color: colors.text }]}>Guests</Text>
                   </View>
                   <View style={styles.durationControls}>
-                    <TouchableOpacity onPress={() => setGuests(Math.max(1, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <Touch onPress={() => setGuests(Math.max(1, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="remove" size={18} color={colors.text} />
-                    </TouchableOpacity>
+                    </Touch>
                     <Text style={[styles.durationValue, { color: colors.primary }]}>{guests}</Text>
-                    <TouchableOpacity onPress={() => setGuests(guests + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <Touch onPress={() => setGuests(guests + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="add" size={18} color={colors.text} />
-                    </TouchableOpacity>
+                    </Touch>
                   </View>
                 </View>
               </View>
@@ -833,7 +824,7 @@ export default function PropertyDetailScreen() {
               const roomTotal = room.dailyRate * roomNights * roomQty;
               const isSelected = selectedRoom?.id === room.id;
               return (
-                <TouchableOpacity
+                <Touch
                   key={room.id}
                   onPress={() => setSelectedRoom(isSelected ? null : room)}
                   activeOpacity={0.9}
@@ -881,7 +872,7 @@ export default function PropertyDetailScreen() {
                       </View>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Touch>
               );
             })}
           </View>

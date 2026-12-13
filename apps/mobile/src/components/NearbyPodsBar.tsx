@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/theme/useTheme';
@@ -64,7 +65,7 @@ export function NearbyPodsBar() {
       {topPods.map((pod) => {
         const info = getLocationTypeInfo(pod.type);
         return (
-          <TouchableOpacity
+          <Touch
             key={pod.id}
             onPress={() => router.push('/search' as any)}
             style={[styles.podRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
@@ -88,7 +89,7 @@ export function NearbyPodsBar() {
                 from {formatCurrency(pod.priceFrom)}/hr
               </Text>
             </View>
-          </TouchableOpacity>
+          </Touch>
         );
       })}
       {travelContext.isMoving && travelContext.travelDuration > 30 && (

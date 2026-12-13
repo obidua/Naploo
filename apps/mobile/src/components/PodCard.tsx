@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -22,7 +23,7 @@ export function PodCard({ pod }: PodCardProps) {
   };
 
   return (
-    <TouchableOpacity
+    <Touch
       onPress={handlePress}
       activeOpacity={0.9}
       style={[styles.card, Shadow.md, { backgroundColor: colors.card }]}
@@ -76,7 +77,7 @@ export function PodCard({ pod }: PodCardProps) {
           </Text>
         </View>
       </View>
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

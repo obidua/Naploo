@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Dimensions } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { useTheme } from '@/theme/useTheme';
 import { Spacing, FontSize } from '@/theme';
 import { hallApi } from '@/services/api';
@@ -174,11 +175,11 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
           {([{ t: 'all' as const, title: 'All types', sub: `${counts.available} free` }, ...typeInfo.map((i) => ({ t: i.t, title: podTypeName(i.t), sub: `${i.cap === 1 ? '1 guest' : `up to ${i.cap}`} · from ₹${i.from}/hr` }))]).map((c) => {
             const on = typeFilter === c.t;
             return (
-              <TouchableOpacity key={c.t} onPress={() => chooseType(c.t)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+              <Touch key={c.t} onPress={() => chooseType(c.t)} accessibilityRole="radio" accessibilityState={{ selected: on }}
                 style={[styles.typeCard, { backgroundColor: on ? colors.primary : colors.card, borderColor: on ? colors.primary : colors.border }]}>
                 <Text style={{ color: on ? '#fff' : colors.text, fontWeight: '700', fontSize: 13 }}>{c.title}</Text>
                 <Text style={{ color: on ? '#e1efe6' : colors.textSecondary, fontSize: 11 }}>{c.sub}</Text>
-              </TouchableOpacity>
+              </Touch>
             );
           })}
         </ScrollView>
@@ -186,13 +187,13 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
       {floors.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: Spacing.sm }}>
           {floors.map((f) => (
-            <TouchableOpacity
+            <Touch
               key={f}
               onPress={() => setFloor(f)}
               style={[styles.chip, { backgroundColor: activeFloor === f ? colors.primary : 'transparent', borderColor: activeFloor === f ? colors.primary : colors.border }]}
             >
               <Text style={{ color: activeFloor === f ? '#fff' : colors.textSecondary, fontSize: FontSize.sm }}>Floor {f}</Text>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </ScrollView>
       )}
@@ -200,9 +201,9 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
       {planOn && (
         <View style={[styles.segment, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           {([['plan', 'Hall plan'], ['grid', 'List']] as const).map(([v, label]) => (
-            <TouchableOpacity key={v} onPress={() => setView(v)} style={[styles.segBtn, view === v && { backgroundColor: colors.primary }]}>
+            <Touch key={v} onPress={() => setView(v)} style={[styles.segBtn, view === v && { backgroundColor: colors.primary }]}>
               <Text style={{ color: view === v ? '#fff' : colors.textSecondary, fontWeight: '600', fontSize: FontSize.sm }}>{label}</Text>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </View>
       )}
@@ -210,11 +211,11 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
       {hasUpper && (
         <View style={[styles.segment, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           {(['lower', 'upper'] as const).map((d) => (
-            <TouchableOpacity key={d} onPress={() => setDeck(d)} style={[styles.segBtn, deck === d && { backgroundColor: colors.primary }]}>
+            <Touch key={d} onPress={() => setDeck(d)} style={[styles.segBtn, deck === d && { backgroundColor: colors.primary }]}>
               <Text style={{ color: deck === d ? '#fff' : colors.textSecondary, fontWeight: '600', fontSize: FontSize.sm }}>
                 {d === 'lower' ? 'Lower bunks' : 'Upper bunks'}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </View>
       )}
@@ -247,7 +248,7 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
                 const c = styleFor(s);
                 const wide = s.podType !== 'single';
                 return (
-                  <TouchableOpacity
+                  <Touch
                     key={s.id}
                     onPress={() => toggle(s)}
                     accessibilityRole="button"
@@ -257,7 +258,7 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
                     <Text style={{ color: c.text, fontSize: 12, fontWeight: '700' }}>{s.label.replace(/-[UL]$/, '')}</Text>
                     {s.tag === 'women_only' && <Text style={{ color: c.text, fontSize: 9 }}>Women</Text>}
                     {wide && !s.tag && <Text style={{ color: c.text, fontSize: 9 }}>{s.podType}</Text>}
-                  </TouchableOpacity>
+                  </Touch>
                 );
               })}
             </View>
@@ -381,7 +382,7 @@ function PlanView({ scene, deck, selectedIds, styleFor, onPick, colors, typeFilt
             const c = styleFor(seat);
             const wrongDeck = seat.deck !== deck;
             return (
-              <TouchableOpacity
+              <Touch
                 key={p.key}
                 activeOpacity={0.8}
                 onPress={() => onPick(seat)}
@@ -392,7 +393,7 @@ function PlanView({ scene, deck, selectedIds, styleFor, onPick, colors, typeFilt
                 <Text style={{ color: c.text, fontSize: Math.max(9, Math.min(13, p.w * sc * 0.3)), fontWeight: '700' }}>{p.name}</Text>
                 {seatCapacity(seat) > 1 && p.w * sc > 30 && <Text style={{ color: c.text, fontSize: 9 }}>×{seatCapacity(seat)}</Text>}
                 <View style={[styles.planDoor, door(p.rot) === 'top' ? { top: -1 } : { bottom: -1 }, { backgroundColor: c.border }]} />
-              </TouchableOpacity>
+              </Touch>
             );
           })}
         </View>

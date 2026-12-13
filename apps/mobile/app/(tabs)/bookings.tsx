@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  RefreshControl,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, RefreshControl } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
@@ -60,12 +54,12 @@ export default function BookingsScreen() {
         <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
           Your upcoming stays and past journeys, all in one place.
         </Text>
-        <TouchableOpacity
+        <Touch
           onPress={() => router.push('/(auth)/login')}
           style={[styles.loginBtn, { backgroundColor: colors.primary }]}
         >
           <Text style={styles.loginBtnText}>Sign in to view bookings</Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
     );
   }
@@ -77,7 +71,7 @@ export default function BookingsScreen() {
       {/* Tabs */}
       <View style={[styles.tabs, { borderBottomColor: colors.divider }]}>
         {(['upcoming', 'past', 'cancelled'] as Tab[]).map((tab) => (
-          <TouchableOpacity
+          <Touch
             key={tab}
             onPress={() => setActiveTab(tab)}
             style={[
@@ -93,7 +87,7 @@ export default function BookingsScreen() {
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         ))}
       </View>
 
@@ -108,7 +102,7 @@ export default function BookingsScreen() {
         renderItem={({ item }) => {
           const config = statusConfig[item.status];
           return (
-            <TouchableOpacity
+            <Touch
               onPress={() => router.push(`/booking/${item.id}` as any)}
               activeOpacity={0.9}
               style={[styles.bookingCard, Shadow.md, { backgroundColor: colors.card, borderColor: colors.borderLight }]}
@@ -160,7 +154,7 @@ export default function BookingsScreen() {
                   {formatCurrency(item.totalAmount)}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Touch>
           );
         }}
         ListEmptyComponent={

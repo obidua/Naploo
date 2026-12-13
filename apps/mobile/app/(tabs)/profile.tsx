@@ -1,17 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  Linking,
-  Switch,
-  Modal,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert, Linking, Switch, Modal, KeyboardAvoidingView, Platform } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -56,12 +45,12 @@ export default function ProfileScreen() {
         <Text style={[styles.guestDesc, { color: colors.textSecondary }]}>
           Sign in to manage your stays, save your favourite places and find your next pause.
         </Text>
-        <TouchableOpacity
+        <Touch
           onPress={() => router.push('/(auth)/login')}
           style={[styles.loginBtn, { backgroundColor: colors.primary }]}
         >
           <Text style={styles.loginBtnText}>Sign in to Naploo</Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
     );
   }
@@ -101,7 +90,6 @@ export default function ProfileScreen() {
       items: [
         { icon: 'receipt-outline' as const, label: 'My Bookings', onPress: () => router.push('/(tabs)/bookings') },
         { icon: 'heart-outline' as const, label: 'Saved Properties', badge: String(favoriteIds.size), onPress: () => router.push('/(tabs)/explore?saved=1' as any) },
-        { icon: 'gift-outline' as const, label: 'Deals & Offers', onPress: () => router.push('/search') },
       ],
     },
     {
@@ -155,9 +143,9 @@ export default function ProfileScreen() {
             <Text style={[styles.userEmail, { color: colors.textTertiary }]}>{user.email}</Text>
           )}
         </View>
-        <TouchableOpacity style={[styles.editBtn, { borderColor: colors.border }]} onPress={handleEditProfile}>
+        <Touch style={[styles.editBtn, { borderColor: colors.border }]} onPress={handleEditProfile}>
           <Ionicons name="create-outline" size={18} color={colors.primary} />
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       {/* Stats */}
@@ -182,7 +170,7 @@ export default function ProfileScreen() {
           </Text>
           <View style={[styles.menuCard, { backgroundColor: colors.card, borderColor: colors.borderLight }]}>
             {section.items.map((item: any, i: number) => (
-              <TouchableOpacity
+              <Touch
                 key={item.label}
                 onPress={item.onPress}
                 activeOpacity={item.toggle ? 1 : 0.7}
@@ -211,7 +199,7 @@ export default function ProfileScreen() {
                   </View>
                 ) : null}
                 {!item.toggle && <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />}
-              </TouchableOpacity>
+              </Touch>
             ))}
           </View>
         </View>
@@ -226,7 +214,7 @@ export default function ProfileScreen() {
               const selected = mode === opt;
               const icon = opt === 'system' ? 'phone-portrait-outline' : opt === 'light' ? 'sunny-outline' : 'moon-outline';
               return (
-                <TouchableOpacity
+                <Touch
                   key={opt}
                   onPress={() => setMode(opt)}
                   style={[
@@ -238,7 +226,7 @@ export default function ProfileScreen() {
                   <Text style={[styles.themeLabel, { color: selected ? colors.primary : colors.text }]}>
                     {opt.charAt(0).toUpperCase() + opt.slice(1)}
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               );
             })}
           </View>
@@ -246,7 +234,7 @@ export default function ProfileScreen() {
       </View>
 
       {/* Logout */}
-      <TouchableOpacity
+      <Touch
         onPress={() => {
           logout();
           router.replace('/(tabs)');
@@ -255,7 +243,7 @@ export default function ProfileScreen() {
       >
         <Ionicons name="log-out-outline" size={20} color={colors.error} />
         <Text style={[styles.logoutText, { color: colors.error }]}>Logout</Text>
-      </TouchableOpacity>
+      </Touch>
 
       <Text style={[styles.version, { color: colors.textTertiary }]}>
         Naploo v1.0.0

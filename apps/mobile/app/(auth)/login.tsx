@@ -1,15 +1,6 @@
 import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, KeyboardAvoidingView, Platform, Alert, ScrollView } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -101,9 +92,9 @@ export default function LoginScreen() {
         style={[styles.gradient, { paddingTop: insets.top }]}
       >
         {/* Close button */}
-        <TouchableOpacity onPress={() => router.back()} style={styles.closeBtn}>
+        <Touch onPress={() => router.back()} style={styles.closeBtn}>
           <Ionicons name="close" size={26} color={colors.text} />
-        </TouchableOpacity>
+        </Touch>
 
         <View style={styles.header}>
           <Text style={[styles.logo,{color:colors.primary,letterSpacing:1}]}>NAPLOO</Text>
@@ -159,7 +150,7 @@ export default function LoginScreen() {
               <View style={[styles.dividerLine, { backgroundColor: colors.divider }]} />
             </View>
 
-            <TouchableOpacity
+            <Touch
               onPress={() => router.push('/(auth)/signup')}
               style={[styles.signupLink]}
             >
@@ -169,7 +160,7 @@ export default function LoginScreen() {
                   Sign Up
                 </Text>
               </Text>
-            </TouchableOpacity>
+            </Touch>
           </>
         ) : (
           <>
@@ -208,13 +199,13 @@ export default function LoginScreen() {
                   Resend OTP in {countdown}s
                 </Text>
               ) : (
-                <TouchableOpacity onPress={handleSendOtp}>
+                <Touch onPress={handleSendOtp}>
                   <Text style={[styles.resendText, { color: colors.primary }]}>Resend OTP</Text>
-                </TouchableOpacity>
+                </Touch>
               )}
             </View>
 
-            <TouchableOpacity
+            <Touch
               onPress={() => {
                 setStep('phone');
                 setOtp('');
@@ -224,7 +215,7 @@ export default function LoginScreen() {
               <Text style={[styles.changePhone, { color: colors.textSecondary }]}>
                 Change phone number
               </Text>
-            </TouchableOpacity>
+            </Touch>
           </>
         )}
       </ScrollView>

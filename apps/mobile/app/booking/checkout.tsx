@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Alert, BackHandler } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Alert, BackHandler } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { WebView, WebViewNavigation } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -130,12 +131,12 @@ export default function BookingCheckoutScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: insets.top + Spacing.sm, borderBottomColor: colors.divider }]}>
-        <TouchableOpacity
+        <Touch
           onPress={confirmCancel}
           style={styles.backBtn}
         >
           <Ionicons name="close" size={24} color={colors.text} />
-        </TouchableOpacity>
+        </Touch>
         <View>
           <Text style={[styles.headerTitle, { color: colors.text }]}>Secure Checkout</Text>
           {params.total ? (
@@ -176,7 +177,7 @@ export default function BookingCheckoutScreen() {
           has an obvious way out (and so any pending payment is cancelled
           server-side, releasing the pod for someone else). */}
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.sm), borderTopColor: colors.divider, backgroundColor: colors.background }]}>
-        <TouchableOpacity
+        <Touch
           onPress={confirmCancel}
           disabled={cancelling}
           activeOpacity={0.85}
@@ -192,7 +193,7 @@ export default function BookingCheckoutScreen() {
               </Text>
             </>
           )}
-        </TouchableOpacity>
+        </Touch>
       </View>
     </View>
   );

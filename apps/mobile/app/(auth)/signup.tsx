@@ -1,15 +1,6 @@
 import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, KeyboardAvoidingView, Platform, Alert, ScrollView } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -118,12 +109,12 @@ export default function SignupScreen() {
         colors={isDark ? [colors.hero, colors.heroEnd] : ['#faf8f5', '#ebe7d9']}
         style={[styles.gradient, { paddingTop: insets.top }]}
       >
-        <TouchableOpacity
+        <Touch
           onPress={() => (step === 'details' ? router.back() : setStep(step === 'otp' ? 'phone' : 'details'))}
           style={styles.backBtn}
         >
           <Ionicons name={step === 'details' ? 'close' : 'arrow-back'} size={28} color="#fff" />
-        </TouchableOpacity>
+        </Touch>
 
         <View style={styles.header}>
           <Text style={[styles.logo,{color:colors.primary,letterSpacing:1}]}>NAPLOO</Text>
@@ -180,7 +171,7 @@ export default function SignupScreen() {
               autoCapitalize="none"
             />
 
-            <TouchableOpacity
+            <Touch
               onPress={() => setAcceptTerms(!acceptTerms)}
               style={styles.termsRow}
             >
@@ -194,16 +185,16 @@ export default function SignupScreen() {
                 <Text style={{ color: colors.primary }}>Terms & Conditions</Text> and{' '}
                 <Text style={{ color: colors.primary }}>Privacy Policy</Text>
               </Text>
-            </TouchableOpacity>
+            </Touch>
 
             <Button title="Continue" onPress={handleContinue} fullWidth size="lg" />
 
-            <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
+            <Touch onPress={() => router.push('/(auth)/login')}>
               <Text style={[styles.switchText, { color: colors.textSecondary }]}>
                 Already have an account?{' '}
                 <Text style={{ color: colors.primary, fontWeight: FontWeight.bold }}>Login</Text>
               </Text>
-            </TouchableOpacity>
+            </Touch>
           </>
         )}
 

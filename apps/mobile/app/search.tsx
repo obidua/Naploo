@@ -1,18 +1,7 @@
 import { PLACE_CATEGORIES } from '@/data/placeCategories';
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  FlatList,
-  ScrollView,
-  Keyboard,
-  Animated,
-  RefreshControl,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, FlatList, ScrollView, Keyboard, Animated, RefreshControl, ActivityIndicator } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -114,9 +103,9 @@ export default function SearchScreen() {
     <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       {/* Search Header */}
       <View style={[styles.searchHeader, { borderBottomColor: colors.divider }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <Touch onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        </Touch>
         <View style={[styles.searchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
           <Ionicons name="search" size={18} color={colors.textTertiary} />
           <TextInput
@@ -131,9 +120,9 @@ export default function SearchScreen() {
             onSubmitEditing={() => Keyboard.dismiss()}
           />
           {query.length > 0 && (
-            <TouchableOpacity onPress={() => { setQuery(''); setSelectedCity(null); }}>
+            <Touch onPress={() => { setQuery(''); setSelectedCity(null); }}>
               <Ionicons name="close-circle" size={18} color={colors.textTertiary} />
-            </TouchableOpacity>
+            </Touch>
           )}
         </View>
       </View>
@@ -142,7 +131,7 @@ export default function SearchScreen() {
       {!controlsCollapsed && suggestions.length > 0 && query.length >= 2 && (
         <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {suggestions.map((s) => (
-            <TouchableOpacity
+            <Touch
               key={`${s.type}-${s.id}`}
               onPress={() => {
                 if (s.type === 'city') {
@@ -164,7 +153,7 @@ export default function SearchScreen() {
                 <Text style={[styles.suggestionName, { color: colors.text }]}>{s.name}</Text>
                 <Text style={[styles.suggestionSub, { color: colors.textTertiary }]}>{s.subtitle}</Text>
               </View>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </View>
       )}
@@ -205,7 +194,7 @@ export default function SearchScreen() {
           {PLACE_CATEGORIES.map((cat) => {
             const active = selectedCategory === cat.key;
             return (
-              <TouchableOpacity
+              <Touch
                 key={cat.key}
                 onPress={() => setSelectedCategory(active ? null : cat.key)}
                 accessibilityRole="button"
@@ -217,11 +206,11 @@ export default function SearchScreen() {
               >
                 <Ionicons name={cat.icon} size={16} color={active ? '#fff' : colors.primary} />
                 <Text style={[styles.filterChipText, { color: active ? '#fff' : colors.text }]}>{cat.label}</Text>
-              </TouchableOpacity>
+              </Touch>
             );
           })}
           {/* View toggle */}
-          <TouchableOpacity
+          <Touch
             onPress={() => setViewMode(viewMode === 'properties' ? 'pods' : 'properties')}
             style={[styles.filterChip, { borderColor: colors.primary, backgroundColor: colors.primary + '15' }]}
           >
@@ -229,10 +218,10 @@ export default function SearchScreen() {
             <Text style={[styles.filterChipText, { color: colors.primary }]}>
               {viewMode === 'properties' ? 'Properties' : 'Pods'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
 
           {/* Pod type: Single / Double */}
-          <TouchableOpacity
+          <Touch
             onPress={() => {
               const types: ('all' | 'single' | 'double')[] = ['all', 'single', 'double'];
               setSelectedPodType(types[(types.indexOf(selectedPodType) + 1) % types.length]);
@@ -246,10 +235,10 @@ export default function SearchScreen() {
             <Text style={[styles.filterChipText, { color: selectedPodType !== 'all' ? colors.primary : colors.textSecondary }]}>
               {selectedPodType === 'all' ? 'Pod Type' : selectedPodType === 'single' ? '1 Person' : '2 Person'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
 
           {/* Rating filter */}
-          <TouchableOpacity
+          <Touch
             onPress={() => setMinRating(minRating >= 4 ? 0 : minRating + 1)}
             style={[styles.filterChip, {
               borderColor: minRating > 0 ? colors.primary : colors.border,
@@ -260,17 +249,17 @@ export default function SearchScreen() {
             <Text style={[styles.filterChipText, { color: minRating > 0 ? colors.primary : colors.textSecondary }]}>
               {minRating > 0 ? `${minRating}+ ★` : 'Rating'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
 
           {/* Clear filters */}
           {(minRating > 0 || selectedCategory || selectedPodType !== 'all' || sortBy !== 'relevance' || selectedCity) && (
-            <TouchableOpacity
+            <Touch
               onPress={() => { setMinRating(0); setSelectedCategory(null); setSelectedType('all'); setSelectedPodType('all'); setSortBy('relevance'); setSelectedCity(null); setQuery(''); }}
               style={[styles.filterChip, { borderColor: colors.error, backgroundColor: colors.error + '10' }]}
             >
               <Ionicons name="close" size={14} color={colors.error} />
               <Text style={[styles.filterChipText, { color: colors.error }]}>Clear</Text>
-            </TouchableOpacity>
+            </Touch>
           )}
         </ScrollView>
       </View>
@@ -283,7 +272,7 @@ export default function SearchScreen() {
         </Text>
         <View style={styles.sortOptions}>
           {(['relevance', 'price_low', 'rating'] as SortBy[]).map((s) => (
-            <TouchableOpacity
+            <Touch
               key={s}
               onPress={() => setSortBy(s)}
               style={[
@@ -299,7 +288,7 @@ export default function SearchScreen() {
               >
                 {s === 'relevance' ? 'Relevance' : s === 'price_low' ? 'Price ↑' : 'Rating ↓'}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </View>
       </View>}

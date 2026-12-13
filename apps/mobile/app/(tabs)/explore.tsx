@@ -1,13 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  ScrollView,
-  Dimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, ScrollView, Dimensions } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -29,6 +22,8 @@ export default function ExploreScreen() {
   const [savedOnly,setSavedOnly] = useState(route.saved==='1');
   const favoriteIds = useFavoritesStore(s=>s.favoriteIds);
   useEffect(()=>{setSavedOnly(route.saved==='1');},[route.saved]);
+  // leaving the tab ends the saved-only view, so tapping Explore later shows every stay
+  useFocusEffect(useCallback(() => () => { setSavedOnly(false); router.setParams({ saved: undefined } as any); }, []));
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<'all' | 'hotel' | 'homestay'>('all');
   const [sortBy, setSortBy] = useState<SortOption>('rating');
@@ -71,30 +66,30 @@ export default function ExploreScreen() {
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>{savedOnly ? 'Saved places' : 'Explore stays'}</Text>
         <View style={styles.headerRight}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={savedOnly?'Show all stays':'Show saved stays'} accessibilityState={{selected:savedOnly}} onPress={()=>setSavedOnly(!savedOnly)} style={{padding:10,borderRadius:10,backgroundColor:savedOnly?colors.surfaceTint:'transparent'}}><Ionicons name={savedOnly?'heart':'heart-outline'} size={22} color={colors.primary}/></TouchableOpacity>
+          <Touch accessibilityRole="button" accessibilityLabel={savedOnly?'Show all stays':'Show saved stays'} accessibilityState={{selected:savedOnly}} onPress={()=>setSavedOnly(!savedOnly)} style={{padding:10,borderRadius:10,backgroundColor:savedOnly?colors.surfaceTint:'transparent'}}><Ionicons name={savedOnly?'heart':'heart-outline'} size={22} color={colors.primary}/></Touch>
           {/* View Toggle */}
           <View style={[styles.viewToggle, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <TouchableOpacity
+            <Touch
               onPress={() => setViewMode('list')}
               style={[styles.viewToggleBtn, viewMode === 'list' && { backgroundColor: colors.primary }]}
             >
               <Ionicons name="list" size={16} color={viewMode === 'list' ? '#fff' : colors.textTertiary} />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Touch>
+            <Touch
               onPress={() => setViewMode('map')}
               style={[styles.viewToggleBtn, viewMode === 'map' && { backgroundColor: colors.primary }]}
             >
               <Ionicons name="map" size={16} color={viewMode === 'map' ? '#fff' : colors.textTertiary} />
-            </TouchableOpacity>
+            </Touch>
           </View>
-          <TouchableOpacity onPress={() => router.push('/search')}>
+          <Touch onPress={() => router.push('/search')}>
             <Ionicons name="search" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Touch>
         </View>
       </View>
 
       {/* Search Bar */}
-      <TouchableOpacity
+      <Touch
         onPress={() => router.push('/search')}
         style={[styles.searchBar, { backgroundColor: colors.surface, borderColor: colors.border }]}
       >
@@ -107,7 +102,7 @@ export default function ExploreScreen() {
         <View style={[styles.filterIconBtn, { borderColor: colors.border }]}>
           <Ionicons name="options-outline" size={16} color={colors.text} />
         </View>
-      </TouchableOpacity>
+      </Touch>
 
       {/* City Filter - FIXED with proper contrast */}
       <ScrollView
@@ -116,7 +111,7 @@ export default function ExploreScreen() {
         style={styles.filterScroll}
         contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.sm }}
       >
-        <TouchableOpacity
+        <Touch
           onPress={() => setSelectedCity(null)}
           style={[
             styles.filterChip,
@@ -134,11 +129,11 @@ export default function ExploreScreen() {
           >
             All Cities
           </Text>
-        </TouchableOpacity>
+        </Touch>
         {allCities.map((city) => {
           const isSelected = selectedCity === city.name;
           return (
-            <TouchableOpacity
+            <Touch
               key={city.id}
               onPress={() => setSelectedCity(isSelected ? null : city.name)}
               style={[
@@ -157,7 +152,7 @@ export default function ExploreScreen() {
               >
                 {city.name}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           );
         })}
       </ScrollView>
@@ -168,7 +163,7 @@ export default function ExploreScreen() {
           {(['all', 'hotel'] as const).map((type) => {
             const isActive = selectedType === type;
             return (
-              <TouchableOpacity
+              <Touch
                 key={type}
                 onPress={() => setSelectedType(type)}
                 style={[
@@ -187,11 +182,11 @@ export default function ExploreScreen() {
                 >
                   {type === 'all' ? 'All' : type === 'hotel' ? 'Hotels' : 'Homestays'}
                 </Text>
-              </TouchableOpacity>
+              </Touch>
             );
           })}
         </View>
-        <TouchableOpacity
+        <Touch
           onPress={() => {
             const opts: SortOption[] = ['rating', 'price_low', 'price_high', 'reviews'];
             const next = opts[(opts.indexOf(sortBy) + 1) % opts.length];
@@ -201,7 +196,7 @@ export default function ExploreScreen() {
         >
           <Ionicons name="swap-vertical-outline" size={16} color={colors.primary} />
           <Text style={[styles.sortText, { color: colors.text }]}>{sortLabel[sortBy]}</Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       {/* Results count */}
@@ -222,7 +217,7 @@ export default function ExploreScreen() {
             {/* Property pins list below map */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.mapCards}>
               {filteredProperties.map((p) => (
-                <TouchableOpacity
+                <Touch
                   key={p.id}
                   onPress={() => router.push(`/property/${p.id}`)}
                   style={[styles.mapCard, Shadow.md, { backgroundColor: colors.card }]}
@@ -234,7 +229,7 @@ export default function ExploreScreen() {
                     <Text style={[styles.mapCardRating, { color: colors.text }]}>{p.rating}</Text>
                     <Text style={[styles.mapCardPrice, { color: colors.primary }]}>₹{p.podStartPrice}/hr</Text>
                   </View>
-                </TouchableOpacity>
+                </Touch>
               ))}
             </ScrollView>
           </View>

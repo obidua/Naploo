@@ -1,16 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  Linking,
-  RefreshControl,
-  ActivityIndicator,
-  Modal,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert, Linking, RefreshControl, ActivityIndicator, Modal } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -207,7 +197,7 @@ export default function BookingDetailScreen() {
             </View>
           </View>
           <View style={styles.propertyActions}>
-            <TouchableOpacity
+            <Touch
               accessibilityRole="button"
               accessibilityLabel="Get directions"
               style={[styles.actionChip, { backgroundColor: colors.surface }]}
@@ -215,7 +205,7 @@ export default function BookingDetailScreen() {
             >
               <Ionicons name="navigate-outline" size={16} color={colors.primary} />
               <Text style={[styles.actionChipText, { color: colors.primary }]}>Directions</Text>
-            </TouchableOpacity>
+            </Touch>
           </View>
         </View>
 
@@ -305,7 +295,7 @@ export default function BookingDetailScreen() {
         </View>
 
         {/* Support */}
-        <TouchableOpacity
+        <Touch
           accessibilityRole="link"
           style={[styles.supportRow, { backgroundColor: colors.surface }]}
           onPress={() => Linking.openURL('https://naploo.com/contact').catch(() => {})}
@@ -318,16 +308,16 @@ export default function BookingDetailScreen() {
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.textTertiary} />
-        </TouchableOpacity>
+        </Touch>
       </ScrollView>
 
       <Modal visible={!!invoiceHtml} animationType="slide" onRequestClose={() => setInvoiceHtml(null)}>
         <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
           <View style={[styles.invoiceBar, { borderBottomColor: colors.divider }]}>
             <Text style={[styles.sectionTitle, { color: colors.text, flex: 1 }]}>Tax invoice</Text>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close invoice" onPress={() => setInvoiceHtml(null)} style={styles.invoiceClose}>
+            <Touch accessibilityRole="button" accessibilityLabel="Close invoice" onPress={() => setInvoiceHtml(null)} style={styles.invoiceClose}>
               <Ionicons name="close" size={24} color={colors.text} />
-            </TouchableOpacity>
+            </Touch>
           </View>
           {invoiceHtml ? <WebView originWhitelist={['*']} source={{ html: invoiceHtml }} style={{ flex: 1 }} /> : null}
         </View>

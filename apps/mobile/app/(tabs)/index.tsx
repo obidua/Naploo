@@ -1,15 +1,7 @@
 import { PLACE_CATEGORIES } from '@/data/placeCategories';
 import React, { useCallback, useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Dimensions,
-  FlatList,
-  RefreshControl,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Dimensions, FlatList, RefreshControl } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -75,7 +67,7 @@ export default function HomeScreen() {
   const loadError = useDataStore(s => s.error);
   return (
     <View style={[styles.container,{backgroundColor:colors.background}]}>
-    <ScreenHeader brand right={<TouchableOpacity accessibilityRole="button" accessibilityLabel="My bookings" onPress={()=>router.push('/(tabs)/bookings')} style={{width:44,height:44,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:colors.surfaceTint}}><Ionicons name="calendar-outline" size={21} color={colors.primary}/></TouchableOpacity>}/>
+    <ScreenHeader brand right={<Touch accessibilityRole="button" accessibilityLabel="My bookings" onPress={()=>router.push('/(tabs)/bookings')} style={{width:44,height:44,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:colors.surfaceTint}}><Ionicons name="calendar-outline" size={21} color={colors.primary}/></Touch>}/>
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
       showsVerticalScrollIndicator={false}
@@ -90,7 +82,7 @@ export default function HomeScreen() {
         <Text accessibilityRole="header" style={[styles.portalHeadline,{color:colors.text}]}>Find your space{'\n'}to rest.</Text>
         <View style={[styles.heroRule,{backgroundColor:colors.primary}]}/>
         <Text style={[styles.portalSubtitle,{color:colors.textSecondary}]}>Private pods. Flexible hours.{'\n'}A better pause for every journey.</Text>
-        <TouchableOpacity onPress={handleLocationPress} accessibilityRole="button" accessibilityLabel="Choose your current location" style={[styles.portalLocation,{backgroundColor:colors.card,borderColor:colors.border}]}><Ionicons name="location-outline" size={15} color={colors.primary}/><Text style={{fontSize:12,color:colors.textSecondary,flexShrink:1}} numberOfLines={1}>{locationLabel || 'Find pods near you'}</Text><Ionicons name="chevron-forward" size={13} color={colors.primary}/></TouchableOpacity>
+        <Touch onPress={handleLocationPress} accessibilityRole="button" accessibilityLabel="Choose your current location" style={[styles.portalLocation,{backgroundColor:colors.card,borderColor:colors.border}]}><Ionicons name="location-outline" size={15} color={colors.primary}/><Text style={{fontSize:12,color:colors.textSecondary,flexShrink:1}} numberOfLines={1}>{locationLabel || 'Find pods near you'}</Text><Ionicons name="chevron-forward" size={13} color={colors.primary}/></Touch>
       </View>
       {/* ── Search Bar (overlapping hero) ── */}
       <View style={styles.searchWrapper}>
@@ -115,7 +107,7 @@ export default function HomeScreen() {
           keyExtractor={(item) => item.key}
           contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.md }}
           renderItem={({ item }) => (
-            <TouchableOpacity
+            <Touch
               onPress={() => router.push(`/search?category=${item.key}` as any)}
               accessibilityRole="button"
               accessibilityLabel={`Pods near ${item.label}`}
@@ -127,7 +119,7 @@ export default function HomeScreen() {
               <Text style={[styles.quickActionLabel, { color: colors.text }]} numberOfLines={2}>
                 {item.label}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           )}
         />
       </View>
@@ -136,9 +128,9 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Deals & Offers</Text>
-          <TouchableOpacity onPress={() => router.push('/search')}>
+          <Touch onPress={() => router.push('/search')}>
             <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
         <FlatList
           horizontal
@@ -148,7 +140,7 @@ export default function HomeScreen() {
           contentContainerStyle={{ paddingHorizontal: Spacing.lg }}
           ItemSeparatorComponent={() => <View style={{ width: Spacing.md }} />}
           renderItem={({ item }) => (
-            <TouchableOpacity
+            <Touch
               activeOpacity={0.9}
               onPress={() => router.push('/search')}
               style={[styles.dealCard, { backgroundColor: item.color }]}
@@ -168,7 +160,7 @@ export default function HomeScreen() {
                 cachePolicy={IMAGE_CACHE_POLICY}
                 transition={120}
               />
-            </TouchableOpacity>
+            </Touch>
           )}
         />
       </View>
@@ -178,9 +170,9 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Popular Cities</Text>
-          <TouchableOpacity onPress={() => router.push('/(tabs)/explore')}>
+          <Touch onPress={() => router.push('/(tabs)/explore')}>
             <Text style={[styles.seeAll, { color: colors.primary }]}>View All</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
         <FlatList
           horizontal
@@ -190,7 +182,7 @@ export default function HomeScreen() {
           contentContainerStyle={{ paddingHorizontal: Spacing.lg }}
           ItemSeparatorComponent={() => <View style={{ width: Spacing.md }} />}
           renderItem={({ item }) => (
-            <TouchableOpacity
+            <Touch
               onPress={() => router.push(`/search?city=${item.name}` as any)}
               activeOpacity={0.9}
               style={styles.cityCard}
@@ -210,7 +202,7 @@ export default function HomeScreen() {
                 <Text style={styles.cityName}>{item.name}</Text>
                 <Text style={styles.cityCount}>{item.propertyCount} properties</Text>
               </LinearGradient>
-            </TouchableOpacity>
+            </Touch>
           )}
         />
       </View>
@@ -221,9 +213,9 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Featured Pods</Text>
-          <TouchableOpacity onPress={() => router.push('/(tabs)/explore')}>
+          <Touch onPress={() => router.push('/(tabs)/explore')}>
             <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
         <FlatList
           horizontal
@@ -242,9 +234,9 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Rated</Text>
-          <TouchableOpacity onPress={() => router.push('/(tabs)/explore')}>
+          <Touch onPress={() => router.push('/(tabs)/explore')}>
             <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
         <View style={styles.propertyList}>
           {properties
@@ -278,7 +270,7 @@ export default function HomeScreen() {
             { icon: 'business' as const, label: 'IT Parks' },
             { icon: 'storefront' as const, label: 'Malls' },
           ].map((loc) => (
-            <TouchableOpacity
+            <Touch
               key={loc.label}
               onPress={() => router.push('/search' as any)}
               style={[{
@@ -289,7 +281,7 @@ export default function HomeScreen() {
             >
               <Ionicons name={loc.icon} size={18} color={colors.primary} />
               <Text style={{ fontSize: FontSize.sm, fontWeight: '600', color: colors.text }}>{loc.label}</Text>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </View>
       </View>

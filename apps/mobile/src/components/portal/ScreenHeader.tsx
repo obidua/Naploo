@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +13,7 @@ export function ScreenHeader({ title, subtitle, brand = false, back = false, rig
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return <View style={[s.header, { paddingTop: insets.top + 10, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-    {back && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={8} onPress={()=>router.canGoBack() ? router.back() : router.replace('/(tabs)')} style={[s.back,{backgroundColor:colors.surface}]}><Ionicons name="arrow-back" size={21} color={colors.text}/></TouchableOpacity>}
+    {back && <Touch accessibilityRole="button" accessibilityLabel="Go back" hitSlop={8} onPress={()=>router.canGoBack() ? router.back() : router.replace('/(tabs)')} style={[s.back,{backgroundColor:colors.surface}]}><Ionicons name="arrow-back" size={21} color={colors.text}/></Touch>}
     <View style={s.copy}>{brand ? <><Text style={[s.brand,{color:colors.primary}]}>NAPLOO<Text style={s.registered}>°</Text></Text><Text style={[s.tagline,{color:colors.textSecondary}]}>Sleep Pods & Pod Hotels</Text></> : <Text accessibilityRole="header" style={[s.title,{color:colors.text}]} numberOfLines={1}>{title}</Text>}{subtitle && <Text style={[s.subtitle,{color:colors.textSecondary}]} numberOfLines={1}>{subtitle}</Text>}</View>
     {right && <View style={s.right}>{right}</View>}
   </View>;

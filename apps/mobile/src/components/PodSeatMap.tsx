@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Dimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/theme/useTheme';
@@ -167,7 +161,7 @@ function PodSlotView({
   const isSelectable = slot.status === 'available' || slot.status === 'selected';
 
   return (
-    <TouchableOpacity
+    <Touch
       onPress={onPress}
       disabled={!isSelectable}
       activeOpacity={0.7}
@@ -196,7 +190,7 @@ function PodSlotView({
       <Text style={[styles.podSlotPos, { color: sc.text, fontSize: Math.max(6, size * 0.14) }]}>
         {slot.position === 'upper' ? 'UP' : 'LO'}
       </Text>
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

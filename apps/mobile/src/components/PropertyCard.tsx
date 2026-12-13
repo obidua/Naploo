@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Dimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -36,7 +31,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
 
   if (variant === 'horizontal') {
     return (
-      <TouchableOpacity
+      <Touch
         onPress={handlePress}
         activeOpacity={0.9}
         style={[styles.hCard, Shadow.md, { backgroundColor: colors.card, borderColor: colors.borderLight }]}
@@ -73,12 +68,12 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
             </Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </Touch>
     );
   }
 
   return (
-    <TouchableOpacity
+    <Touch
       onPress={handlePress}
       activeOpacity={0.9}
       style={[styles.card, Shadow.sm, { backgroundColor: colors.card, borderWidth:1, borderColor:colors.border }]}
@@ -96,9 +91,9 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
           <View style={{ backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
             <Text style={{ color: '#064e3b', fontSize: 12, fontWeight: '700' }}>{property.type === 'hotel' ? 'Hotel' : 'Homestay'}</Text>
           </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={isFav?'Remove from saved places':'Save this stay'} accessibilityState={{selected:isFav}} hitSlop={8} style={styles.heartButton} onPress={(event) => {event.stopPropagation();toggle(property.id);}}>
+          <Touch accessibilityRole="button" accessibilityLabel={isFav?'Remove from saved places':'Save this stay'} accessibilityState={{selected:isFav}} hitSlop={8} style={styles.heartButton} onPress={(event) => {event.stopPropagation();toggle(property.id);}}>
             <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={isFav ? '#ef4444' : '#fff'} />
-          </TouchableOpacity>
+          </Touch>
         </View>
         {property.isVerified && (
           <View style={[styles.verifiedBadge, { backgroundColor: colors.success }]}>
@@ -185,7 +180,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
           )}
         </View>
       </View>
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

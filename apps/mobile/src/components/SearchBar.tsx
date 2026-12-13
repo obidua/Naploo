@@ -1,14 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Modal,
-  TextInput,
-  FlatList,
-  Pressable,
-} from 'react-native';
+import { View, Text, StyleSheet, Modal, TextInput, FlatList, Pressable } from 'react-native';
+import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Calendar } from 'react-native-calendars';
@@ -153,7 +145,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
   // ── Compact variant (used on Explore/other screens) ──
   if (compact || collapsed) {
     return (
-      <TouchableOpacity
+      <Touch
         onPress={() => (collapsed ? setCollapsed(false) : router.push('/search'))}
         activeOpacity={0.9}
         style={[
@@ -174,7 +166,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
         <View style={[styles.filterBtn, { borderColor: colors.border }]}> 
           <Ionicons name={collapsed ? 'chevron-down' : 'options-outline'} size={18} color={colors.text} />
         </View>
-      </TouchableOpacity>
+      </Touch>
     );
   }
 
@@ -189,14 +181,14 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
         ]}
       >
         {collapsible && (
-          <TouchableOpacity
+          <Touch
             onPress={() => setCollapsed(true)}
             style={[styles.collapseBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
             activeOpacity={0.8}
           >
             <Ionicons name="chevron-up" size={16} color={colors.primary} />
             <Text style={[styles.collapseText, { color: colors.primary }]}>Minimize search</Text>
-          </TouchableOpacity>
+          </Touch>
         )}
         <View style={styles.searchHeader}>
           <Ionicons name="search" size={22} color={colors.primary} />
@@ -206,7 +198,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
         </View>
 
         {/* City / Destination */}
-        <TouchableOpacity
+        <Touch
           onPress={() => setActiveModal('city')}
           style={[styles.searchRow, { borderBottomColor: colors.divider }]}
           activeOpacity={0.7}
@@ -219,11 +211,11 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
-        </TouchableOpacity>
+        </Touch>
 
         {/* Dates */}
         <View style={styles.dateGuestRow}>
-          <TouchableOpacity
+          <Touch
             onPress={() => { setDatePickTarget('checkIn'); setActiveModal('dates'); }}
             style={[styles.dateField, { borderRightColor: colors.divider }]}
             activeOpacity={0.7}
@@ -235,8 +227,8 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
                 {format(new Date(checkInStr), 'dd MMM')}
               </Text>
             </View>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touch>
+          <Touch
             onPress={() => { setDatePickTarget('checkOut'); setActiveModal('dates'); }}
             style={styles.dateField}
             activeOpacity={0.7}
@@ -248,11 +240,11 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
                 {format(new Date(checkOutStr), 'dd MMM')}
               </Text>
             </View>
-          </TouchableOpacity>
+          </Touch>
         </View>
 
         {/* Guests & Rooms */}
-        <TouchableOpacity
+        <Touch
           onPress={() => { setTempGuests(params.guests || 1); setTempRooms(params.rooms || 1); setTempPods(params.pods || 1); setActiveModal('guests'); }}
           style={[styles.searchRow, { borderBottomWidth: 0 }]}
           activeOpacity={0.7}
@@ -265,16 +257,16 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
-        </TouchableOpacity>
+        </Touch>
 
         {/* Search Button */}
-        <TouchableOpacity
+        <Touch
           onPress={handleSearch}
           style={[styles.searchButton, { backgroundColor: colors.primary }]}
         >
           <Ionicons name="search" size={20} color="#fff" />
           <Text style={styles.searchButtonText}>Search</Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       {/* ═══════ CITY MODAL ═══════ */}
@@ -283,9 +275,9 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
           <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>Search Destination</Text>
-              <TouchableOpacity onPress={() => { setActiveModal(null); setCityQuery(''); }}>
+              <Touch onPress={() => { setActiveModal(null); setCityQuery(''); }}>
                 <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
+              </Touch>
             </View>
             <View style={[styles.citySearchBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Ionicons name="search" size={18} color={colors.textTertiary} />
@@ -303,7 +295,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
               keyExtractor={(item) => item.kind === 'property' ? `property-${item.property.id}` : `city-${item.city.id}`}
               keyboardShouldPersistTaps="handled"
               renderItem={({ item }) => (
-                <TouchableOpacity
+                <Touch
                   onPress={() => item.kind === 'property' ? handlePropertySelect(item.property) : handleCitySelect(item.city.name)}
                   style={[styles.cityItem, { borderBottomColor: colors.divider }]}
                 >
@@ -321,17 +313,17 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
                   {((item.kind === 'property' && params.query === item.property.name) || (item.kind === 'city' && params.city === item.city.name)) && (
                     <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
                   )}
-                </TouchableOpacity>
+                </Touch>
               )}
               ListEmptyComponent={
                 cityQuery.trim() ? (
-                  <TouchableOpacity onPress={handleQuerySelect} style={[styles.cityItem, { borderBottomColor: colors.divider }]}> 
+                  <Touch onPress={handleQuerySelect} style={[styles.cityItem, { borderBottomColor: colors.divider }]}> 
                     <Ionicons name="search" size={20} color={colors.primary} />
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.cityName, { color: colors.text }]}>Search for “{cityQuery.trim()}”</Text>
                       <Text style={[styles.cityState, { color: colors.textSecondary }]}>Hotel name, address, destination, or area</Text>
                     </View>
-                  </TouchableOpacity>
+                  </Touch>
                 ) : (
                   <Text style={[styles.emptyText, { color: colors.textTertiary }]}>No destinations found</Text>
                 )
@@ -349,14 +341,14 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
               <Text style={[styles.modalTitle, { color: colors.text }]}>
                 Select {datePickTarget === 'checkIn' ? 'Check-in' : 'Check-out'} Date
               </Text>
-              <TouchableOpacity onPress={() => setActiveModal(null)}>
+              <Touch onPress={() => setActiveModal(null)}>
                 <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
+              </Touch>
             </View>
 
             {/* Date summary */}
             <View style={styles.dateSummaryRow}>
-              <Pressable
+              <Touch
                 onPress={() => setDatePickTarget('checkIn')}
                 style={[
                   styles.dateSummaryBox,
@@ -367,9 +359,9 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
                 <Text style={[styles.dateSummaryValue, { color: colors.text }]}>
                   {format(new Date(checkInStr), 'dd MMM yyyy')}
                 </Text>
-              </Pressable>
+              </Touch>
               <Ionicons name="arrow-forward" size={18} color={colors.textTertiary} />
-              <Pressable
+              <Touch
                 onPress={() => setDatePickTarget('checkOut')}
                 style={[
                   styles.dateSummaryBox,
@@ -380,7 +372,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
                 <Text style={[styles.dateSummaryValue, { color: colors.text }]}>
                   {format(new Date(checkOutStr), 'dd MMM yyyy')}
                 </Text>
-              </Pressable>
+              </Touch>
             </View>
 
             <Calendar
@@ -392,12 +384,12 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
               style={{ borderRadius: BorderRadius.md }}
             />
 
-            <TouchableOpacity
+            <Touch
               onPress={() => setActiveModal(null)}
               style={[styles.modalDoneBtn, { backgroundColor: colors.primary }]}
             >
               <Text style={styles.modalDoneBtnText}>Done</Text>
-            </TouchableOpacity>
+            </Touch>
           </View>
         </View>
       </Modal>
@@ -408,9 +400,9 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
           <View style={[styles.modalContent, { backgroundColor: colors.card, maxHeight: 480 }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>Guests, Rooms & Pods</Text>
-              <TouchableOpacity onPress={() => setActiveModal(null)}>
+              <Touch onPress={() => setActiveModal(null)}>
                 <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
+              </Touch>
             </View>
 
             {/* Rooms */}
@@ -420,19 +412,19 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
                 <Text style={[styles.counterSub, { color: colors.textSecondary }]}>Number of rooms</Text>
               </View>
               <View style={styles.counterControls}>
-                <TouchableOpacity
+                <Touch
                   onPress={() => setTempRooms(Math.max(0, tempRooms - 1))}
                   style={[styles.counterBtn, { borderColor: colors.border, opacity: tempRooms <= 0 ? 0.4 : 1 }]}
                 >
                   <Ionicons name="remove" size={20} color={colors.text} />
-                </TouchableOpacity>
+                </Touch>
                 <Text style={[styles.counterValue, { color: colors.text }]}>{tempRooms}</Text>
-                <TouchableOpacity
+                <Touch
                   onPress={() => setTempRooms(Math.min(10, tempRooms + 1))}
                   style={[styles.counterBtn, { borderColor: colors.border }]}
                 >
                   <Ionicons name="add" size={20} color={colors.text} />
-                </TouchableOpacity>
+                </Touch>
               </View>
             </View>
 
@@ -443,19 +435,19 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
                 <Text style={[styles.counterSub, { color: colors.textSecondary }]}>Total number of guests</Text>
               </View>
               <View style={styles.counterControls}>
-                <TouchableOpacity
+                <Touch
                   onPress={() => setTempGuests(Math.max(1, tempGuests - 1))}
                   style={[styles.counterBtn, { borderColor: colors.border, opacity: tempGuests <= 1 ? 0.4 : 1 }]}
                 >
                   <Ionicons name="remove" size={20} color={colors.text} />
-                </TouchableOpacity>
+                </Touch>
                 <Text style={[styles.counterValue, { color: colors.text }]}>{tempGuests}</Text>
-                <TouchableOpacity
+                <Touch
                   onPress={() => setTempGuests(Math.min(20, tempGuests + 1))}
                   style={[styles.counterBtn, { borderColor: colors.border }]}
                 >
                   <Ionicons name="add" size={20} color={colors.text} />
-                </TouchableOpacity>
+                </Touch>
               </View>
             </View>
 
@@ -466,19 +458,19 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
                 <Text style={[styles.counterSub, { color: colors.textSecondary }]}>Number of pods</Text>
               </View>
               <View style={styles.counterControls}>
-                <TouchableOpacity
+                <Touch
                   onPress={() => setTempPods(Math.max(0, tempPods - 1))}
                   style={[styles.counterBtn, { borderColor: colors.border, opacity: tempPods <= 0 ? 0.4 : 1 }]}
                 >
                   <Ionicons name="remove" size={20} color={colors.text} />
-                </TouchableOpacity>
+                </Touch>
                 <Text style={[styles.counterValue, { color: colors.text }]}>{tempPods}</Text>
-                <TouchableOpacity
+                <Touch
                   onPress={() => setTempPods(Math.min(10, tempPods + 1))}
                   style={[styles.counterBtn, { borderColor: colors.border }]}
                 >
                   <Ionicons name="add" size={20} color={colors.text} />
-                </TouchableOpacity>
+                </Touch>
               </View>
             </View>
 
@@ -488,13 +480,13 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
               </Text>
             )}
 
-            <TouchableOpacity
+            <Touch
               onPress={handleGuestsDone}
               style={[styles.modalDoneBtn, { backgroundColor: tempRooms === 0 && tempPods === 0 ? colors.textTertiary : colors.primary }]}
               disabled={tempRooms === 0 && tempPods === 0}
             >
               <Text style={styles.modalDoneBtnText}>Done</Text>
-            </TouchableOpacity>
+            </Touch>
           </View>
         </View>
       </Modal>
