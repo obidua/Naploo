@@ -301,7 +301,8 @@ function buildScene(all: HallSeat[], hall: any, floor: number): Scene {
   const loose: ScenePod[] = [];
   groups.forEach((list, key) => {
     const widest = list.reduce((a, s) => ((POD_W[s.podType] || 0) > (POD_W[a.podType] || 0) ? s : a), list[0]);
-    const name = `${list[0].row}${list[0].col ?? ''}`;
+    // pods with no seat number are named from their set code (HD-13786), not a bare row letter
+    const name = list[0].col != null ? `${list[0].row}${list[0].col}` : (list[0].label || list[0].row).replace(/^[A-Z]+-/, '').replace(/-[UL]$/, '');
     const sv = list.map((s) => saved.get(s.id)).find(Boolean);
     if (sv) {
       const rot = normRot(sv.rotation);

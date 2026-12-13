@@ -82,7 +82,8 @@ export function buildScene(allSeats: HallSeat[], hall: HallInfo, floor: number):
   for (const [key, list] of groups) {
     const saved = list.map((s) => savedByPod.get(s.id)).find(Boolean);
     const widest = list.reduce((a, s) => ((POD_W[s.podType] || POD_W.single) > (POD_W[a.podType] || POD_W.single) ? s : a), list[0]);
-    const name = `${list[0].row}${list[0].col ?? ''}`;
+    // pods with no seat number are named from their set code (HD-13786), not a bare row letter
+    const name = list[0].col != null ? `${list[0].row}${list[0].col}` : (list[0].label || list[0].row).replace(/^[A-Z]+-/, '').replace(/-[UL]$/, '');
     if (saved) {
       const rot = normaliseRotation(saved.rotation);
       const fp = footprint(widest.podType, rot);
