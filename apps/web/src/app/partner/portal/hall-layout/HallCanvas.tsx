@@ -55,7 +55,8 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
   const W = hall.widthMm, D = hall.depthMm;
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const [cw, setCw] = useState(760);
+  const [area, setArea] = useState({ w: 700, h: 520 });
+  const [rtab, setRtab] = useState<'selected' | 'arrange' | 'place'>('place');
   const [mode, setMode] = useState<'edit' | '3d'>('edit');
   const [placed, setPlaced] = useState<Record<string, Pos>>({});
   const [extras, setExtras] = useState<Record<string, Item>>({});
@@ -116,14 +117,18 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setCw(Math.max(280, el.clientWidth)));
+    const read = () => setArea({ w: Math.max(260, el.clientWidth), h: Math.max(240, el.clientHeight) });
+    const ro = new ResizeObserver(read);
     ro.observe(el);
-    setCw(Math.max(280, el.clientWidth));
+    read();
     return () => ro.disconnect();
-  }, [mode]);
+  }, []);
 
-  const scale = cw / W;
+  // the whole hall always fits the free space, so nothing has to be scrolled to reach a corner
+  const scale = Math.max(0.01, Math.min((area.w - 4) / W, (area.h - 4) / D));
+  const cw = W * scale;
   const ch = D * scale;
+  useEffect(() => { if (selected) setRtab('selected'); }, [selected]);
   const dims = (it: Item, p: Pos) => (isTurned(p.rot) ? { w: it.l, l: it.w } : { w: it.w, l: it.l });
 
   const remember = () => {
@@ -467,153 +472,145 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
   const btnOn = 'inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-primary-600 bg-primary-600 text-white text-[14px] font-semibold';
   const num = 'w-[84px] min-h-[40px] rounded-xl border border-gray-300 px-2 text-[14px]';
 
+  const tabBtn = (id: 'selected' | 'arrange' | 'place', label: string) => (
+    <button role="tab" aria-selected={rtab === id} onClick={() => setRtab(id)}
+      className={cn('flex-1 min-h-[40px] px-2 rounded-lg text-[13px] font-semibold', rtab === id ? 'bg-primary-600 text-white' : 'text-slate-600 hover:bg-gray-100')}>{label}</button>
+  );
+
   return (
-    <div onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <div className="inline-flex bg-gray-100 rounded-xl p-1" role="tablist" aria-label="Plan view">
-          <button role="tab" aria-selected={mode === 'edit'} onClick={() => setMode('edit')} className={cn('min-h-[40px] px-4 rounded-lg text-[14px] font-semibold inline-flex items-center gap-1.5', mode === 'edit' ? 'bg-primary-600 text-white' : 'text-slate-600')}><LayoutGrid className="w-4 h-4" /> 2D plan</button>
-          <button role="tab" aria-selected={mode === '3d'} onClick={() => setMode('3d')} className={cn('min-h-[40px] px-4 rounded-lg text-[14px] font-semibold inline-flex items-center gap-1.5', mode === '3d' ? 'bg-primary-600 text-white' : 'text-slate-600')}><Box className="w-4 h-4" /> 3D view</button>
+    <div className="contents" onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+      {/* centre: the plan, as large as the free space allows */}
+      <div className="min-w-0 flex flex-col gap-2 p-3 lg:h-full lg:min-h-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex bg-gray-100 rounded-xl p-1" role="tablist" aria-label="Plan view">
+            <button role="tab" aria-selected={mode === 'edit'} onClick={() => setMode('edit')} className={cn('min-h-[38px] px-3 rounded-lg text-[14px] font-semibold inline-flex items-center gap-1.5', mode === 'edit' ? 'bg-primary-600 text-white' : 'text-slate-600')}><LayoutGrid className="w-4 h-4" /> 2D plan</button>
+            <button role="tab" aria-selected={mode === '3d'} onClick={() => setMode('3d')} className={cn('min-h-[38px] px-3 rounded-lg text-[14px] font-semibold inline-flex items-center gap-1.5', mode === '3d' ? 'bg-primary-600 text-white' : 'text-slate-600')}><Box className="w-4 h-4" /> 3D view</button>
+          </div>
+          {mode === 'edit' && <button onClick={undo} className={btn} title="Undo (Ctrl or Cmd + Z)"><Undo2 className="w-4 h-4" /> Undo</button>}
+          <span className="text-[13px] text-slate-600 min-w-0 flex-1 truncate" title={`${placedPods.length} of ${totalPods} placed`}>
+            <b>{placedPods.length}</b> of {totalPods} placed · {sleepers} pods · {efficiency}% of floor
+            {overlaps.size > 0 && <span className="text-red-600 font-semibold"> · Red items overlap</span>}
+            {overlaps.size === 0 && tight.size > 0 && <span className="text-red-600 font-semibold"> · {tight.size} {tight.size === 1 ? 'pod has' : 'pods have'} under 2.5 ft in front of the door</span>}
+          </span>
+          <button onClick={save} disabled={saving || !dirty || overlaps.size > 0 || tight.size > 0} className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-primary-600 text-white text-[14px] font-semibold disabled:opacity-50">
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save floor {floor}
+          </button>
         </div>
-        {mode === 'edit' && (
-          <>
-            <button onClick={undo} className={btn} title="Undo (Ctrl or Cmd + Z)"><Undo2 className="w-4 h-4" /> Undo</button>
-            <button onClick={() => setOrientation('vertical')} disabled={!selIsPod || !selPos} className={selPos && selIsPod && orientationOf(selPos.rot) === 'vertical' ? btnOn : btn} title="Press V. Long side runs up and down, door on the short end"><MoveVertical className="w-4 h-4" /> Vertical</button>
-            <button onClick={() => setOrientation('horizontal')} disabled={!selIsPod || !selPos} className={selPos && selIsPod && orientationOf(selPos.rot) === 'horizontal' ? btnOn : btn} title="Press H. Long side runs left to right, door on the long side"><MoveHorizontal className="w-4 h-4" /> Horizontal</button>
-            <button onClick={() => closeGaps('row')} disabled={!selIsPod || !selPos} className={btn} title="Slide the pods in this line together, left to right"><MoveHorizontal className="w-4 h-4" /> Close gaps in row</button>
-            <button onClick={() => closeGaps('column')} disabled={!selIsPod || !selPos} className={btn} title="Slide the pods in this column together, top to bottom"><MoveVertical className="w-4 h-4" /> Close gaps in column</button>
-            <button onClick={flipDoor} disabled={!selected || !selPos} className={btn} title="Press F. Door faces the other way"><FlipVertical2 className="w-4 h-4" /> Flip door</button>
-            <button onClick={rotate} disabled={!selected || !selPos} className={btn} title="Press R"><RotateCw className="w-4 h-4" /> Turn 90°</button>
-            <button onClick={remove} disabled={!selected || !selPos} className={btn} title="Press Delete"><Trash2 className="w-4 h-4" /> Take off the plan</button>
-          </>
-        )}
-        <button onClick={save} disabled={saving || !dirty || overlaps.size > 0 || tight.size > 0} className="ml-auto inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-primary-600 text-white text-[14px] font-semibold disabled:opacity-50">
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save floor {floor}
-        </button>
+        {note && <p className="text-[13px] text-amber-700" role="status">{note}</p>}
+
+        <div ref={wrapRef} className="relative flex-1 min-h-[340px] lg:min-h-0">
+          <div className="absolute inset-0 flex items-center justify-center">
+            {mode === '3d' && previewScene ? (
+              <div className="w-full">
+                <Hall3D seats={seats as unknown as HallSeat[]} hall={null} floor={floor} scene={previewScene} selectedIds={[]} height={Math.max(320, area.h)} />
+              </div>
+            ) : (
+              <div
+                ref={canvasRef}
+                className="relative rounded-lg border-2 border-slate-400 bg-[#faf8f2] touch-none select-none overflow-hidden shrink-0"
+                style={{
+                  width: cw, height: ch,
+                  backgroundImage: 'linear-gradient(#0000000d 1px, transparent 1px), linear-gradient(90deg, #0000000d 1px, transparent 1px)',
+                  backgroundSize: `${1000 * scale}px ${1000 * scale}px`,
+                }}
+                onPointerDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}
+              >
+                <span className={cn('absolute bg-primary-600 text-white text-[11px] font-bold px-2 py-0.5 rounded',
+                  entry === 'top' && 'top-0 left-1/2 -translate-x-1/2', entry === 'bottom' && 'bottom-0 left-1/2 -translate-x-1/2',
+                  entry === 'left' && 'left-0 top-1/2 -translate-y-1/2', entry === 'right' && 'right-0 top-1/2 -translate-y-1/2')}>Entrance</span>
+                <svg className="absolute inset-0 pointer-events-none" width={cw} height={ch} style={{ zIndex: 5 }}>
+                  {allGaps.map((g, i) => (
+                    <g key={`a${i}`}>
+                      <line x1={g.x1 * scale} y1={g.y1 * scale} x2={g.x2 * scale} y2={g.y2 * scale} stroke={g.mm > 150 && g.mm < 300 ? '#dc2626' : '#94a3b8'} strokeWidth={1} strokeDasharray="3 2" />
+                      <text x={((g.x1 + g.x2) / 2) * scale} y={((g.y1 + g.y2) / 2) * scale - 2} fontSize={9} textAnchor="middle" fill={g.mm > 150 && g.mm < 300 ? '#dc2626' : '#64748b'}>{(g.mm / 1000).toFixed(2)}</text>
+                    </g>
+                  ))}
+                  {focusRect && focusGaps.map((g, i) => (
+                    <g key={`f${i}`}>
+                      <line x1={g.x1 * scale} y1={g.y1 * scale} x2={g.x2 * scale} y2={g.y2 * scale} stroke={g.to === 'wall' ? '#2563eb' : '#d97706'} strokeWidth={1.5} />
+                      <rect x={((g.x1 + g.x2) / 2) * scale - 22} y={((g.y1 + g.y2) / 2) * scale - 8} width={44} height={14} rx={3} fill="#fff" stroke={g.to === 'wall' ? '#2563eb' : '#d97706'} strokeWidth={1} />
+                      <text x={((g.x1 + g.x2) / 2) * scale} y={((g.y1 + g.y2) / 2) * scale + 3} fontSize={10} fontWeight={700} textAnchor="middle" fill="#111827">{(g.mm / 1000).toFixed(2)} m</text>
+                    </g>
+                  ))}
+                  {toEntrance && toEntrance.mm > 0 && (
+                    <g>
+                      <line x1={toEntrance.x1 * scale} y1={toEntrance.y1 * scale} x2={toEntrance.x2 * scale} y2={toEntrance.y2 * scale} stroke="#059669" strokeWidth={1.5} strokeDasharray="5 3" />
+                      <text x={((toEntrance.x1 + toEntrance.x2) / 2) * scale + 4} y={((toEntrance.y1 + toEntrance.y2) / 2) * scale} fontSize={10} fontWeight={700} fill="#047857">{(toEntrance.mm / 1000).toFixed(2)} m to entrance</text>
+                    </g>
+                  )}
+                </svg>
+                {items.filter((i) => i.kind === POD && placed[i.key]).map((it) => {
+                  const p = placed[it.key];
+                  const d = dims(it, p);
+                  const up = doorSideOf(p.rot) === 'up';
+                  const c = doorClear[it.key]?.mm ?? 0;
+                  const colour = c < MIN_DOOR_CLEAR_MM ? '#dc2626' : c < COMFORT_DOOR_CLEAR_MM ? '#d97706' : '#059669';
+                  const depth = Math.min(COMFORT_DOOR_CLEAR_MM, up ? p.y : D - (p.y + d.l));
+                  if (depth <= 0) return null;
+                  return (
+                    <div key={`z-${it.key}`} className="absolute pointer-events-none rounded-sm" title="Free floor in front of the door (3 ft)"
+                      style={{ left: p.x * scale, width: d.w * scale, height: depth * scale, top: (up ? p.y - depth : p.y + d.l) * scale, background: `${colour}1f`, borderLeft: `1px dashed ${colour}`, borderRight: `1px dashed ${colour}`, [up ? 'borderTop' : 'borderBottom']: `1px dashed ${colour}` }} />
+                  );
+                })}
+                {items.filter((s) => placed[s.key]).map((it) => {
+                  const p = placed[it.key];
+                  const d = dims(it, p);
+                  const bad = overlaps.has(it.key) || tight.has(it.key);
+                  const isPod = it.kind === POD;
+                  const door = doorSideOf(p.rot);
+                  return (
+                    <div
+                      key={it.key}
+                      onPointerDown={(e) => startDrag(e, it, false)}
+                      className={cn('absolute rounded-md border-2 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing leading-none text-center overflow-hidden',
+                        bad ? 'border-red-500 bg-red-100 text-red-700'
+                          : selected === it.key ? 'border-primary-700 bg-primary-600 text-white'
+                          : isPod ? 'border-primary-600 bg-white text-primary-700' : 'border-slate-500 bg-slate-200 text-slate-700')}
+                      style={{ left: p.x * scale, top: p.y * scale, width: d.w * scale, height: d.l * scale, fontSize: Math.max(8, Math.min(14, Math.min(d.w, d.l) * scale * 0.3)) }}
+                      title={`${it.name} · ${(d.w / 1000).toFixed(2)} m × ${(d.l / 1000).toFixed(2)} m${isPod ? ` · ${orientationOf(p.rot)}, door ${door === 'up' ? 'towards the top' : 'towards the bottom'}` : ''}`}
+                    >
+                      {isPod && <span className="absolute left-[22%] right-[22%] rounded-sm bg-black/55" style={{ height: 3, [door === 'up' ? 'top' : 'bottom']: 0 }} />}
+                      <b>{it.name}</b>
+                      {isPod && it.seats.length > 1 && <small style={{ fontSize: 9 }}>Upper over lower</small>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+        <p className="text-[12px] text-slate-500">Hall {(W / 1000).toFixed(1)} m × {(D / 1000).toFixed(1)} m, one grid square is 1 m. {mode === 'edit' ? 'The dark bar on a pod is its door; the dashed strip in front is the 3 ft guests need to climb down (red = under 2.5 ft). Keys: V vertical, H horizontal, F flip door, R turn, Delete removes, Ctrl or Cmd + Z undoes.' : 'Drag to turn the hall, scroll to zoom. This is how guests see it.'}</p>
       </div>
 
-      {mode === '3d' && previewScene && (
-        <div>
-          <p className="text-[13px] text-slate-600 mb-2">This is how guests will see floor {floor} in 3D. It shows your changes before you save them. Models are the real BIDUA pods: vertical pods use the short-end-door model, horizontal pods the long-side-door model.</p>
-          <Hall3D seats={seats as unknown as HallSeat[]} hall={null} floor={floor} scene={previewScene} selectedIds={[]} height={560} />
+      {/* right: tools */}
+      <aside className="border-t lg:border-t-0 lg:border-l border-gray-200 bg-white lg:h-full lg:min-h-0 lg:overflow-y-auto p-3 space-y-3">
+        <div className="flex gap-1 bg-gray-100 rounded-xl p-1" role="tablist" aria-label="Tools">
+          {tabBtn('selected', focusItem ? `Selected: ${focusItem.name}` : 'Selected')}
+          {tabBtn('arrange', 'Arrange')}
+          {tabBtn('place', `Place (${trayItems.length})`)}
         </div>
-      )}
 
-      {mode === 'edit' && (
-        <>
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 mb-3">
-            <p className="text-[14px] font-semibold mb-2 flex items-center gap-1.5"><Wand2 className="w-4 h-4" /> Arrange everything for me</p>
-            <div className="flex flex-wrap items-end gap-3 mb-2">
-              <label className="text-[13px]">Space in front of doors (ft)<input className={cn(num, 'block')} type="number" min={2.5} max={8} step={0.5} value={aisleFt} onChange={(e) => setAisleFt(Math.max(2.5, Number(e.target.value) || 3))} /></label>
-              <label className="text-[13px]">Gap between pods in a row (mm)<input className={cn(num, 'block')} type="number" min={0} step={10} value={rowGap} onChange={(e) => setRowGap(Math.max(0, Number(e.target.value) || 0))} /></label>
-              <label className="text-[13px]">Gap from walls (mm)<input className={cn(num, 'block')} type="number" min={0} step={100} value={gap} onChange={(e) => setGap(Number(e.target.value) || 0)} /></label>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-2">
-              <div className="rounded-lg border border-slate-200 bg-white p-2">
-                <p className="text-[13px] font-semibold mb-1.5 flex items-center gap-1"><MoveVertical className="w-4 h-4" /> Vertical pods (door on the short end)</p>
-                <div className="flex flex-wrap gap-2">
-                  <button onClick={() => autoArrange('vertical', true)} className={btn}>Two rows, one shared aisle</button>
-                  <button onClick={() => autoArrange('vertical', false)} className={btn}>One row per aisle</button>
-                </div>
-              </div>
-              <div className="rounded-lg border border-slate-200 bg-white p-2">
-                <p className="text-[13px] font-semibold mb-1.5 flex items-center gap-1"><MoveHorizontal className="w-4 h-4" /> Horizontal pods (door on the long side)</p>
-                <div className="flex flex-wrap gap-2">
-                  <button onClick={() => autoArrange('horizontal', true)} className={btn}>Two rows, one shared aisle</button>
-                  <button onClick={() => autoArrange('horizontal', false)} className={btn}>One row per aisle</button>
-                </div>
-              </div>
-            </div>
-            <p className="text-[12px] text-slate-500 mt-2">Guests need 2.5 to 3 ft free in front of every door to climb down and walk out, so the space is never set below 2.5 ft. A shared aisle fits the most pods: the second row is turned around so both rows open onto the same aisle. Vertical packs more pods along a wall, horizontal needs a shallower hall. You can still drag or turn any pod afterwards.</p>
-          </div>
-
-          <p className="text-[13px] text-slate-600 mb-2">
-            <b>{placedPods.length}</b> of {totalPods} spots placed ({sleepers} pods), floor used by pods {efficiency}%.{' '}
-            {overlaps.size > 0 ? <span className="text-red-600 font-semibold">Items in red overlap. Move them apart to save.</span> : tight.size > 0 ? <span className="text-red-600 font-semibold">{tight.size} {tight.size === 1 ? 'pod has' : 'pods have'} less than 2.5 ft free in front of the door (shown in red). Guests could not climb down and walk out. Move them apart to save.</span> : 'Drag a pod from the tray onto the hall, then drag it to the exact spot. Select a pod to turn it.'}
-          </p>
-          {note && <p className="text-[13px] text-amber-700 mb-2" role="status">{note}</p>}
-
-          <div ref={wrapRef} className="w-full">
-            <div
-              ref={canvasRef}
-              className="relative rounded-lg border-2 border-slate-400 bg-[#faf8f2] touch-none select-none overflow-hidden"
-              style={{
-                width: cw, height: ch,
-                backgroundImage: 'linear-gradient(#0000000d 1px, transparent 1px), linear-gradient(90deg, #0000000d 1px, transparent 1px)',
-                backgroundSize: `${1000 * scale}px ${1000 * scale}px`,
-              }}
-              onPointerDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}
-            >
-              <span className={cn('absolute bg-primary-600 text-white text-[11px] font-bold px-2 py-0.5 rounded',
-                entry === 'top' && 'top-0 left-1/2 -translate-x-1/2', entry === 'bottom' && 'bottom-0 left-1/2 -translate-x-1/2',
-                entry === 'left' && 'left-0 top-1/2 -translate-y-1/2', entry === 'right' && 'right-0 top-1/2 -translate-y-1/2')}>Entrance</span>
-              <svg className="absolute inset-0 pointer-events-none" width={cw} height={ch} style={{ zIndex: 5 }}>
-                {allGaps.map((g, i) => (
-                  <g key={`a${i}`}>
-                    <line x1={g.x1 * scale} y1={g.y1 * scale} x2={g.x2 * scale} y2={g.y2 * scale} stroke={g.mm > 150 && g.mm < 300 ? '#dc2626' : '#94a3b8'} strokeWidth={1} strokeDasharray="3 2" />
-                    <text x={((g.x1 + g.x2) / 2) * scale} y={((g.y1 + g.y2) / 2) * scale - 2} fontSize={9} textAnchor="middle" fill={g.mm > 150 && g.mm < 300 ? '#dc2626' : '#64748b'}>{(g.mm / 1000).toFixed(2)}</text>
-                  </g>
-                ))}
-                {focusRect && focusGaps.map((g, i) => (
-                  <g key={`f${i}`}>
-                    <line x1={g.x1 * scale} y1={g.y1 * scale} x2={g.x2 * scale} y2={g.y2 * scale} stroke={g.to === 'wall' ? '#2563eb' : '#d97706'} strokeWidth={1.5} />
-                    <rect x={((g.x1 + g.x2) / 2) * scale - 22} y={((g.y1 + g.y2) / 2) * scale - 8} width={44} height={14} rx={3} fill="#fff" stroke={g.to === 'wall' ? '#2563eb' : '#d97706'} strokeWidth={1} />
-                    <text x={((g.x1 + g.x2) / 2) * scale} y={((g.y1 + g.y2) / 2) * scale + 3} fontSize={10} fontWeight={700} textAnchor="middle" fill="#111827">{(g.mm / 1000).toFixed(2)} m</text>
-                  </g>
-                ))}
-                {toEntrance && toEntrance.mm > 0 && (
-                  <g>
-                    <line x1={toEntrance.x1 * scale} y1={toEntrance.y1 * scale} x2={toEntrance.x2 * scale} y2={toEntrance.y2 * scale} stroke="#059669" strokeWidth={1.5} strokeDasharray="5 3" />
-                    <text x={((toEntrance.x1 + toEntrance.x2) / 2) * scale + 4} y={((toEntrance.y1 + toEntrance.y2) / 2) * scale} fontSize={10} fontWeight={700} fill="#047857">{(toEntrance.mm / 1000).toFixed(2)} m to entrance</text>
-                  </g>
-                )}
-              </svg>
-              {items.filter((i) => i.kind === POD && placed[i.key]).map((it) => {
-                const p = placed[it.key];
-                const d = dims(it, p);
-                const up = doorSideOf(p.rot) === 'up';
-                const c = doorClear[it.key]?.mm ?? 0;
-                const colour = c < MIN_DOOR_CLEAR_MM ? '#dc2626' : c < COMFORT_DOOR_CLEAR_MM ? '#d97706' : '#059669';
-                const depth = Math.min(COMFORT_DOOR_CLEAR_MM, up ? p.y : D - (p.y + d.l));
-                if (depth <= 0) return null;
-                return (
-                  <div key={`z-${it.key}`} className="absolute pointer-events-none rounded-sm" title="Free floor in front of the door (3 ft)"
-                    style={{ left: p.x * scale, width: d.w * scale, height: depth * scale, top: (up ? p.y - depth : p.y + d.l) * scale, background: `${colour}1f`, borderLeft: `1px dashed ${colour}`, borderRight: `1px dashed ${colour}`, [up ? 'borderTop' : 'borderBottom']: `1px dashed ${colour}` }} />
-                );
-              })}
-              {items.filter((s) => placed[s.key]).map((it) => {
-                const p = placed[it.key];
-                const d = dims(it, p);
-                const bad = overlaps.has(it.key) || tight.has(it.key);
-                const isPod = it.kind === POD;
-                const door = doorSideOf(p.rot);
-                return (
-                  <div
-                    key={it.key}
-                    onPointerDown={(e) => startDrag(e, it, false)}
-                    className={cn('absolute rounded-md border-2 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing leading-none text-center overflow-hidden',
-                      bad ? 'border-red-500 bg-red-100 text-red-700'
-                        : selected === it.key ? 'border-primary-700 bg-primary-600 text-white'
-                        : isPod ? 'border-primary-600 bg-white text-primary-700' : 'border-slate-500 bg-slate-200 text-slate-700')}
-                    style={{ left: p.x * scale, top: p.y * scale, width: d.w * scale, height: d.l * scale, fontSize: Math.max(8, Math.min(14, Math.min(d.w, d.l) * scale * 0.3)) }}
-                    title={`${it.name} · ${(d.w / 1000).toFixed(2)} m × ${(d.l / 1000).toFixed(2)} m${isPod ? ` · ${orientationOf(p.rot)}, door ${door === 'up' ? 'towards the top' : 'towards the bottom'}` : ''}`}
-                  >
-                    {isPod && <span className="absolute left-[22%] right-[22%] rounded-sm bg-black/55" style={{ height: 3, [door === 'up' ? 'top' : 'bottom']: 0 }} />}
-                    <b>{it.name}</b>
-                    {isPod && it.seats.length > 1 && <small style={{ fontSize: 9 }}>Upper over lower</small>}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          <div className="mt-3 rounded-xl border border-slate-200 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <p className="text-[14px] font-semibold">{focusItem && focusRect ? `Distances for ${focusItem.name}` : 'Tap a pod to see its distances'}</p>
-              <label className="text-[13px] inline-flex items-center gap-2"><input type="checkbox" checked={magnet} onChange={(e) => setMagnet(e.target.checked)} /> Click pods onto their neighbours</label>
-              <label className="text-[13px] inline-flex items-center gap-2"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show the gap between every pod</label>
-            </div>
+        {rtab === 'selected' && (
+          <div className="space-y-3">
             {focusItem && focusRect ? (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-[13px]">
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={() => setOrientation('vertical')} disabled={!selIsPod || !selPos} className={selPos && selIsPod && orientationOf(selPos.rot) === 'vertical' ? btnOn : btn} title="Press V. Long side runs up and down, door on the short end"><MoveVertical className="w-4 h-4" /> Vertical</button>
+                  <button onClick={() => setOrientation('horizontal')} disabled={!selIsPod || !selPos} className={selPos && selIsPod && orientationOf(selPos.rot) === 'horizontal' ? btnOn : btn} title="Press H. Long side runs left to right, door on the long side"><MoveHorizontal className="w-4 h-4" /> Horizontal</button>
+                  <button onClick={flipDoor} disabled={!selected || !selPos} className={btn} title="Press F. Door faces the other way"><FlipVertical2 className="w-4 h-4" /> Flip door</button>
+                  <button onClick={rotate} disabled={!selected || !selPos} className={btn} title="Press R"><RotateCw className="w-4 h-4" /> Turn 90°</button>
+                  <button onClick={() => closeGaps('row')} disabled={!selIsPod || !selPos} className={btn} title="Slide the pods in this line together, left to right"><MoveHorizontal className="w-4 h-4" /> Close row</button>
+                  <button onClick={() => closeGaps('column')} disabled={!selIsPod || !selPos} className={btn} title="Slide the pods in this column together, top to bottom"><MoveVertical className="w-4 h-4" /> Close column</button>
+                  <button onClick={remove} disabled={!selected || !selPos} className={cn(btn, 'col-span-2')} title="Press Delete"><Trash2 className="w-4 h-4" /> Take off the plan</button>
+                </div>
+                {placed[focusItem.key] && (
+                  <div className="flex flex-wrap items-end gap-3 text-[13px]">
+                    <label>From left wall (m)<input className={cn(num, 'block')} type="number" step={0.05} value={(placed[focusItem.key].x / 1000).toFixed(2)} onChange={(e) => setFocusPos('x', Number(e.target.value))} /></label>
+                    <label>From top wall (m)<input className={cn(num, 'block')} type="number" step={0.05} value={(placed[focusItem.key].y / 1000).toFixed(2)} onChange={(e) => setFocusPos('y', Number(e.target.value))} /></label>
+                    <span className="text-slate-500 w-full">Size {m2(focusRect.w)} × {m2(focusRect.l)}</span>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-2 text-[13px]">
                   {focusGaps.map((g) => (
                     <div key={g.side} className={cn('rounded-lg px-3 py-2 border', g.to === 'wall' ? 'border-blue-200 bg-blue-50' : 'border-amber-200 bg-amber-50')}>
                       <div className="text-slate-500 capitalize">{g.side === 'up' ? 'Above' : g.side === 'down' ? 'Below' : g.side}</div>
@@ -622,10 +619,9 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
                     </div>
                   ))}
                   {toEntrance && (
-                    <div className="rounded-lg px-3 py-2 border border-emerald-200 bg-emerald-50">
+                    <div className="rounded-lg px-3 py-2 border border-emerald-200 bg-emerald-50 col-span-2">
                       <div className="text-slate-500">Entrance</div>
-                      <b className="text-[15px]">{m2(toEntrance.mm)}</b>
-                      <div className="text-slate-500">nearest point</div>
+                      <b className="text-[15px]">{m2(toEntrance.mm)}</b> <span className="text-slate-500">nearest point</span>
                     </div>
                   )}
                 </div>
@@ -640,47 +636,75 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
                     </div>
                   );
                 })()}
-                {placed[focusItem.key] && (
-                  <div className="flex flex-wrap items-end gap-3 text-[13px]">
-                    <label>From left wall (m)<input className={cn(num, 'block')} type="number" step={0.05} value={(placed[focusItem.key].x / 1000).toFixed(2)} onChange={(e) => setFocusPos('x', Number(e.target.value))} /></label>
-                    <label>From top wall (m)<input className={cn(num, 'block')} type="number" step={0.05} value={(placed[focusItem.key].y / 1000).toFixed(2)} onChange={(e) => setFocusPos('y', Number(e.target.value))} /></label>
-                    <span className="text-slate-500 pb-2">Size {m2(focusRect.w)} × {m2(focusRect.l)}</span>
-                  </div>
-                )}
                 {focusGaps.some((g) => g.to !== 'wall' && g.mm > 150 && g.mm < 300) && <p className="text-[13px] text-red-600">Gap under 0.30 m between two pods. Guests may not fit through.</p>}
-              </div>
-            ) : <p className="text-[13px] text-slate-500">Blue lines are distances to the wall, orange lines to the next pod, green to the entrance. They update as you drag.</p>}
+              </>
+            ) : <p className="text-[13px] text-slate-500">Click a pod on the plan to turn it, flip its door, or see its distances. Blue lines are distances to the wall, orange to the next pod, green to the entrance. They update as you drag.</p>}
+            <div className="border-t border-gray-100 pt-2 space-y-1.5">
+              <label className="text-[13px] flex items-center gap-2"><input type="checkbox" checked={magnet} onChange={(e) => setMagnet(e.target.checked)} /> Click pods onto their neighbours</label>
+              <label className="text-[13px] flex items-center gap-2"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show the gap between every pod</label>
+            </div>
           </div>
-          <p className="text-[12px] text-slate-500 mt-1">Hall {(W / 1000).toFixed(1)} m × {(D / 1000).toFixed(1)} m. One grid square is 1 m. Pods are drawn at their real size: single 1.14 m, double 1.58 m, king 1.95 m wide, all 2.06 m long. The dark bar on a pod is its door; the dashed strip in front of it is the 3 ft of floor a guest needs to climb down and walk out (red = under 2.5 ft). Drag a pod close to another and it clicks onto its edge with no gap; select a pod and press Close gaps in row to slide a whole line together. Keys: V vertical, H horizontal, F flip door, R turn 90°, Delete removes, Ctrl or Cmd + Z undoes.</p>
+        )}
 
-          <div className="mt-4">
-            <h3 className="text-[14px] font-semibold mb-2">Pods not placed yet ({trayItems.length}). A double-deck set takes one spot for 2 pods.</h3>
-            {trayItems.length === 0 ? <p className="text-[14px] text-slate-500">Every pod on this floor is on the plan.</p> : (
+        {rtab === 'arrange' && (
+          <div className="space-y-3">
+            <p className="text-[14px] font-semibold flex items-center gap-1.5"><Wand2 className="w-4 h-4" /> Arrange everything for me</p>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="text-[13px]">Space in front of doors (ft)<input className={cn(num, 'block')} type="number" min={2.5} max={8} step={0.5} value={aisleFt} onChange={(e) => setAisleFt(Math.max(2.5, Number(e.target.value) || 3))} /></label>
+              <label className="text-[13px]">Gap in a row (mm)<input className={cn(num, 'block')} type="number" min={0} step={10} value={rowGap} onChange={(e) => setRowGap(Math.max(0, Number(e.target.value) || 0))} /></label>
+              <label className="text-[13px]">Gap from walls (mm)<input className={cn(num, 'block')} type="number" min={0} step={100} value={gap} onChange={(e) => setGap(Number(e.target.value) || 0)} /></label>
+            </div>
+            <div className="rounded-lg border border-slate-200 p-2">
+              <p className="text-[13px] font-semibold mb-1.5 flex items-center gap-1"><MoveVertical className="w-4 h-4" /> Vertical pods (door on the short end)</p>
               <div className="flex flex-wrap gap-2">
-                {trayItems.map((it) => (
-                  <div key={it.key} onPointerDown={(e) => startDrag(e, it, true)}
-                    className="touch-none select-none cursor-grab min-w-[64px] px-3 py-2 rounded-lg border-2 border-dashed border-primary-600 bg-white text-primary-700 text-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={podModelFor(it.podType || 'single').image} alt="" className="w-10 h-10 object-cover rounded mx-auto mb-1" draggable={false} />
-                    <b className="text-[14px]">{it.name}</b>
-                    <div className="text-[11px] text-slate-500">{it.seats.length > 1 ? 'Double-deck, 2 pods' : 'Mono-layer, 1 pod'}</div>
+                <button onClick={() => autoArrange('vertical', true)} className={btn}>Two rows, one shared aisle</button>
+                <button onClick={() => autoArrange('vertical', false)} className={btn}>One row per aisle</button>
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-200 p-2">
+              <p className="text-[13px] font-semibold mb-1.5 flex items-center gap-1"><MoveHorizontal className="w-4 h-4" /> Horizontal pods (door on the long side)</p>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => autoArrange('horizontal', true)} className={btn}>Two rows, one shared aisle</button>
+                <button onClick={() => autoArrange('horizontal', false)} className={btn}>One row per aisle</button>
+              </div>
+            </div>
+            <p className="text-[12px] text-slate-500">Guests need 2.5 to 3 ft free in front of every door, so the space is never set below 2.5 ft. A shared aisle fits the most pods: the second row is turned around so both rows open onto the same aisle. You can still drag or turn any pod afterwards.</p>
+          </div>
+        )}
+
+        {rtab === 'place' && (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-[14px] font-semibold mb-2">Pods not placed yet ({trayItems.length})</h3>
+              {trayItems.length === 0 ? <p className="text-[13px] text-slate-500">Every pod on this floor is on the plan.</p> : (
+                <>
+                  <p className="text-[12px] text-slate-500 mb-2">Drag a pod onto the plan. A double-deck set takes one spot for 2 pods.</p>
+                  <div className="flex flex-wrap gap-2">
+                    {trayItems.map((it) => (
+                      <div key={it.key} onPointerDown={(e) => startDrag(e, it, true)}
+                        className="touch-none select-none cursor-grab min-w-[64px] px-3 py-2 rounded-lg border-2 border-dashed border-primary-600 bg-white text-primary-700 text-center">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={podModelFor(it.podType || 'single').image} alt="" className="w-10 h-10 object-cover rounded mx-auto mb-1" draggable={false} />
+                        <b className="text-[14px]">{it.name}</b>
+                        <div className="text-[11px] text-slate-500">{it.seats.length > 1 ? 'Double-deck' : 'Mono-layer'}</div>
+                      </div>
+                    ))}
                   </div>
+                </>
+              )}
+            </div>
+            <div>
+              <h3 className="text-[14px] font-semibold mb-2">Add to floor {floor}</h3>
+              <div className="flex flex-wrap gap-2">
+                {AMENITIES.map((a) => (
+                  <button key={a.kind} onClick={() => addAmenity(a)} className={btn}>{a.name} <span className="text-[11px] font-normal text-slate-500">{(a.w / 1000).toFixed(1)} × {(a.l / 1000).toFixed(1)} m</span></button>
                 ))}
               </div>
-            )}
-          </div>
-
-          <div className="mt-4">
-            <h3 className="text-[14px] font-semibold mb-2">Add to floor {floor}</h3>
-            <div className="flex flex-wrap gap-2">
-              {AMENITIES.map((a) => (
-                <button key={a.kind} onClick={() => addAmenity(a)} className={btn}>{a.name} <span className="text-[11px] font-normal text-slate-500">{(a.w / 1000).toFixed(1)} × {(a.l / 1000).toFixed(1)} m</span></button>
-              ))}
+              <p className="text-[12px] text-slate-500 mt-1">The item appears near the top left. Drag it to where it stands. Stairs, lift, reception, washroom, lockers, sofa, table and doors show in 3D with their real models.</p>
             </div>
-            <p className="text-[12px] text-slate-500 mt-1">The item appears near the top left. Drag it to where it stands. Stairs, lift, reception, washroom, lockers, sofa, table and doors show in 3D with their real models.</p>
           </div>
-        </>
-      )}
+        )}
+      </aside>
 
       {drag?.fromTray && dragItem && (
         <div className="fixed z-50 pointer-events-none rounded-md border-2 border-primary-600 bg-primary-600/80 text-white flex items-center justify-center font-bold text-[13px]"

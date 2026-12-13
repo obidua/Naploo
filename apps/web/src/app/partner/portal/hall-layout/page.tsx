@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Plus, Ban, CheckCircle2, LayoutGrid, Copy } from 'lucide-react';
+import Link from 'next/link';
+import { Loader2, Plus, Ban, CheckCircle2, LayoutGrid, Copy, ArrowLeft } from 'lucide-react';
 import PortalShell from '../_lib/PortalShell';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,8 @@ function Body() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [deck, setDeck] = useState<'lower' | 'upper'>('lower');
+  const [ltab, setLtab] = useState<'size' | 'pods' | 'list'>('size');
+  const [tabSet, setTabSet] = useState(false);
 
   // every floor has its own hall; `legacy` is the single plan older properties saved before floors existed
   const [halls, setHalls] = useState<Record<string, HallRow>>({});
@@ -82,6 +85,12 @@ function Body() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fl, savedHere, legacy]);
 
+  useEffect(() => {
+    if (loading || tabSet) return;
+    setTabSet(true);
+    if (hallHere) setLtab('pods');
+  }, [loading, tabSet, hallHere]);
+
   const flash = (t: string) => { setMsg(t); setTimeout(() => setMsg(''), 3500); };
 
   async function generate() {
@@ -127,7 +136,7 @@ function Body() {
     const objects = savedHere ? savedHere.objects || [] : legacyObjectsFor(fl);
     const r = await api.put<any>('/api/v1/hotels/me/hall', { floor: fl, widthMm: w, depthMm: d, ceilingMm: c, entrySide: entry, objects });
     flash(r.data?.success ? `Floor ${fl} size saved` : r.error || r.data?.message || 'Could not save the hall size');
-    if (r.data?.success) { await load(hotelId); setTimeout(() => document.getElementById('step-3')?.scrollIntoView({ behavior: 'smooth' }), 150); }
+    if (r.data?.success) { await load(hotelId); setLtab('pods'); }
   }
 
   async function saveLayout(objects: any[]) {
@@ -165,116 +174,143 @@ function Body() {
 
   if (loading) return <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto" /></div>;
 
-  const input = 'w-full min-h-[44px] rounded-xl border border-gray-300 px-3 text-[15px]';
+  const input = 'w-full min-h-[42px] rounded-xl border border-gray-300 px-3 text-[14px]';
   const canvasHall: CanvasHall | null = hallHere ? { widthMm: hallHere.widthMm, depthMm: hallHere.depthMm, ceilingMm: hallHere.ceilingMm, entrySide: hallHere.entrySide || 'bottom', objects: hallHere.objects || [] } : null;
   const otherFloorsWithHall = floors.filter((g) => g !== fl && (halls[String(g)] || legacy));
-  return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-[28px] leading-tight flex items-center gap-2"><LayoutGrid className="w-6 h-6 text-primary-600" /> Hall layout</h1>
-        <p className="text-[15px] text-slate-500 mt-1">Each floor has its own plan. Set the floor size, add your pods, then drag every pod to where it stands. Turn pods vertical or horizontal, and check the 3D view. Guests see the same plan in 2D and 3D when they book.</p>
-        {msg && <p className="mt-2 text-[14px] text-emerald-700 inline-flex items-center gap-1" role="status"><CheckCircle2 className="w-4 h-4" />{msg}</p>}
-      </div>
+  const tabBtn = (id: 'size' | 'pods' | 'list', label: string) => (
+    <button role="tab" aria-selected={ltab === id} onClick={() => setLtab(id)}
+      className={cn('flex-1 min-h-[40px] px-2 rounded-lg text-[13px] font-semibold', ltab === id ? 'bg-primary-600 text-white' : 'text-slate-600 hover:bg-gray-100')}>{label}</button>
+  );
 
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Floor">
-        <div className="inline-flex bg-gray-100 rounded-xl p-1">
+  return (
+    // One screen: the workbench sits under the portal header and fills the rest, so nothing needs scrolling.
+    <div className="fixed inset-x-0 bottom-0 top-[60px] z-30 bg-[#f6f4ee] flex flex-col">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 bg-white border-b border-gray-200">
+        <Link href="/partner/portal" className="inline-flex items-center gap-1 text-[14px] font-semibold text-slate-600 hover:text-primary-700"><ArrowLeft className="w-4 h-4" /> Portal</Link>
+        <h1 className="text-[18px] font-semibold flex items-center gap-2 m-0"><LayoutGrid className="w-5 h-5 text-primary-600" /> Hall layout</h1>
+        <div className="inline-flex bg-gray-100 rounded-xl p-1" role="tablist" aria-label="Floor">
           {floors.map((f) => (
-            <button key={f} role="tab" aria-selected={fl === f} onClick={() => setFl(f)} className={cn('min-h-[40px] px-4 rounded-lg text-[14px] font-semibold', fl === f ? 'bg-primary-600 text-white' : 'text-slate-600')}>
+            <button key={f} role="tab" aria-selected={fl === f} onClick={() => setFl(f)} className={cn('min-h-[34px] px-3 rounded-lg text-[14px] font-semibold', fl === f ? 'bg-primary-600 text-white' : 'text-slate-600')}>
               {f === 0 ? 'Ground' : `Floor ${f}`}
             </button>
           ))}
         </div>
-        <button onClick={addFloor} className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-gray-300 bg-white text-[14px] font-semibold"><Plus className="w-4 h-4" /> Add floor</button>
+        <button onClick={addFloor} className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl border border-gray-300 bg-white text-[14px] font-semibold"><Plus className="w-4 h-4" /> Add floor</button>
         {!savedHere && otherFloorsWithHall.length > 0 && (
-          <label className="text-[13px] inline-flex items-center gap-2 ml-auto"><Copy className="w-4 h-4" /> Copy size and fixtures from
-            <select className="min-h-[40px] rounded-lg border border-gray-300 px-2" value="" onChange={(e) => e.target.value !== '' && copyFrom(Number(e.target.value))}>
+          <label className="text-[13px] inline-flex items-center gap-2"><Copy className="w-4 h-4" /> Copy from
+            <select className="min-h-[36px] rounded-lg border border-gray-300 px-2" value="" onChange={(e) => e.target.value !== '' && copyFrom(Number(e.target.value))}>
               <option value="">choose floor</option>
               {otherFloorsWithHall.map((g) => <option key={g} value={g}>Floor {g}</option>)}
             </select>
           </label>
         )}
+        {msg && <p className="text-[13px] text-emerald-700 inline-flex items-center gap-1 m-0 ml-auto" role="status"><CheckCircle2 className="w-4 h-4" />{msg}</p>}
       </div>
 
-      <nav className="flex flex-wrap gap-2 text-[14px]" aria-label="Steps">
-        <a href="#step-1" className={cn('px-3 py-1.5 rounded-full border font-semibold', savedHere ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-primary-600 border-primary-600 text-white')}>1. Floor size {savedHere ? '(done)' : ''}</a>
-        <a href="#step-2" className={cn('px-3 py-1.5 rounded-full border font-semibold', seatsHere.length ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-gray-300 text-slate-700')}>2. Pods ({seatsHere.length})</a>
-        <a href="#step-3" className={cn('px-3 py-1.5 rounded-full border font-semibold', hallHere && seatsHere.length ? 'bg-primary-600 border-primary-600 text-white' : 'bg-white border-gray-300 text-slate-400')}>3. Place pods, 2D and 3D</a>
-      </nav>
-
-      <section id="step-1" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
-        <h2 className="text-base font-semibold mb-3">Step 1. Size of floor {fl}</h2>
-        <div className="grid grid-cols-3 gap-3 max-w-xl">
-          <label className="text-[14px]">Width (m)<input className={input} placeholder="for example 10" inputMode="decimal" value={wM} onChange={(e) => setWM(e.target.value)} /></label>
-          <label className="text-[14px]">Depth (m)<input className={input} placeholder="for example 8" inputMode="decimal" value={dM} onChange={(e) => setDM(e.target.value)} /></label>
-          <label className="text-[14px]">Ceiling (m)<input className={input} inputMode="decimal" value={cM} onChange={(e) => setCM(e.target.value)} /></label>
-          <label className="text-[14px] col-span-3 sm:col-span-1">Entrance side
-            <select className={input} value={entry} onChange={(e) => setEntry(e.target.value)}>
-              <option value="bottom">Bottom</option><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option>
-            </select></label>
-        </div>
-        {!savedHere && legacy && <p className="text-[13px] text-slate-500 mt-2">Floor {fl} uses the earlier shared size until you save it here.</p>}
-        <button onClick={saveHall} className="mt-3 min-h-[44px] px-5 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save floor {fl} size</button>
-      </section>
-
-      <section id="step-2" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
-        <h2 className="text-base font-semibold mb-3">Step 2. Add pods to floor {fl}</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <label className="text-[14px]">Row name<input className={input} value={row} maxLength={4} onChange={(e) => setRow(e.target.value.toUpperCase())} /></label>
-          <label className="text-[14px]">Number of pods<input className={input} type="number" min={1} max={60} value={count} onChange={(e) => setCount(Number(e.target.value))} /></label>
-          <label className="text-[14px]">Pod style
-            <select className={input} value={decks} onChange={(e) => setDecks(e.target.value as any)}>
-              <option value="both">Double-deck (upper pod over lower pod)</option><option value="lower">Mono-layer (one capsule)</option><option value="upper">Upper pod only</option>
-            </select></label>
-          <label className="text-[14px]">Pod type
-            <select className={input} value={podType} onChange={(e) => setPodType(e.target.value as any)}>
-              <option value="single">Single (1.14 m wide)</option><option value="double">Double (1.58 m wide)</option><option value="king">King (1.95 m wide)</option>
-            </select></label>
-          <label className="text-[14px]">Price per hour (₹)<input className={input} type="number" min={1} value={rate} onChange={(e) => setRate(Number(e.target.value))} /></label>
-          <label className="text-[14px] flex items-end gap-2 min-h-[44px]"><input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} /> Women only</label>
-          <div className="flex items-end md:col-span-2"><button onClick={generate} disabled={busy || !row || count < 1} className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] rounded-xl bg-primary-600 text-white font-semibold disabled:opacity-60">
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create row on floor {fl}</button></div>
-        </div>
-        <p className="text-[13px] text-slate-500 mt-2">A double-deck set is 2 pods stacked on one spot, named for example {row || 'A'}1-U (upper) and {row || 'A'}1-L (lower). A mono-layer pod is a single capsule, named {row || 'A'}1-L. If the row already has pods, new ones continue after the last.</p>
-      </section>
-
-      <section id="step-3" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
-        <h2 className="text-base font-semibold mb-3">Step 3. Place pods on floor {fl}</h2>
-        {!canvasHall ? <p className="text-[15px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-4">The plan is locked. Enter the width and depth of floor {fl} in step 1 and press <b>Save floor {fl} size</b>. The plan is then drawn to that exact size.</p>
-          : seatsHere.length === 0 ? <p className="text-[15px] text-slate-500">Add pods to floor {fl} in step 2, then place them here.</p>
-          : <HallCanvas key={fl} seats={seatsHere} hall={canvasHall} floor={fl} saving={savingLayout} onSave={saveLayout} />}
-      </section>
-
-      <section className="bg-white border border-gray-200 rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <h2 className="text-base font-semibold">Your pods ({seats.length})</h2>
-          <div className="inline-flex bg-gray-100 rounded-xl p-1">
-            {(['lower', 'upper'] as const).map((d) => (
-              <button key={d} onClick={() => setDeck(d)} className={cn('min-h-[40px] px-4 rounded-lg text-[14px] font-semibold', deck === d ? 'bg-primary-600 text-white' : 'text-slate-600')}>{d === 'lower' ? 'Lower bunks' : 'Upper bunks'}</button>
-            ))}
+      <div className="grid flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid-cols-[300px_minmax(0,1fr)_340px]">
+        {/* left: set up the floor */}
+        <aside className="bg-white border-b lg:border-b-0 lg:border-r border-gray-200 lg:h-full lg:min-h-0 lg:overflow-y-auto p-3 space-y-3">
+          <div className="flex gap-1 bg-gray-100 rounded-xl p-1" role="tablist" aria-label="Set up">
+            {tabBtn('size', savedHere ? 'Size' : 'Size (start)')}
+            {tabBtn('pods', `Pods (${seatsHere.length})`)}
+            {tabBtn('list', 'Block')}
           </div>
-        </div>
-        {seats.length === 0 && <p className="text-[15px] text-slate-500">No pods yet. Create your first row above.</p>}
-        <div className="space-y-2 overflow-x-auto">
-          {rows.map(({ k, list }) => (
-            <div key={k} className="flex items-center gap-2">
-              <span className="w-16 text-[13px] font-semibold text-slate-500 shrink-0">Floor {k.split(' ')[0]} · {k.split(' ')[1]}</span>
-              {list.map((s) => (
-                <button key={s.id} onClick={() => toggleBlock(s)} title={s.status === 'blocked' ? 'Tap to open for booking' : 'Tap to block (maintenance)'}
-                  className={cn('shrink-0 w-14 h-14 rounded-lg border-2 text-[13px] font-bold flex flex-col items-center justify-center',
-                    s.status === 'available' && 'border-primary-600 text-primary-700 bg-white',
-                    s.status === 'booked' && 'border-red-300 bg-red-50 text-red-700',
-                    s.status === 'held' && 'border-amber-400 bg-amber-50 text-amber-800',
-                    s.status === 'blocked' && 'border-gray-300 bg-gray-100 text-gray-500')}>
-                  {s.label.replace(/-[UL]$/, '')}
-                  {s.status === 'blocked' && <Ban className="w-3 h-3" />}
-                  {s.tag === 'women_only' && <span className="text-[9px] font-normal">Women</span>}
-                </button>
-              ))}
+
+          {ltab === 'size' && (
+            <div>
+              <p className="text-[14px] font-semibold mb-2">Size of floor {fl}</p>
+              <div className="grid grid-cols-3 gap-2">
+                <label className="text-[13px]">Width (m)<input className={input} placeholder="10" inputMode="decimal" value={wM} onChange={(e) => setWM(e.target.value)} /></label>
+                <label className="text-[13px]">Depth (m)<input className={input} placeholder="8" inputMode="decimal" value={dM} onChange={(e) => setDM(e.target.value)} /></label>
+                <label className="text-[13px]">Ceiling (m)<input className={input} inputMode="decimal" value={cM} onChange={(e) => setCM(e.target.value)} /></label>
+              </div>
+              <label className="text-[13px] block mt-2">Entrance side
+                <select className={input} value={entry} onChange={(e) => setEntry(e.target.value)}>
+                  <option value="bottom">Bottom</option><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option>
+                </select></label>
+              {!savedHere && legacy && <p className="text-[12px] text-slate-500 mt-2">Floor {fl} uses the earlier shared size until you save it here.</p>}
+              <button onClick={saveHall} className="mt-3 w-full min-h-[42px] px-4 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save floor {fl} size</button>
+              <p className="text-[12px] text-slate-500 mt-2">The plan is drawn to this exact size. Next, add pods in the Pods tab.</p>
             </div>
-          ))}
-        </div>
-        {seats.length > 0 && <p className="text-[13px] text-slate-500 mt-3">Tap a pod to block it for maintenance, tap again to open it. Booked pods cannot be blocked.</p>}
-      </section>
+          )}
+
+          {ltab === 'pods' && (
+            <div>
+              <p className="text-[14px] font-semibold mb-2">Add pods to floor {fl}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="text-[13px]">Row name<input className={input} value={row} maxLength={4} onChange={(e) => setRow(e.target.value.toUpperCase())} /></label>
+                <label className="text-[13px]">Number of pods<input className={input} type="number" min={1} max={60} value={count} onChange={(e) => setCount(Number(e.target.value))} /></label>
+              </div>
+              <label className="text-[13px] block mt-2">Pod style
+                <select className={input} value={decks} onChange={(e) => setDecks(e.target.value as any)}>
+                  <option value="both">Double-deck (upper over lower)</option><option value="lower">Mono-layer (one capsule)</option><option value="upper">Upper pod only</option>
+                </select></label>
+              <label className="text-[13px] block mt-2">Pod type
+                <select className={input} value={podType} onChange={(e) => setPodType(e.target.value as any)}>
+                  <option value="single">Single (1.14 m wide)</option><option value="double">Double (1.58 m wide)</option><option value="king">King (1.95 m wide)</option>
+                </select></label>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <label className="text-[13px]">Price per hour (₹)<input className={input} type="number" min={1} value={rate} onChange={(e) => setRate(Number(e.target.value))} /></label>
+                <label className="text-[13px] flex items-end gap-2 min-h-[42px]"><input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} /> Women only</label>
+              </div>
+              <button onClick={generate} disabled={busy || !row || count < 1} className="mt-3 inline-flex items-center justify-center gap-2 w-full min-h-[42px] rounded-xl bg-primary-600 text-white font-semibold disabled:opacity-60">
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create row on floor {fl}</button>
+              <p className="text-[12px] text-slate-500 mt-2">A double-deck set is 2 pods on one spot, named {row || 'A'}1-U (upper) and {row || 'A'}1-L (lower). A mono-layer pod is one capsule, named {row || 'A'}1-L. If the row already has pods, new ones continue after the last.</p>
+            </div>
+          )}
+
+          {ltab === 'list' && (
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <p className="text-[14px] font-semibold">Your pods ({seats.length})</p>
+                <div className="inline-flex bg-gray-100 rounded-xl p-1">
+                  {(['lower', 'upper'] as const).map((d) => (
+                    <button key={d} onClick={() => setDeck(d)} className={cn('min-h-[32px] px-3 rounded-lg text-[13px] font-semibold', deck === d ? 'bg-primary-600 text-white' : 'text-slate-600')}>{d === 'lower' ? 'Lower' : 'Upper'}</button>
+                  ))}
+                </div>
+              </div>
+              {seats.length === 0 && <p className="text-[13px] text-slate-500">No pods yet. Create your first row in the Pods tab.</p>}
+              <div className="space-y-2">
+                {rows.map(({ k, list }) => (
+                  <div key={k}>
+                    <p className="text-[12px] font-semibold text-slate-500 mb-1">Floor {k.split(' ')[0]} · Row {k.split(' ')[1]}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {list.map((s) => (
+                        <button key={s.id} onClick={() => toggleBlock(s)} title={s.status === 'blocked' ? 'Tap to open for booking' : 'Tap to block (maintenance)'}
+                          className={cn('w-12 h-12 rounded-lg border-2 text-[12px] font-bold flex flex-col items-center justify-center',
+                            s.status === 'available' && 'border-primary-600 text-primary-700 bg-white',
+                            s.status === 'booked' && 'border-red-300 bg-red-50 text-red-700',
+                            s.status === 'held' && 'border-amber-400 bg-amber-50 text-amber-800',
+                            s.status === 'blocked' && 'border-gray-300 bg-gray-100 text-gray-500')}>
+                          {s.label.replace(/-[UL]$/, '')}
+                          {s.status === 'blocked' && <Ban className="w-3 h-3" />}
+                          {s.tag === 'women_only' && <span className="text-[8px] font-normal">Women</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {seats.length > 0 && <p className="text-[12px] text-slate-500 mt-3">Tap a pod to block it for maintenance, tap again to open it. Booked pods cannot be blocked.</p>}
+            </div>
+          )}
+        </aside>
+
+        {canvasHall && seatsHere.length > 0 ? (
+          <HallCanvas key={fl} seats={seatsHere} hall={canvasHall} floor={fl} saving={savingLayout} onSave={saveLayout} />
+        ) : (
+          <>
+            <div className="flex items-center justify-center p-6">
+              <p className="text-[15px] max-w-md text-center text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                {!canvasHall
+                  ? <>The plan is locked. Open the <b>Size</b> tab, enter the width and depth of floor {fl} and press <b>Save floor {fl} size</b>. The plan is then drawn to that exact size.</>
+                  : <>Open the <b>Pods</b> tab and create a row of pods for floor {fl}. Then place them here.</>}
+              </p>
+            </div>
+            <aside className="hidden lg:block border-l border-gray-200 bg-white" />
+          </>
+        )}
+      </div>
     </div>
   );
 }
