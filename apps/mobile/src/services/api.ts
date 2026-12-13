@@ -120,6 +120,7 @@ function adaptHotelCard(h: any) {
     podsCount: (h.podSetCount ?? h.summary?.podSetCount ?? 0) * 2,
     roomsCount: h.roomCount ?? h.summary?.roomCount ?? 0,
     podStartPrice: Number(h.minPodHourlyRate ?? h.summary?.minPodHourlyRate ?? 0),
+    podTypeRates: h.summary?.podTypeRates,
     roomStartPrice: Number(h.minRoomRate ?? h.summary?.minRoomRate ?? 0),
     distanceKm: h.distanceKm,
     latitude: Number(h.latitude) || undefined,

@@ -39,6 +39,8 @@ export interface Property {
   podsCount: number;
   roomsCount: number;
   podStartPrice: number;
+  /** cheapest hourly rate per pod type, when the hotel has more than one type */
+  podTypeRates?: { type: 'single' | 'double' | 'king'; from: number }[];
   roomStartPrice: number;
   isVerified: boolean;
   checkInTime: string;

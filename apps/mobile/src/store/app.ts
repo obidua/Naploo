@@ -32,6 +32,7 @@ function hotelToProperty(h: any): Property {
     podsCount: h.podsCount || 0,
     roomsCount: h.roomsCount || 0,
     podStartPrice: h.podStartPrice || 0,
+    podTypeRates: h.podTypeRates,
     roomStartPrice: h.roomStartPrice || 0,
     latitude: h.latitude,
     longitude: h.longitude,

@@ -155,6 +155,17 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
           )}
         </View>
 
+        {(property.podTypeRates?.length || 0) > 1 && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+            {property.podTypeRates!.map((r) => (
+              <View key={r.type} style={{ borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+                  {r.type === 'king' ? 'King' : r.type === 'double' ? 'Double' : 'Single'} <Text style={{ fontWeight: '700', color: colors.text }}>{formatCurrency(r.from)}</Text>
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
         <View style={styles.priceRow}>
           <View>
             <Text style={[styles.priceLabel, { color: colors.textTertiary }]}>Pods from</Text>
