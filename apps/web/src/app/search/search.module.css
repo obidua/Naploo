@@ -149,3 +149,23 @@
   .price > div:last-child { width: 100%; }
   .head .filterToggle, .head p { display: none; }
 }
+
+/* phone card, final: use the free width for rating, one line of amenities, then price and button */
+@media (max-width: 600px) {
+  .card { grid-template-columns: 112px minmax(0, 1fr); }
+  .photo { min-height: 150px; }
+  .body { padding: 10px 12px 10px; gap: 5px; }
+  .titleRow { flex-direction: column; gap: 3px; }
+  .titleRow h3 { font-size: 17px; line-height: 1.15; }
+  .loc { font-size: 12px; margin-top: 0; }
+  .loc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rating { flex-wrap: nowrap; white-space: nowrap; font-size: 12px; gap: 4px; }
+  .rating span { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  .tags { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 5px; }
+  .tag, .tagPlain { flex-shrink: 0; padding: 2px 8px; font-size: 11px; border-radius: 6px; white-space: nowrap; }
+  .foot { margin-top: 2px; padding-top: 7px; gap: 6px; }
+  .avail { font-size: 12px; font-weight: 700; }
+  .price strong { font-size: 20px; }
+  .price > div:last-child { font-size: 11px; color: #5b695b; }
+  .view { min-height: 38px; padding: 0 14px; font-size: 13px; }
+}
