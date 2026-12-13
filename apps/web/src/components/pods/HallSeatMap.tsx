@@ -175,7 +175,17 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
       </div>
       )}
 
-      <p className={m.hint}>{free} free, {taken} taken for this time. Tap pods to pick one or several.</p>
+      {selectedIds.length > 0 && (
+        <div className={m.chips} aria-label="Pods you picked">
+          {(seats || []).filter((s) => selectedIds.includes(s.id)).map((s) => (
+            <button key={s.id} type="button" className={m.chip} onClick={() => toggle(s)} aria-label={`Remove pod ${s.label}`}>
+              {s.label} · ₹{s.hourlyRate}/hr <span aria-hidden>✕</span>
+            </button>
+          ))}
+          <button type="button" className={m.chipClear} onClick={() => { setNote(''); onChange([]); }}>Clear all</button>
+        </div>
+      )}
+      <p className={m.hint}>{free} free, {taken} taken for this time. Tap a pod to pick it, tap again to remove it. You can pick up to {maxSeats}.</p>
       {note && <p className={m.warn} role="status">{note}</p>}
     </div>
   );

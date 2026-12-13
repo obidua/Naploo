@@ -77,7 +77,7 @@ export default function Hall2D({ seats, hall, floor, deck, selectedIds, onToggle
               title={`${seat.label} · ₹${seat.hourlyRate}/hr`}
               style={{
                 position: 'absolute', left: p.x * k, top: p.y * k, width: p.w * k, height: p.l * k, borderRadius: 6, padding: 0, cursor: seat.status === 'available' ? 'pointer' : 'not-allowed',
-                background: fill, opacity: sel || seat.status === 'available' ? 1 : 0.8, border: anySel && !sel ? '2px dashed #004d3b' : '2px solid rgba(0,0,0,.25)', color: textColor,
+                background: fill, opacity: sel || seat.status === 'available' ? 1 : 0.8, border: sel ? '3px solid #facc15' : anySel ? '2px dashed #004d3b' : '2px solid rgba(0,0,0,.25)', boxShadow: sel ? '0 0 0 2px #004d3b, 0 4px 10px rgba(0,77,59,.35)' : undefined, zIndex: sel ? 2 : 1, color: textColor,
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1, fontSize: fontFor(p), fontWeight: 700, overflow: 'hidden',
               }}
             >
@@ -85,6 +85,12 @@ export default function Hall2D({ seats, hall, floor, deck, selectedIds, onToggle
               {seat.label.replace(/-[UL]$/, '')}
               {p.seats.length > 1 && <small style={{ fontSize: Math.max(7, fontFor(p) * 0.65), fontWeight: 600, opacity: 0.85 }}>{seat.deck === 'upper' ? 'upper' : 'lower'}</small>}
               {seat.tag === 'women_only' && <small style={{ fontSize: Math.max(7, fontFor(p) * 0.6) }}>Women</small>}
+              {Math.min(p.w, p.l) * k > 44 && (
+                <small style={{ fontSize: Math.max(7, fontFor(p) * 0.6), fontWeight: 700, opacity: 0.9 }}>
+                  {seat.status === 'available' ? `₹${seat.hourlyRate}` : seat.status === 'booked' ? 'Booked' : seat.status === 'held' ? 'Held' : 'Closed'}
+                </small>
+              )}
+              {sel && <span aria-hidden style={{ position: 'absolute', top: 2, right: 2, width: 16, height: 16, borderRadius: 999, background: '#facc15', color: '#004d3b', fontSize: 11, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>}
             </button>
           );
         })}

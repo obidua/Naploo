@@ -29,3 +29,7 @@
 .hint { font-size: 13px; color: #6a756b; margin: 8px 0 0; }
 .warn { font-size: 13px; color: #92400e; margin: 6px 0 0; }
 @media (max-width: 600px) { .cell { width: 42px; height: 50px; } .wide { width: 60px; } }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; align-items: center; }
+.chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 2px solid #facc15; background: #004d3b; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.chipClear { min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: #4a554d; font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; }

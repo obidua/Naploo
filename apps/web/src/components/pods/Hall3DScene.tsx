@@ -6,7 +6,7 @@
  */
 import React, { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { Html, OrbitControls, useGLTF } from '@react-three/drei';
+import { Html, OrbitControls, useGLTF, Edges } from '@react-three/drei';
 import { Box3, DoubleSide, Plane, Vector3 } from 'three';
 import type { Object3D } from 'three';
 import type { HallScene, HallSeat, ScenePod, SceneAmenity } from '@/lib/hallScene';
@@ -122,7 +122,15 @@ function Pod({ pod, selectedIds, onToggle, showLabels }: { pod: ScenePod; select
         onPointerOut={() => { setHover(null); document.body.style.cursor = ''; }}
       >
         <boxGeometry args={[w - inset, y1 - y0, d - inset]} />
-        <meshStandardMaterial color={colour} transparent opacity={sel ? 0.62 : hover === seat.id ? 0.55 : 0.34} emissive={colour} emissiveIntensity={sel ? 0.5 : hover === seat.id ? 0.3 : 0.1} depthWrite={false} side={DoubleSide} />
+        <meshStandardMaterial color={colour} transparent opacity={sel ? 0.7 : hover === seat.id ? 0.55 : 0.3} emissive={colour} emissiveIntensity={sel ? 0.6 : hover === seat.id ? 0.3 : 0.1} depthWrite={false} side={DoubleSide} />
+        {(sel || hover === seat.id) && <Edges threshold={15} color={sel ? '#facc15' : '#ffffff'} />}
+        {hover === seat.id && (
+          <Html position={[0, (y1 - y0) / 2 + 0.25, 0]} center zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: 'rgba(15,23,42,.92)', padding: '4px 8px', borderRadius: 6, whiteSpace: 'nowrap' }}>
+              {seat.label} · {seat.deck === 'upper' ? 'Upper' : 'Lower'} bunk · ₹{seat.hourlyRate}/hr · {sel ? 'Selected, tap to remove' : seat.status === 'available' ? 'Tap to pick' : seat.status === 'booked' ? 'Booked' : seat.status === 'held' ? 'Held by someone' : 'Not open'}
+            </span>
+          </Html>
+        )}
       </mesh>
     );
   };
@@ -144,11 +152,18 @@ function Pod({ pod, selectedIds, onToggle, showLabels }: { pod: ScenePod; select
       ) : (
         layer(lower || upper, 0.02, hM)
       )}
-      {showLabels && (
-        <Html position={[0, hM + 0.12, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#0f172a', background: 'rgba(255,255,255,.85)', padding: '1px 5px', borderRadius: 4, whiteSpace: 'nowrap' }}>{pod.name}</span>
-        </Html>
-      )}
+      {(showLabels || pod.seats.some((x) => selectedIds.includes(x.id))) && (() => {
+        const picked = pod.seats.filter((x) => selectedIds.includes(x.id));
+        return (
+          <Html position={[0, hM + 0.12, 0]} center zIndexRange={[picked.length ? 20 : 10, 0]} style={{ pointerEvents: 'none' }}>
+            {picked.length ? (
+              <span style={{ fontSize: 12, fontWeight: 800, color: '#fff', background: '#004d3b', border: '2px solid #facc15', padding: '2px 7px', borderRadius: 999, whiteSpace: 'nowrap' }}>✓ {picked.map((x) => x.label.replace(/-[UL]$/, '') + (doubleDeck ? (x.deck === 'upper' ? ' upper' : ' lower') : '')).join(', ')}</span>
+            ) : (
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#0f172a', background: 'rgba(255,255,255,.85)', padding: '1px 5px', borderRadius: 4, whiteSpace: 'nowrap' }}>{pod.name}</span>
+            )}
+          </Html>
+        );
+      })()}
     </group>
   );
 }
