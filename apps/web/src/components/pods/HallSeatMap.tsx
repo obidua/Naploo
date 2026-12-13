@@ -113,22 +113,22 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
         {floors.length > 1 && (
           <div className={m.seg} role="tablist" aria-label="Floor">
             {floors.map((f) => (
-              <button key={f} type="button" role="tab" aria-selected={activeFloor === f} className={activeFloor === f ? m.segOn : ''} onClick={() => setFloor(f)}>
-                Floor {f}
+              <button key={f} type="button" role="tab" aria-label={`Floor ${f}`} aria-selected={activeFloor === f} className={activeFloor === f ? m.segOn : ''} onClick={() => setFloor(f)}>
+                <span className={m.long}>Floor </span><span className={m.short}>F</span>{f}
               </button>
             ))}
           </div>
         )}
         {!lockedView && <div className={m.seg} role="tablist" aria-label="View">
-          <button type="button" role="tab" aria-selected={view === 'plan'} className={view === 'plan' ? m.segOn : ''} onClick={() => setView('plan')}>2D plan</button>
-          <button type="button" role="tab" aria-selected={view === '3d'} className={view === '3d' ? m.segOn : ''} onClick={() => setView('3d')}>3D hall</button>
+          <button type="button" role="tab" aria-label="2D plan" aria-selected={view === 'plan'} className={view === 'plan' ? m.segOn : ''} onClick={() => setView('plan')}>2D</button>
+          <button type="button" role="tab" aria-label="3D hall" aria-selected={view === '3d'} className={view === '3d' ? m.segOn : ''} onClick={() => setView('3d')}>3D</button>
           <button type="button" role="tab" aria-selected={view === 'map'} className={view === 'map' ? m.segOn : ''} onClick={() => setView('map')}>List</button>
         </div>}
         {view !== '3d' && hasUpper && (
           <div className={m.seg} role="tablist" aria-label="Bunk level">
             {(['lower', 'upper'] as const).map((d) => (
-              <button key={d} type="button" role="tab" aria-selected={deck === d} className={deck === d ? m.segOn : ''} onClick={() => setDeck(d)}>
-                {d === 'lower' ? 'Lower bunks' : 'Upper bunks'}
+              <button key={d} type="button" role="tab" aria-label={d === 'lower' ? 'Lower bunks' : 'Upper bunks'} aria-selected={deck === d} className={deck === d ? m.segOn : ''} onClick={() => setDeck(d)}>
+                {d === 'lower' ? 'Lower' : 'Upper'}
               </button>
             ))}
           </div>
@@ -185,7 +185,7 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
           <button type="button" className={m.chipClear} onClick={() => { setNote(''); onChange([]); }}>Clear all</button>
         </div>
       )}
-      <p className={m.hint}>{free} free, {taken} taken for this time. Tap a pod to pick it, tap again to remove it. You can pick up to {maxSeats}.</p>
+      <p className={m.hint}>{free} free, {taken} taken for this time. Tap to pick or remove. Up to {maxSeats} pods.</p>
       {note && <p className={m.warn} role="status">{note}</p>}
     </div>
   );

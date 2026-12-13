@@ -125,3 +125,11 @@
 .sumNote{margin:0;font-size:12px;color:#5c6a60}
 .sumGhost{display:block;margin-top:10px;min-height:44px;width:100%;border-radius:10px;border:1.5px solid #004d3b;background:#fff;color:#004d3b;font-weight:700;cursor:pointer}
 @media (max-height:820px){.why{display:none}.checks{display:none}}
+
+/* tighter phone layout: more content per screen */
+@media (max-width: 600px) {
+  .gallery { grid-template-rows: 200px 56px; }
+  .gallerySingle { height: 220px; }
+  .tabs { padding: 6px 0; margin-bottom: 8px; }
+  .layout { gap: 14px; }
+}
