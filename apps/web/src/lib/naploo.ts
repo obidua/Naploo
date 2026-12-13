@@ -222,6 +222,8 @@ function backendBookingToUi(b: any): Booking {
     : kind === 'room'
       ? 'Hotel Room'
       : 'Sleeping Pod';
+  // Several pods booked together: show all of them and the combined amount.
+  const g = b.group && b.group.count > 1 ? b.group : null;
   return {
     id: b.id,
     kind,
@@ -229,7 +231,7 @@ function backendBookingToUi(b: any): Booking {
     propertyName: b.hotel?.name || 'Naploo Stay',
     propertyAddress: b.hotel?.address || b.hotel?.city || '',
     itemId: b.roomId || b.podId || '',
-    itemName: unitName,
+    itemName: g && g.labels?.length ? `Pods ${g.labels.join(', ')}` : unitName,
     itemImage: FALLBACK_IMAGE,
     startTime: kind === 'pod' ? b.checkIn : undefined,
     durationHours: b.hours ?? undefined,
@@ -239,9 +241,9 @@ function backendBookingToUi(b: any): Booking {
     guests: b.guestCount ?? 1,
     rooms: kind === 'room' ? 1 : undefined,
     pricePerUnit: Number(b.baseRate ?? 0),
-    subtotal: Number(b.subtotal ?? 0),
-    taxes: Number(b.gst ?? 0),
-    total: Number(b.total ?? 0),
+    subtotal: Number(g ? g.subtotal : b.subtotal ?? 0),
+    taxes: Number(g ? g.gst : b.gst ?? 0),
+    total: Number(g ? g.total : b.total ?? 0),
     guestName: '',
     guestPhone: '',
     status: STATUS_MAP[b.status] ?? 'pending',

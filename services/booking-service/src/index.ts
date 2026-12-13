@@ -542,7 +542,24 @@ const app = new Elysia()
     if (!(await bookingAccess(b, headers as Record<string, unknown>)).ok) return forbid(set);
     const access = await bookingAccess(b, headers as Record<string, unknown>);
     const [enriched] = await enrich([b]);
-    return { success: true, booking: access.owner ? { ...enriched, ...unlockFieldsForOwner(b as any) } : enriched };
+    // Pods booked together share one payment: tell the page about the whole group, not just this booking.
+    let group: any = null;
+    if (b.groupId) {
+      const members = await db.select().from(bookings).where(eq(bookings.groupId, b.groupId));
+      if (members.length > 1) {
+        const em = await enrich(members);
+        const sum = (k: string) => Math.round(members.reduce((a: number, m: any) => a + Number(m[k] ?? 0), 0) * 100) / 100;
+        group = {
+          count: members.length,
+          subtotal: sum('subtotal'),
+          gst: sum('gst'),
+          total: sum('total'),
+          labels: em.map((m: any) => m.unit?.podNumber).filter(Boolean),
+        };
+      }
+    }
+    const out = access.owner ? { ...enriched, ...unlockFieldsForOwner(b as any) } : enriched;
+    return { success: true, booking: group ? { ...out, group } : out };
   })
 
   // ─── Reviews: a guest rates a stay after check-out ──────────
