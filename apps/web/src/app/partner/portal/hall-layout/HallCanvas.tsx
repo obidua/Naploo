@@ -57,7 +57,7 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
   const canvasRef = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ w: 700, h: 520 });
   const [rtab, setRtab] = useState<'selected' | 'arrange' | 'place'>('place');
-  const [dropOrient, setDropOrient] = useState<PodOrientation>('vertical'); // direction a pod gets when dropped from the tray
+  const [dropOrient, setDropOrient] = useState<PodOrientation>('horizontal'); // direction a pod gets when dropped from the tray
   const skipTab = useRef(false);
   const [mode, setMode] = useState<'edit' | '3d'>('edit');
   const [placed, setPlaced] = useState<Record<string, Pos>>({});
@@ -710,17 +710,17 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
               <label className="text-[13px]">Gap from walls (mm)<input className={cn(num, 'block')} type="number" min={0} step={100} value={gap} onChange={(e) => setGap(Number(e.target.value) || 0)} /></label>
             </div>
             <div className="rounded-lg border border-slate-200 p-2">
+              <p className="text-[13px] font-semibold mb-1.5 flex items-center gap-1"><MoveHorizontal className="w-4 h-4" /> Horizontal pods (most common)</p>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => autoArrange('horizontal', true)} className={btn}>Two rows, one shared aisle</button>
+                <button onClick={() => autoArrange('horizontal', false)} className={btn}>One row per aisle</button>
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-200 p-2">
               <p className="text-[13px] font-semibold mb-1.5 flex items-center gap-1"><MoveVertical className="w-4 h-4" /> Vertical pods (door on the short end)</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => autoArrange('vertical', true)} className={btn}>Two rows, one shared aisle</button>
                 <button onClick={() => autoArrange('vertical', false)} className={btn}>One row per aisle</button>
-              </div>
-            </div>
-            <div className="rounded-lg border border-slate-200 p-2">
-              <p className="text-[13px] font-semibold mb-1.5 flex items-center gap-1"><MoveHorizontal className="w-4 h-4" /> Horizontal pods (door on the long side)</p>
-              <div className="flex flex-wrap gap-2">
-                <button onClick={() => autoArrange('horizontal', true)} className={btn}>Two rows, one shared aisle</button>
-                <button onClick={() => autoArrange('horizontal', false)} className={btn}>One row per aisle</button>
               </div>
             </div>
             <p className="text-[12px] text-slate-500">Guests need 2.5 to 3 ft free in front of every door, so the space is never set below 2.5 ft. A shared aisle fits the most pods: the second row is turned around so both rows open onto the same aisle. You can still drag or turn any pod afterwards.</p>
@@ -734,16 +734,16 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-[13px] text-slate-600">Drop as</span>
                 <div className="inline-flex bg-gray-100 rounded-xl p-1" role="group" aria-label="Direction of a dropped pod">
-                  <button onClick={() => setDropOrient('vertical')} aria-pressed={dropOrient === 'vertical'} className={cn('min-h-[34px] px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1', dropOrient === 'vertical' ? 'bg-primary-600 text-white' : 'text-slate-600')}><MoveVertical className="w-4 h-4" /> Vertical</button>
                   <button onClick={() => setDropOrient('horizontal')} aria-pressed={dropOrient === 'horizontal'} className={cn('min-h-[34px] px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1', dropOrient === 'horizontal' ? 'bg-primary-600 text-white' : 'text-slate-600')}><MoveHorizontal className="w-4 h-4" /> Horizontal</button>
+                  <button onClick={() => setDropOrient('vertical')} aria-pressed={dropOrient === 'vertical'} className={cn('min-h-[34px] px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1', dropOrient === 'vertical' ? 'bg-primary-600 text-white' : 'text-slate-600')}><MoveVertical className="w-4 h-4" /> Vertical</button>
                 </div>
               </div>
               {trayItems.length > 0 && placedPods.length > 0 && (
                 <div className="rounded-lg border border-slate-200 p-2 mb-2">
                   <p className="text-[12px] text-slate-600 mb-1.5">Fill the free floor with the pods left, without moving the ones already placed:</p>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => autoArrange('vertical', true, true)} className={btn}>Vertical, shared aisle</button>
                     <button onClick={() => autoArrange('horizontal', true, true)} className={btn}>Horizontal, shared aisle</button>
+                    <button onClick={() => autoArrange('vertical', true, true)} className={btn}>Vertical, shared aisle</button>
                   </div>
                 </div>
               )}
