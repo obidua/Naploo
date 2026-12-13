@@ -31,6 +31,31 @@ type Snapshot = { placed: Record<string, Pos>; extras: Record<string, Item> };
 type Strategy = 'double' | 'single' | 'turned';
 
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
+const m2 = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
+
+type Rect = { key: string; x: number; y: number; w: number; l: number };
+type Gap = { side: 'left' | 'right' | 'up' | 'down'; mm: number; to: string; x1: number; y1: number; x2: number; y2: number };
+
+// Distance from one item to the nearest thing on each side: another item that lines up with it, or the wall.
+function measure(r: Rect, others: Rect[], W: number, D: number): Gap[] {
+  const out: Gap[] = [];
+  const cy = r.y + r.l / 2, cx = r.x + r.w / 2;
+  const vOverlap = (o: Rect) => r.y < o.y + o.l && r.y + r.l > o.y;
+  const hOverlap = (o: Rect) => r.x < o.x + o.w && r.x + r.w > o.x;
+  const left = others.filter((o) => vOverlap(o) && o.x + o.w <= r.x).sort((a, b) => b.x + b.w - (a.x + a.w))[0];
+  const right = others.filter((o) => vOverlap(o) && o.x >= r.x + r.w).sort((a, b) => a.x - b.x)[0];
+  const up = others.filter((o) => hOverlap(o) && o.y + o.l <= r.y).sort((a, b) => b.y + b.l - (a.y + a.l))[0];
+  const down = others.filter((o) => hOverlap(o) && o.y >= r.y + r.l).sort((a, b) => a.y - b.y)[0];
+  const ly = left ? Math.max(r.y, left.y) / 2 + Math.min(r.y + r.l, left.y + left.l) / 2 : cy;
+  const ry = right ? Math.max(r.y, right.y) / 2 + Math.min(r.y + r.l, right.y + right.l) / 2 : cy;
+  const ux = up ? Math.max(r.x, up.x) / 2 + Math.min(r.x + r.w, up.x + up.w) / 2 : cx;
+  const dx = down ? Math.max(r.x, down.x) / 2 + Math.min(r.x + r.w, down.x + down.w) / 2 : cx;
+  out.push({ side: 'left', mm: left ? r.x - (left.x + left.w) : r.x, to: left ? left.key : 'wall', x1: left ? left.x + left.w : 0, y1: ly, x2: r.x, y2: ly });
+  out.push({ side: 'right', mm: right ? right.x - (r.x + r.w) : W - (r.x + r.w), to: right ? right.key : 'wall', x1: r.x + r.w, y1: ry, x2: right ? right.x : W, y2: ry });
+  out.push({ side: 'up', mm: up ? r.y - (up.y + up.l) : r.y, to: up ? up.key : 'wall', x1: ux, y1: up ? up.y + up.l : 0, x2: ux, y2: r.y });
+  out.push({ side: 'down', mm: down ? down.y - (r.y + r.l) : D - (r.y + r.l), to: down ? down.key : 'wall', x1: dx, y1: r.y + r.l, x2: dx, y2: down ? down.y : D });
+  return out;
+}
 const POD = 'pod';
 
 export default function HallCanvas({ seats, hall, saving, onSave }: { seats: CanvasSeat[]; hall: CanvasHall; saving: boolean; onSave: (objects: any[]) => void }) {
@@ -47,6 +72,7 @@ export default function HallCanvas({ seats, hall, saving, onSave }: { seats: Can
   const [aisle, setAisle] = useState(1200);
   const [gap, setGap] = useState(500);
   const [note, setNote] = useState('');
+  const [showAll, setShowAll] = useState(true);
   const history = useRef<Snapshot[]>([]);
   const stateRef = useRef<Snapshot>({ placed: {}, extras: {} });
   stateRef.current = { placed, extras };
@@ -286,6 +312,30 @@ export default function HallCanvas({ seats, hall, saving, onSave }: { seats: Can
   }
 
   const floorItems = items.filter(onFloor);
+  const rectOf = (it: Item): Rect | null => { const p = placed[it.key]; if (!p || it.kind === 'door') return null; const d = dims(it, p); return { key: it.key, x: p.x, y: p.y, w: d.w, l: d.l }; };
+  const allRects = floorItems.map(rectOf).filter(Boolean) as Rect[];
+  const focusKey = drag && !drag.fromTray ? drag.key : selected;
+  const focusItem = focusKey ? itemOf(focusKey) : undefined;
+  const focusRect = focusItem ? rectOf(focusItem) : null;
+  const focusGaps = focusRect ? measure(focusRect, allRects.filter((r) => r.key !== focusRect.key), W, D) : [];
+  const nameOf = (k: string) => (k === 'wall' ? 'wall' : itemOf(k)?.name || k);
+  const entryPt = hall.entrySide === 'top' ? { x: W / 2, y: 0 } : hall.entrySide === 'left' ? { x: 0, y: D / 2 } : hall.entrySide === 'right' ? { x: W, y: D / 2 } : { x: W / 2, y: D };
+  const toEntrance = focusRect ? (() => {
+    const cx = Math.min(Math.max(entryPt.x, focusRect.x), focusRect.x + focusRect.w);
+    const cy = Math.min(Math.max(entryPt.y, focusRect.y), focusRect.y + focusRect.l);
+    return { mm: Math.round(Math.hypot(entryPt.x - cx, entryPt.y - cy)), x1: cx, y1: cy, x2: entryPt.x, y2: entryPt.y };
+  })() : null;
+  // gaps between neighbours for the "all gaps" view (right and down only, so each gap shows once)
+  const allGaps = showAll ? allRects.flatMap((r) => measure(r, allRects.filter((o) => o.key !== r.key), W, D).filter((g) => (g.side === 'right' || g.side === 'down') && g.to !== 'wall' && g.mm > 0)) : [];
+
+  function setFocusPos(axis: 'x' | 'y', metres: number) {
+    if (!focusItem || !focusRect || !placed[focusItem.key] || !Number.isFinite(metres)) return;
+    remember();
+    const max = axis === 'x' ? W - focusRect.w : D - focusRect.l;
+    const v = Math.min(max, Math.max(0, Math.round((metres * 1000) / 10) * 10));
+    setPlaced((pl) => ({ ...pl, [focusItem.key]: { ...pl[focusItem.key], [axis]: v } }));
+    setDirty(true);
+  }
   const trayItems = podItems.filter((s) => s.floor === floor && !placed[s.key]);
   const placedPods = podItems.filter((s) => s.floor === floor && placed[s.key]);
   const totalPods = podItems.filter((s) => s.floor === floor).length;
@@ -349,6 +399,27 @@ export default function HallCanvas({ seats, hall, saving, onSave }: { seats: Can
           <span className={cn('absolute bg-primary-600 text-white text-[11px] font-bold px-2 py-0.5 rounded',
             entry === 'top' && 'top-0 left-1/2 -translate-x-1/2', entry === 'bottom' && 'bottom-0 left-1/2 -translate-x-1/2',
             entry === 'left' && 'left-0 top-1/2 -translate-y-1/2', entry === 'right' && 'right-0 top-1/2 -translate-y-1/2')}>Entrance</span>
+          <svg className="absolute inset-0 pointer-events-none" width={cw} height={ch} style={{ zIndex: 5 }}>
+            {allGaps.map((g, i) => (
+              <g key={`a${i}`}>
+                <line x1={g.x1 * scale} y1={g.y1 * scale} x2={g.x2 * scale} y2={g.y2 * scale} stroke={g.mm < 300 ? '#dc2626' : '#94a3b8'} strokeWidth={1} strokeDasharray="3 2" />
+                <text x={((g.x1 + g.x2) / 2) * scale} y={((g.y1 + g.y2) / 2) * scale - 2} fontSize={9} textAnchor="middle" fill={g.mm < 300 ? '#dc2626' : '#64748b'}>{(g.mm / 1000).toFixed(2)}</text>
+              </g>
+            ))}
+            {focusRect && focusGaps.map((g, i) => (
+              <g key={`f${i}`}>
+                <line x1={g.x1 * scale} y1={g.y1 * scale} x2={g.x2 * scale} y2={g.y2 * scale} stroke={g.to === 'wall' ? '#2563eb' : '#d97706'} strokeWidth={1.5} />
+                <rect x={((g.x1 + g.x2) / 2) * scale - 22} y={((g.y1 + g.y2) / 2) * scale - 8} width={44} height={14} rx={3} fill="#fff" stroke={g.to === 'wall' ? '#2563eb' : '#d97706'} strokeWidth={1} />
+                <text x={((g.x1 + g.x2) / 2) * scale} y={((g.y1 + g.y2) / 2) * scale + 3} fontSize={10} fontWeight={700} textAnchor="middle" fill="#111827">{(g.mm / 1000).toFixed(2)} m</text>
+              </g>
+            ))}
+            {toEntrance && toEntrance.mm > 0 && (
+              <g>
+                <line x1={toEntrance.x1 * scale} y1={toEntrance.y1 * scale} x2={toEntrance.x2 * scale} y2={toEntrance.y2 * scale} stroke="#059669" strokeWidth={1.5} strokeDasharray="5 3" />
+                <text x={((toEntrance.x1 + toEntrance.x2) / 2) * scale + 4} y={((toEntrance.y1 + toEntrance.y2) / 2) * scale} fontSize={10} fontWeight={700} fill="#047857">{(toEntrance.mm / 1000).toFixed(2)} m to entrance</text>
+              </g>
+            )}
+          </svg>
           {floorItems.filter((s) => placed[s.key]).map((it) => {
             const p = placed[it.key];
             const d = dims(it, p);
@@ -371,6 +442,40 @@ export default function HallCanvas({ seats, hall, saving, onSave }: { seats: Can
             );
           })}
         </div>
+      </div>
+      <div className="mt-3 rounded-xl border border-slate-200 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <p className="text-[14px] font-semibold">{focusItem && focusRect ? `Distances for ${focusItem.name}` : 'Tap a pod to see its distances'}</p>
+          <label className="text-[13px] inline-flex items-center gap-2"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show the gap between every pod</label>
+        </div>
+        {focusItem && focusRect ? (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-[13px]">
+              {focusGaps.map((g) => (
+                <div key={g.side} className={cn('rounded-lg px-3 py-2 border', g.to === 'wall' ? 'border-blue-200 bg-blue-50' : 'border-amber-200 bg-amber-50')}>
+                  <div className="text-slate-500 capitalize">{g.side === 'up' ? 'Above' : g.side === 'down' ? 'Below' : g.side}</div>
+                  <b className="text-[15px]">{m2(g.mm)}</b>
+                  <div className="text-slate-500">{g.to === 'wall' ? 'to wall' : `to ${nameOf(g.to)}`}</div>
+                </div>
+              ))}
+              {toEntrance && (
+                <div className="rounded-lg px-3 py-2 border border-emerald-200 bg-emerald-50">
+                  <div className="text-slate-500">Entrance</div>
+                  <b className="text-[15px]">{m2(toEntrance.mm)}</b>
+                  <div className="text-slate-500">nearest point</div>
+                </div>
+              )}
+            </div>
+            {placed[focusItem.key] && (
+              <div className="flex flex-wrap items-end gap-3 text-[13px]">
+                <label>From left wall (m)<input className={cn(num, 'block')} type="number" step={0.05} value={(placed[focusItem.key].x / 1000).toFixed(2)} onChange={(e) => setFocusPos('x', Number(e.target.value))} /></label>
+                <label>From top wall (m)<input className={cn(num, 'block')} type="number" step={0.05} value={(placed[focusItem.key].y / 1000).toFixed(2)} onChange={(e) => setFocusPos('y', Number(e.target.value))} /></label>
+                <span className="text-slate-500 pb-2">Size {m2(focusRect.w)} × {m2(focusRect.l)}</span>
+              </div>
+            )}
+            {focusGaps.some((g) => g.to !== 'wall' && g.mm < 300) && <p className="text-[13px] text-red-600">Gap under 0.30 m between two pods. Guests may not fit through.</p>}
+          </div>
+        ) : <p className="text-[13px] text-slate-500">Blue lines are distances to the wall, orange lines to the next pod, green to the entrance. They update as you drag.</p>}
       </div>
       <p className="text-[12px] text-slate-500 mt-1">Hall {(W / 1000).toFixed(1)} m × {(D / 1000).toFixed(1)} m. One grid square is 1 m. Pods are drawn at their real size: single 1.14 m, double 1.58 m, king 1.95 m wide, all 2.06 m long. Keys: R rotates, Delete removes, Ctrl or Cmd + Z undoes.</p>
 

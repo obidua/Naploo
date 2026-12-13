@@ -87,7 +87,7 @@ function Body() {
     const cur = await api.get<any>('/api/v1/hotels/me/hall');
     const r = await api.put<any>('/api/v1/hotels/me/hall', { widthMm: w, depthMm: d, ceilingMm: c, entrySide: entry, objects: cur.data?.hall?.objects || [] });
     flash(r.data?.success ? 'Hall size saved' : r.error || r.data?.message || 'Could not save the hall size');
-    if (r.data?.success) await load(hotelId);
+    if (r.data?.success) { await load(hotelId); setTimeout(() => document.getElementById('step-3')?.scrollIntoView({ behavior: 'smooth' }), 150); }
   }
 
   async function saveLayout(objects: any[]) {
@@ -117,11 +117,17 @@ function Body() {
         {msg && <p className="mt-2 text-[14px] text-emerald-700 inline-flex items-center gap-1" role="status"><CheckCircle2 className="w-4 h-4" />{msg}</p>}
       </div>
 
-      <section className="bg-white border border-gray-200 rounded-2xl p-5">
+      <nav className="flex flex-wrap gap-2 text-[14px]" aria-label="Steps">
+        <a href="#step-1" className={cn('px-3 py-1.5 rounded-full border font-semibold', hall ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-primary-600 border-primary-600 text-white')}>1. Hall size {hall ? '(done)' : ''}</a>
+        <a href="#step-2" className={cn('px-3 py-1.5 rounded-full border font-semibold', seats.length ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-gray-300 text-slate-700')}>2. Pods ({seats.length})</a>
+        <a href="#step-3" className={cn('px-3 py-1.5 rounded-full border font-semibold', hall && seats.length ? 'bg-primary-600 border-primary-600 text-white' : 'bg-white border-gray-300 text-slate-400')}>3. Place pods on the plan</a>
+      </nav>
+
+      <section id="step-1" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
         <h2 className="text-base font-semibold mb-3">Step 1. Hall size</h2>
         <div className="grid grid-cols-3 gap-3 max-w-xl">
-          <label className="text-[14px]">Width (m)<input className={input} inputMode="decimal" value={wM} onChange={(e) => setWM(e.target.value)} /></label>
-          <label className="text-[14px]">Depth (m)<input className={input} inputMode="decimal" value={dM} onChange={(e) => setDM(e.target.value)} /></label>
+          <label className="text-[14px]">Width (m)<input className={input} placeholder="for example 10" inputMode="decimal" value={wM} onChange={(e) => setWM(e.target.value)} /></label>
+          <label className="text-[14px]">Depth (m)<input className={input} placeholder="for example 8" inputMode="decimal" value={dM} onChange={(e) => setDM(e.target.value)} /></label>
           <label className="text-[14px]">Ceiling (m)<input className={input} inputMode="decimal" value={cM} onChange={(e) => setCM(e.target.value)} /></label>
           <label className="text-[14px] col-span-3 sm:col-span-1">Entrance side
             <select className={input} value={entry} onChange={(e) => setEntry(e.target.value)}>
@@ -131,7 +137,7 @@ function Body() {
         <button onClick={saveHall} className="mt-3 min-h-[44px] px-5 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save hall size</button>
       </section>
 
-      <section className="bg-white border border-gray-200 rounded-2xl p-5">
+      <section id="step-2" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
         <h2 className="text-base font-semibold mb-3">Step 2. Add your pods</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <label className="text-[14px]">Row name<input className={input} value={row} maxLength={4} onChange={(e) => setRow(e.target.value.toUpperCase())} /></label>
@@ -153,9 +159,9 @@ function Body() {
         <p className="text-[13px] text-slate-500 mt-2">New pods are named automatically, for example {row || 'A'}1-U and {row || 'A'}1-L. If the row already has pods, new ones continue after the last.</p>
       </section>
 
-      <section className="bg-white border border-gray-200 rounded-2xl p-5">
+      <section id="step-3" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
         <h2 className="text-base font-semibold mb-3">Step 3. Place pods in the hall</h2>
-        {!hall ? <p className="text-[15px] text-slate-500">Save the hall size in step 1 first. The plan is drawn to that size.</p>
+        {!hall ? <p className="text-[15px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-4">The plan is locked. Enter the hall width and depth in step 1 and press <b>Save hall size</b>. The plan is then drawn to that exact size.</p>
           : seats.length === 0 ? <p className="text-[15px] text-slate-500">Add pods in step 2, then place them here.</p>
           : <HallCanvas seats={seats} hall={hall} saving={savingLayout} onSave={saveLayout} />}
       </section>
