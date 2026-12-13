@@ -316,7 +316,14 @@ export default function SearchPageClient() {
                         </div>
                       </div>
                       <p className={s.desc}>{p.description}</p>
-                      <div className={s.tags}>
+                      {mode === 'pods' && (p.podTypeRates?.length || 0) > 1 && (
+                        <div className={s.typeRates} aria-label="Rate by pod type">
+                          {p.podTypeRates!.map((r) => (
+                            <span key={r.type}>{r.type === 'king' ? 'King' : r.type === 'double' ? 'Double' : 'Single'} <b>₹{r.from}</b></span>
+                          ))}
+                        </div>
+                      )}
+                      <div className={`${s.tags} ${mode === 'pods' && (p.podTypeRates?.length || 0) > 1 ? s.tagsAlt : ''}`}>
                         {p.amenities.slice(0, 5).map((a) => (
                           <span key={a} className={s.tag}>
                             {a}

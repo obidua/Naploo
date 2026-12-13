@@ -73,6 +73,24 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
     return h ? { ...h, floor: activeFloor } : null;
   }, [halls, hall, activeFloor]);
   const types = useMemo(() => (['single', 'double', 'king'] as const).filter((t) => (seats || []).some((s) => s.podType === t)), [seats]);
+  const typeInfo = useMemo(
+    () =>
+      types.map((t) => {
+        const of = (seats || []).filter((s) => s.podType === t);
+        const open = of.filter((s) => s.status === 'available');
+        return { t, cap: Math.max(...of.map((s) => seatCapacity(s))), free: open.length, from: Math.min(...(open.length ? open : of).map((s) => s.hourlyRate)) };
+      }),
+    [types, seats]
+  );
+  function chooseType(t: 'all' | 'single' | 'double' | 'king') {
+    setTypeFilter(t);
+    setNote('');
+    if (t !== 'all') {
+      const picked = (seats || []).filter((s) => selectedIds.includes(s.id));
+      const keep = picked.filter((s) => s.podType === t);
+      if (keep.length !== picked.length) onChange(keep);
+    }
+  }
   const dim = typeFilter === 'all' ? undefined : (s: HallSeat) => s.podType !== typeFilter;
   const hasUpper = useMemo(() => (seats || []).some((s) => s.deck === 'upper'), [seats]);
 
@@ -98,6 +116,10 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
       );
       return;
     }
+    if (typeFilter !== 'all' && seat.podType !== typeFilter) {
+      setNote(`You chose ${podTypeName(typeFilter)} pods. Pick "All types" to book another kind.`);
+      return;
+    }
     setNote('');
     const picked = (seats || []).filter((s) => selectedIds.includes(s.id));
     if (selectedIds.includes(seat.id)) return onChange(picked.filter((s) => s.id !== seat.id));
@@ -113,6 +135,21 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
 
   return (
     <div className={m.wrap}>
+      {types.length > 1 && (
+        <div className={m.types} role="radiogroup" aria-label="Pod type">
+          <button type="button" role="radio" aria-checked={typeFilter === 'all'} className={`${m.typeCard} ${typeFilter === 'all' ? m.typeOn : ''}`} onClick={() => chooseType('all')}>
+            <strong>All types</strong>
+            <small>{(seats || []).filter((s) => s.status === 'available').length} free</small>
+          </button>
+          {typeInfo.map((ti) => (
+            <button key={ti.t} type="button" role="radio" aria-checked={typeFilter === ti.t} className={`${m.typeCard} ${typeFilter === ti.t ? m.typeOn : ''}`} onClick={() => chooseType(ti.t)}>
+              <strong>{podTypeName(ti.t)}</strong>
+              <small>{ti.cap === 1 ? '1 guest' : `up to ${ti.cap}`} · from ₹{ti.from}/hr</small>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className={m.controls}>
         {floors.length > 1 && (
           <div className={m.seg} role="tablist" aria-label="Floor">
@@ -133,15 +170,6 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
             {(['lower', 'upper'] as const).map((d) => (
               <button key={d} type="button" role="tab" aria-label={d === 'lower' ? 'Lower bunks' : 'Upper bunks'} aria-selected={deck === d} className={deck === d ? m.segOn : ''} onClick={() => setDeck(d)}>
                 {d === 'lower' ? 'Lower' : 'Upper'}
-              </button>
-            ))}
-          </div>
-        )}
-        {view !== '3d' && types.length > 1 && (
-          <div className={m.seg} role="tablist" aria-label="Pod type">
-            {(['all', ...types] as const).map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={typeFilter === t} className={typeFilter === t ? m.segOn : ''} onClick={() => setTypeFilter(t)}>
-                {t === 'all' ? 'All' : podTypeName(t)}
               </button>
             ))}
           </div>

@@ -22,6 +22,8 @@ export interface Property {
   podsFree?: number;
   roomsFree?: number;
   podStartPrice: number;
+  /** cheapest hourly rate per pod type, when the hotel has more than one */
+  podTypeRates?: { type: 'single' | 'double' | 'king'; from: number }[];
   roomStartPrice: number;
 }
 

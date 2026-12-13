@@ -39,3 +39,11 @@
 
 .faded { opacity: 0.25; }
 .cap { font-size: 12px; font-weight: 700; color: #004d3b; margin-left: auto; }
+
+.types { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 8px; }
+.types::-webkit-scrollbar { display: none; }
+.typeCard { flex-shrink: 0; min-height: 46px; padding: 5px 12px; border: 1.5px solid #d6cfbd; border-radius: 10px; background: #fff; text-align: left; font: inherit; color: #17301f; cursor: pointer; display: grid; line-height: 1.2; }
+.typeCard strong { font-size: 13px; }
+.typeCard small { font-size: 11px; color: #4a554d; }
+.typeOn { background: #004d3b; border-color: #004d3b; color: #fff; }
+.typeOn small { color: #d6e6dc; }

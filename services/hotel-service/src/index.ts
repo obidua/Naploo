@@ -296,9 +296,20 @@ const app = new Elysia()
           ...pSets.map((s) => Number(s.hourlyRate)),
           ...pStandalonePods.map((pod) => Number(pod.hourlyRate)),
         ].filter((n) => !isNaN(n));
+        // cheapest hourly rate per pod type (single / double / king), so a search card can show them
+        const setRate = new Map(pSets.map((s) => [s.id, Number(s.hourlyRate)] as const));
+        const byType: Record<string, number> = {};
+        for (const pod of allPods) {
+          if (pod.partnerId !== p.id || pod.status === 'inactive') continue;
+          const r = Number(pod.hourlyRate) > 0 ? Number(pod.hourlyRate) : pod.podSetId ? setRate.get(pod.podSetId) : NaN;
+          if (r == null || isNaN(r)) continue;
+          byType[pod.podType] = byType[pod.podType] == null ? r : Math.min(byType[pod.podType], r);
+        }
+        const podTypeRates = (['single', 'double', 'king'] as const).filter((k) => byType[k] != null).map((k) => ({ type: k, from: byType[k] }));
         return {
           ...shapeHotel(p),
           summary: {
+            podTypeRates,
             roomCount: pRooms.length,
             podSetCount: pSets.length,
             standalonePodCount: pStandalonePods.length,

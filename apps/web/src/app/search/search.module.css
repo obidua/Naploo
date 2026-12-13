@@ -169,3 +169,12 @@
   .price > div:last-child { font-size: 11px; color: #5b695b; }
   .view { min-height: 38px; padding: 0 14px; font-size: 13px; }
 }
+
+.typeRates { display: flex; flex-wrap: wrap; gap: 6px; }
+.typeRates span { background: #fff7e0; border: 1px solid #e7d49a; color: #5c4a10; border-radius: 8px; padding: 3px 9px; font-size: 13px; }
+.typeRates b { color: #17301f; }
+@media (max-width: 600px) {
+  .typeRates { flex-wrap: nowrap; overflow: hidden; gap: 5px; }
+  .typeRates span { flex-shrink: 0; padding: 2px 8px; font-size: 11px; border-radius: 6px; }
+  .tagsAlt { display: none; }
+}

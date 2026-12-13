@@ -40,6 +40,7 @@ interface HotelCard {
     standalonePodCount?: number;
     minRoomRate: number | null;
     minPodHourlyRate: number | null;
+    podTypeRates?: { type: 'single' | 'double' | 'king'; from: number }[];
   };
 }
 
@@ -107,6 +108,7 @@ function cardToProperty(h: HotelCard): Property {
     podsFree: h.podsAvailable,
     roomsFree: h.roomsAvailable,
     podStartPrice: minPod ?? 0,
+    podTypeRates: h.summary?.podTypeRates,
     roomStartPrice: minRoom ?? 0,
   };
 }

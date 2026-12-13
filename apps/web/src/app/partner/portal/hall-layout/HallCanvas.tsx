@@ -757,7 +757,9 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={dropOrient === 'horizontal' ? '/hall-assets/abs-flagship-real.webp' : '/hall-assets/abs-flagship.webp'} alt={`${dropOrient} pod`} className="w-12 h-12 object-cover rounded mx-auto mb-1" draggable={false} />
                         <b className="text-[14px]">{it.name}</b>
+                        <div className="text-[11px] font-semibold text-slate-700">{it.podType === 'king' ? 'King' : it.podType === 'double' ? 'Double' : 'Single'}</div>
                         <div className="text-[11px] text-slate-500">{it.seats.length > 1 ? 'Double-deck' : 'Mono-layer'} · {dropOrient === 'horizontal' ? 'Horizontal' : 'Vertical'}</div>
+                        {it.podType === 'king' && dropOrient === 'vertical' && <div className="text-[10px] text-amber-700">King pods are usually horizontal</div>}
                       </div>
                     ))}
                   </div>
