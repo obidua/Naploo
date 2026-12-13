@@ -7,7 +7,7 @@
 import React, { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Html, OrbitControls, useGLTF } from '@react-three/drei';
-import { Box3, DoubleSide, Vector3 } from 'three';
+import { Box3, DoubleSide, Plane, Vector3 } from 'three';
 import type { Object3D } from 'three';
 import type { HallScene, HallSeat, ScenePod, SceneAmenity } from '@/lib/hallScene';
 import { DRACO_PATH, STATUS_COLOR, amenityDef, doorSideOf, orientationOf, podGlb, podModelFor } from '@/lib/hallCatalog';
@@ -35,7 +35,7 @@ class GlbBoundary extends Component<{ fallback: React.ReactNode; children: React
 
 type Fit = { scale: [number, number, number]; offset: [number, number, number]; height: number };
 
-function FittedGlb({ url, w, d, rotY, fitHeight, heightM, yScale = 1, onFit }: { url: string; w: number; d: number; rotY: number; fitHeight?: boolean; heightM?: number; yScale?: number; onFit?: (f: Fit) => void }) {
+function FittedGlb({ url, w, d, rotY, fitHeight, heightM, yScale = 1, cut, onFit }: { url: string; w: number; d: number; rotY: number; fitHeight?: boolean; heightM?: number; yScale?: number; cut?: number; onFit?: (f: Fit) => void }) {
   const gltf = useGLTF(url, DRACO_PATH);
   const object = useMemo<Object3D>(() => gltf.scene.clone(true), [gltf.scene]);
   const fit = useMemo<Fit>(() => {
@@ -50,13 +50,34 @@ function FittedGlb({ url, w, d, rotY, fitHeight, heightM, yScale = 1, onFit }: {
     const fx = size.x > 1e-6 ? w / size.x : 1;
     const fz = size.z > 1e-6 ? d / size.z : 1;
     const sy = (fitHeight ? (size.y > 1e-6 && heightM ? heightM / size.y : Math.min(fx, fz)) : Math.min(fx, fz)) * yScale;
-    return { scale: [fx, sy, fz], offset: [-centre.x * fx, -box.min.y * sy + 0.003, -centre.z * fz], height: size.y * sy };
-  }, [object, rotY, w, d, fitHeight, heightM, yScale]);
+    const full = size.y * sy;
+    return { scale: [fx, sy, fz], offset: [-centre.x * fx, -box.min.y * sy + 0.003, -centre.z * fz], height: cut ? full * cut : full };
+  }, [object, rotY, w, d, fitHeight, heightM, yScale, cut]);
+  // Single-level pod: keep the real model and slice it through the middle, so only the lower capsule shows (no squashing).
+  const cutY = cut ? fit.height + 0.003 : 0;
+  useEffect(() => {
+    if (!cut) return;
+    const plane = new Plane(new Vector3(0, -1, 0), cutY);
+    object.traverse((o: any) => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const cloned = mats.map((m: any) => { const c = m.clone(); c.clippingPlanes = [plane]; c.side = DoubleSide; return c; });
+      o.material = Array.isArray(o.material) ? cloned : cloned[0];
+    });
+  }, [object, cut, cutY]);
   useEffect(() => { onFit?.(fit); }, [fit, onFit]);
   return (
-    <group position={fit.offset} rotation={[0, (rotY * Math.PI) / 180, 0]} scale={fit.scale}>
-      <primitive object={object} />
-    </group>
+    <>
+      <group position={fit.offset} rotation={[0, (rotY * Math.PI) / 180, 0]} scale={fit.scale}>
+        <primitive object={object} />
+      </group>
+      {cut ? (
+        <mesh position={[0, cutY, 0]}>
+          <boxGeometry args={[w * 0.97, 0.02, d * 0.97]} />
+          <meshStandardMaterial color="#cbd5e1" />
+        </mesh>
+      ) : null}
+    </>
   );
 }
 
@@ -85,7 +106,7 @@ function Pod({ pod, selectedIds, onToggle, showLabels }: { pod: ScenePod; select
   const [hover, setHover] = useState<string | null>(null);
   const fallbackH = M(doubleDeck ? model.heightMm : 1300);
   const hM = fit?.height ?? fallbackH;
-  const yScale = doubleDeck ? 1 : 0.55; // a single-capsule pod is about half as tall as a double-deck set
+  const cut = doubleDeck ? undefined : 0.5; // single-capsule pod = the lower half of the double-deck model
 
   const layer = (seat: HallSeat | undefined, y0: number, y1: number) => {
     if (!seat) return null;
@@ -112,7 +133,7 @@ function Pod({ pod, selectedIds, onToggle, showLabels }: { pod: ScenePod; select
     <group position={[cx, 0, cz]}>
       <GlbBoundary fallback={<PlainBox w={w} h={hM} d={d} color={model.color} opacity={0.85} />}>
         <Suspense fallback={<PlainBox w={w} h={hM} d={d} color="#d1d5db" opacity={0.7} />}>
-          <FittedGlb url={url} w={w} d={d} rotY={rotY} yScale={yScale} onFit={setFit} />
+          <FittedGlb url={url} w={w} d={d} rotY={rotY} cut={cut} onFit={setFit} />
         </Suspense>
       </GlbBoundary>
       {doubleDeck ? (
@@ -241,6 +262,7 @@ export default function Hall3DScene({ scene, selectedIds, onToggle, view, viewNo
   return (
     <Canvas
       frameloop="demand"
+      gl={{ localClippingEnabled: true }}
       dpr={[1, 1.75]}
       camera={{ fov: 42, near: 0.1, far: 400, position: [W / 2, span, D + span] }}
       style={{ touchAction: 'none' }}
