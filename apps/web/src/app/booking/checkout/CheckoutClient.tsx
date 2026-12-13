@@ -297,7 +297,7 @@ export default function CheckoutClient() {
 
             <section className={styles.card}>
               <h2>Cancellation</h2>
-              <p>Free cancellation up to 24 hours before check-in. After that, cancellation may incur a fee.</p>
+              <p>Full refund if you cancel at least 2 hours before the start. 50% refund inside the last 2 hours. No refund once the start time has passed.</p>
             </section>
           </div>
 
