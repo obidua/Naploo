@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import m from './HallSeatMap.module.css';
+import Hall3D from './Hall3D';
 
 export type HallSeat = {
   id: string;
@@ -43,6 +44,8 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
   const [deck, setDeck] = useState<'lower' | 'upper'>('lower');
   const [floor, setFloor] = useState<number | null>(null);
   const [note, setNote] = useState('');
+  const [view, setView] = useState<'map' | '3d'>('map');
+  const [hall, setHall] = useState<HallInfo>(null);
 
   useEffect(() => {
     let live = true;
@@ -53,6 +56,7 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
         if (!live) return;
         const list: HallSeat[] = res.data?.pods || [];
         setSeats(list);
+        setHall(res.data?.hall || null);
         onLoaded?.(list.length, res.data?.hall || null, list);
         const free = new Set(list.filter((s) => s.status === 'available').map((s) => s.id));
         const keep = list.filter((s) => selectedIds.includes(s.id) && free.has(s.id));
@@ -117,7 +121,11 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
             ))}
           </div>
         )}
-        {hasUpper && (
+        <div className={m.seg} role="tablist" aria-label="View">
+          <button type="button" role="tab" aria-selected={view === 'map'} className={view === 'map' ? m.segOn : ''} onClick={() => setView('map')}>Seat map</button>
+          <button type="button" role="tab" aria-selected={view === '3d'} className={view === '3d' ? m.segOn : ''} onClick={() => setView('3d')}>3D hall</button>
+        </div>
+        {view === 'map' && hasUpper && (
           <div className={m.seg} role="tablist" aria-label="Bunk level">
             {(['lower', 'upper'] as const).map((d) => (
               <button key={d} type="button" role="tab" aria-selected={deck === d} className={deck === d ? m.segOn : ''} onClick={() => setDeck(d)}>
@@ -136,6 +144,11 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
         <li><i className={m.blocked} /> Blocked</li>
       </ul>
 
+      {view === '3d' && (
+        <Hall3D seats={seats.filter((x) => x.floor === activeFloor)} hall={hall} selectedIds={selectedIds} onToggle={toggle} />
+      )}
+
+      {view === 'map' && (
       <div className={m.hall}>
         <div className={m.door}>Entrance</div>
         {rows.length === 0 && <p className={m.hint}>No {deck} bunks on this floor.</p>}
@@ -157,6 +170,7 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
           </div>
         ))}
       </div>
+      )}
 
       <p className={m.hint}>{free} free, {taken} taken for this time. Tap pods to pick one or several.</p>
       {note && <p className={m.warn} role="status">{note}</p>}
