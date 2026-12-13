@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import Hall3D from '@/components/pods/Hall3D';
 import { buildScene, type HallSeat } from '@/lib/hallScene';
 import {
-  AMENITIES, COMFORT_DOOR_CLEAR_MM, MIN_DOOR_CLEAR_MM, MM_PER_FT, POD_LEN, POD_W, doorSideOf, feetLabel, normaliseRotation, orientationOf, rotationFor, type PodOrientation, type Rotation,
+  AMENITIES, COMFORT_DOOR_CLEAR_MM, MIN_DOOR_CLEAR_MM, MM_PER_FT, POD_LEN, POD_W, podLen, doorSideOf, feetLabel, normaliseRotation, orientationOf, rotationFor, type PodOrientation, type Rotation,
 } from '@/lib/hallCatalog';
 
 export interface CanvasSeat {
@@ -84,7 +84,7 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
       const w = POD_W[s.podType] || POD_W.single;
       const cur = m.get(key);
       if (cur) { cur.seats.push(s); if (w > cur.w) { cur.w = w; cur.podType = s.podType; } }
-      else m.set(key, { key, kind: POD, floor: s.floor, name: `${s.row}${s.col ?? ''}`, w, l: POD_LEN, seats: [s], podType: s.podType });
+      else m.set(key, { key, kind: POD, floor: s.floor, name: `${s.row}${s.col ?? ''}`, w, l: podLen(s.podType), seats: [s], podType: s.podType });
     }
     return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   }, [seats, floor]);

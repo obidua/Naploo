@@ -197,13 +197,34 @@ function shapeHall(r: any) {
   };
 }
 // Every floor has its own hall. `hall` is the first floor (what older apps read), `halls` is all of them by floor number.
+const STD_POD_SIZES = {
+  single: { lengthMm: 2060, widthMm: 1140 },
+  double: { lengthMm: 2060, widthMm: 1580 },
+  king: { lengthMm: 2060, widthMm: 1950 },
+};
+// The owner's real pod sizes, falling back to the standard ones for any type not set.
+async function loadPodSizes(partnerId: string) {
+  let saved: any = {};
+  try {
+    const r: any = await db.execute(sql`SELECT pod_sizes FROM partners WHERE id = ${partnerId}`);
+    saved = parseJson<any>((r.rows ?? r)[0]?.pod_sizes, {}) || {};
+  } catch { /* column not there yet: standard sizes */ }
+  const out: Record<string, { lengthMm: number; widthMm: number }> = {};
+  for (const k of ['single', 'double', 'king'] as const) {
+    out[k] = {
+      lengthMm: clampInt(saved?.[k]?.lengthMm, 500, 4000, STD_POD_SIZES[k].lengthMm),
+      widthMm: clampInt(saved?.[k]?.widthMm, 500, 4000, STD_POD_SIZES[k].widthMm),
+    };
+  }
+  return out;
+}
 async function loadHalls(partnerId: string) {
   const r: any = await db.execute(sql`SELECT * FROM hall_layouts WHERE partner_id = ${partnerId} ORDER BY floor`);
   const rows: any[] = r.rows ?? r;
   const halls: Record<string, ReturnType<typeof shapeHall>> = {};
   for (const row of rows) halls[String(row.floor ?? 1)] = shapeHall(row);
   const first = rows[0] ? shapeHall(rows.find((x) => (x.floor ?? 1) === 1) ?? rows[0]) : null;
-  return { hall: first, halls };
+  return { hall: first, halls, podSizes: await loadPodSizes(partnerId) };
 }
 async function loadHall(partnerId: string) {
   return (await loadHalls(partnerId)).hall;
@@ -365,6 +386,29 @@ const app = new Elysia()
     if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
     return { success: true, ...(await loadHalls(p.id)) };
   })
+
+  .put(
+    '/hotels/me/pod-sizes',
+    async ({ headers, body, set }) => {
+      const userId = headers['x-user-id'] as string | undefined;
+      if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+      const [p] = await db.select().from(partners).where(eq(partners.userId, userId));
+      if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
+      const b: any = body;
+      const out: Record<string, { lengthMm: number; widthMm: number }> = {};
+      for (const k of ['single', 'double', 'king'] as const) {
+        const L = Math.round(Number(b?.[k]?.lengthMm)), W = Math.round(Number(b?.[k]?.widthMm));
+        if (!(L >= 500 && L <= 4000 && W >= 500 && W <= 4000)) {
+          set.status = 400;
+          return { success: false, message: `The ${k} pod length and width must be between 500 mm and 4000 mm` };
+        }
+        out[k] = { lengthMm: L, widthMm: W };
+      }
+      await db.execute(sql`UPDATE partners SET pod_sizes = ${JSON.stringify(out)}::jsonb WHERE id = ${p.id}`);
+      return { success: true, podSizes: out };
+    },
+    { body: t.Any() }
+  )
 
   .put(
     '/hotels/me/hall',

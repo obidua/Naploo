@@ -45,6 +45,7 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
       .then((res) => {
         if (!live) return;
         const list: HallSeat[] = res.data?.pods || [];
+        applyPodSizes(res.data?.podSizes);
         setSeats(list);
         setHall(res.data?.hall || null);
         setHalls(res.data?.halls || {});

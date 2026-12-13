@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { getMyHotel } from '../_lib/api';
 import HallCanvas, { type CanvasHall } from './HallCanvas';
+import { applyPodSizes, STD_POD_SIZES, type PodSizes } from '@/lib/hallCatalog';
 
 interface Seat {
   id: string; row: string; col: number | null; deck: 'upper' | 'lower'; label: string;
@@ -51,10 +52,24 @@ function Body() {
   const [entry, setEntry] = useState('bottom');
   const [savingLayout, setSavingLayout] = useState(false);
 
+  // real pod sizes of this hotel (mm); pods come from different makers
+  const [sizes, setSizes] = useState<PodSizes>(STD_POD_SIZES);
+  const setSize = (k: keyof PodSizes, f: 'lengthMm' | 'widthMm', v: string) =>
+    setSizes((s) => ({ ...s, [k]: { ...s[k], [f]: Number(v.replace(/\D/g, '')) || 0 } }));
+  async function saveSizes() {
+    const r = await api.put<any>('/api/v1/hotels/me/pod-sizes', sizes);
+    if (r.error || !r.data?.success) return flash(r.error || r.data?.message || 'Could not save the pod sizes');
+    applyPodSizes(r.data.podSizes);
+    flash('Pod sizes saved. Check the plan: pods now take their real space.');
+    await load(hotelId);
+  }
+
   const load = useCallback(async (id: string) => {
     const a = new Date();
     const b = new Date(a.getTime() + 3600000);
     const r = await api.get<any>(`/api/v1/hotels/${id}/layout?checkIn=${encodeURIComponent(a.toISOString())}&checkOut=${encodeURIComponent(b.toISOString())}`);
+    applyPodSizes(r.data?.podSizes);
+    setSizes(r.data?.podSizes || STD_POD_SIZES);
     setSeats(r.data?.pods || []);
     setHalls(r.data?.halls || {});
     setLegacy(r.data?.hall || null);
@@ -238,6 +253,25 @@ function Body() {
               {!savedHere && legacy && <p className="text-[12px] text-slate-500 mt-2">Floor {fl} uses the earlier shared size until you save it here.</p>}
               <button onClick={saveHall} className="mt-3 w-full min-h-[42px] px-4 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save floor {fl} size</button>
               <p className="text-[12px] text-slate-500 mt-2">The plan is drawn to this exact size. Next, add pods in the Pods tab.</p>
+
+              <div className="mt-4 pt-3 border-t border-slate-200">
+                <p className="text-[14px] font-semibold mb-1">Your pod sizes (mm)</p>
+                <p className="text-[12px] text-slate-500 mb-2">Enter the real length and width of the pods you bought. The plan and the guest view use exactly this space. Standard sizes are filled in.</p>
+                <div className="grid grid-cols-[64px_1fr_1fr] gap-2 items-end">
+                  <span />
+                  <span className="text-[12px] text-slate-500">Length</span>
+                  <span className="text-[12px] text-slate-500">Width</span>
+                  {(['single', 'double', 'king'] as const).map((k) => (
+                    <div key={k} className="contents">
+                      <span className="text-[13px] font-semibold capitalize self-center">{k}</span>
+                      <input className={input} inputMode="numeric" aria-label={`${k} pod length in mm`} value={sizes[k].lengthMm || ''} onChange={(e) => setSize(k, 'lengthMm', e.target.value)} />
+                      <input className={input} inputMode="numeric" aria-label={`${k} pod width in mm`} value={sizes[k].widthMm || ''} onChange={(e) => setSize(k, 'widthMm', e.target.value)} />
+                    </div>
+                  ))}
+                </div>
+                <button onClick={saveSizes} className="mt-3 w-full min-h-[42px] px-4 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save pod sizes</button>
+                <p className="text-[12px] text-slate-500 mt-2">Pods already on the plan keep their spot. If a bigger size makes them touch, use Arrange to re-space them.</p>
+              </div>
             </div>
           )}
 
@@ -254,7 +288,9 @@ function Body() {
                 </select></label>
               <label className="text-[13px] block mt-2">Pod type
                 <select className={input} value={podType} onChange={(e) => setPodType(e.target.value as any)}>
-                  <option value="single">Single (1.14 m wide)</option><option value="double">Double (1.58 m wide)</option><option value="king">King (1.95 m wide)</option>
+                  {(['single', 'double', 'king'] as const).map((k) => (
+                    <option key={k} value={k}>{k[0].toUpperCase() + k.slice(1)} ({(sizes[k].widthMm / 1000).toFixed(2)} m wide)</option>
+                  ))}
                 </select></label>
               <div className="grid grid-cols-2 gap-2 mt-2">
                 <label className="text-[13px]">Price per hour (₹)<input className={input} type="number" min={1} value={rate} onChange={(e) => setRate(Number(e.target.value))} /></label>

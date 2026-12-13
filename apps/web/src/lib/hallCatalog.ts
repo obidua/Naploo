@@ -11,6 +11,23 @@
 // ── Pod footprints ────────────────────────────────────────────────────────────
 export const POD_LEN = 2060; // length of every pod
 export const POD_W: Record<string, number> = { single: 1140, double: 1580, king: 1950 }; // width by type
+const POD_L: Record<string, number> = { single: POD_LEN, double: POD_LEN, king: POD_LEN }; // length by type
+/** Length of one pod type: the owner's real size when set, else the standard 2060 mm. */
+export const podLen = (podType: string) => POD_L[podType] || POD_LEN;
+export type PodSizes = Record<'single' | 'double' | 'king', { lengthMm: number; widthMm: number }>;
+export const STD_POD_SIZES: PodSizes = {
+  single: { lengthMm: 2060, widthMm: 1140 },
+  double: { lengthMm: 2060, widthMm: 1580 },
+  king: { lengthMm: 2060, widthMm: 1950 },
+};
+/** Pods come from different makers, so each hotel sets its own sizes. Call this when a hotel's layout loads. */
+export function applyPodSizes(sizes?: Partial<PodSizes> | null) {
+  for (const k of ['single', 'double', 'king'] as const) {
+    const w = Number(sizes?.[k]?.widthMm), l = Number(sizes?.[k]?.lengthMm);
+    POD_W[k] = w >= 500 && w <= 4000 ? w : STD_POD_SIZES[k].widthMm;
+    POD_L[k] = l >= 500 && l <= 4000 ? l : STD_POD_SIZES[k].lengthMm;
+  }
+}
 export const POD_STACK_H = 2400; // a double-deck set (upper over lower)
 export const LOWER_H = 1050;
 export const UPPER_Z = 1300;
@@ -51,7 +68,8 @@ export const normaliseRotation = (r: unknown): Rotation => {
 /** Footprint of a pod after it is turned. */
 export const footprint = (podType: string, rot: number): { w: number; l: number } => {
   const w = POD_W[podType] || POD_W.single;
-  return orientationOf(rot) === 'horizontal' ? { w: POD_LEN, l: w } : { w, l: POD_LEN };
+  const len = podLen(podType);
+  return orientationOf(rot) === 'horizontal' ? { w: len, l: w } : { w, l: len };
 };
 
 // ── Pod models (BIDUA catalogue) ──────────────────────────────────────────────
