@@ -395,7 +395,7 @@ const app = new Elysia()
       for (const b of busyRows) {
         const prev = statusOf.get(b.pod_id);
         if (b.status === 'pending') {
-          if (!prev) statusOf.set(b.pod_id, { status: 'held', holdUntil: new Date(new Date(b.created_at).getTime() + 15 * 60 * 1000).toISOString() });
+          if (!prev) statusOf.set(b.pod_id, { status: 'held', holdUntil: new Date(new Date(b.created_at).getTime() + 30 * 60 * 1000).toISOString() });
         } else {
           statusOf.set(b.pod_id, { status: 'booked' });
         }
