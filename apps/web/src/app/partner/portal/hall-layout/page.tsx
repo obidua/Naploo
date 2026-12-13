@@ -172,7 +172,12 @@ function Body() {
       .map(([k, list]) => ({ k, list: list.sort((a, b) => (a.col ?? 0) - (b.col ?? 0)) }));
   }, [seats, deck]);
 
-  if (loading) return <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto" /></div>;
+  if (loading) return (
+    <div className="fixed inset-x-0 bottom-0 top-[60px] z-30 bg-[#f6f4ee] flex flex-col items-center justify-center gap-3" role="status">
+      <Loader2 className="w-7 h-7 animate-spin text-primary-600" />
+      <p className="text-[14px] text-slate-600">Loading your hall layout</p>
+    </div>
+  );
 
   const input = 'w-full min-h-[42px] rounded-xl border border-gray-300 px-3 text-[14px]';
   const canvasHall: CanvasHall | null = hallHere ? { widthMm: hallHere.widthMm, depthMm: hallHere.depthMm, ceilingMm: hallHere.ceilingMm, entrySide: hallHere.entrySide || 'bottom', objects: hallHere.objects || [] } : null;
@@ -210,10 +215,12 @@ function Body() {
       <div className="grid flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid-cols-[300px_minmax(0,1fr)_340px]">
         {/* left: set up the floor */}
         <aside className="bg-white border-b lg:border-b-0 lg:border-r border-gray-200 lg:h-full lg:min-h-0 lg:overflow-y-auto p-3 space-y-3">
+          <div className="sticky top-0 z-10 -mx-3 -mt-3 px-3 pt-3 pb-2 bg-white">
           <div className="flex gap-1 bg-gray-100 rounded-xl p-1" role="tablist" aria-label="Set up">
             {tabBtn('size', savedHere ? 'Size' : 'Size (start)')}
             {tabBtn('pods', `Pods (${seatsHere.length})`)}
             {tabBtn('list', 'Block')}
+          </div>
           </div>
 
           {ltab === 'size' && (

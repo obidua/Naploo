@@ -57,6 +57,8 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
   const canvasRef = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ w: 700, h: 520 });
   const [rtab, setRtab] = useState<'selected' | 'arrange' | 'place'>('place');
+  const [dropOrient, setDropOrient] = useState<PodOrientation>('vertical'); // direction a pod gets when dropped from the tray
+  const skipTab = useRef(false);
   const [mode, setMode] = useState<'edit' | '3d'>('edit');
   const [placed, setPlaced] = useState<Record<string, Pos>>({});
   const [extras, setExtras] = useState<Record<string, Item>>({});
@@ -128,7 +130,12 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
   const scale = Math.max(0.01, Math.min((area.w - 4) / W, (area.h - 4) / D));
   const cw = W * scale;
   const ch = D * scale;
-  useEffect(() => { if (selected) setRtab('selected'); }, [selected]);
+  // Clicking a pod on the plan opens its tools. Dropping one from the tray does not, so the next pod can be dragged straight away.
+  useEffect(() => {
+    if (!selected) return;
+    if (skipTab.current) { skipTab.current = false; return; }
+    setRtab('selected');
+  }, [selected]);
   const dims = (it: Item, p: Pos) => (isTurned(p.rot) ? { w: it.l, l: it.w } : { w: it.w, l: it.l });
 
   const remember = () => {
@@ -185,6 +192,7 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
   function startDrag(e: React.PointerEvent, it: Item, fromTray: boolean) {
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    if (fromTray) skipTab.current = true;
     setSelected(it.key);
     remember();
     if (fromTray) setDrag({ key: it.key, cx: e.clientX, cy: e.clientY, dx: it.w / 2, dy: it.l / 2, fromTray });
@@ -287,7 +295,9 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
       const inside = !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       if (inside) {
         const p = toMm(e.clientX, e.clientY);
-        setPlaced((prev) => ({ ...prev, [it.key]: { x: Math.min(W - it.w, Math.max(0, snap(p.x - it.w / 2))), y: Math.min(D - it.l, Math.max(0, snap(p.y - it.l / 2))), rot: 0 } }));
+        const rot = it.kind === POD ? rotationFor(dropOrient, 'down') : 0;
+        const dd = isTurned(rot) ? { w: it.l, l: it.w } : { w: it.w, l: it.l };
+        setPlaced((prev) => ({ ...prev, [it.key]: { x: Math.min(W - dd.w, Math.max(0, snap(p.x - dd.w / 2))), y: Math.min(D - dd.l, Math.max(0, snap(p.y - dd.l / 2))), rot } }));
         setDirty(true);
       } else history.current.pop();
     }
@@ -349,17 +359,28 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
 
   // Fill the hall with this floor's pods. Horizontal pods lie left to right, vertical pods stand up and down.
   // "Shared aisle" turns every second row around so two rows face each other across one aisle.
-  function autoArrange(orient: PodOrientation, shared: boolean) {
+  function autoArrange(orient: PodOrientation, shared: boolean, onlyUnplaced = false) {
     remember();
     const aisle = Math.max(MIN_DOOR_CLEAR_MM, Math.round(aisleFt * MM_PER_FT));
-    const list = podItems;
+    const list = onlyUnplaced ? podItems.filter((it) => !placed[it.key]) : podItems;
     const next = { ...placed };
-    for (const it of list) delete next[it.key];
+    if (!onlyUnplaced) for (const it of list) delete next[it.key];
     const rotA = rotationFor(orient, 'down');
     const rotB = rotationFor(orient, 'up');
     const fp = (it: Item, rot: Rotation) => (isTurned(rot) ? { w: it.l, l: it.w } : { w: it.w, l: it.l });
     const usableX = gap, usableW = W - gap * 2, bottom = D - gap;
     const blocks = Object.keys(extras).filter((k) => next[k]).map((k) => { const d = dims(extras[k], next[k]); return { x: next[k].x, y: next[k].y, w: d.w, l: d.l }; });
+    // pods already on the plan stay where they are; the new rows start below the lowest one
+    let startY = gap;
+    if (onlyUnplaced) {
+      for (const it of podItems) {
+        const pp = next[it.key];
+        if (!pp) continue;
+        const d = dims(it, pp);
+        blocks.push({ x: pp.x, y: pp.y, w: d.w, l: d.l });
+        startY = Math.max(startY, pp.y + d.l + aisle);
+      }
+    }
     const hits = (x: number, y: number, w: number, l: number) => blocks.some((b) => x < b.x + b.w && x + w > b.x && y < b.y + b.l && y + l > b.y);
     // Work out which pods go in the next row and how deep that row is, without placing them yet.
     const planBand = (from: number, rot: Rotation) => {
@@ -387,7 +408,7 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
       }
       return count;
     };
-    let idx = 0, y = gap, placedCount = 0;
+    let idx = 0, y = startY, placedCount = 0;
     while (idx < list.length) {
       const bandA = planBand(idx, rotA);
       // a row whose doors open onto a wall or onto the next row's back still needs room to get out
@@ -431,7 +452,10 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
 
   const previewScene = useMemo(() => {
     if (mode !== '3d') return null;
-    return buildScene(seats as unknown as HallSeat[], { widthMm: W, depthMm: D, ceilingMm: hall.ceilingMm || 3000, entrySide: (hall.entrySide as any) || 'bottom', objects: toObjects() }, floor);
+    const objs = toObjects();
+    const onPlan = new Set(objs.filter((o) => o.kind === POD).map((o) => o.refId));
+    // pods not placed yet are left out, so the preview shows the hall at its real size
+    return buildScene((seats as unknown as HallSeat[]).filter((x) => onPlan.has(x.id)), { widthMm: W, depthMm: D, ceilingMm: hall.ceilingMm || 3000, entrySide: (hall.entrySide as any) || 'bottom', objects: objs }, floor);
   }, [mode, seats, W, D, hall.ceilingMm, hall.entrySide, toObjects, floor]);
 
   const rectOf = (it: Item): Rect | null => { const p = placed[it.key]; if (!p || it.kind === 'door') return null; const d = dims(it, p); return { key: it.key, x: p.x, y: p.y, w: d.w, l: d.l }; };
@@ -458,6 +482,7 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
     setPlaced((pl) => ({ ...pl, [focusItem.key]: { ...pl[focusItem.key], [axis]: v } }));
     setDirty(true);
   }
+  const placedSeatIds = useMemo(() => new Set(podItems.filter((s) => placed[s.key]).flatMap((s) => s.seats.map((q) => q.id))), [podItems, placed]);
   const trayItems = podItems.filter((s) => !placed[s.key]);
   const placedPods = podItems.filter((s) => placed[s.key]);
   const totalPods = podItems.length;
@@ -466,6 +491,7 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
   const sleepers = placedPods.reduce((a, s) => a + s.seats.length, 0);
   const entry = hall.entrySide;
   const dragItem = drag ? itemOf(drag.key) : null;
+  const ghost = dragItem ? (dragItem.kind === POD && dropOrient === 'horizontal' ? { w: dragItem.l, l: dragItem.w } : { w: dragItem.w, l: dragItem.l }) : { w: 0, l: 0 };
   const selPos = selected ? placed[selected] : undefined;
   const selIsPod = !!selected && itemOf(selected)?.kind === POD;
   const btn = 'inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-gray-300 text-[14px] font-semibold disabled:opacity-40 bg-white';
@@ -502,7 +528,7 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
           <div className="absolute inset-0 flex items-center justify-center">
             {mode === '3d' && previewScene ? (
               <div className="w-full self-start">
-                <Hall3D seats={seats as unknown as HallSeat[]} hall={null} floor={floor} scene={previewScene} selectedIds={[]} height={Math.max(280, area.h - 84)} />
+                <Hall3D seats={(seats as unknown as HallSeat[]).filter((x) => placedSeatIds.has(x.id))} hall={null} floor={floor} scene={previewScene} selectedIds={[]} height={Math.max(280, area.h - 84)} />
               </div>
             ) : (
               <div
@@ -579,15 +605,17 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
             )}
           </div>
         </div>
-        <p className="text-[12px] text-slate-500">Hall {(W / 1000).toFixed(1)} m × {(D / 1000).toFixed(1)} m, one grid square is 1 m. {mode === 'edit' ? 'The dark bar on a pod is its door; the dashed strip in front is the 3 ft guests need to climb down (red = under 2.5 ft). Keys: V vertical, H horizontal, F flip door, R turn, Delete removes, Ctrl or Cmd + Z undoes.' : 'Drag to turn the hall, scroll to zoom. This is how guests see it.'}</p>
+        <p className="text-[12px] text-slate-500">{mode === 'edit' ? `Hall ${(W / 1000).toFixed(1)} m × ${(D / 1000).toFixed(1)} m, one grid square is 1 m. ` : ''}{mode === 'edit' ? 'The dark bar on a pod is its door; the dashed strip in front is the 3 ft guests need to climb down (red = under 2.5 ft). Keys: V vertical, H horizontal, F flip door, R turn, Delete removes, Ctrl or Cmd + Z undoes.' : 'Pods you have not placed yet are left out of this preview.'}</p>
       </div>
 
       {/* right: tools */}
       <aside className="border-t lg:border-t-0 lg:border-l border-gray-200 bg-white lg:h-full lg:min-h-0 lg:overflow-y-auto p-3 space-y-3">
+        <div className="sticky top-0 z-10 -mx-3 -mt-3 px-3 pt-3 pb-2 bg-white">
         <div className="flex gap-1 bg-gray-100 rounded-xl p-1" role="tablist" aria-label="Tools">
           {tabBtn('selected', focusItem ? `Selected: ${focusItem.name}` : 'Selected')}
           {tabBtn('arrange', 'Arrange')}
           {tabBtn('place', `Place (${trayItems.length})`)}
+        </div>
         </div>
 
         {rtab === 'selected' && (
@@ -676,6 +704,22 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
           <div className="space-y-4">
             <div>
               <h3 className="text-[14px] font-semibold mb-2">Pods not placed yet ({trayItems.length})</h3>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-[13px] text-slate-600">Drop as</span>
+                <div className="inline-flex bg-gray-100 rounded-xl p-1" role="group" aria-label="Direction of a dropped pod">
+                  <button onClick={() => setDropOrient('vertical')} aria-pressed={dropOrient === 'vertical'} className={cn('min-h-[34px] px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1', dropOrient === 'vertical' ? 'bg-primary-600 text-white' : 'text-slate-600')}><MoveVertical className="w-4 h-4" /> Vertical</button>
+                  <button onClick={() => setDropOrient('horizontal')} aria-pressed={dropOrient === 'horizontal'} className={cn('min-h-[34px] px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1', dropOrient === 'horizontal' ? 'bg-primary-600 text-white' : 'text-slate-600')}><MoveHorizontal className="w-4 h-4" /> Horizontal</button>
+                </div>
+              </div>
+              {trayItems.length > 0 && placedPods.length > 0 && (
+                <div className="rounded-lg border border-slate-200 p-2 mb-2">
+                  <p className="text-[12px] text-slate-600 mb-1.5">Fill the free floor with the pods left, without moving the ones already placed:</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={() => autoArrange('vertical', true, true)} className={btn}>Vertical, shared aisle</button>
+                    <button onClick={() => autoArrange('horizontal', true, true)} className={btn}>Horizontal, shared aisle</button>
+                  </div>
+                </div>
+              )}
               {trayItems.length === 0 ? <p className="text-[13px] text-slate-500">Every pod on this floor is on the plan.</p> : (
                 <>
                   <p className="text-[12px] text-slate-500 mb-2">Drag a pod onto the plan. A double-deck set takes one spot for 2 pods.</p>
@@ -708,7 +752,7 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
 
       {drag?.fromTray && dragItem && (
         <div className="fixed z-50 pointer-events-none rounded-md border-2 border-primary-600 bg-primary-600/80 text-white flex items-center justify-center font-bold text-[13px]"
-          style={{ left: drag.cx - (dragItem.w * scale) / 2, top: drag.cy - (dragItem.l * scale) / 2, width: dragItem.w * scale, height: dragItem.l * scale }}>
+          style={{ left: drag.cx - (ghost.w * scale) / 2, top: drag.cy - (ghost.l * scale) / 2, width: ghost.w * scale, height: ghost.l * scale }}>
           {dragItem.name}
         </div>
       )}
