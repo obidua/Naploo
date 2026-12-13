@@ -178,7 +178,7 @@ async function ownsPartner(headers: Record<string, unknown>, partnerId: string |
 }
 
 // ─── Hall layout (real hall dimensions + where each pod sits) ──────────────────
-const HALL_KINDS = ['podset', 'pod', 'reception', 'washroom', 'door', 'locker', 'sofa', 'table', 'wall', 'stairs'] as const;
+const HALL_KINDS = ['podset', 'pod', 'reception', 'washroom', 'door', 'locker', 'sofa', 'table', 'wall', 'stairs', 'lift'] as const;
 const HALL_SIDES = ['top', 'bottom', 'left', 'right'] as const;
 const clampInt = (v: unknown, min: number, max: number, fallback: number) => {
   const n = Math.round(Number(v));
@@ -192,13 +192,60 @@ function shapeHall(r: any) {
     ceilingMm: r.ceiling_mm,
     entrySide: r.entry_side,
     objects: parseJson<any[]>(r.objects, []),
+    floor: r.floor ?? 1,
     updatedAt: r.updated_at,
   };
 }
+// Every floor has its own hall. `hall` is the first floor (what older apps read), `halls` is all of them by floor number.
+async function loadHalls(partnerId: string) {
+  const r: any = await db.execute(sql`SELECT * FROM hall_layouts WHERE partner_id = ${partnerId} ORDER BY floor`);
+  const rows: any[] = r.rows ?? r;
+  const halls: Record<string, ReturnType<typeof shapeHall>> = {};
+  for (const row of rows) halls[String(row.floor ?? 1)] = shapeHall(row);
+  const first = rows[0] ? shapeHall(rows.find((x) => (x.floor ?? 1) === 1) ?? rows[0]) : null;
+  return { hall: first, halls };
+}
 async function loadHall(partnerId: string) {
-  const r: any = await db.execute(sql`SELECT * FROM hall_layouts WHERE partner_id = ${partnerId}`);
-  const rows = r.rows ?? r;
-  return shapeHall(rows[0]);
+  return (await loadHalls(partnerId)).hall;
+}
+
+// ─── Space in front of a pod door ───────────────────────────────────────────────
+// A guest climbing down the ladder needs room to stand and walk out: at least 2.5 ft (762 mm) of free floor in front of
+// the door, measured from the pod footprint (which already includes the ladder) to the next pod, fixture or wall.
+const MIN_DOOR_CLEAR_MM = 762;
+type HallRect = { key: string; x: number; y: number; w: number; l: number };
+function doorClearanceProblems(objs: any[], W: number, D: number) {
+  const rects: (HallRect & { door: 'up' | 'down'; isPod: boolean; refIds: string[]; names: Set<string> })[] = [];
+  for (const o of objs) {
+    if (!o || o.kind === 'door') continue;
+    const rot = Number(o.rotation) || 0;
+    const turned = rot === 90 || rot === 270;
+    const w = turned ? o.dMm : o.wMm, l = turned ? o.wMm : o.dMm;
+    const key = `${o.x}|${o.y}|${w}|${l}`;
+    let r = rects.find((q) => q.key === key);
+    if (!r) { r = { key, x: o.x, y: o.y, w, l, door: rot === 180 || rot === 270 ? 'up' : 'down', isPod: false, refIds: [], names: new Set() }; rects.push(r); }
+    if (o.kind === 'pod') {
+      r.isPod = true;
+      if (o.refId) r.refIds.push(o.refId);
+      if (o.label) r.names.add(String(o.label).replace(/-[UL]$/, ''));
+    }
+  }
+  const bad: { refIds: string[]; names: string[]; mm: number }[] = [];
+  for (const r of rects) {
+    if (!r.isPod) continue;
+    const others = rects.filter((q) => q.key !== r.key);
+    const hOverlap = (q: HallRect) => r.x < q.x + q.w && r.x + r.w > q.x;
+    let mm: number;
+    if (r.door === 'up') {
+      const hit = others.filter((q) => hOverlap(q) && q.y + q.l <= r.y).sort((a, b) => b.y + b.l - (a.y + a.l))[0];
+      mm = hit ? r.y - (hit.y + hit.l) : r.y;
+    } else {
+      const hit = others.filter((q) => hOverlap(q) && q.y >= r.y + r.l).sort((a, b) => a.y - b.y)[0];
+      mm = hit ? hit.y - (r.y + r.l) : D - (r.y + r.l);
+    }
+    if (mm < MIN_DOOR_CLEAR_MM) bad.push({ refIds: r.refIds, names: [...r.names], mm });
+  }
+  return bad;
 }
 
 const FORBIDDEN = { success: false, message: 'You can only manage your own property' };
@@ -298,14 +345,14 @@ const app = new Elysia()
 
 
   // ─── Hall layout ────────────────────────────────────────────
-  .get('/hotels/:id/hall', async ({ params }) => ({ success: true, hall: await loadHall(params.id) }))
+  .get('/hotels/:id/hall', async ({ params }) => ({ success: true, ...(await loadHalls(params.id)) }))
 
   .get('/hotels/me/hall', async ({ headers, set }) => {
     const userId = headers['x-user-id'] as string | undefined;
     if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
     const [p] = await db.select().from(partners).where(eq(partners.userId, userId));
     if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
-    return { success: true, hall: await loadHall(p.id) };
+    return { success: true, ...(await loadHalls(p.id)) };
   })
 
   .put(
@@ -321,6 +368,7 @@ const app = new Elysia()
       if (!widthMm || !depthMm) { set.status = 400; return { success: false, message: 'Hall width and depth must be between 2 m and 200 m' }; }
       const ceilingMm = clampInt(b.ceilingMm, 2200, 12000, 3000);
       const entrySide = HALL_SIDES.includes(b.entrySide) ? b.entrySide : 'bottom';
+      const floorNo = clampInt(b.floor, 0, 50, 1);
       const raw: any[] = Array.isArray(b.objects) ? b.objects : [];
       if (raw.length > 500) { set.status = 400; return { success: false, message: 'Too many objects in the layout' }; }
 
@@ -349,19 +397,40 @@ const app = new Elysia()
           wMm,
           dMm,
           hMm: clampInt(o.hMm, 100, 12000, 2400),
+          floor: o.kind === 'pod' ? undefined : clampInt(o.floor, 0, 50, floorNo),
           door: ['up', 'down', 'left', 'right'].includes(o.door) ? o.door : null,
           label: typeof o.label === 'string' ? o.label.slice(0, 40) : null,
         });
       }
+      // Door clearance: a save may not create a pod with less than 2.5 ft in front of its door.
+      // Pods that were already too tight in the saved plan (older layouts) are tolerated until the owner moves them.
+      {
+        const prev: any = await db.execute(sql`SELECT * FROM hall_layouts WHERE partner_id = ${p.id} ORDER BY floor`);
+        const prevRows: any[] = prev.rows ?? prev;
+        const base = prevRows.find((x) => (x.floor ?? 1) === floorNo) ?? prevRows.find((x) => (x.floor ?? 1) === 1) ?? prevRows[0];
+        const already = new Set<string>();
+        if (base) for (const b of doorClearanceProblems(parseJson<any[]>(base.objects, []), base.width_mm, base.depth_mm)) for (const id of b.refIds) already.add(id);
+        const fresh = doorClearanceProblems(objects, widthMm, depthMm).filter((b) => b.refIds.some((id) => !already.has(id)));
+        if (fresh.length) {
+          set.status = 400;
+          const names = [...new Set(fresh.flatMap((b) => b.names))].slice(0, 12);
+          return {
+            success: false,
+            code: 'DOOR_CLEARANCE',
+            message: `Less than 2.5 ft free in front of the door for ${names.join(', ')}${fresh.length > names.length ? ' and more' : ''}. Guests need room to climb down the ladder and walk out. Move those pods apart.`,
+            pods: fresh.map((b) => ({ names: b.names, freeMm: Math.round(b.mm) })),
+          };
+        }
+      }
       await db.execute(sql`
-        INSERT INTO hall_layouts (partner_id, width_mm, depth_mm, ceiling_mm, entry_side, objects, updated_at)
-        VALUES (${p.id}, ${widthMm}, ${depthMm}, ${ceilingMm}, ${entrySide}, ${JSON.stringify(objects)}::jsonb, now())
-        ON CONFLICT (partner_id) DO UPDATE SET width_mm = EXCLUDED.width_mm, depth_mm = EXCLUDED.depth_mm,
+        INSERT INTO hall_layouts (partner_id, floor, width_mm, depth_mm, ceiling_mm, entry_side, objects, updated_at)
+        VALUES (${p.id}, ${floorNo}, ${widthMm}, ${depthMm}, ${ceilingMm}, ${entrySide}, ${JSON.stringify(objects)}::jsonb, now())
+        ON CONFLICT (partner_id, floor) DO UPDATE SET width_mm = EXCLUDED.width_mm, depth_mm = EXCLUDED.depth_mm,
           ceiling_mm = EXCLUDED.ceiling_mm, entry_side = EXCLUDED.entry_side, objects = EXCLUDED.objects, updated_at = now()
       `);
-      return { success: true, hall: await loadHall(p.id) };
+      return { success: true, ...(await loadHalls(p.id)) };
     },
-    { body: t.Object({ widthMm: t.Number(), depthMm: t.Number(), ceilingMm: t.Optional(t.Number()), entrySide: t.Optional(t.String()), objects: t.Optional(t.Array(t.Any())) }) }
+    { body: t.Object({ floor: t.Optional(t.Number()), widthMm: t.Number(), depthMm: t.Number(), ceilingMm: t.Optional(t.Number()), entrySide: t.Optional(t.String()), objects: t.Optional(t.Array(t.Any())) }) }
   )
 
 
@@ -434,7 +503,7 @@ const app = new Elysia()
         success: true,
         hotelId: p.id,
         window: { checkIn: from.toISOString(), checkOut: to.toISOString() },
-        hall: await loadHall(p.id),
+        ...(await loadHalls(p.id)),
         counts: {
           total: out.length,
           available: out.filter((o) => o.status === 'available').length,
