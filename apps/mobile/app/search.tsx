@@ -59,7 +59,7 @@ export default function SearchScreen() {
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState<SortBy>('relevance');
   const [showFilters, setShowFilters] = useState(false);
-  const [controlsCollapsed, setControlsCollapsed] = useState(false);
+  const controlsCollapsed = false;
   const allCities = getCities();
   const allProperties = getProperties();
   const allPods = getPods();
@@ -136,13 +136,6 @@ export default function SearchScreen() {
             </TouchableOpacity>
           )}
         </View>
-        <TouchableOpacity
-          onPress={() => setControlsCollapsed((value) => !value)}
-          style={[styles.collapseBtn, { borderColor: colors.border, backgroundColor: colors.surface }]}
-          activeOpacity={0.8}
-        >
-          <Ionicons name={controlsCollapsed ? 'chevron-down' : 'chevron-up'} size={18} color={colors.primary} />
-        </TouchableOpacity>
       </View>
 
       {/* Suggestions */}
@@ -255,23 +248,6 @@ export default function SearchScreen() {
             </Text>
           </TouchableOpacity>
 
-          {/* Sort */}
-          <TouchableOpacity
-            onPress={() => {
-              const opts: SortBy[] = ['relevance', 'price_low', 'price_high', 'rating'];
-              setSortBy(opts[(opts.indexOf(sortBy) + 1) % opts.length]);
-            }}
-            style={[styles.filterChip, {
-              borderColor: sortBy !== 'relevance' ? colors.primary : colors.border,
-              backgroundColor: sortBy !== 'relevance' ? colors.primary + '15' : colors.surface,
-            }]}
-          >
-            <Ionicons name="swap-vertical-outline" size={14} color={sortBy !== 'relevance' ? colors.primary : colors.textSecondary} />
-            <Text style={[styles.filterChipText, { color: sortBy !== 'relevance' ? colors.primary : colors.textSecondary }]}>
-              {sortBy === 'relevance' ? 'Sort' : sortBy === 'price_low' ? 'Price ↑' : sortBy === 'price_high' ? 'Price ↓' : 'Rating'}
-            </Text>
-          </TouchableOpacity>
-
           {/* Rating filter */}
           <TouchableOpacity
             onPress={() => setMinRating(minRating >= 4 ? 0 : minRating + 1)}
@@ -286,25 +262,8 @@ export default function SearchScreen() {
             </Text>
           </TouchableOpacity>
 
-          {/* Type filter */}
-          <TouchableOpacity
-            onPress={() => {
-              const types = ['all', 'hotel'];
-              setSelectedType(types[(types.indexOf(selectedType) + 1) % types.length]);
-            }}
-            style={[styles.filterChip, {
-              borderColor: selectedType !== 'all' ? colors.primary : colors.border,
-              backgroundColor: selectedType !== 'all' ? colors.primary + '15' : colors.surface,
-            }]}
-          >
-            <Ionicons name="options-outline" size={14} color={selectedType !== 'all' ? colors.primary : colors.textSecondary} />
-            <Text style={[styles.filterChipText, { color: selectedType !== 'all' ? colors.primary : colors.textSecondary }]}>
-              {selectedType === 'all' ? 'Type' : selectedType === 'hotel' ? 'Hotels' : 'Homestays'}
-            </Text>
-          </TouchableOpacity>
-
           {/* Clear filters */}
-          {(minRating > 0 || selectedCategory || selectedType !== 'all' || selectedPodType !== 'all' || sortBy !== 'relevance' || selectedCity) && (
+          {(minRating > 0 || selectedCategory || selectedPodType !== 'all' || sortBy !== 'relevance' || selectedCity) && (
             <TouchableOpacity
               onPress={() => { setMinRating(0); setSelectedCategory(null); setSelectedType('all'); setSelectedPodType('all'); setSortBy('relevance'); setSelectedCity(null); setQuery(''); }}
               style={[styles.filterChip, { borderColor: colors.error, backgroundColor: colors.error + '10' }]}
@@ -315,19 +274,7 @@ export default function SearchScreen() {
           )}
         </ScrollView>
       </View>
-      ) : (
-        <TouchableOpacity
-          onPress={() => setControlsCollapsed(false)}
-          style={[styles.collapsedSummary, { backgroundColor: colors.surface, borderColor: colors.border }]}
-          activeOpacity={0.85}
-        >
-          <Ionicons name="search" size={16} color={colors.primary} />
-          <Text style={[styles.collapsedSummaryText, { color: colors.text }]} numberOfLines={1}>
-            {query || selectedCity || 'Search'} · {viewMode === 'properties' ? results.length : podResults.length} {viewMode === 'properties' ? 'properties' : 'pods'}
-          </Text>
-          <Ionicons name="chevron-down" size={16} color={colors.primary} />
-        </TouchableOpacity>
-      )}
+      ) : null}
 
       {/* Sort Options */}
       {!controlsCollapsed && <View style={styles.sortRow}>
