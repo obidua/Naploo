@@ -36,3 +36,6 @@
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; align-items: center; }
 .chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 2px solid #facc15; background: #004d3b; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
 .chipClear { min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: #4a554d; font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.faded { opacity: 0.25; }
+.cap { font-size: 12px; font-weight: 700; color: #004d3b; margin-left: auto; }

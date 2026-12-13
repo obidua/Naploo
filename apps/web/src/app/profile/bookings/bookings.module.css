@@ -59,3 +59,28 @@
 }
 
 .tabs{position:sticky;top:var(--portal-header-height);z-index:25;background:#faf8f5f5;backdrop-filter:blur(8px);padding:10px 0;border-bottom:1px solid #e7e1d4;flex-wrap:nowrap;overflow-x:auto}.tab{flex-shrink:0}.addr{overflow-wrap:anywhere}.body{min-width:0}
+
+/* phone: booking cards as compact rows, snapshot as one slim row */
+@media (max-width: 600px) {
+  .layout { gap: 18px; }
+  .snap { gap: 8px; max-width: none; }
+  .stat { gap: 10px; padding: 10px 12px; border-radius: 10px; }
+  .stat strong { font-size: 22px; display: inline; margin-right: 6px; }
+  .stat span { font-size: 12px; }
+  .tabs { gap: 8px; margin: 0 0 10px; padding: 6px 0; }
+  .tab { min-height: 40px; padding: 0 12px; font-size: 14px; }
+  .list { gap: 10px; }
+  .card { grid-template-columns: 92px minmax(0, 1fr); }
+  .img { aspect-ratio: auto; height: 100%; min-height: 110px; }
+  .body { padding: 10px 12px; gap: 6px; }
+  .top { gap: 6px; }
+  .name { font-size: 17px; margin: 0 0 2px; }
+  .addr { font-size: 12px; }
+  .price { font-size: 18px; text-align: left; }
+  .code { font-size: 12px; }
+  .meta { font-size: 12px; gap: 4px 12px; }
+  .actions { gap: 8px; padding-top: 8px; }
+  .btnSm { min-height: 38px; padding: 0 12px; font-size: 13px; }
+  .status { padding: 12px 8px; }
+  .dot { width: 34px; height: 34px; margin-bottom: 4px; }
+}

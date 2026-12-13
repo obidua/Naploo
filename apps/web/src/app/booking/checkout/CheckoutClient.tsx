@@ -26,6 +26,8 @@ export default function CheckoutClient() {
   const seatIds = (sp.get('seats') || '').split(',').filter(Boolean);
   const seatLabels = (sp.get('seatLabels') || '').split(',').filter(Boolean);
   const seatRates = (sp.get('seatRates') || '').split(',').map(Number);
+  const seatCaps = (sp.get('seatCaps') || '').split(',').map(Number).filter((n) => n > 0);
+  const seatTypes = (sp.get('seatTypes') || '').split(',').filter(Boolean);
   const seatMode = seatIds.length > 0;
   const isGroup = seatIds.length > 1;
 
@@ -39,7 +41,9 @@ export default function CheckoutClient() {
   const checkOut = sp.get('checkOut') || new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const rooms = Number(sp.get('rooms') || 1);
   // one guest per pod picked on the map
-  const guests = Math.max(Number(sp.get('guests') || 1), seatIds.length);
+  const minGuests = Math.max(1, seatIds.length);
+  const maxGuests = seatCaps.length === seatIds.length && seatCaps.length ? seatCaps.reduce((a, b) => a + b, 0) : Math.max(minGuests, 10);
+  const [guests, setGuests] = useState(() => Math.min(Math.max(Number(sp.get('guests') || 1), minGuests), maxGuests));
 
   const nights = useMemo(() => {
     if (kind !== 'room') return 1;
@@ -257,10 +261,17 @@ export default function CheckoutClient() {
             <section className={styles.card}>
               <h2>Guest details</h2>
               <div className={styles.fields}>
-                <Input label="Full name" value={name} onChange={setName} placeholder="As per ID proof" />
+                <Input wide label="Full name" value={name} onChange={setName} placeholder="As per ID proof" />
                 <Input label="Phone" value={phone} onChange={setPhone} placeholder="10-digit mobile" />
-                <Input label="Email (optional)" value={email} onChange={setEmail} placeholder="you@example.com" />
-                <Input label="Guests" value={String(guests)} onChange={() => {}} disabled />
+                <Input wide label="Email (optional)" value={email} onChange={setEmail} placeholder="you@example.com" />
+                <label className={styles.label}>
+                  <span>Guests</span>
+                  <select className={styles.input} value={guests} onChange={(e) => setGuests(Number(e.target.value))} aria-label="Guests">
+                    {Array.from({ length: Math.max(1, maxGuests - minGuests + 1) }, (_, i) => minGuests + i).map((n) => (
+                      <option key={n} value={n}>{n} guest{n > 1 ? 's' : ''}</option>
+                    ))}
+                  </select>
+                </label>
               </div>
               {error && <p className={styles.error} role="alert">{error}</p>}
             </section>
@@ -328,6 +339,7 @@ export default function CheckoutClient() {
                 </>
               )}
               <Row label="Guests" value={String(guests)} />
+              {seatMode && seatTypes.length > 0 && <Row label="Pod type" value={[...new Set(seatTypes)].map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(', ')} />}
             </div>
 
             <div className={styles.coupon}>
@@ -348,14 +360,14 @@ export default function CheckoutClient() {
             </div>
 
             <div className={styles.totals}>
-              <Row label="Subtotal" value={`₹${subtotal.toLocaleString('en-IN')}`} />
+              <Row label="Subtotal" value={`₹${inr(subtotal)}`} />
               {discount > 0 && (
-                <Row label="Discount" value={`- ₹${discount.toLocaleString('en-IN')}`} valueClass={styles.good} />
+                <Row label="Discount" value={`- ₹${inr(discount)}`} valueClass={styles.good} />
               )}
-              <Row label="Taxes & GST" value={`₹${taxes.toLocaleString('en-IN')}`} />
+              <Row label="Taxes & GST" value={`₹${inr(taxes)}`} />
               <div className={styles.total}>
                 <span>Total</span>
-                <span>{quoting ? '…' : `₹${total.toLocaleString('en-IN')}`}</span>
+                <span>{quoting ? '…' : `₹${inr(total)}`}</span>
               </div>
             </div>
 
@@ -367,11 +379,11 @@ export default function CheckoutClient() {
                   </>
                 ) : payMethod === 'cod' ? (
                   <>
-                    <ShieldCheck size={20} /> Reserve — pay ₹{total.toLocaleString('en-IN')} at property
+                    <ShieldCheck size={20} /> Reserve — pay ₹{inr(total)} at property
                   </>
                 ) : (
                   <>
-                    <ShieldCheck size={20} /> Pay ₹{total.toLocaleString('en-IN')}
+                    <ShieldCheck size={20} /> Pay ₹{inr(total)}
                   </>
                 )}
               </button>
@@ -379,9 +391,32 @@ export default function CheckoutClient() {
             </div>
           </aside>
         </div>
+
+      <div className={styles.payBar}>
+        <div className={styles.payBarTotal}>
+          <small>{payMethod === 'cod' ? 'Pay at property' : 'Total'}</small>
+          <strong>{quoting ? '…' : `₹${inr(total)}`}</strong>
+        </div>
+        <button type="button" onClick={handlePay} disabled={submitting || quoting} className={styles.btn}>
+          {submitting ? (
+            <>
+              <Loader2 size={20} className={styles.spin} /> Processing…
+            </>
+          ) : (
+            <>
+              <ShieldCheck size={20} /> {payMethod === 'cod' ? 'Reserve' : 'Pay'}
+            </>
+          )}
+        </button>
+      </div>
       </div>
     </main>
   );
+}
+
+/** Rupees with two decimals only when the amount has paise (₹247.50, not ₹247.5). */
+function inr(n: number) {
+  return n.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 }
 
 function Input({
@@ -390,7 +425,9 @@ function Input({
   onChange,
   placeholder,
   disabled,
+  wide,
 }: {
+  wide?: boolean;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -398,7 +435,7 @@ function Input({
   disabled?: boolean;
 }) {
   return (
-    <label className={styles.label}>
+    <label className={`${styles.label} ${wide ? styles.wideField : ''}`}>
       <span>{label}</span>
       <input
         value={value}

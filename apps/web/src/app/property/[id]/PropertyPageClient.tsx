@@ -32,6 +32,7 @@ import type { StayMode } from '@/data/search';
 import { PortalCta } from '@/components/portal/PortalChrome';
 import { podSubtotal } from '@/lib/podPricing';
 import HallSeatMap, { type HallSeat } from '@/components/pods/HallSeatMap';
+import { seatCapacity } from '@/lib/hallCatalog';
 import s from './property.module.css';
 import SectionNav from '@/components/portal/SectionNav';
 
@@ -77,6 +78,11 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   const [slotBusy, setSlotBusy] = useState<Set<string>>(new Set());
   // Hall seat-map selection (several pods can be booked together)
   const [seatSel, setSeatSel] = useState<HallSeat[]>([]);
+  // guests must fit the pods picked: at least one per pod, at most their combined capacity
+  const seatCap = seatSel.reduce((a, x) => a + seatCapacity(x), 0);
+  useEffect(() => {
+    if (seatSel.length) setGuests((g) => Math.min(Math.max(g, seatSel.length), seatCap));
+  }, [seatSel.length, seatCap]);
   const [hallCount, setHallCount] = useState<number | null>(null);
   useEffect(() => {
     let live = true;
@@ -148,6 +154,8 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
       seats: seatSel.map((x) => x.id).join(','),
       seatLabels: seatSel.map((x) => x.label).join(','),
       seatRates: seatSel.map((x) => x.hourlyRate).join(','),
+      seatCaps: seatSel.map((x) => seatCapacity(x)).join(','),
+      seatTypes: seatSel.map((x) => x.podType).join(','),
       startDate: checkIn,
       startTime,
       duration: String(duration),
@@ -566,12 +574,16 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                     <Field label="Guests" icon={<Users size={16} />}>
                       <input
                         type="number"
-                        min={1}
-                        max={4}
+                        min={seatSel.length || 1}
+                        max={seatSel.length ? seatCap : 4}
                         value={guests}
-                        onChange={(e) => setGuests(Math.max(1, Number(e.target.value)))}
+                        onChange={(e) => {
+                          const v = Math.max(seatSel.length || 1, Number(e.target.value) || 1);
+                          setGuests(seatSel.length ? Math.min(v, seatCap) : v);
+                        }}
                       />
                     </Field>
+                    {seatSel.length > 0 && <p style={{ margin: '0 0 8px', fontSize: 12, color: '#4a554d' }}>These pods fit up to {seatCap} guest{seatCap > 1 ? 's' : ''}.</p>}
                     <div className={s.from}>
                       {duration} hr, from <strong>₹{podPriceForDuration(podFrom).toLocaleString('en-IN')}</strong>
                     </div>

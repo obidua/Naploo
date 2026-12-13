@@ -10,7 +10,7 @@ import { Html, OrbitControls, useGLTF, Edges } from '@react-three/drei';
 import { Box3, DoubleSide, Plane, Vector3 } from 'three';
 import type { Object3D } from 'three';
 import type { HallScene, HallSeat, ScenePod, SceneAmenity } from '@/lib/hallScene';
-import { DRACO_PATH, STATUS_COLOR, amenityDef, doorSideOf, orientationOf, podGlb, podModelFor } from '@/lib/hallCatalog';
+import { DRACO_PATH, STATUS_COLOR, amenityDef, doorSideOf, orientationOf, podGlb, podModelFor, podTypeName, seatCapacity } from '@/lib/hallCatalog';
 
 export type CameraView = 'angled' | 'top' | 'front';
 
@@ -127,7 +127,7 @@ function Pod({ pod, selectedIds, onToggle, showLabels }: { pod: ScenePod; select
         {hover === seat.id && (
           <Html position={[0, (y1 - y0) / 2 + 0.25, 0]} center zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: 'rgba(15,23,42,.92)', padding: '4px 8px', borderRadius: 6, whiteSpace: 'nowrap' }}>
-              {seat.label} · {seat.deck === 'upper' ? 'Upper' : 'Lower'} bunk · ₹{seat.hourlyRate}/hr · {sel ? 'Selected, tap to remove' : seat.status === 'available' ? 'Tap to pick' : seat.status === 'booked' ? 'Booked' : seat.status === 'held' ? 'Held by someone' : 'Not open'}
+              {seat.label} · {podTypeName(seat.podType)} · {seat.deck === 'upper' ? 'Upper' : 'Lower'} bunk · up to {seatCapacity(seat)} guest{seatCapacity(seat) > 1 ? 's' : ''} · ₹{seat.hourlyRate}/hr · {sel ? 'Selected, tap to remove' : seat.status === 'available' ? 'Tap to pick' : seat.status === 'booked' ? 'Booked' : seat.status === 'held' ? 'Held by someone' : 'Not open'}
             </span>
           </Html>
         )}

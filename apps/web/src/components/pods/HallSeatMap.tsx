@@ -6,6 +6,7 @@ import m from './HallSeatMap.module.css';
 import Hall3D from './Hall3D';
 import Hall2D from './Hall2D';
 import type { HallInfo, HallSeat } from '@/lib/hallScene';
+import { podTypeName, seatCapacity } from '@/lib/hallCatalog';
 
 export type { HallSeat, HallInfo };
 
@@ -30,6 +31,7 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
   const [deck, setDeck] = useState<'lower' | 'upper'>('lower');
   const [floor, setFloor] = useState<number | null>(initialFloor ?? null);
   const [note, setNote] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'single' | 'double' | 'king'>('all');
   const [viewState, setView] = useState<'plan' | '3d' | 'map'>('plan');
   const view = lockedView ?? viewState;
   const [hall, setHall] = useState<HallInfo>(null);
@@ -70,6 +72,8 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
     const h = halls[String(activeFloor)] || hall;
     return h ? { ...h, floor: activeFloor } : null;
   }, [halls, hall, activeFloor]);
+  const types = useMemo(() => (['single', 'double', 'king'] as const).filter((t) => (seats || []).some((s) => s.podType === t)), [seats]);
+  const dim = typeFilter === 'all' ? undefined : (s: HallSeat) => s.podType !== typeFilter;
   const hasUpper = useMemo(() => (seats || []).some((s) => s.deck === 'upper'), [seats]);
 
   const rows = useMemo(() => {
@@ -133,6 +137,15 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
             ))}
           </div>
         )}
+        {view !== '3d' && types.length > 1 && (
+          <div className={m.seg} role="tablist" aria-label="Pod type">
+            {(['all', ...types] as const).map((t) => (
+              <button key={t} type="button" role="tab" aria-selected={typeFilter === t} className={typeFilter === t ? m.segOn : ''} onClick={() => setTypeFilter(t)}>
+                {t === 'all' ? 'All' : podTypeName(t)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <ul className={m.legend} aria-label="Legend">
@@ -144,7 +157,7 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
       </ul>
 
       {view === 'plan' && (
-        <Hall2D seats={seats} hall={floorHall} floor={activeFloor} deck={deck} selectedIds={selectedIds} onToggle={toggle} />
+        <Hall2D seats={seats} hall={floorHall} floor={activeFloor} deck={deck} selectedIds={selectedIds} onToggle={toggle} dim={dim} />
       )}
 
       {view === '3d' && (
@@ -161,11 +174,11 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
             <div className={m.cells}>
               {list.map((s) => {
                 const sel = selectedIds.includes(s.id);
-                const cls = [m.cell, sel ? m.cSel : m[`c_${s.status}`], s.podType !== 'single' ? m.wide : ''].join(' ');
+                const cls = [m.cell, sel ? m.cSel : m[`c_${s.status}`], s.podType !== 'single' ? m.wide : '', dim && dim(s) ? m.faded : ''].join(' ');
                 return (
                   <button key={s.id} type="button" className={cls} onClick={() => toggle(s)} aria-pressed={sel} aria-label={`Pod ${s.label}, ${sel ? 'selected' : s.status}, Rs ${s.hourlyRate} per hour`} title={`${s.label} · ₹${s.hourlyRate}/hr`}>
                     <b>{s.label.replace(/-[UL]$/, '')}</b>
-                    {s.tag === 'women_only' ? <small>Women</small> : s.podType !== 'single' ? <small>{s.podType}</small> : null}
+                    {s.tag === 'women_only' ? <small>Women</small> : s.podType !== 'single' ? <small>{podTypeName(s.podType)} ×{seatCapacity(s)}</small> : null}
                   </button>
                 );
               })}
@@ -179,10 +192,11 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
         <div className={m.chips} aria-label="Pods you picked">
           {(seats || []).filter((s) => selectedIds.includes(s.id)).map((s) => (
             <button key={s.id} type="button" className={m.chip} onClick={() => toggle(s)} aria-label={`Remove pod ${s.label}`}>
-              {s.label} · ₹{s.hourlyRate}/hr <span aria-hidden>✕</span>
+              {s.label} · {podTypeName(s.podType)} · ₹{s.hourlyRate}/hr <span aria-hidden>✕</span>
             </button>
           ))}
           <button type="button" className={m.chipClear} onClick={() => { setNote(''); onChange([]); }}>Clear all</button>
+          <span className={m.cap}>Fits up to {(seats || []).filter((s) => selectedIds.includes(s.id)).reduce((a, s) => a + seatCapacity(s), 0)} guests</span>
         </div>
       )}
       <p className={m.hint}>{free} free, {taken} taken for this time. Tap to pick or remove. Up to {maxSeats} pods.</p>

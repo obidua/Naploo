@@ -128,3 +128,8 @@ export const DRACO_PATH = '/draco/';
 
 /** Credit line for the CC-BY models, shown under the 3D view. Full list: /models/ATTRIBUTION.json */
 export const MODEL_CREDIT = '3D models: BIDUA Pods; furniture from Sketchfab creators under CC-BY 4.0.';
+
+export const POD_TYPE_NAME: Record<string, string> = { single: 'Single', double: 'Double', king: 'King' };
+export const podTypeName = (t: string) => POD_TYPE_NAME[t] || 'Single';
+/** Guests a pod takes: the owner's number if set, otherwise by type. */
+export const seatCapacity = (s: { podType: string; occupancy?: number }) => (s.occupancy && s.occupancy > 0 ? s.occupancy : ({ single: 1, double: 2, king: 3 } as Record<string, number>)[s.podType] || 1);

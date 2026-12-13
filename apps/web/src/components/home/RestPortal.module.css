@@ -1192,12 +1192,12 @@
     line-height: 1.5;
   }
   .search label:nth-of-type(4) {
-    grid-column: 1/-1;
     border-top: 1px solid #e2ded4;
     padding-top: 10px;
   }
   .search .green {
-    grid-column: 1/-1;
+    grid-column: auto;
+    align-self: end;
     margin: 0;
     padding: 12px;
     font-size: 13px;

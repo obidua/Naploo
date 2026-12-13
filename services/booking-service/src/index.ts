@@ -312,6 +312,11 @@ const app = new Elysia()
             set.status = 409;
             return { success: false, message: `Pod is ${pod.status}` };
           }
+          const cap = pod.maxOccupancy ?? 1;
+          if ((body.guestCount ?? 1) > cap) {
+            set.status = 400;
+            return { success: false, message: `This ${pod.podType} pod fits up to ${cap} guest${cap > 1 ? 's' : ''}.` };
+          }
           const overlaps = await overlappingBookings('podId', pod.id, checkIn, checkOut);
           if (overlaps.length > 0) {
             set.status = 409;
@@ -415,6 +420,15 @@ const app = new Elysia()
       if (checkIn.getTime() < Date.now() - 10 * 60000) {
         set.status = 400;
         return { success: false, message: 'This start time has already passed. Pick a later time.' };
+      }
+      // guests must fit in the pods picked (single 1, double 2, king 3 unless the owner set another number)
+      {
+        const capRows = await db.select({ id: pods.id, cap: pods.maxOccupancy }).from(pods).where(inArray(pods.id, podIds));
+        const totalCap = capRows.reduce((a: number, r: any) => a + (r.cap ?? 1), 0);
+        if ((body.guestCount ?? 1) > totalCap) {
+          set.status = 400;
+          return { success: false, message: `The pods you picked fit up to ${totalCap} guest${totalCap > 1 ? 's' : ''}. Pick more pods or reduce the guests.` };
+        }
       }
       const groupId = crypto.randomUUID();
       const prepared: { podId: string; quote: any }[] = [];

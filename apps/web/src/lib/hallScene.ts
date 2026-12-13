@@ -11,6 +11,8 @@ export type HallSeat = {
   deck: 'upper' | 'lower';
   label: string;
   podType: 'single' | 'double' | 'king';
+  /** how many guests the pod takes (single 1, double 2, king 3 unless the owner set another number) */
+  occupancy?: number;
   tag?: string | null;
   hourlyRate: number;
   floor: number;

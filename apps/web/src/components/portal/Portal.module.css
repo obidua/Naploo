@@ -56,3 +56,14 @@
 @media (max-width: 560px) {
   .grid3, .grid4, .grid5 { grid-template-columns: 1fr; }
 }
+
+/* phone: shorter hero and tighter sections so real content starts higher */
+@media (max-width: 600px) {
+  .hero { padding: 18px 16px 16px; }
+  .heroInner h1 { font-size: 28px; margin: 0 0 6px; }
+  .heroInner p { font-size: 14px; line-height: 1.4; }
+  .wrap { padding: 16px 14px 4px; }
+  .wrap section { margin-bottom: 22px; }
+  .h2 { font-size: 22px; margin: 0 0 4px; }
+  .lead { font-size: 13px; margin: 0 0 10px; }
+}

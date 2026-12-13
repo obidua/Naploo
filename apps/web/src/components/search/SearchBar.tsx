@@ -148,15 +148,15 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         </div>
       )}
 
-      <div className="mb-3 flex justify-center md:justify-start">{ModeToggle}</div>
+      <div className="mb-2 md:mb-3 flex justify-center md:justify-start">{ModeToggle}</div>
 
       <div className="grid grid-cols-2 md:grid-cols-12 gap-2 md:gap-0 md:divide-x md:divide-gray-200 rounded-2xl md:border md:border-gray-200 md:bg-white overflow-visible items-stretch">
         {/* Location */}
         <div className="relative col-span-2 md:col-span-3" ref={sugRef}>
-          <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+          <label className="block px-3 md:px-4 pt-2 md:pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
             Where to?
           </label>
-          <div className="flex items-center gap-2 px-4 pb-3">
+          <div className="flex items-center gap-2 px-3 md:px-4 pb-2 md:pb-3">
             <MapPin className="w-4 h-4 text-primary-600 shrink-0" />
             <input
               type="text"
@@ -199,10 +199,10 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         {state.mode === 'rooms' ? (
           <>
             <div className="md:col-span-2">
-              <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+              <label className="block px-3 md:px-4 pt-2 md:pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
                 Check-in
               </label>
-              <div className="flex items-center gap-2 px-4 pb-3">
+              <div className="flex items-center gap-2 px-3 md:px-4 pb-2 md:pb-3">
                 <Calendar className="w-4 h-4 text-primary-600 shrink-0" />
                 <input
                   type="date"
@@ -223,10 +223,10 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
               </div>
             </div>
             <div className="md:col-span-2">
-              <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+              <label className="block px-3 md:px-4 pt-2 md:pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
                 Check-out
               </label>
-              <div className="flex items-center gap-2 px-4 pb-3">
+              <div className="flex items-center gap-2 px-3 md:px-4 pb-2 md:pb-3">
                 <Calendar className="w-4 h-4 text-primary-600 shrink-0" />
                 <input
                   type="date"
@@ -243,10 +243,10 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         ) : (
           <>
             <div className="md:col-span-2">
-              <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+              <label className="block px-3 md:px-4 pt-2 md:pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
                 Date
               </label>
-              <div className="flex items-center gap-2 px-4 pb-3">
+              <div className="flex items-center gap-2 px-3 md:px-4 pb-2 md:pb-3">
                 <Calendar className="w-4 h-4 text-primary-600 shrink-0" />
                 <input
                   type="date"
@@ -260,10 +260,10 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
               </div>
             </div>
             <div className="md:col-span-2">
-              <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+              <label className="block px-3 md:px-4 pt-2 md:pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
                 Start
               </label>
-              <div className="flex items-center px-4 pb-3">
+              <div className="flex items-center px-3 md:px-4 pb-2 md:pb-3">
                 <input
                   type="time"
                   aria-label="Start time"
@@ -275,10 +275,10 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
               </div>
             </div>
             <div className="md:col-span-2">
-              <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+              <label className="block px-3 md:px-4 pt-2 md:pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
                 Hours
               </label>
-              <div className="flex items-center gap-2 px-4 pb-3">
+              <div className="flex items-center gap-2 px-3 md:px-4 pb-2 md:pb-3">
                 <select
                   aria-label="Duration"
                   value={state.duration}
@@ -297,8 +297,8 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         )}
 
         {/* Guests */}
-        <div className={cn('relative', state.mode === 'rooms' ? 'col-span-2 md:col-span-4' : 'col-span-2 md:col-span-2')} ref={guestRef}>
-          <label className="block px-4 pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+        <div className={cn('relative', state.mode === 'rooms' ? 'col-span-2 md:col-span-4' : 'col-span-1 md:col-span-2')} ref={guestRef}>
+          <label className="block px-3 md:px-4 pt-2 md:pt-3 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
             Guests {state.mode === 'rooms' ? '& Rooms' : ''}
           </label>
           <button
@@ -306,7 +306,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
             aria-label="Choose guests and rooms"
             aria-expanded={openGuests}
             onClick={() => setOpenGuests((o) => !o)}
-            className="w-full flex items-center gap-2 px-4 pb-3 text-left"
+            className="w-full flex items-center gap-2 px-3 md:px-4 pb-2 md:pb-3 text-left"
           >
             <Users className="w-4 h-4 text-primary-600 shrink-0" />
             <span className="text-sm text-slate-800">
@@ -347,7 +347,7 @@ export default function SearchBar({ variant = 'hero', className, initial, onSubm
         <div className="col-span-2 md:col-span-1 md:hidden">
           <button
             type="submit"
-            className="w-full mt-2 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md"
+            className="w-full mt-1 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-teal-600 text-white font-semibold shadow-md"
           >
             <Search className="w-4 h-4" /> Search
           </button>

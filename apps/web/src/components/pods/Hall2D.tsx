@@ -5,6 +5,7 @@
  * A footprint holds an upper and a lower bunk; `deck` chooses which one a tap picks.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { podTypeName, seatCapacity } from '@/lib/hallCatalog';
 import { buildScene, type HallInfo, type HallScene, type HallSeat, type ScenePod } from '@/lib/hallScene';
 import { STATUS_COLOR, amenityDef, doorSideOf } from '@/lib/hallCatalog';
 
@@ -16,9 +17,12 @@ type Props = {
   selectedIds: string[];
   onToggle: (s: HallSeat) => void;
   scene?: HallScene;
+  /** pods this returns true for are faded (used by the pod-type filter) */
+  dim?: (s: HallSeat) => boolean;
 };
 
-export default function Hall2D({ seats, hall, floor, deck, selectedIds, onToggle, scene }: Props) {
+export default function Hall2D({ seats, hall, floor, deck, selectedIds, onToggle, scene, dim }: Props) {
+  const dimmed = (s: HallSeat) => !!dim && dim(s);
   const built = useMemo(() => scene ?? buildScene(seats, hall, floor ?? seats[0]?.floor ?? 1), [scene, seats, hall, floor]);
   const wrap = useRef<HTMLDivElement>(null);
   const [cw, setCw] = useState(640);
@@ -73,11 +77,11 @@ export default function Hall2D({ seats, hall, floor, deck, selectedIds, onToggle
               type="button"
               onClick={() => onToggle(seat)}
               aria-pressed={sel}
-              aria-label={`Pod ${seat.label}, ${sel ? 'selected' : seat.status}, Rs ${seat.hourlyRate} per hour`}
-              title={`${seat.label} · ₹${seat.hourlyRate}/hr`}
+              aria-label={`Pod ${seat.label}, ${podTypeName(seat.podType)}, up to ${seatCapacity(seat)} guest${seatCapacity(seat) > 1 ? 's' : ''}, ${sel ? 'selected' : seat.status}, Rs ${seat.hourlyRate} per hour`}
+              title={`${seat.label} · ${podTypeName(seat.podType)} · up to ${seatCapacity(seat)} guest${seatCapacity(seat) > 1 ? 's' : ''} · ₹${seat.hourlyRate}/hr`}
               style={{
                 position: 'absolute', left: p.x * k, top: p.y * k, width: p.w * k, height: p.l * k, borderRadius: 6, padding: 0, cursor: seat.status === 'available' ? 'pointer' : 'not-allowed',
-                background: fill, opacity: sel || seat.status === 'available' ? 1 : 0.8, border: sel ? '3px solid #facc15' : anySel ? '2px dashed #004d3b' : '2px solid rgba(0,0,0,.25)', boxShadow: sel ? '0 0 0 2px #004d3b, 0 4px 10px rgba(0,77,59,.35)' : undefined, zIndex: sel ? 2 : 1, color: textColor,
+                background: fill, opacity: dimmed(seat) ? 0.25 : sel || seat.status === 'available' ? 1 : 0.8, border: sel ? '3px solid #facc15' : anySel ? '2px dashed #004d3b' : '2px solid rgba(0,0,0,.25)', boxShadow: sel ? '0 0 0 2px #004d3b, 0 4px 10px rgba(0,77,59,.35)' : undefined, zIndex: sel ? 2 : 1, color: textColor,
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1, fontSize: fontFor(p), fontWeight: 700, overflow: 'hidden',
               }}
             >
@@ -90,6 +94,7 @@ export default function Hall2D({ seats, hall, floor, deck, selectedIds, onToggle
                   {seat.status === 'available' ? `₹${seat.hourlyRate}` : seat.status === 'booked' ? 'Booked' : seat.status === 'held' ? 'Held' : 'Closed'}
                 </small>
               )}
+              {seatCapacity(seat) > 1 && <span aria-hidden style={{ position: 'absolute', top: 2, left: 3, fontSize: Math.max(8, fontFor(p) * 0.6), fontWeight: 800, opacity: 0.9 }}>×{seatCapacity(seat)}</span>}
               {sel && <span aria-hidden style={{ position: 'absolute', top: 2, right: 2, width: 16, height: 16, borderRadius: 999, background: '#facc15', color: '#004d3b', fontSize: 11, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>}
             </button>
           );
