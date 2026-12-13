@@ -176,6 +176,31 @@ async function ownsPartner(headers: Record<string, unknown>, partnerId: string |
   const [mine] = await db.select({ id: partners.id }).from(partners).where(and(eq(partners.userId, uid), eq(partners.id, partnerId)));
   return !!mine;
 }
+
+// ─── Hall layout (real hall dimensions + where each pod sits) ──────────────────
+const HALL_KINDS = ['podset', 'pod', 'reception', 'washroom', 'door', 'locker', 'sofa', 'table', 'wall', 'stairs'] as const;
+const HALL_SIDES = ['top', 'bottom', 'left', 'right'] as const;
+const clampInt = (v: unknown, min: number, max: number, fallback: number) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+};
+function shapeHall(r: any) {
+  if (!r) return null;
+  return {
+    widthMm: r.width_mm,
+    depthMm: r.depth_mm,
+    ceilingMm: r.ceiling_mm,
+    entrySide: r.entry_side,
+    objects: parseJson<any[]>(r.objects, []),
+    updatedAt: r.updated_at,
+  };
+}
+async function loadHall(partnerId: string) {
+  const r: any = await db.execute(sql`SELECT * FROM hall_layouts WHERE partner_id = ${partnerId}`);
+  const rows = r.rows ?? r;
+  return shapeHall(rows[0]);
+}
+
 const FORBIDDEN = { success: false, message: 'You can only manage your own property' };
 
 const app = new Elysia()
@@ -270,6 +295,74 @@ const app = new Elysia()
       },
     };
   })
+
+
+  // ─── Hall layout ────────────────────────────────────────────
+  .get('/hotels/:id/hall', async ({ params }) => ({ success: true, hall: await loadHall(params.id) }))
+
+  .get('/hotels/me/hall', async ({ headers, set }) => {
+    const userId = headers['x-user-id'] as string | undefined;
+    if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+    const [p] = await db.select().from(partners).where(eq(partners.userId, userId));
+    if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
+    return { success: true, hall: await loadHall(p.id) };
+  })
+
+  .put(
+    '/hotels/me/hall',
+    async ({ headers, body, set }) => {
+      const userId = headers['x-user-id'] as string | undefined;
+      if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+      const [p] = await db.select().from(partners).where(eq(partners.userId, userId));
+      if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
+      const b: any = body;
+      const widthMm = clampInt(b.widthMm, 2000, 200000, 0);
+      const depthMm = clampInt(b.depthMm, 2000, 200000, 0);
+      if (!widthMm || !depthMm) { set.status = 400; return { success: false, message: 'Hall width and depth must be between 2 m and 200 m' }; }
+      const ceilingMm = clampInt(b.ceilingMm, 2200, 12000, 3000);
+      const entrySide = HALL_SIDES.includes(b.entrySide) ? b.entrySide : 'bottom';
+      const raw: any[] = Array.isArray(b.objects) ? b.objects : [];
+      if (raw.length > 500) { set.status = 400; return { success: false, message: 'Too many objects in the layout' }; }
+
+      // pod sets / pods referenced by the layout must belong to this property
+      const mySets = await db.select({ id: podSets.id }).from(podSets).where(eq(podSets.partnerId, p.id));
+      const setIds = new Set(mySets.map((x) => x.id));
+      const myPods = await db.select({ id: pods.id }).from(pods).where(or(eq(pods.partnerId, p.id), setIds.size ? inArray(pods.podSetId, [...setIds]) : eq(pods.partnerId, p.id)));
+      const podIds = new Set(myPods.map((x) => x.id));
+
+      const objects: any[] = [];
+      for (const o of raw) {
+        if (!HALL_KINDS.includes(o?.kind)) continue;
+        const wMm = clampInt(o.wMm, 100, widthMm, 0);
+        const dMm = clampInt(o.dMm, 100, depthMm, 0);
+        if (!wMm || !dMm) continue;
+        const refId = typeof o.refId === 'string' ? o.refId : null;
+        if (o.kind === 'podset' && (!refId || !setIds.has(refId))) continue;
+        if (o.kind === 'pod' && (!refId || !podIds.has(refId))) continue;
+        objects.push({
+          id: String(o.id || crypto.randomUUID()).slice(0, 60),
+          kind: o.kind,
+          refId,
+          x: clampInt(o.x, 0, widthMm, 0),
+          y: clampInt(o.y, 0, depthMm, 0),
+          rotation: [0, 90, 180, 270].includes(Number(o.rotation)) ? Number(o.rotation) : 0,
+          wMm,
+          dMm,
+          hMm: clampInt(o.hMm, 100, 12000, 2400),
+          door: ['up', 'down', 'left', 'right'].includes(o.door) ? o.door : null,
+          label: typeof o.label === 'string' ? o.label.slice(0, 40) : null,
+        });
+      }
+      await db.execute(sql`
+        INSERT INTO hall_layouts (partner_id, width_mm, depth_mm, ceiling_mm, entry_side, objects, updated_at)
+        VALUES (${p.id}, ${widthMm}, ${depthMm}, ${ceilingMm}, ${entrySide}, ${JSON.stringify(objects)}::jsonb, now())
+        ON CONFLICT (partner_id) DO UPDATE SET width_mm = EXCLUDED.width_mm, depth_mm = EXCLUDED.depth_mm,
+          ceiling_mm = EXCLUDED.ceiling_mm, entry_side = EXCLUDED.entry_side, objects = EXCLUDED.objects, updated_at = now()
+      `);
+      return { success: true, hall: await loadHall(p.id) };
+    },
+    { body: t.Object({ widthMm: t.Number(), depthMm: t.Number(), ceilingMm: t.Optional(t.Number()), entrySide: t.Optional(t.String()), objects: t.Optional(t.Array(t.Any())) }) }
+  )
 
   // ─── Update my property profile (what customers see) ────────
   .patch(
