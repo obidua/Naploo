@@ -382,6 +382,33 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
       }
     }
     const hits = (x: number, y: number, w: number, l: number) => blocks.some((b) => x < b.x + b.w && x + w > b.x && y < b.y + b.l && y + l > b.y);
+    if (onlyUnplaced) {
+      // Fill the free floor: each pod goes to the first spot (top to bottom, left to right) that is clear of pods and fixtures,
+      // and keeps the 3 ft in front of its door free. Two pods may face each other across one aisle.
+      const occ = blocks.slice();
+      const wallsOk = (x: number, y: number, w: number, l: number) => x >= gap && y >= gap && x + w <= W - gap && y + l <= D - gap;
+      const free = (x: number, y: number, w: number, l: number) => !occ.some((b) => x < b.x + b.w && x + w > b.x && y < b.y + b.l && y + l > b.y);
+      let putCount = 0;
+      for (const it of list) {
+        let best: { x: number; y: number; rot: Rotation } | null = null;
+        for (const rot of [rotA, rotB]) {
+          const d = fp(it, rot);
+          const xs = [gap, ...occ.map((b) => b.x + b.w + rowGap)];
+          const ys = [gap, ...occ.flatMap((b) => [b.y, b.y + b.l, b.y + b.l + aisle])];
+          for (const y of ys) for (const x of xs) {
+            if (!wallsOk(x, y, d.w, d.l) || !free(x, y, d.w, d.l)) continue;
+            const front = doorSideOf(rot) === 'down' ? { y: y + d.l, ok: y + d.l + aisle <= D } : { y: y - aisle, ok: y - aisle >= 0 };
+            if (!front.ok || !free(x, front.y, d.w, aisle)) continue;
+            if (!best || y < best.y || (y === best.y && x < best.x)) best = { x, y, rot };
+          }
+        }
+        if (best) { next[it.key] = best; const d = fp(it, best.rot); occ.push({ x: best.x, y: best.y, w: d.w, l: d.l }); putCount++; }
+      }
+      setPlaced(next);
+      setDirty(true);
+      setNote(putCount < list.length ? `${list.length - putCount} pods did not fit in the free floor. Make the hall bigger, use a narrower aisle, or place them by hand.` : '');
+      return;
+    }
     // Work out which pods go in the next row and how deep that row is, without placing them yet.
     const planBand = (from: number, rot: Rotation) => {
       const picks: { it: Item; x: number; d: { w: number; l: number } }[] = [];

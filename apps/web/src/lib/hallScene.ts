@@ -120,8 +120,10 @@ export function buildScene(allSeats: HallSeat[], hall: HallInfo, floor: number):
     amenities.push({ id: String(o.id), kind: o.kind, name: o.label || o.kind, x: Number(o.x) || 0, y: Number(o.y) || 0, w: turned ? l : w, l: turned ? w : l, h: Number(o.hMm) || 2400, rot });
   }
 
-  const needW = pods.length ? Math.max(...pods.map((p) => p.x + p.w)) + MARGIN : 0;
-  const needD = pods.length ? Math.max(...pods.map((p) => p.y + p.l)) + MARGIN : 0;
+  // pods the owner placed stay inside the saved hall; only pods laid out automatically may push the walls out
+  const edge = loose.length ? MARGIN : 0;
+  const needW = pods.length ? Math.max(...pods.map((p) => p.x + p.w)) + edge : 0;
+  const needD = pods.length ? Math.max(...pods.map((p) => p.y + p.l)) + edge : 0;
   const W = Math.max(hall?.widthMm || 0, needW, 3000);
   const D = Math.max(hall?.depthMm || 0, needD, 3000);
 
