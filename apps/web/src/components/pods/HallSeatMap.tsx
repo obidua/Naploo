@@ -6,7 +6,7 @@ import m from './HallSeatMap.module.css';
 import Hall3D from './Hall3D';
 import Hall2D from './Hall2D';
 import type { HallInfo, HallSeat } from '@/lib/hallScene';
-import { podTypeName, seatCapacity } from '@/lib/hallCatalog';
+import { podTypeName, seatCapacity, applyPodSizes } from '@/lib/hallCatalog';
 
 export type { HallSeat, HallInfo };
 
