@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import Hall3D from '@/components/pods/Hall3D';
 import { buildScene, type HallSeat } from '@/lib/hallScene';
 import {
-  AMENITIES, COMFORT_DOOR_CLEAR_MM, MIN_DOOR_CLEAR_MM, MM_PER_FT, POD_LEN, POD_W, doorSideOf, feetLabel, normaliseRotation, orientationOf, podModelFor, rotationFor, type PodOrientation, type Rotation,
+  AMENITIES, COMFORT_DOOR_CLEAR_MM, MIN_DOOR_CLEAR_MM, MM_PER_FT, POD_LEN, POD_W, doorSideOf, feetLabel, normaliseRotation, orientationOf, rotationFor, type PodOrientation, type Rotation,
 } from '@/lib/hallCatalog';
 
 export interface CanvasSeat {
