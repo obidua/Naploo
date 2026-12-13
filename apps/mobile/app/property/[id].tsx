@@ -621,6 +621,21 @@ export default function PropertyDetailScreen() {
                     </View>
                   </View>
                 ))}
+                <View style={[styles.durationRow, { marginBottom: Spacing.sm }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.durationLabel, { color: colors.text }]}>Guests</Text>
+                    <Text style={{ color: colors.textTertiary, fontSize: 11 }}>These pods fit up to {seatCap} guest{seatCap > 1 ? 's' : ''}</Text>
+                  </View>
+                  <View style={styles.durationControls}>
+                    <TouchableOpacity onPress={() => setGuests(Math.max(seatSel.length, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                      <Ionicons name="remove" size={18} color={colors.text} />
+                    </TouchableOpacity>
+                    <Text style={[styles.durationValue, { color: colors.primary }]}>{guests}</Text>
+                    <TouchableOpacity onPress={() => setGuests(Math.min(seatCap, guests + 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                      <Ionicons name="add" size={18} color={colors.text} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
                 <View style={[styles.bookingSummary, { borderTopColor: colors.divider }]}>
                   <View style={styles.summaryRow}>
                     <Ionicons name="calendar" size={14} color={colors.textTertiary} />
@@ -795,11 +810,11 @@ export default function PropertyDetailScreen() {
                     <Text style={[styles.durationLabel, { color: colors.text }]}>Guests</Text>
                   </View>
                   <View style={styles.durationControls}>
-                    <TouchableOpacity onPress={() => setGuests(Math.max(activeTab === 'pods' && seatSel.length ? seatSel.length : 1, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <TouchableOpacity onPress={() => setGuests(Math.max(1, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="remove" size={18} color={colors.text} />
                     </TouchableOpacity>
                     <Text style={[styles.durationValue, { color: colors.primary }]}>{guests}</Text>
-                    <TouchableOpacity onPress={() => setGuests(activeTab === 'pods' && seatSel.length ? Math.min(seatCap, guests + 1) : guests + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <TouchableOpacity onPress={() => setGuests(guests + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="add" size={18} color={colors.text} />
                     </TouchableOpacity>
                   </View>
