@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { HallSeat, HallInfo } from './HallSeatMap';
 import h from './Hall3D.module.css';
 
@@ -17,8 +17,18 @@ const UPPER_H = 1000;
 type Box = { id: string; seat: HallSeat; x: number; y: number; w: number; l: number; z: number; ht: number };
 
 export default function Hall3D({ seats, hall, selectedIds, onToggle }: { seats: HallSeat[]; hall: HallInfo; selectedIds: string[]; onToggle: (s: HallSeat) => void }) {
-  const [rx, setRx] = useState(58);
-  const [rz, setRz] = useState(-32);
+  const [rx, setRx] = useState(55);
+  const [rz, setRz] = useState(-25);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 700, h: 520 });
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    setBox({ w: el.clientWidth, h: el.clientHeight });
+    return () => ro.disconnect();
+  }, []);
   const [zoom, setZoom] = useState(1);
   const drag = useRef<{ x: number; y: number; rx: number; rz: number } | null>(null);
 
@@ -62,7 +72,8 @@ export default function Hall3D({ seats, hall, selectedIds, onToggle }: { seats: 
     return { boxes: out, W: Math.max(needW, hall?.widthMm || 0), D: Math.max(needD, hall?.depthMm || 0) };
   }, [seats, hall]);
 
-  const s = 300 / Math.max(W, D, 1); // px per mm so the whole hall fits
+  // px per mm: the hall fills the stage whatever the screen size
+  const s = (0.9 * Math.min(box.w, box.h * 1.5)) / Math.max(Math.hypot(W, D), 1);
   const px = (mm: number) => mm * s;
 
   function down(e: React.PointerEvent) {
@@ -73,7 +84,7 @@ export default function Hall3D({ seats, hall, selectedIds, onToggle }: { seats: 
     const d = drag.current;
     if (!d) return;
     setRz(d.rz + (e.clientX - d.x) * 0.4);
-    setRx(Math.min(85, Math.max(20, d.rx - (e.clientY - d.y) * 0.3)));
+    setRx(Math.min(85, Math.max(0, d.rx - (e.clientY - d.y) * 0.3)));
   }
   const up = () => { drag.current = null; };
 
@@ -84,7 +95,7 @@ export default function Hall3D({ seats, hall, selectedIds, onToggle }: { seats: 
 
   return (
     <div className={h.wrap}>
-      <div className={h.stage} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="3D hall view. Drag to rotate.">
+      <div ref={stageRef} className={h.stage} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="3D hall view. Drag to rotate.">
         <div className={h.scene} style={{ width: px(W), height: px(D), transform: `scale(${zoom}) rotateX(${rx}deg) rotateZ(${rz}deg)` }}>
           <div className={h.floor} style={{ width: px(W), height: px(D) }}>
             <span className={h.doorLabel}>Entrance</span>
@@ -99,20 +110,21 @@ export default function Hall3D({ seats, hall, selectedIds, onToggle }: { seats: 
                 onClick={(e) => { e.stopPropagation(); onToggle(b.seat); }}
                 title={`${b.seat.label} · ${b.seat.podType} · ₹${b.seat.hourlyRate}/hr`}
               >
-                <i className={h.top} style={{ transform: `translateZ(${hpx}px)` }}><b>{b.seat.label}</b></i>
-                <i className={h.front} style={{ width: wpx, height: hpx, transform: `translateY(${lpx}px) rotateX(-90deg)`, transformOrigin: 'top' }} />
-                <i className={h.back} style={{ width: wpx, height: hpx, transform: `rotateX(-90deg)`, transformOrigin: 'top' }} />
-                <i className={h.left} style={{ width: hpx, height: lpx, transform: `rotateY(90deg)`, transformOrigin: 'left' }} />
-                <i className={h.right} style={{ width: hpx, height: lpx, transform: `translateX(${wpx}px) rotateY(90deg)`, transformOrigin: 'left' }} />
+                <i className={h.top} style={{ transform: `translateZ(${hpx}px)` }}><b style={{ fontSize: Math.max(9, Math.min(15, wpx * 0.34)) }}>{b.seat.label.replace(/-[UL]$/, '')}<small> {b.seat.deck === 'upper' ? 'U' : 'L'}</small></b></i>
+                <i className={h.front} style={{ width: wpx, height: hpx, transform: `translateY(${lpx}px) rotateX(90deg)`, transformOrigin: 'top' }} />
+                <i className={h.back} style={{ width: wpx, height: hpx, transform: `rotateX(90deg)`, transformOrigin: 'top' }} />
+                <i className={h.left} style={{ width: hpx, height: lpx, transform: `rotateY(-90deg)`, transformOrigin: 'left' }} />
+                <i className={h.right} style={{ width: hpx, height: lpx, transform: `translateX(${wpx}px) rotateY(-90deg)`, transformOrigin: 'left' }} />
               </div>
             );
           })}
         </div>
       </div>
       <div className={h.bar}>
-        <span>Hall {(W / 1000).toFixed(1)} m × {(D / 1000).toFixed(1)} m, pods drawn to scale. Drag to turn.</span>
+        <span>Hall {(W / 1000).toFixed(1)} m × {(D / 1000).toFixed(1)} m, pods drawn to scale. Drag to turn, tap a pod to pick it.</span>
         <label>Zoom <input type="range" min={0.6} max={1.6} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} /></label>
-        <button type="button" onClick={() => { setRx(58); setRz(-32); setZoom(1); }}>Reset</button>
+        <button type="button" onClick={() => { setRx(0); setRz(0); setZoom(1); }}>Top view</button>
+        <button type="button" onClick={() => { setRx(55); setRz(-25); setZoom(1); }}>Angled view</button>
       </div>
     </div>
   );
