@@ -501,8 +501,8 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
         <div ref={wrapRef} className="relative flex-1 min-h-[340px] lg:min-h-0">
           <div className="absolute inset-0 flex items-center justify-center">
             {mode === '3d' && previewScene ? (
-              <div className="w-full">
-                <Hall3D seats={seats as unknown as HallSeat[]} hall={null} floor={floor} scene={previewScene} selectedIds={[]} height={Math.max(320, area.h)} />
+              <div className="w-full self-start">
+                <Hall3D seats={seats as unknown as HallSeat[]} hall={null} floor={floor} scene={previewScene} selectedIds={[]} height={Math.max(280, area.h - 84)} />
               </div>
             ) : (
               <div
