@@ -4,7 +4,7 @@ import { formatSlotTime } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CheckCircle2, MapPin, Calendar, Clock, Copy, Download, Loader2 } from 'lucide-react';
+import { CheckCircle2, XCircle, MapPin, Calendar, Clock, Copy, Download, Loader2 } from 'lucide-react';
 import { getBooking } from '@/lib/naploo';
 import type { Booking } from '@/store/bookings';
 import styles from '../../Booking.module.css';
@@ -52,16 +52,22 @@ export default function ConfirmationPage({ params }: { params: { id: string } })
   }
 
   const isPending = booking.status === 'pending';
+  const isCancelled = booking.status === 'cancelled';
 
   return (
     <main className={styles.page}>
       <div className={`${styles.wrap} ${styles.narrow}`}>
-        <div className={`${styles.banner} ${isPending ? styles.bannerPending : ''}`}>
-          <CheckCircle2 size={40} />
+        <div
+          className={`${styles.banner} ${isPending ? styles.bannerPending : ''}`}
+          style={isCancelled ? { background: '#fdecea', borderColor: '#f3b8b2', color: '#7a1f17' } : undefined}
+        >
+          {isCancelled ? <XCircle size={40} /> : <CheckCircle2 size={40} />}
           <div>
-            <h1>{isPending ? 'Booking reserved' : 'Booking confirmed'}</h1>
+            <h1>{isCancelled ? 'Booking cancelled' : isPending ? 'Booking reserved' : 'Booking confirmed'}</h1>
             <p>
-              {isPending
+              {isCancelled
+                ? 'This booking was cancelled. See My bookings for refund details.'
+                : isPending
                 ? 'Your stay is reserved. Pay at the property to confirm.'
                 : 'A confirmation has been sent to your registered contact.'}
             </p>
@@ -135,7 +141,7 @@ export default function ConfirmationPage({ params }: { params: { id: string } })
               <Row label="Taxes & GST" value={`₹${booking.taxes.toLocaleString('en-IN')}`} />
             </div>
             <div className={styles.total}>
-              <span>{isPending ? 'Amount due' : 'Total paid'}</span>
+              <span>{isCancelled ? 'Booking total' : isPending ? 'Amount due' : 'Total paid'}</span>
               <span>₹{booking.total.toLocaleString('en-IN')}</span>
             </div>
           </div>
@@ -150,7 +156,7 @@ export default function ConfirmationPage({ params }: { params: { id: string } })
           </button>
         </div>
 
-        <div className={styles.info}>
+        <div className={styles.info} style={isCancelled ? { display: 'none' } : undefined}>
           {booking.kind === 'pod' ? (
             booking.unlockCode ? (
               <div>
