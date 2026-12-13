@@ -48,7 +48,7 @@ export default function Hall3D({ seats, hall, selectedIds, onToggle }: { seats: 
     return { boxes: out, W: Math.max(needW, hall?.widthMm || 0), D: Math.max(needD, hall?.depthMm || 0) };
   }, [seats, hall]);
 
-  const s = 560 / Math.max(W, D, 1); // px per mm so the whole hall fits
+  const s = 300 / Math.max(W, D, 1); // px per mm so the whole hall fits
   const px = (mm: number) => mm * s;
 
   function down(e: React.PointerEvent) {

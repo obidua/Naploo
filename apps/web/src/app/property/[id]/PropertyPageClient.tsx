@@ -156,7 +156,6 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
     const a = new Date(`${checkIn}T${startTime}:00`);
     return { cin: a.toISOString(), cout: new Date(a.getTime() + duration * 3600000).toISOString() };
   }, [checkIn, startTime, duration]);
-  const seatTotal = seatSel.reduce((a, x) => a + podPriceForDuration(x.hourlyRate), 0);
 
   function bookPod(pod: Pod) {
     if (!property) return;
@@ -189,6 +188,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   const podPriceForDuration = (basePerHour: number) => {
     return podSubtotal(basePerHour, duration);
   };
+  const seatTotal = seatSel.reduce((a, x) => a + podPriceForDuration(x.hourlyRate), 0);
 
   if (loading) {
     return (

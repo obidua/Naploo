@@ -1,5 +1,5 @@
 .wrap { margin-top: 4px; }
-.stage { height: 460px; border-radius: 12px; background: linear-gradient(#f3efe6, #e9e3d3); overflow: hidden; display: flex; align-items: center; justify-content: center; perspective: 1500px; touch-action: none; cursor: grab; user-select: none; }
+.stage { height: 460px; border-radius: 12px; background: linear-gradient(#f3efe6, #e9e3d3); overflow: hidden; display: flex; align-items: center; justify-content: center; perspective: 2400px; touch-action: none; cursor: grab; user-select: none; }
 .stage:active { cursor: grabbing; }
 .scene { position: relative; transform-style: preserve-3d; transition: transform .08s linear; }
 .floor { position: absolute; left: 0; top: 0; background: #fbf9f3; border: 2px solid #b9b19c; box-shadow: 0 0 0 6px rgba(0,0,0,.04); transform-style: preserve-3d; }
