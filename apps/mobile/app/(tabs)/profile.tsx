@@ -96,7 +96,7 @@ export default function ProfileScreen() {
       title: 'Account',
       items: [
         { icon: 'person-outline' as const, label: 'Personal Information', onPress: handleEditProfile },
-        { icon: 'notifications-outline' as const, label: 'Notifications', onPress: () => Linking.openSettings() },
+        { icon: 'notifications-outline' as const, label: 'Notifications', onPress: () => Alert.alert('Notifications', 'Booking updates and rest alerts come as phone notifications. To switch them on or off, open the app settings and choose Notifications.', [{ text: 'Not now', style: 'cancel' }, { text: 'Open settings', onPress: () => Linking.openSettings() }]) },
       ],
     },
     {

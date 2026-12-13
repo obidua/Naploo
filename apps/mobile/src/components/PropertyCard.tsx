@@ -20,6 +20,10 @@ interface PropertyCardProps {
   variant?: 'vertical' | 'horizontal';
 }
 
+// Naploo is pod first: a place with pods is a pod stay, whatever its business type.
+const stayKind = (p: { podsCount?: number; roomsCount?: number; type?: string }) =>
+  (p.podsCount || 0) > 0 ? ((p.roomsCount || 0) > 0 ? 'Pods + rooms' : 'Sleep pods') : p.type === 'hotel' ? 'Hotel' : 'Homestay';
+
 export function PropertyCard({ property, variant = 'vertical' }: PropertyCardProps) {
   const { colors } = useTheme();
   const { toggle, isFavorite } = useFavoritesStore();
@@ -46,7 +50,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
         />
         <View style={styles.hContent}>
           <View style={styles.hHeader}>
-            <Badge text={property.type === 'hotel' ? 'Hotel' : 'Homestay'} variant={property.type === 'hotel' ? 'primary' : 'secondary'} />
+            <Badge text={stayKind(property)} variant={property.type === 'hotel' ? 'primary' : 'secondary'} />
             {property.isVerified && (
               <Ionicons name="checkmark-circle" size={16} color={colors.success} />
             )}
@@ -89,7 +93,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
         />
         <View style={styles.imageOverlay}>
           <View style={{ backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-            <Text style={{ color: '#064e3b', fontSize: 12, fontWeight: '700' }}>{property.type === 'hotel' ? 'Hotel' : 'Homestay'}</Text>
+            <Text style={{ color: '#064e3b', fontSize: 12, fontWeight: '700' }}>{stayKind(property)}</Text>
           </View>
           <Touch accessibilityRole="button" accessibilityLabel={isFav?'Remove from saved places':'Save this stay'} accessibilityState={{selected:isFav}} hitSlop={8} style={styles.heartButton} onPress={(event) => {event.stopPropagation();toggle(property.id);}}>
             <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={isFav ? '#ef4444' : '#fff'} />

@@ -31,6 +31,10 @@ db.execute(sql`CREATE TABLE IF NOT EXISTS password_resets (
   created_at timestamptz DEFAULT now()
 )`).catch((e: any) => console.error('password_resets init failed', e?.message));
 db.execute(sql`ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS rotated_at timestamptz`).catch((e: any) => console.error('rotated_at init failed', e?.message));
+// A customer signed in on the mobile app stays signed in until they sign out: the refresh token lives a year and every
+// refresh issues a fresh one, so regular use never runs it out. Everyone else keeps the 7 day limit.
+const APP_REFRESH_DAYS = 365;
+const refreshDays = (client: unknown, role: unknown) => (client === 'app' && role === 'customer' ? APP_REFRESH_DAYS : 7);
 const ROTATION_GRACE_MS = 2 * 60 * 1000; // a parallel request from the same client may still present the old token
 // email -> failed password logins; locks that email out of /login for 15 minutes after 5 misses
 const loginFailures = new Map<string, { count: number; until: number }>();
@@ -149,7 +153,7 @@ const app = new Elysia()
 
   // ─── Verify OTP & Login/Register ───────────────────────────
   .post('/verify-otp', async ({ body, jwt, refreshJwt, set }) => {
-    const { phone, otp, name, email } = body;
+    const { phone, otp, name, email, client } = body as any;
 
     // Normalize phone
     const normalizedPhone = phone.startsWith('+91') ? phone : `+91${phone.replace(/^0+/, '')}`;
@@ -249,18 +253,19 @@ const app = new Elysia()
       exp: Math.floor(Date.now() / 1000) + 15 * 60,
     });
 
-    // Generate refresh token (7 days)
+    // Generate refresh token (7 days, or a year for a customer on the app)
+    const lifeDays = refreshDays(client, userData.role);
     const refreshTokenValue = await refreshJwt.sign({
       userId: userData.id,
       tokenId: randomUUID(),
-      exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+      exp: Math.floor(Date.now() / 1000) + lifeDays * 24 * 60 * 60,
     });
 
     // Store refresh token in DB
     await db.insert(refreshTokens).values({
       userId: userData.id,
       token: refreshTokenValue,
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(Date.now() + lifeDays * 24 * 60 * 60 * 1000),
     });
 
     return {
@@ -286,12 +291,13 @@ const app = new Elysia()
       otp: t.String({ minLength: 6, maxLength: 6 }),
       name: t.Optional(t.String()),
       email: t.Optional(t.String()),
+      client: t.Optional(t.String()),
     }),
   })
 
   // ─── Refresh Token ─────────────────────────────────────────
   .post('/refresh', async ({ body, jwt, refreshJwt, set }) => {
-    const { refreshToken } = body;
+    const { refreshToken, client } = body as any;
 
     // Verify refresh token signature
     const payload = await refreshJwt.verify(refreshToken);
@@ -346,12 +352,12 @@ const app = new Elysia()
         newRefreshToken = await refreshJwt.sign({
           userId: user[0].id,
           tokenId: randomUUID(),
-          exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+          exp: Math.floor(Date.now() / 1000) + refreshDays(client, user[0].role) * 24 * 60 * 60,
         });
         await db.insert(refreshTokens).values({
           userId: user[0].id,
           token: newRefreshToken,
-          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          expiresAt: new Date(Date.now() + refreshDays(client, user[0].role) * 24 * 60 * 60 * 1000),
         });
         db.execute(sql`DELETE FROM refresh_tokens WHERE user_id = ${user[0].id} AND (expires_at < now() OR rotated_at < now() - interval '1 day')`).catch(() => {});
       }
@@ -383,6 +389,7 @@ const app = new Elysia()
   }, {
     body: t.Object({
       refreshToken: t.String(),
+      client: t.Optional(t.String()),
     }),
   })
 

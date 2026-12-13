@@ -4,14 +4,21 @@ import { StatusBar } from 'expo-status-bar';
 import { useAuthStore } from '@/store/auth';
 import { useTheme } from '@/theme/useTheme';
 import { setupNotifications } from '@/services/smartAlerts';
+import { refreshSession } from '@/services/api';
+import { AppState } from 'react-native';
 
 export default function RootLayout() {
   const { colors, isDark } = useTheme();
   const hydrate = useAuthStore((s) => s.hydrate);
 
   useEffect(() => {
-    hydrate();
+    hydrate().then(() => { if (useAuthStore.getState().isAuthenticated) refreshSession().catch(() => {}); });
     setupNotifications();
+    // coming back to the app renews the sign-in, so a regularly used app stays signed in until the user signs out
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active' && useAuthStore.getState().isAuthenticated) refreshSession().catch(() => {});
+    });
+    return () => sub.remove();
   }, []);
 
   return (

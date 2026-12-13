@@ -12,8 +12,9 @@ async function getRefreshToken(): Promise<string | null> {
   return SecureStore.getItemAsync('refreshToken');
 }
 export async function setTokens(tokens: AuthTokens): Promise<void> {
-  await SecureStore.setItemAsync('accessToken', tokens.accessToken);
+  // the refresh token first: it is the one that keeps the user signed in if the app is closed half way
   await SecureStore.setItemAsync('refreshToken', tokens.refreshToken);
+  await SecureStore.setItemAsync('accessToken', tokens.accessToken);
 }
 async function clearTokens(): Promise<void> {
   await SecureStore.deleteItemAsync('accessToken');
@@ -22,6 +23,10 @@ async function clearTokens(): Promise<void> {
 
 // Refresh tokens are single use, so parallel 401s share one refresh attempt.
 let refreshInFlight: Promise<boolean> | null = null;
+let sessionRejected = false;
+export const wasSessionRejected = () => sessionRejected;
+/** Renews the session in the background so a regularly used app never runs its sign-in out. */
+export const refreshSession = () => tryRefresh();
 function tryRefresh(): Promise<boolean> {
   if (!refreshInFlight) refreshInFlight = doRefresh().finally(() => { refreshInFlight = null; });
   return refreshInFlight;
@@ -34,13 +39,14 @@ async function doRefresh(): Promise<boolean> {
     const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
+      body: JSON.stringify({ refreshToken, client: 'app' }),
     });
-    if (!res.ok) return false;
+    // only a definite "no" from the server ends the session; a bad network or server error must never sign the user out
+    if (!res.ok) { if (res.status === 401 || res.status === 403) sessionRejected = true; return false; }
     const data = await res.json();
     if (data.accessToken) {
-      await SecureStore.setItemAsync('accessToken', data.accessToken);
       if (data.refreshToken) await SecureStore.setItemAsync('refreshToken', data.refreshToken);
+      await SecureStore.setItemAsync('accessToken', data.accessToken);
       return true;
     }
     return false;
@@ -233,7 +239,7 @@ export const authApi = {
   verifyOtp: (phone: string, otp: string, name?: string, email?: string) =>
     request<{ success: boolean; isNewUser: boolean; user: any; accessToken: string; refreshToken: string }>(
       '/api/v1/auth/verify-otp',
-      { method: 'POST', body: { phone, otp, name, email }, auth: false }
+      { method: 'POST', body: { phone, otp, name, email, client: 'app' }, auth: false }
     ),
   login: (email: string, password: string) =>
     request<{ success: boolean; user: any; accessToken: string; refreshToken: string }>(

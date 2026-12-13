@@ -25,7 +25,7 @@ export default function ExploreScreen() {
   // leaving the tab ends the saved-only view, so tapping Explore later shows every stay
   useFocusEffect(useCallback(() => () => { setSavedOnly(false); router.setParams({ saved: undefined } as any); }, []));
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
-  const [selectedType, setSelectedType] = useState<'all' | 'hotel' | 'homestay'>('all');
+  const [selectedType, setSelectedType] = useState<'all' | 'pods' | 'both'>('all'); // pod first: all stays, pods only, or pods with rooms
   const [sortBy, setSortBy] = useState<SortOption>('rating');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [showSortModal, setShowSortModal] = useState(false);
@@ -47,9 +47,9 @@ export default function ExploreScreen() {
   const filteredProperties = useMemo(() => {
     const matches = filterProperties({
       city: selectedCity,
-      type: selectedType,
+      type: 'all',
       sortBy: sortBy,
-    });
+    }).filter((p) => selectedType === 'all' || (selectedType === 'pods' ? (p.roomsCount || 0) === 0 : (p.podsCount || 0) > 0 && (p.roomsCount || 0) > 0));
     return savedOnly ? matches.filter(p=>favoriteIds.has(p.id)) : matches;
   }, [selectedCity, selectedType, sortBy, storeProperties, savedOnly, favoriteIds]);
 
@@ -160,7 +160,7 @@ export default function ExploreScreen() {
       {/* Type + Sort Row */}
       <View style={styles.typeRow}>
         <View style={styles.typeChips}>
-          {(['all', 'hotel'] as const).map((type) => {
+          {(['all', 'pods', 'both'] as const).map((type) => {
             const isActive = selectedType === type;
             return (
               <Touch
@@ -180,7 +180,7 @@ export default function ExploreScreen() {
                     { color: isActive ? colors.primary : colors.text },
                   ]}
                 >
-                  {type === 'all' ? 'All' : type === 'hotel' ? 'Hotels' : 'Homestays'}
+                  {type === 'all' ? 'All' : type === 'pods' ? 'Sleep pods' : 'Pods + rooms'}
                 </Text>
               </Touch>
             );

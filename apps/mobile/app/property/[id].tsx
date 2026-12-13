@@ -1,6 +1,6 @@
 import { ScreenHeader } from '@/components/portal/ScreenHeader';
 import { podSubtotal } from '@/utils/podPricing';
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions, FlatList, Alert, Share } from 'react-native';
 import { Touch } from '@/components/ui/Touch';
 import { Image } from 'expo-image';
@@ -91,6 +91,13 @@ export default function PropertyDetailScreen() {
   const isFav = property ? isFavorite(property.id) : false;
 
   const [activeTab, setActiveTab] = useState<Tab>('overview');
+  const scrollRef = useRef<ScrollView>(null);
+  const tabsY = useRef(0);
+  // a tab press brings its content into view instead of leaving the top of the page on screen
+  const openTab = (tab: Tab) => {
+    setActiveTab(tab);
+    scrollRef.current?.scrollTo({ y: Math.max(0, tabsY.current - 4), animated: true });
+  };
   const [imageIndex, setImageIndex] = useState(0);
   const [selectedPod, setSelectedPod] = useState<Pod | null>(null);
   const [selectedPodSlot, setSelectedPodSlot] = useState<PodSlot | null>(null);
@@ -330,7 +337,7 @@ export default function PropertyDetailScreen() {
         <Touch accessibilityRole="button" accessibilityLabel="Share stay" onPress={handleShare} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name="share-outline" size={22} color={colors.primary}/></Touch>
         <Touch accessibilityRole="button" accessibilityLabel={isFav ? 'Remove saved stay' : 'Save stay'} onPress={handleToggleFavorite} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={colors.primary}/></Touch>
       </View>}/>
-      <ScrollView stickyHeaderIndices={[2]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+      <ScrollView ref={scrollRef} stickyHeaderIndices={[2]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         {/* ── Image Gallery ── */}
         <View style={styles.gallery}>
           <FlatList
@@ -396,14 +403,14 @@ export default function PropertyDetailScreen() {
         </View>
 
         {/* ── Tabs ── */}
-        <View style={{ backgroundColor: colors.background, zIndex: 2 }}>
+        <View onLayout={(e) => { tabsY.current = e.nativeEvent.layout.y; }} style={{ backgroundColor: colors.background, zIndex: 2 }}>
         <View style={[styles.tabs, { borderBottomColor: colors.divider }]}>
           {(['overview', 'pods', ...(property.roomsCount > 0 ? ['rooms'] : []), 'reviews'] as Tab[]).map((tab) => (
             <Touch
               key={tab}
               accessibilityRole="tab"
               accessibilityState={{selected: activeTab === tab}}
-              onPress={() => setActiveTab(tab)}
+              onPress={() => openTab(tab)}
               style={[styles.tab, activeTab === tab && { borderBottomColor: colors.primary, borderBottomWidth: 2 }]}
             >
               <Text style={[styles.tabText, { color: activeTab === tab ? colors.primary : colors.textTertiary }]}>
