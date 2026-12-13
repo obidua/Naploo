@@ -572,9 +572,39 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                   </>
                 )}
 
-                <div className={s.hint}>
-                  Pick an option in the list and choose <strong>Reserve</strong> or <strong>Book pod</strong> to continue.
-                </div>
+                {activeTab === 'pods' && seatSel.length > 0 ? (
+                  <div className={s.summary} aria-live="polite">
+                    <div className={s.sumHead}>
+                      <strong>{seatSel.length === 1 ? 'Your pod' : `Your ${seatSel.length} pods`}</strong>
+                      <button type="button" className={s.sumClear} onClick={() => setSeatSel([])}>Clear</button>
+                    </div>
+                    <ul className={s.sumList}>
+                      {seatSel.map((x) => (
+                        <li key={x.id}>
+                          <span>{x.label}</span>
+                          <span>₹{podPriceForDuration(x.hourlyRate).toLocaleString('en-IN')}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className={s.sumTotal}>
+                      <span>{duration} hr from {startTime}</span>
+                      <strong>₹{seatTotal.toLocaleString('en-IN')}</strong>
+                    </div>
+                    <p className={s.sumNote}>Before taxes. Taxes and the final total show at checkout.</p>
+                    <button type="button" className={s.btn} style={{ width: '100%' }} onClick={bookSeats}>
+                      {seatSel.length > 1 ? `Book ${seatSel.length} pods` : 'Book this pod'}
+                    </button>
+                  </div>
+                ) : (
+                  <div className={s.hint}>
+                    {activeTab === 'pods'
+                      ? <>Tap one or more free pods on the map. Your pods and the total show here.</>
+                      : <>Pick a room in the list and choose <strong>Reserve</strong> to continue.</>}
+                    <button type="button" className={s.sumGhost} onClick={() => document.getElementById('property-units')?.scrollIntoView({ behavior: 'smooth' })}>
+                      {activeTab === 'pods' ? 'Go to the pod map' : 'See rooms'}
+                    </button>
+                  </div>
+                )}
 
                 <div className={s.checks}>
                   <div><Zap size={16} /> Instant confirmation</div>
@@ -594,7 +624,14 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
           </aside>
         </div>
       </div>
+      {activeTab === 'pods' && seatSel.length > 0 ? (
+        <div className={s.mobileBook} role="region" aria-label="Selected pods">
+          <span>{seatSel.length} pod{seatSel.length > 1 ? 's' : ''} · ₹{seatTotal.toLocaleString('en-IN')}</span>
+          <strong onClick={bookSeats} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') bookSeats(); }}>{seatSel.length > 1 ? `Book ${seatSel.length} pods` : 'Book pod'}</strong>
+        </div>
+      ) : (
       <a className={s.mobileBook} href={bookingVisible ? '#property-units' : '#booking-panel'}><span>{activeTab === 'pods' ? `${duration} hr from ₹${podPriceForDuration(podFrom).toLocaleString('en-IN')}` : `From ₹${roomFrom.toLocaleString('en-IN')} / night`}</span><strong>{bookingVisible ? 'View stay options →' : 'Choose your stay →'}</strong></a>
+      )}
       <PortalCta href="/search?mode=pods" label="Search more stays" />
     </div>
   );
