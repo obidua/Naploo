@@ -262,8 +262,8 @@ export default function CheckoutClient() {
               <h2>Guest details</h2>
               <div className={styles.fields}>
                 <Input wide label="Full name" value={name} onChange={setName} placeholder="As per ID proof" />
-                <Input label="Phone" value={phone} onChange={setPhone} placeholder="10-digit mobile" />
                 <Input wide label="Email (optional)" value={email} onChange={setEmail} placeholder="you@example.com" />
+                <Input label="Phone" value={phone} onChange={setPhone} placeholder="10-digit mobile" />
                 <label className={styles.label}>
                   <span>Guests</span>
                   <select className={styles.input} value={guests} onChange={(e) => setGuests(Number(e.target.value))} aria-label="Guests">
