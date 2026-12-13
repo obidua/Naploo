@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Plus, Ban, CheckCircle2, LayoutGrid } from 'lucide-react';
+import { Loader2, Plus, Ban, CheckCircle2, LayoutGrid, Copy } from 'lucide-react';
 import PortalShell from '../_lib/PortalShell';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,7 @@ interface Seat {
   podType: string; tag?: string | null; hourlyRate: number; floor: number;
   status: 'available' | 'booked' | 'held' | 'blocked';
 }
+type HallRow = { widthMm: number; depthMm: number; ceilingMm: number; entrySide: string; objects: any[] };
 
 export default function HallLayoutPage() {
   return <PortalShell><Body /></PortalShell>;
@@ -26,21 +27,25 @@ function Body() {
   const [busy, setBusy] = useState(false);
   const [deck, setDeck] = useState<'lower' | 'upper'>('lower');
 
+  // every floor has its own hall; `legacy` is the single plan older properties saved before floors existed
+  const [halls, setHalls] = useState<Record<string, HallRow>>({});
+  const [legacy, setLegacy] = useState<HallRow | null>(null);
+  const [fl, setFl] = useState(1);
+  const [extraFloors, setExtraFloors] = useState<number[]>([]);
+
   // quick-generate form
   const [row, setRow] = useState('A');
   const [count, setCount] = useState(10);
   const [decks, setDecks] = useState<'both' | 'lower' | 'upper'>('both');
   const [podType, setPodType] = useState<'single' | 'double' | 'king'>('single');
   const [rate, setRate] = useState(150);
-  const [floor, setFloor] = useState(1);
   const [womenOnly, setWomenOnly] = useState(false);
 
-  // hall size (metres)
+  // hall size of the chosen floor (metres)
   const [wM, setWM] = useState('');
   const [dM, setDM] = useState('');
   const [cM, setCM] = useState('3');
   const [entry, setEntry] = useState('bottom');
-  const [hall, setHall] = useState<CanvasHall | null>(null);
   const [savingLayout, setSavingLayout] = useState(false);
 
   const load = useCallback(async (id: string) => {
@@ -48,9 +53,8 @@ function Body() {
     const b = new Date(a.getTime() + 3600000);
     const r = await api.get<any>(`/api/v1/hotels/${id}/layout?checkIn=${encodeURIComponent(a.toISOString())}&checkOut=${encodeURIComponent(b.toISOString())}`);
     setSeats(r.data?.pods || []);
-    const h = r.data?.hall;
-    if (h) { setWM(String(h.widthMm / 1000)); setDM(String(h.depthMm / 1000)); setCM(String(h.ceilingMm / 1000)); setEntry(h.entrySide || 'bottom'); setHall({ widthMm: h.widthMm, depthMm: h.depthMm, entrySide: h.entrySide || 'bottom', objects: h.objects || [] }); }
-    else setHall(null);
+    setHalls(r.data?.halls || {});
+    setLegacy(r.data?.hall || null);
   }, []);
 
   useEffect(() => {
@@ -61,16 +65,33 @@ function Body() {
     })();
   }, [load]);
 
+  const floors = useMemo(() => {
+    const set = new Set<number>([1, ...seats.map((s) => s.floor), ...Object.keys(halls).map(Number), ...extraFloors]);
+    return [...set].filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+  }, [seats, halls, extraFloors]);
+
+  // the hall of the chosen floor. A floor nobody has saved yet starts from the older shared plan.
+  const savedHere = halls[String(fl)] || null;
+  const hallHere: HallRow | null = savedHere || legacy;
+  const seatsHere = useMemo(() => seats.filter((s) => s.floor === fl), [seats, fl]);
+
+  useEffect(() => {
+    const h = hallHere;
+    if (h) { setWM(String(h.widthMm / 1000)); setDM(String(h.depthMm / 1000)); setCM(String((h.ceilingMm || 3000) / 1000)); setEntry(h.entrySide || 'bottom'); }
+    else { setWM(''); setDM(''); setCM('3'); setEntry('bottom'); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fl, savedHere, legacy]);
+
   const flash = (t: string) => { setMsg(t); setTimeout(() => setMsg(''), 3500); };
 
   async function generate() {
     setBusy(true);
     const r = await api.post<any>('/api/v1/hotels/me/layout/generate', {
-      row, count, decks, podType, floor, hourlyRate: rate, tag: womenOnly ? 'women_only' : undefined,
+      row, count, decks, podType, floor: fl, hourlyRate: rate, tag: womenOnly ? 'women_only' : undefined,
     });
     setBusy(false);
     if (r.error || !r.data?.success) return flash(r.error || r.data?.message || 'Could not create the row');
-    flash(`Created ${r.data.created} pods (${r.data.first} to ${r.data.last})`);
+    flash(`Created ${r.data.created} pods on floor ${fl} (${r.data.first} to ${r.data.last})`);
     await load(hotelId);
   }
 
@@ -81,22 +102,58 @@ function Body() {
     await load(hotelId);
   }
 
+  // pods of floor g that the older shared plan placed, so they keep their spot when floors are saved one by one
+  const legacyObjectsFor = (g: number) => {
+    if (!legacy) return [];
+    const ids = new Set(seats.filter((s) => s.floor === g).map((s) => s.id));
+    return (legacy.objects || []).filter((o: any) => (o.kind === 'pod' ? ids.has(o.refId) : o.floor == null || o.floor === 0));
+  };
+
+  // Save the other floors that still depend on the older shared plan, so saving this floor never loses their pod positions.
+  async function keepOtherFloors() {
+    if (!legacy) return;
+    for (const g of floors) {
+      if (g === fl || halls[String(g)]) continue;
+      const objs = legacyObjectsFor(g);
+      if (!objs.length) continue;
+      await api.put<any>('/api/v1/hotels/me/hall', { floor: g, widthMm: legacy.widthMm, depthMm: legacy.depthMm, ceilingMm: legacy.ceilingMm || 3000, entrySide: legacy.entrySide || 'bottom', objects: objs });
+    }
+  }
+
   async function saveHall() {
     const w = Math.round(Number(wM) * 1000), d = Math.round(Number(dM) * 1000), c = Math.round(Number(cM) * 1000);
     if (!(w >= 2000 && d >= 2000)) return flash('Enter the hall width and depth in metres (at least 2 m).');
-    const cur = await api.get<any>('/api/v1/hotels/me/hall');
-    const r = await api.put<any>('/api/v1/hotels/me/hall', { widthMm: w, depthMm: d, ceilingMm: c, entrySide: entry, objects: cur.data?.hall?.objects || [] });
-    flash(r.data?.success ? 'Hall size saved' : r.error || r.data?.message || 'Could not save the hall size');
+    await keepOtherFloors();
+    const objects = savedHere ? savedHere.objects || [] : legacyObjectsFor(fl);
+    const r = await api.put<any>('/api/v1/hotels/me/hall', { floor: fl, widthMm: w, depthMm: d, ceilingMm: c, entrySide: entry, objects });
+    flash(r.data?.success ? `Floor ${fl} size saved` : r.error || r.data?.message || 'Could not save the hall size');
     if (r.data?.success) { await load(hotelId); setTimeout(() => document.getElementById('step-3')?.scrollIntoView({ behavior: 'smooth' }), 150); }
   }
 
   async function saveLayout(objects: any[]) {
-    if (!hall) return;
+    if (!hallHere) return;
     setSavingLayout(true);
-    const r = await api.put<any>('/api/v1/hotels/me/hall', { widthMm: hall.widthMm, depthMm: hall.depthMm, ceilingMm: Math.round(Number(cM) * 1000) || 3000, entrySide: hall.entrySide, objects });
+    await keepOtherFloors();
+    const r = await api.put<any>('/api/v1/hotels/me/hall', { floor: fl, widthMm: hallHere.widthMm, depthMm: hallHere.depthMm, ceilingMm: Math.round(Number(cM) * 1000) || hallHere.ceilingMm || 3000, entrySide: hallHere.entrySide, objects });
     setSavingLayout(false);
-    flash(r.data?.success ? 'Layout saved. Guests now see pods where you placed them.' : r.error || r.data?.message || 'Could not save the layout');
+    flash(r.data?.success ? `Floor ${fl} saved. Guests now see the pods where you placed them, in 2D and 3D.` : r.error || r.data?.message || 'Could not save the layout');
     if (r.data?.success) await load(hotelId);
+  }
+
+  // new floor starts with the same walls, entrance and stairs as another floor
+  async function copyFrom(g: number) {
+    const src = halls[String(g)] || legacy;
+    if (!src) return flash('That floor has no size saved yet.');
+    const keep = (src.objects || []).filter((o: any) => o.kind !== 'pod' && (o.floor == null || o.floor === 0 || o.floor === g)).map((o: any) => ({ ...o, floor: fl }));
+    const r = await api.put<any>('/api/v1/hotels/me/hall', { floor: fl, widthMm: src.widthMm, depthMm: src.depthMm, ceilingMm: src.ceilingMm || 3000, entrySide: src.entrySide || 'bottom', objects: keep });
+    flash(r.data?.success ? `Floor ${fl} now has the same size and fixtures as floor ${g}` : r.error || r.data?.message || 'Could not copy');
+    if (r.data?.success) await load(hotelId);
+  }
+
+  function addFloor() {
+    const next = Math.max(...floors, 0) + 1;
+    setExtraFloors((f) => [...f, next]);
+    setFl(next);
   }
 
   const rows = useMemo(() => {
@@ -109,22 +166,43 @@ function Body() {
   if (loading) return <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto" /></div>;
 
   const input = 'w-full min-h-[44px] rounded-xl border border-gray-300 px-3 text-[15px]';
+  const canvasHall: CanvasHall | null = hallHere ? { widthMm: hallHere.widthMm, depthMm: hallHere.depthMm, ceilingMm: hallHere.ceilingMm, entrySide: hallHere.entrySide || 'bottom', objects: hallHere.objects || [] } : null;
+  const otherFloorsWithHall = floors.filter((g) => g !== fl && (halls[String(g)] || legacy));
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-[28px] leading-tight flex items-center gap-2"><LayoutGrid className="w-6 h-6 text-primary-600" /> Hall layout</h1>
-        <p className="text-[15px] text-slate-500 mt-1">Three steps: set the hall size, add your pods, then drag each pod to where it stands in the hall. Guests see the same plan when they pick a pod.</p>
+        <p className="text-[15px] text-slate-500 mt-1">Each floor has its own plan. Set the floor size, add your pods, then drag every pod to where it stands. Turn pods vertical or horizontal, and check the 3D view. Guests see the same plan in 2D and 3D when they book.</p>
         {msg && <p className="mt-2 text-[14px] text-emerald-700 inline-flex items-center gap-1" role="status"><CheckCircle2 className="w-4 h-4" />{msg}</p>}
       </div>
 
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Floor">
+        <div className="inline-flex bg-gray-100 rounded-xl p-1">
+          {floors.map((f) => (
+            <button key={f} role="tab" aria-selected={fl === f} onClick={() => setFl(f)} className={cn('min-h-[40px] px-4 rounded-lg text-[14px] font-semibold', fl === f ? 'bg-primary-600 text-white' : 'text-slate-600')}>
+              {f === 0 ? 'Ground' : `Floor ${f}`}
+            </button>
+          ))}
+        </div>
+        <button onClick={addFloor} className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-gray-300 bg-white text-[14px] font-semibold"><Plus className="w-4 h-4" /> Add floor</button>
+        {!savedHere && otherFloorsWithHall.length > 0 && (
+          <label className="text-[13px] inline-flex items-center gap-2 ml-auto"><Copy className="w-4 h-4" /> Copy size and fixtures from
+            <select className="min-h-[40px] rounded-lg border border-gray-300 px-2" value="" onChange={(e) => e.target.value !== '' && copyFrom(Number(e.target.value))}>
+              <option value="">choose floor</option>
+              {otherFloorsWithHall.map((g) => <option key={g} value={g}>Floor {g}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+
       <nav className="flex flex-wrap gap-2 text-[14px]" aria-label="Steps">
-        <a href="#step-1" className={cn('px-3 py-1.5 rounded-full border font-semibold', hall ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-primary-600 border-primary-600 text-white')}>1. Hall size {hall ? '(done)' : ''}</a>
-        <a href="#step-2" className={cn('px-3 py-1.5 rounded-full border font-semibold', seats.length ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-gray-300 text-slate-700')}>2. Pods ({seats.length})</a>
-        <a href="#step-3" className={cn('px-3 py-1.5 rounded-full border font-semibold', hall && seats.length ? 'bg-primary-600 border-primary-600 text-white' : 'bg-white border-gray-300 text-slate-400')}>3. Place pods on the plan</a>
+        <a href="#step-1" className={cn('px-3 py-1.5 rounded-full border font-semibold', savedHere ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-primary-600 border-primary-600 text-white')}>1. Floor size {savedHere ? '(done)' : ''}</a>
+        <a href="#step-2" className={cn('px-3 py-1.5 rounded-full border font-semibold', seatsHere.length ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-gray-300 text-slate-700')}>2. Pods ({seatsHere.length})</a>
+        <a href="#step-3" className={cn('px-3 py-1.5 rounded-full border font-semibold', hallHere && seatsHere.length ? 'bg-primary-600 border-primary-600 text-white' : 'bg-white border-gray-300 text-slate-400')}>3. Place pods, 2D and 3D</a>
       </nav>
 
       <section id="step-1" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
-        <h2 className="text-base font-semibold mb-3">Step 1. Hall size</h2>
+        <h2 className="text-base font-semibold mb-3">Step 1. Size of floor {fl}</h2>
         <div className="grid grid-cols-3 gap-3 max-w-xl">
           <label className="text-[14px]">Width (m)<input className={input} placeholder="for example 10" inputMode="decimal" value={wM} onChange={(e) => setWM(e.target.value)} /></label>
           <label className="text-[14px]">Depth (m)<input className={input} placeholder="for example 8" inputMode="decimal" value={dM} onChange={(e) => setDM(e.target.value)} /></label>
@@ -134,11 +212,12 @@ function Body() {
               <option value="bottom">Bottom</option><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option>
             </select></label>
         </div>
-        <button onClick={saveHall} className="mt-3 min-h-[44px] px-5 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save hall size</button>
+        {!savedHere && legacy && <p className="text-[13px] text-slate-500 mt-2">Floor {fl} uses the earlier shared size until you save it here.</p>}
+        <button onClick={saveHall} className="mt-3 min-h-[44px] px-5 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save floor {fl} size</button>
       </section>
 
       <section id="step-2" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
-        <h2 className="text-base font-semibold mb-3">Step 2. Add your pods</h2>
+        <h2 className="text-base font-semibold mb-3">Step 2. Add pods to floor {fl}</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <label className="text-[14px]">Row name<input className={input} value={row} maxLength={4} onChange={(e) => setRow(e.target.value.toUpperCase())} /></label>
           <label className="text-[14px]">Number of pods<input className={input} type="number" min={1} max={60} value={count} onChange={(e) => setCount(Number(e.target.value))} /></label>
@@ -148,22 +227,21 @@ function Body() {
             </select></label>
           <label className="text-[14px]">Pod type
             <select className={input} value={podType} onChange={(e) => setPodType(e.target.value as any)}>
-              <option value="single">Single</option><option value="double">Double</option><option value="king">King</option>
+              <option value="single">Single (1.14 m wide)</option><option value="double">Double (1.58 m wide)</option><option value="king">King (1.95 m wide)</option>
             </select></label>
           <label className="text-[14px]">Price per hour (₹)<input className={input} type="number" min={1} value={rate} onChange={(e) => setRate(Number(e.target.value))} /></label>
-          <label className="text-[14px]">Floor<input className={input} type="number" min={0} value={floor} onChange={(e) => setFloor(Number(e.target.value))} /></label>
           <label className="text-[14px] flex items-end gap-2 min-h-[44px]"><input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} /> Women only</label>
-          <div className="flex items-end"><button onClick={generate} disabled={busy || !row || count < 1} className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] rounded-xl bg-primary-600 text-white font-semibold disabled:opacity-60">
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create row</button></div>
+          <div className="flex items-end md:col-span-2"><button onClick={generate} disabled={busy || !row || count < 1} className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] rounded-xl bg-primary-600 text-white font-semibold disabled:opacity-60">
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create row on floor {fl}</button></div>
         </div>
         <p className="text-[13px] text-slate-500 mt-2">A double-deck set is 2 pods stacked on one spot, named for example {row || 'A'}1-U (upper) and {row || 'A'}1-L (lower). A mono-layer pod is a single capsule, named {row || 'A'}1-L. If the row already has pods, new ones continue after the last.</p>
       </section>
 
       <section id="step-3" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
-        <h2 className="text-base font-semibold mb-3">Step 3. Place pods in the hall</h2>
-        {!hall ? <p className="text-[15px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-4">The plan is locked. Enter the hall width and depth in step 1 and press <b>Save hall size</b>. The plan is then drawn to that exact size.</p>
-          : seats.length === 0 ? <p className="text-[15px] text-slate-500">Add pods in step 2, then place them here.</p>
-          : <HallCanvas seats={seats} hall={hall} saving={savingLayout} onSave={saveLayout} />}
+        <h2 className="text-base font-semibold mb-3">Step 3. Place pods on floor {fl}</h2>
+        {!canvasHall ? <p className="text-[15px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-4">The plan is locked. Enter the width and depth of floor {fl} in step 1 and press <b>Save floor {fl} size</b>. The plan is then drawn to that exact size.</p>
+          : seatsHere.length === 0 ? <p className="text-[15px] text-slate-500">Add pods to floor {fl} in step 2, then place them here.</p>
+          : <HallCanvas key={fl} seats={seatsHere} hall={canvasHall} floor={fl} saving={savingLayout} onSave={saveLayout} />}
       </section>
 
       <section className="bg-white border border-gray-200 rounded-2xl p-5">

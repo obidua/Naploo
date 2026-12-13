@@ -10,12 +10,13 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   const isHomePage = pathname === '/';
   const isAdminPage = pathname?.startsWith('/admin');
   const isPartnerPortal = pathname?.startsWith('/partner/portal');
+  const isEmbed = pathname?.startsWith('/embed');
 
   if (isHomePage) {
     return <><main>{children}</main><MobileBottomNav /></>;
   }
 
-  if (isAuthPage || isAdminPage || isPartnerPortal) {
+  if (isAuthPage || isAdminPage || isPartnerPortal || isEmbed) {
     return <>{children}</>;
   }
 

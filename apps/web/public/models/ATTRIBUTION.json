@@ -1,0 +1,44 @@
+{
+  "stairs.glb": {
+    "name": "Building staircase low poly",
+    "author": "Mehdi Shahsavan",
+    "license": "CC-BY 4.0",
+    "source": "https://sketchfab.com/3d-models/building-staircase-low-poly-b49ff3e4f86c4017b4dd85c435255bdf"
+  },
+  "lift.glb": {
+    "name": "Elevator room Building",
+    "author": "Mehdi Shahsavan",
+    "license": "CC-BY 4.0",
+    "source": "https://sketchfab.com/3d-models/elevator-room-building-d1894b85f52746058865a44bc4253dc7"
+  },
+  "chair.glb": {
+    "name": "Office Chair",
+    "author": "Tomaso",
+    "license": "CC-BY 4.0",
+    "source": "https://sketchfab.com/3d-models/office-chair-69208f9465c346308a2bf423c7e5b8f6"
+  },
+  "sofa.glb": {
+    "name": "Victorian Lounge Sofa",
+    "author": "Jamie McFarlane",
+    "license": "CC-BY 4.0",
+    "source": "https://sketchfab.com/3d-models/victorian-lounge-sofa-c7b7999b5c3d425bae23e74b669e97d6"
+  },
+  "round-table.glb": {
+    "name": "Round Dining Table",
+    "author": "RaynaudL",
+    "license": "CC-BY 4.0",
+    "source": "https://sketchfab.com/3d-models/round-dining-table-e1b3aba3a64b4017a79b7b824dfccce3"
+  },
+  "gate.glb": {
+    "name": "Subway Turnstile",
+    "author": "Gunnar Correa",
+    "license": "CC-BY 4.0",
+    "source": "https://sketchfab.com/3d-models/subway-turnstile-eed7f05ffcff4251a3f1cbef98342093"
+  },
+  "bathroom.glb": {
+    "name": "Bathroom",
+    "author": "Taranpreet",
+    "license": "CC-BY 4.0",
+    "source": "https://sketchfab.com/3d-models/bathroom-9ce8aa6376234faf986d5640b1762ac6"
+  }
+}

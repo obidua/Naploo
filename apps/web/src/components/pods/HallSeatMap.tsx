@@ -4,29 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import m from './HallSeatMap.module.css';
 import Hall3D from './Hall3D';
+import Hall2D from './Hall2D';
+import type { HallInfo, HallSeat } from '@/lib/hallScene';
 
-export type HallSeat = {
-  id: string;
-  row: string;
-  col: number | null;
-  deck: 'upper' | 'lower';
-  label: string;
-  podType: 'single' | 'double' | 'king';
-  tag?: string | null;
-  hourlyRate: number;
-  floor: number;
-  amenities: string[];
-  status: 'available' | 'booked' | 'held' | 'blocked';
-  holdUntil?: string;
-};
-
-export type HallInfo = {
-  widthMm: number;
-  depthMm: number;
-  ceilingMm: number;
-  entrySide: 'top' | 'bottom' | 'left' | 'right';
-  objects: any[];
-} | null;
+export type { HallSeat, HallInfo };
 
 type Props = {
   hotelId: string;
@@ -36,16 +17,23 @@ type Props = {
   onChange: (seats: HallSeat[]) => void;
   onLoaded?: (count: number, hall: HallInfo, seats: HallSeat[]) => void;
   maxSeats?: number;
+  /** Lock the view (used inside the mobile app, which has its own switch). */
+  view?: 'plan' | '3d' | 'map';
+  initialFloor?: number;
+  /** 3D stage height in px */
+  stageHeight?: number;
 };
 
-export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onChange, onLoaded, maxSeats = 8 }: Props) {
+export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onChange, onLoaded, maxSeats = 8, view: lockedView, initialFloor, stageHeight }: Props) {
   const [seats, setSeats] = useState<HallSeat[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [deck, setDeck] = useState<'lower' | 'upper'>('lower');
-  const [floor, setFloor] = useState<number | null>(null);
+  const [floor, setFloor] = useState<number | null>(initialFloor ?? null);
   const [note, setNote] = useState('');
-  const [view, setView] = useState<'map' | '3d'>('map');
+  const [viewState, setView] = useState<'plan' | '3d' | 'map'>('plan');
+  const view = lockedView ?? viewState;
   const [hall, setHall] = useState<HallInfo>(null);
+  const [halls, setHalls] = useState<Record<string, HallInfo>>({});
 
   useEffect(() => {
     let live = true;
@@ -57,6 +45,7 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
         const list: HallSeat[] = res.data?.pods || [];
         setSeats(list);
         setHall(res.data?.hall || null);
+        setHalls(res.data?.halls || {});
         onLoaded?.(list.length, res.data?.hall || null, list);
         const free = new Set(list.filter((s) => s.status === 'available').map((s) => s.id));
         const keep = list.filter((s) => selectedIds.includes(s.id) && free.has(s.id));
@@ -72,6 +61,11 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
 
   const floors = useMemo(() => [...new Set((seats || []).map((s) => s.floor))].sort((a, b) => a - b), [seats]);
   const activeFloor = floor ?? floors[0] ?? 1;
+  // every floor has its own hall size and plan; older data has one plan shared by all floors
+  const floorHall: HallInfo = useMemo(() => {
+    const h = halls[String(activeFloor)] || hall;
+    return h ? { ...h, floor: activeFloor } : null;
+  }, [halls, hall, activeFloor]);
   const hasUpper = useMemo(() => (seats || []).some((s) => s.deck === 'upper'), [seats]);
 
   const rows = useMemo(() => {
@@ -121,11 +115,12 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
             ))}
           </div>
         )}
-        <div className={m.seg} role="tablist" aria-label="View">
-          <button type="button" role="tab" aria-selected={view === 'map'} className={view === 'map' ? m.segOn : ''} onClick={() => setView('map')}>Seat map</button>
+        {!lockedView && <div className={m.seg} role="tablist" aria-label="View">
+          <button type="button" role="tab" aria-selected={view === 'plan'} className={view === 'plan' ? m.segOn : ''} onClick={() => setView('plan')}>2D plan</button>
           <button type="button" role="tab" aria-selected={view === '3d'} className={view === '3d' ? m.segOn : ''} onClick={() => setView('3d')}>3D hall</button>
-        </div>
-        {view === 'map' && hasUpper && (
+          <button type="button" role="tab" aria-selected={view === 'map'} className={view === 'map' ? m.segOn : ''} onClick={() => setView('map')}>List</button>
+        </div>}
+        {view !== '3d' && hasUpper && (
           <div className={m.seg} role="tablist" aria-label="Bunk level">
             {(['lower', 'upper'] as const).map((d) => (
               <button key={d} type="button" role="tab" aria-selected={deck === d} className={deck === d ? m.segOn : ''} onClick={() => setDeck(d)}>
@@ -144,8 +139,12 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
         <li><i className={m.blocked} /> Blocked</li>
       </ul>
 
+      {view === 'plan' && (
+        <Hall2D seats={seats} hall={floorHall} floor={activeFloor} deck={deck} selectedIds={selectedIds} onToggle={toggle} />
+      )}
+
       {view === '3d' && (
-        <Hall3D seats={seats.filter((x) => x.floor === activeFloor)} hall={hall} selectedIds={selectedIds} onToggle={toggle} />
+        <Hall3D seats={seats} hall={floorHall} floor={activeFloor} selectedIds={selectedIds} onToggle={toggle} height={stageHeight} />
       )}
 
       {view === 'map' && (

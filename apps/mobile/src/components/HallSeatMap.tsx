@@ -1,8 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Dimensions } from 'react-native';
 import { useTheme } from '@/theme/useTheme';
 import { Spacing, FontSize } from '@/theme';
 import { hallApi } from '@/services/api';
+import { WebView } from 'react-native-webview';
+
+// The 2D plan and the 3D hall are the web app's own pages, shown here so the app and the website always match.
+const WEB_BASE = process.env.EXPO_PUBLIC_WEB_URL || 'https://naploo.com';
 
 export type HallSeat = {
   id: string;
@@ -37,6 +41,10 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
   const [deck, setDeck] = useState<'lower' | 'upper'>('lower');
   const [floor, setFloor] = useState<number | null>(null);
   const [note, setNote] = useState('');
+  const [view, setView] = useState<'plan' | '3d' | 'grid'>('plan');
+  const [webLoading, setWebLoading] = useState(true);
+  const selRef = useRef<string[]>(selectedIds);
+  selRef.current = selectedIds;
 
   useEffect(() => {
     let live = true;
@@ -97,6 +105,23 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
     onChange([...picked, seat]);
   };
 
+  // built once per view / floor / time window; later picks are sent back through messages, so the page does not reload
+  const webUri = useMemo(() => {
+    const q = new URLSearchParams({ hotelId, checkIn: checkInISO, checkOut: checkOutISO, view, floor: String(activeFloor), selected: selRef.current.join(','), max: String(maxSeats) });
+    return `${WEB_BASE}/embed/hall?${q.toString()}`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hotelId, checkInISO, checkOutISO, view, activeFloor, maxSeats]);
+
+  const onWebMessage = (e: { nativeEvent: { data: string } }) => {
+    try {
+      const msg = JSON.parse(e.nativeEvent.data);
+      if (msg?.type === 'select' && Array.isArray(msg.ids)) {
+        const ids = new Set<string>(msg.ids);
+        onChange((seats || []).filter((s) => ids.has(s.id)));
+      }
+    } catch { /* ignore */ }
+  };
+
   if (loading && !seats) return <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.lg }} />;
   if (!seats || seats.length === 0) return null;
 
@@ -136,7 +161,33 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
         </ScrollView>
       )}
 
-      {hasUpper && (
+      <View style={[styles.segment, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+        {([['plan', '2D plan'], ['3d', '3D hall'], ['grid', 'List']] as const).map(([v, label]) => (
+          <TouchableOpacity key={v} onPress={() => { setView(v); setWebLoading(true); }} style={[styles.segBtn, view === v && { backgroundColor: colors.primary }]}>
+            <Text style={{ color: view === v ? '#fff' : colors.textSecondary, fontWeight: '600', fontSize: FontSize.sm }}>{label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {view !== 'grid' && (
+        <View style={{ height: 480, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, marginBottom: 6 }}>
+          <WebView
+            key={webUri}
+            source={{ uri: webUri }}
+            onMessage={onWebMessage}
+            onLoadEnd={() => setWebLoading(false)}
+            javaScriptEnabled
+            domStorageEnabled
+            originWhitelist={[WEB_BASE]}
+            nestedScrollEnabled
+            startInLoadingState={false}
+            style={{ backgroundColor: '#fff' }}
+          />
+          {webLoading && <ActivityIndicator color={colors.primary} style={StyleSheet.absoluteFill} />}
+        </View>
+      )}
+
+      {view === 'grid' && hasUpper && (
         <View style={[styles.segment, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           {(['lower', 'upper'] as const).map((d) => (
             <TouchableOpacity key={d} onPress={() => setDeck(d)} style={[styles.segBtn, deck === d && { backgroundColor: colors.primary }]}>
@@ -148,16 +199,16 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
         </View>
       )}
 
-      <View style={styles.legend}>
+      {view === 'grid' && <View style={styles.legend}>
         {legend.map((l) => (
           <View key={l.label} style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: l.bg, borderColor: l.border }]} />
             <Text style={{ color: colors.textSecondary, fontSize: 11 }}>{l.label}</Text>
           </View>
         ))}
-      </View>
+      </View>}
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {view === 'grid' && <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={{ paddingVertical: Spacing.sm }}>
           <View style={[styles.door, { borderColor: colors.primary }]}>
             <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '600' }}>Entrance</Text>
@@ -188,7 +239,7 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
             </View>
           ))}
         </View>
-      </ScrollView>
+      </ScrollView>}
 
       <Text style={{ color: colors.textTertiary, fontSize: 12, marginTop: 4 }}>
         {counts.available} free, {counts.booked + counts.held} taken for this time
