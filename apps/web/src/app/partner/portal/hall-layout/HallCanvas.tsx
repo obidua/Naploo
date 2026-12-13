@@ -380,7 +380,7 @@ export default function HallCanvas({ seats, hall, saving, onSave }: { seats: Can
       </div>
 
       <p className="text-[13px] text-slate-600 mb-2">
-        <b>{placedPods.length}</b> of {totalPods} pod stacks placed ({sleepers} beds), floor used by pods {efficiency}%.{' '}
+        <b>{placedPods.length}</b> of {totalPods} spots placed ({sleepers} pods), floor used by pods {efficiency}%.{' '}
         {overlaps.size > 0 ? <span className="text-red-600 font-semibold">Items in red overlap. Move them apart to save.</span> : 'Drag a pod from the tray onto the hall, then drag it to the exact spot.'}
       </p>
       {note && <p className="text-[13px] text-amber-700 mb-2" role="status">{note}</p>}
@@ -437,7 +437,7 @@ export default function HallCanvas({ seats, hall, saving, onSave }: { seats: Can
                 title={`${it.name} · ${(d.w / 1000).toFixed(2)} m × ${(d.l / 1000).toFixed(2)} m`}
               >
                 <b>{it.name}</b>
-                {isPod && it.seats.length > 1 && <small style={{ fontSize: 9 }}>U+L</small>}
+                {isPod && it.seats.length > 1 && <small style={{ fontSize: 9 }}>Upper over lower</small>}
               </div>
             );
           })}
@@ -480,14 +480,14 @@ export default function HallCanvas({ seats, hall, saving, onSave }: { seats: Can
       <p className="text-[12px] text-slate-500 mt-1">Hall {(W / 1000).toFixed(1)} m × {(D / 1000).toFixed(1)} m. One grid square is 1 m. Pods are drawn at their real size: single 1.14 m, double 1.58 m, king 1.95 m wide, all 2.06 m long. Keys: R rotates, Delete removes, Ctrl or Cmd + Z undoes.</p>
 
       <div className="mt-4">
-        <h3 className="text-[14px] font-semibold mb-2">Pods not placed yet ({trayItems.length})</h3>
+        <h3 className="text-[14px] font-semibold mb-2">Pods not placed yet ({trayItems.length}). A double-deck set takes one spot for 2 pods.</h3>
         {trayItems.length === 0 ? <p className="text-[14px] text-slate-500">Every pod on this floor is on the plan.</p> : (
           <div className="flex flex-wrap gap-2">
             {trayItems.map((it) => (
               <div key={it.key} onPointerDown={(e) => startDrag(e, it, true)}
                 className="touch-none select-none cursor-grab min-w-[64px] px-3 py-2 rounded-lg border-2 border-dashed border-primary-600 bg-white text-primary-700 text-center">
                 <b className="text-[14px]">{it.name}</b>
-                <div className="text-[11px] text-slate-500">{it.seats.length > 1 ? 'Upper + lower' : it.seats[0].deck === 'upper' ? 'Upper' : 'Lower'} · {it.seats[0].podType}</div>
+                <div className="text-[11px] text-slate-500">{it.seats.length > 1 ? 'Double-deck, 2 pods' : 'Mono-layer, 1 pod'}</div>
               </div>
             ))}
           </div>

@@ -142,9 +142,9 @@ function Body() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <label className="text-[14px]">Row name<input className={input} value={row} maxLength={4} onChange={(e) => setRow(e.target.value.toUpperCase())} /></label>
           <label className="text-[14px]">Number of pods<input className={input} type="number" min={1} max={60} value={count} onChange={(e) => setCount(Number(e.target.value))} /></label>
-          <label className="text-[14px]">Bunks
+          <label className="text-[14px]">Pod style
             <select className={input} value={decks} onChange={(e) => setDecks(e.target.value as any)}>
-              <option value="both">Upper and lower</option><option value="lower">Lower only</option><option value="upper">Upper only</option>
+              <option value="both">Double-deck (upper pod over lower pod)</option><option value="lower">Mono-layer (one capsule)</option><option value="upper">Upper pod only</option>
             </select></label>
           <label className="text-[14px]">Pod type
             <select className={input} value={podType} onChange={(e) => setPodType(e.target.value as any)}>
@@ -156,7 +156,7 @@ function Body() {
           <div className="flex items-end"><button onClick={generate} disabled={busy || !row || count < 1} className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] rounded-xl bg-primary-600 text-white font-semibold disabled:opacity-60">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create row</button></div>
         </div>
-        <p className="text-[13px] text-slate-500 mt-2">New pods are named automatically, for example {row || 'A'}1-U and {row || 'A'}1-L. If the row already has pods, new ones continue after the last.</p>
+        <p className="text-[13px] text-slate-500 mt-2">A double-deck set is 2 pods stacked on one spot, named for example {row || 'A'}1-U (upper) and {row || 'A'}1-L (lower). A mono-layer pod is a single capsule, named {row || 'A'}1-L. If the row already has pods, new ones continue after the last.</p>
       </section>
 
       <section id="step-3" className="bg-white border border-gray-200 rounded-2xl p-5 scroll-mt-24">
