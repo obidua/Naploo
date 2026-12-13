@@ -103,7 +103,12 @@ export default function BookingDetailScreen() {
   const hotel = booking.hotel || {};
   const unit = booking.unit || {};
   const unitLabel = isPod
-    ? `${unit.podNumber || ''}${unit.position ? ` (${unit.position}${unit.podType ? `, ${unit.podType}` : ''})` : ''}`.trim()
+    ? [
+        unit.podType ? `${String(unit.podType).charAt(0).toUpperCase()}${String(unit.podType).slice(1)} pod` : 'Pod',
+        unit.position ? `${unit.position} bunk` : '',
+        // the long internal code is trimmed to its short part, e.g. ZZK-HC02-42494-L -> HC02-42494
+        String(unit.podNumber || '').replace(/^[A-Z]{2,4}-(?=[A-Z0-9]+-)/, '').replace(/-[UL]$/, ''),
+      ].filter(Boolean).join(' · ')
     : `${unit.roomNumber || ''}`.trim();
   const durationLabel = isPod
     ? `${booking.hours || 1} ${Number(booking.hours || 1) === 1 ? 'hour' : 'hours'}`
