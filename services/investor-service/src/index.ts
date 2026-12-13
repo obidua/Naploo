@@ -9,7 +9,10 @@ const PRICE_PER_SET = 500000; // ₹5 Lac per pod set
 const GST_RATE = 0.18;
 
 function genInvoice(): string {
-  return `INV-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+  for (;;) {
+    const code = `INV-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+    if (!code.includes('13')) return code; // never the number 13
+  }
 }
 
 const appBase = new Elysia()

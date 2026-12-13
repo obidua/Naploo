@@ -226,7 +226,8 @@ const app = new Elysia()
     const total = subtotal + gst;
     const ownerShare = Math.round(subtotal * 0.82 * 100) / 100;
     const naplooShare = Math.round(subtotal - ownerShare);
-    const bookingNumber = `OTA${randomUUID().slice(0, 8).toUpperCase()}`;
+    let bookingNumber = `OTA${randomUUID().slice(0, 8).toUpperCase()}`;
+    while (bookingNumber.includes('13')) bookingNumber = `OTA${randomUUID().slice(0, 8).toUpperCase()}`; // never the number 13
 
     const [booking] = await db.insert(bookings).values({
       bookingNumber,

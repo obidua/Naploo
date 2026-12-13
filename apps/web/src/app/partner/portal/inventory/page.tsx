@@ -13,7 +13,8 @@ const ROOM_TYPES = ['standard', 'deluxe', 'suite', 'family', 'dormitory'];
 const BED_TYPES = ['single', 'double', 'queen', 'king', 'bunk'];
 const POD_TYPES: Array<'single' | 'double' | 'king'> = ['single', 'double', 'king'];
 
-const seedCode = () => String(Date.now()).slice(-5);
+// a short set code that never contains 13
+const seedCode = () => { let c = String(Date.now()).slice(-5); while (c.includes('13')) c = String(Math.floor(10000 + Math.random() * 90000)); return c; };
 
 export default function InventoryPage() {
   return (

@@ -218,13 +218,20 @@ async function loadPodSizes(partnerId: string) {
   }
   return out;
 }
+// Pod numbering skips every number that contains 13 unless the owner switched it on.
+async function loadAllow13(partnerId: string) {
+  try {
+    const r: any = await db.execute(sql`SELECT allow_number_13 FROM partners WHERE id = ${partnerId}`);
+    return (r.rows ?? r)[0]?.allow_number_13 === true;
+  } catch { return false; }
+}
 async function loadHalls(partnerId: string) {
   const r: any = await db.execute(sql`SELECT * FROM hall_layouts WHERE partner_id = ${partnerId} ORDER BY floor`);
   const rows: any[] = r.rows ?? r;
   const halls: Record<string, ReturnType<typeof shapeHall>> = {};
   for (const row of rows) halls[String(row.floor ?? 1)] = shapeHall(row);
   const first = rows[0] ? shapeHall(rows.find((x) => (x.floor ?? 1) === 1) ?? rows[0]) : null;
-  return { hall: first, halls, podSizes: await loadPodSizes(partnerId) };
+  return { hall: first, halls, podSizes: await loadPodSizes(partnerId), numbering: { allow13: await loadAllow13(partnerId) } };
 }
 async function loadHall(partnerId: string) {
   return (await loadHalls(partnerId)).hall;
@@ -386,6 +393,20 @@ const app = new Elysia()
     if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
     return { success: true, ...(await loadHalls(p.id)) };
   })
+
+  .put(
+    '/hotels/me/numbering',
+    async ({ headers, body, set }) => {
+      const userId = headers['x-user-id'] as string | undefined;
+      if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+      const [p] = await db.select().from(partners).where(eq(partners.userId, userId));
+      if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
+      const allow13 = (body as any)?.allow13 === true;
+      await db.execute(sql`UPDATE partners SET allow_number_13 = ${allow13} WHERE id = ${p.id}`);
+      return { success: true, numbering: { allow13 } };
+    },
+    { body: t.Any() }
+  )
 
   .put(
     '/hotels/me/pod-sizes',
@@ -601,9 +622,11 @@ const app = new Elysia()
       }
       const rowMax: any = await db.execute(sql`SELECT COALESCE(MAX(col_no), 0) AS m FROM pods WHERE partner_id = ${p.id} AND row_label = ${rowLabel}`);
       let col = Number((rowMax.rows ?? rowMax)[0].m);
+      const allow13 = await loadAllow13(p.id);
       const created: string[] = [];
       for (let i = 0; i < count; i++) {
         col += 1;
+        if (!allow13) while (String(col).includes('13')) col += 1; // A12 is followed by A14
         const setNumber = `${rowLabel}${col}`;
         const [ps] = await db.insert(podSets).values({ partnerId: p.id, floor, section: rowLabel, setNumber: `${p.id.slice(0, 4).toUpperCase()}-${setNumber}`, hourlyRate: String(rate), isActive: true } as any).returning();
         const positions = decks === 'both' ? ['upper', 'lower'] : [decks];

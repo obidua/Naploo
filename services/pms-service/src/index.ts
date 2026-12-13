@@ -23,15 +23,20 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+// Many guests avoid the number 13, so a booking number never contains it.
 function genBookingNumber(): string {
-  const ts = Date.now().toString(36).toUpperCase();
-  const rand = Math.floor(100 + Math.random() * 900);
-  return `NPL${ts}${rand}`;
+  for (;;) {
+    const ts = Date.now().toString(36).toUpperCase();
+    const rand = Math.floor(100 + Math.random() * 900);
+    const code = `NPL${ts}${rand}`;
+    if (!code.includes('13')) return code;
+  }
 }
 
 function genInvoiceNumber(partnerCode: string): string {
   const fy = new Date().getFullYear();
-  const seq = Math.floor(1000 + Math.random() * 9000);
+  let seq = Math.floor(1000 + Math.random() * 9000);
+  while (String(seq).includes('13')) seq = Math.floor(1000 + Math.random() * 9000); // never the number 13
   return `${partnerCode}-${fy}-${seq}`;
 }
 

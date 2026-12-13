@@ -97,10 +97,14 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+// Many guests avoid the number 13, so a booking number never contains it.
 function genBookingNumber(): string {
-  const ts = Date.now().toString(36).toUpperCase();
-  const rand = Math.floor(100 + Math.random() * 900);
-  return `NPL${ts}${rand}`;
+  for (;;) {
+    const ts = Date.now().toString(36).toUpperCase();
+    const rand = Math.floor(100 + Math.random() * 900);
+    const code = `NPL${ts}${rand}`;
+    if (!code.includes('13')) return code;
+  }
 }
 
 function cancellationRefundAmount(booking: typeof bookings.$inferSelect, now = new Date()) {

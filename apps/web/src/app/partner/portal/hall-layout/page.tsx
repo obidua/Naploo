@@ -53,6 +53,12 @@ function Body() {
   const [savingLayout, setSavingLayout] = useState(false);
 
   // real pod sizes of this hotel (mm); pods come from different makers
+  const [allow13, setAllow13] = useState(false);
+  async function toggle13(v: boolean) {
+    setAllow13(v);
+    const r = await api.put<any>('/api/v1/hotels/me/numbering', { allow13: v });
+    if (r.error || !r.data?.success) { setAllow13(!v); flash(r.error || r.data?.message || 'Could not save'); }
+  }
   const [sizes, setSizes] = useState<PodSizes>(STD_POD_SIZES);
   const setSize = (k: keyof PodSizes, f: 'lengthMm' | 'widthMm', v: string) =>
     setSizes((s) => ({ ...s, [k]: { ...s[k], [f]: Number(v.replace(/\D/g, '')) || 0 } }));
@@ -70,6 +76,7 @@ function Body() {
     const r = await api.get<any>(`/api/v1/hotels/${id}/layout?checkIn=${encodeURIComponent(a.toISOString())}&checkOut=${encodeURIComponent(b.toISOString())}`);
     applyPodSizes(r.data?.podSizes);
     setSizes(r.data?.podSizes || STD_POD_SIZES);
+    setAllow13(r.data?.numbering?.allow13 === true);
     setSeats(r.data?.pods || []);
     setHalls(r.data?.halls || {});
     setLegacy(r.data?.hall || null);
@@ -292,6 +299,10 @@ function Body() {
                     <option key={k} value={k}>{k[0].toUpperCase() + k.slice(1)} ({(sizes[k].widthMm / 1000).toFixed(2)} m wide)</option>
                   ))}
                 </select></label>
+              <label className="text-[13px] flex items-start gap-2 mt-2">
+                <input type="checkbox" className="mt-0.5" checked={allow13} onChange={(e) => toggle13(e.target.checked)} />
+                <span>Use the number 13 in pod numbers<span className="block text-[12px] text-slate-500">Off by default: numbering goes A12, A14, because many guests avoid 13. Pods already numbered keep their names.</span></span>
+              </label>
               <div className="grid grid-cols-2 gap-2 mt-2">
                 <label className="text-[13px]">Price per hour (₹)<input className={input} type="number" min={1} value={rate} onChange={(e) => setRate(Number(e.target.value))} /></label>
                 <label className="text-[13px] flex items-end gap-2 min-h-[42px]"><input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} /> Women only</label>
