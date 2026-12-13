@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Rating } from '@/components/ui/Rating';
 import { PodSeatMap } from '@/components/PodSeatMap';
-import { HallSeatMap, type HallSeat } from '@/components/HallSeatMap';
+import { HallSeatMap, podTypeName, seatCapacity, type HallSeat } from '@/components/HallSeatMap';
 import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
 import { getPodLayoutFromSets, loadPropertyDetail } from '@/data/properties';
 import { propertiesApi } from '@/services/api';
@@ -116,6 +116,12 @@ export default function PropertyDetailScreen() {
     return 1;
   });
   const [guests, setGuests] = useState(searchParams.guests || 1);
+  // guests follow the pods picked: at least one per pod, at most what the pods fit
+  const seatCap = seatSel.reduce((a, x) => a + seatCapacity(x), 0);
+  useEffect(() => {
+    if (!seatSel.length) return;
+    setGuests((g) => Math.min(seatCap, Math.max(seatSel.length, g)));
+  }, [seatSel.length, seatCap]);
   const roomQty = 1; // one room per booking
   const [bedTypeFilter, setBedTypeFilter] = useState<'all' | 'single' | 'double'>('all');
   const [roomCheckIn, setRoomCheckIn] = useState(() => {
@@ -606,7 +612,7 @@ export default function PropertyDetailScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.selectedPodName, { color: colors.text }]}>Pod {x.label}</Text>
                       <Text style={[styles.selectedPodSeries, { color: colors.textSecondary }]}>
-                        {x.deck === 'upper' ? 'Upper bunk' : 'Lower bunk'} · {x.podType}{x.amenities.length ? ` · ${x.amenities.join(', ')}` : ''}
+                        {x.deck === 'upper' ? 'Upper bunk' : 'Lower bunk'} · {podTypeName(x.podType)} · up to {seatCapacity(x)} guest{seatCapacity(x) > 1 ? 's' : ''}{x.amenities.length ? ` · ${x.amenities.join(', ')}` : ''}
                       </Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
@@ -789,11 +795,11 @@ export default function PropertyDetailScreen() {
                     <Text style={[styles.durationLabel, { color: colors.text }]}>Guests</Text>
                   </View>
                   <View style={styles.durationControls}>
-                    <TouchableOpacity onPress={() => setGuests(Math.max(1, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <TouchableOpacity onPress={() => setGuests(Math.max(activeTab === 'pods' && seatSel.length ? seatSel.length : 1, guests - 1))} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="remove" size={18} color={colors.text} />
                     </TouchableOpacity>
                     <Text style={[styles.durationValue, { color: colors.primary }]}>{guests}</Text>
-                    <TouchableOpacity onPress={() => setGuests(guests + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
+                    <TouchableOpacity onPress={() => setGuests(activeTab === 'pods' && seatSel.length ? Math.min(seatCap, guests + 1) : guests + 1)} style={[styles.durationBtn, { borderColor: colors.border }]}>
                       <Ionicons name="add" size={18} color={colors.text} />
                     </TouchableOpacity>
                   </View>

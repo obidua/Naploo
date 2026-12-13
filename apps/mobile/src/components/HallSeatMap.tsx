@@ -12,6 +12,10 @@ const AISLE_Y = 1300;
 const MARGIN = 1500;
 const PLAN_MIN_POD_PX = 38; // pods never get smaller than a comfortable tap target; the plan scrolls instead
 
+export const podTypeName = (t: string) => (t === 'king' ? 'King' : t === 'double' ? 'Double' : 'Single');
+/** guests one pod fits: the owner's number, else single 1, double 2, king 3 */
+export const seatCapacity = (s: { podType: string; occupancy?: number }) => s.occupancy ?? (s.podType === 'king' ? 3 : s.podType === 'double' ? 2 : 1);
+
 export type HallSeat = {
   id: string;
   row: string;
@@ -19,6 +23,7 @@ export type HallSeat = {
   deck: 'upper' | 'lower';
   label: string;
   podType: 'single' | 'double' | 'king';
+  occupancy?: number;
   tag?: string | null;
   hourlyRate: number;
   floor: number;
@@ -45,6 +50,7 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
   const [deck, setDeck] = useState<'lower' | 'upper'>('lower');
   const [floor, setFloor] = useState<number | null>(null);
   const [note, setNote] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'single' | 'double' | 'king'>('all');
   const [view, setView] = useState<'plan' | 'grid'>('plan');
   const [hallRes, setHallRes] = useState<{ hall: any; halls: Record<string, any> | null }>({ hall: null, halls: null });
 
@@ -93,7 +99,32 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
     return c;
   }, [seats, activeFloor]);
 
+  const typeInfo = useMemo(() => {
+    const out: { t: 'single' | 'double' | 'king'; cap: number; from: number }[] = [];
+    for (const t of ['single', 'double', 'king'] as const) {
+      const of = (seats || []).filter((s) => s.podType === t);
+      if (!of.length) continue;
+      const open = of.filter((s) => s.status === 'available');
+      out.push({ t, cap: Math.max(...of.map(seatCapacity)), from: Math.min(...(open.length ? open : of).map((s) => s.hourlyRate)) });
+    }
+    return out;
+  }, [seats]);
+
+  const chooseType = (t: 'all' | 'single' | 'double' | 'king') => {
+    setTypeFilter(t);
+    setNote('');
+    if (t !== 'all') {
+      const picked = (seats || []).filter((s) => selectedIds.includes(s.id));
+      const keep = picked.filter((s) => s.podType === t);
+      if (keep.length !== picked.length) onChange(keep);
+    }
+  };
+
   const toggle = (seat: HallSeat) => {
+    if (typeFilter !== 'all' && seat.podType !== typeFilter) {
+      setNote(`You chose ${podTypeName(typeFilter)} pods. Pick "All types" to book another kind.`);
+      return;
+    }
     if (seat.status !== 'available') {
       setNote(seat.status === 'held' ? 'Someone is paying for this pod right now. It frees up if they do not finish.' : seat.status === 'booked' ? 'This pod is booked for the chosen time.' : 'This pod is not open for booking.');
       return;
@@ -138,6 +169,20 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
 
   return (
     <View>
+      {typeInfo.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginBottom: Spacing.sm }}>
+          {([{ t: 'all' as const, title: 'All types', sub: `${counts.available} free` }, ...typeInfo.map((i) => ({ t: i.t, title: podTypeName(i.t), sub: `${i.cap === 1 ? '1 guest' : `up to ${i.cap}`} · from ₹${i.from}/hr` }))]).map((c) => {
+            const on = typeFilter === c.t;
+            return (
+              <TouchableOpacity key={c.t} onPress={() => chooseType(c.t)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                style={[styles.typeCard, { backgroundColor: on ? colors.primary : colors.card, borderColor: on ? colors.primary : colors.border }]}>
+                <Text style={{ color: on ? '#fff' : colors.text, fontWeight: '700', fontSize: 13 }}>{c.title}</Text>
+                <Text style={{ color: on ? '#e1efe6' : colors.textSecondary, fontSize: 11 }}>{c.sub}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
       {floors.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: Spacing.sm }}>
           {floors.map((f) => (
@@ -184,7 +229,7 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
       </View>
 
       {shownView === 'plan' && (
-        <PlanView scene={scene} deck={deck} selectedIds={selectedIds} styleFor={styleFor} onPick={toggle} colors={colors} />
+        <PlanView scene={scene} deck={deck} selectedIds={selectedIds} styleFor={styleFor} onPick={toggle} colors={colors} typeFilter={typeFilter} />
       )}
 
       {shownView === 'grid' && <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -206,7 +251,7 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
                     key={s.id}
                     onPress={() => toggle(s)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Pod ${s.label}, ${s.status}`}
+                    accessibilityLabel={`Pod ${s.label}, ${podTypeName(s.podType)}, up to ${seatCapacity(s)} guests, ${s.status}`}
                     style={[styles.cell, { width: wide ? cell * 1.35 : cell, height: cell, backgroundColor: c.bg, borderColor: c.border }]}
                   >
                     <Text style={{ color: c.text, fontSize: 12, fontWeight: '700' }}>{s.label.replace(/-[UL]$/, '')}</Text>
@@ -301,7 +346,8 @@ function buildScene(all: HallSeat[], hall: any, floor: number): Scene {
 }
 
 // The hall drawn to scale with the owner's real pod positions. Tap a pod to pick it. All native views.
-function PlanView({ scene, deck, selectedIds, styleFor, onPick, colors }: {
+function PlanView({ scene, deck, selectedIds, styleFor, onPick, colors, typeFilter }: {
+  typeFilter: string;
   scene: Scene; deck: 'lower' | 'upper'; selectedIds: string[];
   styleFor: (s: HallSeat) => { bg: string; border: string; text: string };
   onPick: (s: HallSeat) => void; colors: any;
@@ -339,10 +385,11 @@ function PlanView({ scene, deck, selectedIds, styleFor, onPick, colors }: {
                 activeOpacity={0.8}
                 onPress={() => onPick(seat)}
                 accessibilityRole="button"
-                accessibilityLabel={`Pod ${seat.label}, ${selectedIds.includes(seat.id) ? 'selected' : seat.status}`}
-                style={[styles.planPod, { left: p.x * sc, top: p.y * sc, width: p.w * sc, height: p.l * sc, backgroundColor: c.bg, borderColor: c.border, opacity: wrongDeck ? 0.55 : 1 }]}
+                accessibilityLabel={`Pod ${seat.label}, ${podTypeName(seat.podType)}, up to ${seatCapacity(seat)} guests, ${selectedIds.includes(seat.id) ? 'selected' : seat.status}`}
+                style={[styles.planPod, { left: p.x * sc, top: p.y * sc, width: p.w * sc, height: p.l * sc, backgroundColor: c.bg, borderColor: c.border, opacity: typeFilter !== 'all' && seat.podType !== typeFilter ? 0.25 : wrongDeck ? 0.55 : 1 }]}
               >
                 <Text style={{ color: c.text, fontSize: Math.max(9, Math.min(13, p.w * sc * 0.3)), fontWeight: '700' }}>{p.name}</Text>
+                {seatCapacity(seat) > 1 && p.w * sc > 30 && <Text style={{ color: c.text, fontSize: 9 }}>×{seatCapacity(seat)}</Text>}
                 <View style={[styles.planDoor, door(p.rot) === 'top' ? { top: -1 } : { bottom: -1 }, { backgroundColor: c.border }]} />
               </TouchableOpacity>
             );
@@ -361,6 +408,7 @@ const styles = StyleSheet.create({
   planAmenity: { position: 'absolute', borderWidth: 1, borderStyle: 'dashed', borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
   planPod: { position: 'absolute', borderWidth: 1.5, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
   planDoor: { position: 'absolute', left: 4, right: 4, height: 3, borderRadius: 2 },
+  typeCard: { minHeight: 46, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 10, borderWidth: 1.5, justifyContent: 'center' },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1 },
   segment: { flexDirection: 'row', borderWidth: 1, borderRadius: 10, padding: 3, marginBottom: Spacing.sm },
   segBtn: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
