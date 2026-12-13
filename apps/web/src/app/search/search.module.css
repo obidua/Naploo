@@ -139,3 +139,13 @@
   .view { min-height: 36px; padding: 0 12px; font-size: 13px; }
   .head h2 { font-size: 20px; }
 }
+
+/* phone: price and button on one clean line, no duplicate filter button or subtitle */
+@media (max-width: 600px) {
+  .foot { flex-direction: column; align-items: stretch; gap: 6px; }
+  .priceBox { width: 100%; align-items: center; justify-content: space-between; gap: 8px; }
+  .price { text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
+  .price > div:first-child { display: none; }
+  .price > div:last-child { width: 100%; }
+  .head .filterToggle, .head p { display: none; }
+}
