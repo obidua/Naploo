@@ -388,7 +388,7 @@ const app = new Elysia()
             SELECT pod_id, status, created_at, group_id FROM bookings
              WHERE pod_id IN (${sql.join(podIds.map((id) => sql`${id}`), sql`, `)})
                AND status IN ('pending', 'confirmed', 'checked_in')
-               AND check_in < ${to} AND check_out > ${from}`)
+               AND check_in < ${to.toISOString()}::timestamp AND check_out > ${from.toISOString()}::timestamp`)
         : { rows: [] };
       const busyRows: any[] = busy.rows ?? busy;
       const statusOf = new Map<string, { status: string; holdUntil?: string }>();
