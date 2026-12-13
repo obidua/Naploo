@@ -607,7 +607,7 @@ export default function PropertyDetailScreen() {
                 {seatSel.map((x) => (
                   <View key={x.id} style={[styles.selectedPodHeader, { marginBottom: Spacing.sm }]}>
                     <View style={[styles.podLabelBig, { backgroundColor: colors.primary }]}>
-                      <Text style={styles.podLabelBigText}>{x.label}</Text>
+                      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.podLabelBigText}>{x.label.replace(/^[A-Z]+-/, '').replace(/-[UL]$/, '')}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.selectedPodName, { color: colors.text }]}>Pod {x.label}</Text>
