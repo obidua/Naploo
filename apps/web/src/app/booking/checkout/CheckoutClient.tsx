@@ -182,7 +182,7 @@ export default function CheckoutClient() {
     );
   }
 
-  const itemName = kind === 'pod' ? podItem!.name : roomItem!.name;
+  const itemName = kind === 'pod' ? (seatMode && seatLabels.length ? `${seatLabels.length > 1 ? 'Pods' : 'Pod'} ${seatLabels.join(', ')}` : podItem!.name) : roomItem!.name;
   const itemImage = kind === 'pod' ? podItem!.image : roomItem!.image;
 
   async function handlePay() {
