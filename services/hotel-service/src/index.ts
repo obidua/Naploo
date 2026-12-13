@@ -484,7 +484,8 @@ const app = new Elysia()
             row,
             col,
             deck,
-            label: `${row}${col ?? ''}${x.isStandalone ? '' : deck === 'upper' ? '-U' : '-L'}`,
+            // a pod with no seat number on the plan is named by its own number, so two sets never share one label
+            label: col == null ? x.podNumber : `${row}${col}${x.isStandalone ? '' : deck === 'upper' ? '-U' : '-L'}`,
             podNumber: x.podNumber,
             podType: x.podType,
             tag: x.tag,
