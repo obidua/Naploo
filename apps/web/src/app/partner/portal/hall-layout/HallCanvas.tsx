@@ -728,9 +728,9 @@ export default function HallCanvas({ seats, hall, floor, saving, onSave }: { sea
                       <div key={it.key} onPointerDown={(e) => startDrag(e, it, true)}
                         className="touch-none select-none cursor-grab min-w-[64px] px-3 py-2 rounded-lg border-2 border-dashed border-primary-600 bg-white text-primary-700 text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={podModelFor(it.podType || 'single').image} alt="" className="w-10 h-10 object-cover rounded mx-auto mb-1" draggable={false} />
+                        <img src={dropOrient === 'horizontal' ? '/hall-assets/abs-flagship-real.webp' : '/hall-assets/abs-flagship.webp'} alt={`${dropOrient} pod`} className="w-12 h-12 object-cover rounded mx-auto mb-1" draggable={false} />
                         <b className="text-[14px]">{it.name}</b>
-                        <div className="text-[11px] text-slate-500">{it.seats.length > 1 ? 'Double-deck' : 'Mono-layer'}</div>
+                        <div className="text-[11px] text-slate-500">{it.seats.length > 1 ? 'Double-deck' : 'Mono-layer'} · {dropOrient === 'horizontal' ? 'Horizontal' : 'Vertical'}</div>
                       </div>
                     ))}
                   </div>
