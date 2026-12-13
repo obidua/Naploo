@@ -31,7 +31,7 @@
 .c_booked:hover, .c_held:hover, .c_blocked:hover { background: inherit; }
 .hint { font-size: 13px; color: #6a756b; margin: 8px 0 0; }
 .warn { font-size: 13px; color: #92400e; margin: 6px 0 0; }
-@media (max-width: 600px) { .wrap { padding: 10px; margin-bottom: 12px; border-radius: 12px; } .cell { width: 42px; height: 50px; } .wide { width: 60px; } .seg button { padding: 0 9px; } .long { display: none; } .short { display: inline; } }
+@media (max-width: 600px) { .wrap { padding: 10px; margin-bottom: 12px; border-radius: 12px; } .cell { width: 42px; height: 50px; } .wide { width: 60px; } .controls { gap: 5px; } .seg { padding: 2px; } .seg button { padding: 0 6px; font-size: 12.5px; } .long { display: none; } .short { display: inline; } }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; align-items: center; }
 .chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 2px solid #facc15; background: #004d3b; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
