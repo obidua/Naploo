@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Rating } from '@/components/ui/Rating';
 import { PodSeatMap } from '@/components/PodSeatMap';
+import { HallSeatMap, type HallSeat } from '@/components/HallSeatMap';
 import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
 import { getPodLayoutFromSets, loadPropertyDetail } from '@/data/properties';
 import { propertiesApi } from '@/services/api';
@@ -102,6 +103,9 @@ export default function PropertyDetailScreen() {
   const [imageIndex, setImageIndex] = useState(0);
   const [selectedPod, setSelectedPod] = useState<Pod | null>(null);
   const [selectedPodSlot, setSelectedPodSlot] = useState<PodSlot | null>(null);
+  // Seat-map (hall layout) selection: several pods can be booked together.
+  const [seatSel, setSeatSel] = useState<HallSeat[]>([]);
+  const [hallCount, setHallCount] = useState<number | null>(null);
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [podHours, setPodHours] = useState(2);
   const [roomNights, setRoomNights] = useState(() => {
@@ -197,6 +201,31 @@ export default function PropertyDetailScreen() {
   };
 
   const handleBookPod = () => {
+    if (seatSel.length > 0) {
+      const [sh, sm] = bookingTime.split(':').map(Number);
+      const cin = new Date(bookingDate);
+      cin.setHours(sh, sm, 0, 0);
+      router.push({
+        pathname: '/booking/confirm',
+        params: {
+          propertyId: property.id,
+          propertyName: property.name,
+          type: 'pod',
+          itemId: seatSel[0].id,
+          podIds: seatSel.length > 1 ? JSON.stringify(seatSel.map((x) => x.id)) : undefined,
+          itemName: seatSel.length > 1 ? `${seatSel.length} pods: ${seatSel.map((x) => x.label).join(', ')}` : `Pod ${seatSel[0].label}`,
+          rate: String(seatSel[0].hourlyRate),
+          duration: String(podHours),
+          guests: String(guests),
+          city: property.city,
+          checkIn: cin.toISOString(),
+          checkOut: addHours(cin, podHours).toISOString(),
+          podLabel: seatSel[0].label,
+          podPosition: seatSel[0].deck,
+        },
+      });
+      return;
+    }
     if (!selectedPodSlot) {
       Alert.alert('Select a Pod', 'Tap on an available pod on the map to select it');
       return;
@@ -288,7 +317,15 @@ export default function PropertyDetailScreen() {
   };
 
   // Pod price for selected slot
-  const podTotalPrice = selectedPodSlot ? podSubtotal(selectedPodSlot.hourlyRate, podHours) : 0;
+  const podTotalPrice = seatSel.length > 0
+    ? seatSel.reduce((a, x) => a + podSubtotal(x.hourlyRate, podHours), 0)
+    : selectedPodSlot ? podSubtotal(selectedPodSlot.hourlyRate, podHours) : 0;
+  const seatWindow = useMemo(() => {
+    const [h, m] = bookingTime.split(':').map(Number);
+    const cin = new Date(bookingDate);
+    cin.setHours(h, m, 0, 0);
+    return { cin: cin.toISOString(), cout: addHours(cin, podHours).toISOString() };
+  }, [bookingDate, bookingTime, podHours]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -494,7 +531,8 @@ export default function PropertyDetailScreen() {
                 <Text style={[styles.stepTitle, { color: colors.text }]}>Choose Your Pod</Text>
               </View>
 
-              {/* Bed type filter */}
+              {/* Bed type filter (old grid only) */}
+              {!(hallCount && hallCount > 0) && (
               <View style={styles.bedTypeRow}>
                 {(['all', 'single', 'double'] as const).map((t) => (
                   <TouchableOpacity
@@ -519,9 +557,20 @@ export default function PropertyDetailScreen() {
                   </TouchableOpacity>
                 ))}
               </View>
+              )}
 
-              {/* Interactive Seat Map */}
-              {podLayout ? (
+              {/* Hall seat-map: real rows, upper/lower bunks, date-wise availability */}
+              <HallSeatMap
+                hotelId={property.id}
+                checkInISO={seatWindow.cin}
+                checkOutISO={seatWindow.cout}
+                selectedIds={seatSel.map((x) => x.id)}
+                onChange={(list) => { setSeatSel(list); setSelectedPodSlot(null); }}
+                onLoaded={setHallCount}
+              />
+
+              {/* Interactive Seat Map (fallback when the hotel has no hall layout) */}
+              {hallCount === 0 && podLayout ? (
                 <PodSeatMap
                   layout={bedTypeFilter === 'all' ? podLayout : {
                     ...podLayout,
@@ -536,15 +585,46 @@ export default function PropertyDetailScreen() {
                   onSelectPod={setSelectedPodSlot}
                   selectedPodId={selectedPodSlot?.id}
                 />
-              ) : (
+              ) : hallCount === 0 ? (
                 <View style={styles.emptyTab}>
                   <Ionicons name="bed-outline" size={40} color={colors.textTertiary} />
                   <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
                     No pod layout available
                   </Text>
                 </View>
-              )}
+              ) : null}
             </View>
+
+            {/* Selected pods from the hall seat-map */}
+            {seatSel.length > 0 && (
+              <View style={[styles.selectedPodCard, Shadow.md, { backgroundColor: colors.card, borderColor: colors.primary }]}>
+                {seatSel.map((x) => (
+                  <View key={x.id} style={[styles.selectedPodHeader, { marginBottom: Spacing.sm }]}>
+                    <View style={[styles.podLabelBig, { backgroundColor: colors.primary }]}>
+                      <Text style={styles.podLabelBigText}>{x.label}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.selectedPodName, { color: colors.text }]}>Pod {x.label}</Text>
+                      <Text style={[styles.selectedPodSeries, { color: colors.textSecondary }]}>
+                        {x.deck === 'upper' ? 'Upper bunk' : 'Lower bunk'} · {x.podType}{x.amenities.length ? ` · ${x.amenities.join(', ')}` : ''}
+                      </Text>
+                    </View>
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <Text style={[styles.selectedPodPrice, { color: colors.primary }]}>{formatCurrency(podSubtotal(x.hourlyRate, podHours))}</Text>
+                      <Text style={[styles.selectedPodUnit, { color: colors.textTertiary }]}>{formatCurrency(x.hourlyRate)}/hr × {podHours}h</Text>
+                    </View>
+                  </View>
+                ))}
+                <View style={[styles.bookingSummary, { borderTopColor: colors.divider }]}>
+                  <View style={styles.summaryRow}>
+                    <Ionicons name="calendar" size={14} color={colors.textTertiary} />
+                    <Text style={[styles.summaryText, { color: colors.textSecondary }]}>
+                      {format(bookingDate, 'EEE, dd MMM yyyy')}, {bookingTime} for {podHours}h
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            )}
 
             {/* Selected Pod Details */}
             {selectedPodSlot && (
@@ -828,7 +908,14 @@ export default function PropertyDetailScreen() {
         <View style={[styles.bookingBar, Shadow.xl, { backgroundColor: colors.card, paddingBottom: insets.bottom + Spacing.md, borderTopColor: colors.divider }]}>
           <View style={styles.bookingBarContent}>
             <View>
-              {activeTab === 'pods' && selectedPodSlot ? (
+              {activeTab === 'pods' && seatSel.length > 0 ? (
+                <>
+                  <Text style={[styles.bookingTotal, { color: colors.primary }]}>{formatCurrency(podTotalPrice)}</Text>
+                  <Text style={[styles.bookingDetail, { color: colors.textTertiary }]}>
+                    {seatSel.length === 1 ? `Pod ${seatSel[0].label}` : `${seatSel.length} pods`} · {podHours}h · {format(bookingDate, 'dd MMM')}
+                  </Text>
+                </>
+              ) : activeTab === 'pods' && selectedPodSlot ? (
                 <>
                   <Text style={[styles.bookingTotal, { color: colors.primary }]}>
                     {formatCurrency(podTotalPrice)}
@@ -853,9 +940,9 @@ export default function PropertyDetailScreen() {
               )}
             </View>
             <Button
-              title={activeTab === 'pods' ? 'Book Pod' : 'Book Room'}
+              title={activeTab === 'pods' ? (seatSel.length > 1 ? `Book ${seatSel.length} Pods` : 'Book Pod') : 'Book Room'}
               onPress={activeTab === 'pods' ? handleBookPod : handleBookRoom}
-              disabled={activeTab === 'pods' ? !selectedPodSlot : !selectedRoom}
+              disabled={activeTab === 'pods' ? !selectedPodSlot && seatSel.length === 0 : !selectedRoom}
               size="lg"
             />
           </View>

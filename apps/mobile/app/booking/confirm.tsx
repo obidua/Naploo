@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/store/auth';
 import { formatCurrency } from '@/utils';
-import { bookingsApi, paymentsApi } from '@/services/api';
+import { bookingsApi, paymentsApi, hallApi } from '@/services/api';
 
 export default function BookingConfirmScreen() {
   const params = useLocalSearchParams<{
@@ -36,6 +36,7 @@ export default function BookingConfirmScreen() {
     checkIn?: string;
     checkOut?: string;
     podLabel?: string;
+    podIds?: string;
     podPosition?: string;
   }>();
 
@@ -56,6 +57,9 @@ export default function BookingConfirmScreen() {
   const [specialRequests, setSpecialRequests] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const groupIds: string[] = (() => {
+    try { return params.podIds ? JSON.parse(params.podIds) : []; } catch { return []; }
+  })();
   const duration = Number(params.duration) || 1;
   const roomQty = Number(params.roomQty) || 1;
   // Prices come from the server quote so they always match what is charged.
@@ -66,6 +70,16 @@ export default function BookingConfirmScreen() {
 
   const fetchQuote = async (code: string): Promise<any | null> => {
     try {
+      if (groupIds.length > 1) {
+        // Several pods: price each one (coupon applies to the first) and add them up.
+        const parts: any[] = await Promise.all(groupIds.map((pid, i) => bookingsApi.quote({
+          kind: 'pod', itemId: pid, checkInISO: params.checkIn || new Date().toISOString(),
+          hours: duration, guests: Number(params.guests) || 1, couponCode: i === 0 ? code || undefined : undefined,
+        })));
+        if (parts.some((x) => !x?.success)) return null;
+        const sum = (k: string) => Math.round(parts.reduce((a, x) => a + Number(x[k] || 0), 0) * 100) / 100;
+        return { success: true, subtotal: sum('subtotal'), discount: sum('discount'), gst: sum('gst'), total: sum('total') };
+      }
       const q: any = await bookingsApi.quote({
         kind: params.type as 'pod' | 'room',
         itemId: params.itemId,
@@ -87,7 +101,7 @@ export default function BookingConfirmScreen() {
     setQuoteError('');
     fetchQuote(appliedCode).then((q) => { if (live && q) setQuote(q); });
     return () => { live = false; };
-  }, [params.itemId, params.checkIn, duration, appliedCode]);
+  }, [params.itemId, params.podIds, params.checkIn, duration, appliedCode]);
 
   const handleApplyCoupon = async () => {
     const code = couponCode.trim().toUpperCase();
@@ -118,16 +132,24 @@ export default function BookingConfirmScreen() {
       //    under maintenance, network), tell the guest and stay here.
       let realBooking: any = null;
       try {
-        const bookRes: any = await bookingsApi.create({
-          kind: params.type as 'pod' | 'room',
-          itemId: params.itemId,
-          checkInISO: params.checkIn || new Date().toISOString(),
-          hours: params.type === 'pod' ? duration : undefined,
-          nights: params.type === 'room' ? duration : undefined,
-          guests: Number(params.guests) || 1,
-          couponCode: appliedCode || undefined,
-        });
-        realBooking = bookRes?.success ? bookRes.booking : null;
+        if (groupIds.length > 1) {
+          const g: any = await hallApi.bookGroup({
+            podIds: groupIds, checkInISO: params.checkIn || new Date().toISOString(),
+            hours: duration, guests: Number(params.guests) || 1, couponCode: appliedCode || undefined,
+          });
+          realBooking = g?.success ? { id: g.primaryBookingId, bookingNumber: g.bookings?.[0]?.bookingNumber } : null;
+        } else {
+          const bookRes: any = await bookingsApi.create({
+            kind: params.type as 'pod' | 'room',
+            itemId: params.itemId,
+            checkInISO: params.checkIn || new Date().toISOString(),
+            hours: params.type === 'pod' ? duration : undefined,
+            nights: params.type === 'room' ? duration : undefined,
+            guests: Number(params.guests) || 1,
+            couponCode: appliedCode || undefined,
+          });
+          realBooking = bookRes?.success ? bookRes.booking : null;
+        }
       } catch (e: any) {
         setLoading(false);
         Alert.alert('Could not book', e?.message || 'Please check your connection and try again.');

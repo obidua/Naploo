@@ -354,6 +354,17 @@ export const bookingsApi = {
     request<{ success: boolean; invoiceNumber?: string; html?: string }>(`/api/v1/bookings/${encodeURIComponent(id)}/invoice`),
 };
 
+// ─── Hall seat-map ────────────────────────────────────────────
+export const hallApi = {
+  layout: (hotelId: string, checkInISO: string, checkOutISO: string) =>
+    request<any>(`/api/v1/hotels/${encodeURIComponent(hotelId)}/layout?checkIn=${encodeURIComponent(checkInISO)}&checkOut=${encodeURIComponent(checkOutISO)}`),
+  bookGroup: (input: { podIds: string[]; checkInISO: string; hours: number; guests?: number; couponCode?: string }) =>
+    request<any>('/api/v1/bookings/group', {
+      method: 'POST',
+      body: { podIds: input.podIds, checkIn: input.checkInISO, hours: input.hours, guestCount: input.guests, couponCode: input.couponCode || undefined },
+    }),
+};
+
 // ─── Payments ─────────────────────────────────────────────────
 export const paymentsApi = {
   createOrder: (bookingId: string) =>
