@@ -113,8 +113,8 @@ export default function BookingDetailScreen() {
   const hotel = booking.hotel || {};
   const unit = booking.unit || {};
   const unitLabel = isPod
-    ? `Pod ${unit.podNumber || ''}${unit.position ? ` (${unit.position}${unit.podType ? `, ${unit.podType}` : ''})` : ''}`.trim()
-    : `Room ${unit.roomNumber || ''}`.trim();
+    ? `${unit.podNumber || ''}${unit.position ? ` (${unit.position}${unit.podType ? `, ${unit.podType}` : ''})` : ''}`.trim()
+    : `${unit.roomNumber || ''}`.trim();
   const durationLabel = isPod
     ? `${booking.hours || 1} ${Number(booking.hours || 1) === 1 ? 'hour' : 'hours'}`
     : `${booking.nights || 1} ${Number(booking.nights || 1) === 1 ? 'night' : 'nights'}`;
@@ -386,7 +386,7 @@ function InfoRow({
   return (
     <View style={styles.infoRow}>
       <Text style={[styles.infoLabel, { color: colors.textTertiary }]}>{label}</Text>
-      {children || <Text style={[styles.infoValue, { color: colors.text }]}>{value}</Text>}
+      {children || <Text style={[styles.infoValue, { color: colors.text, flex: 1, textAlign: 'right', marginLeft: 12 }]}>{value}</Text>}
     </View>
   );
 }

@@ -114,7 +114,7 @@ export default function BookingsScreen() {
               style={[styles.bookingCard, Shadow.md, { backgroundColor: colors.card, borderColor: colors.borderLight }]}
             >
               <View style={styles.bookingHeader}>
-                <View>
+                <View style={{ flex: 1, marginRight: 12 }}>
                   <Text style={[styles.bookingNumber, { color: colors.textTertiary }]}>
                     {item.bookingNumber}
                   </Text>
@@ -128,10 +128,12 @@ export default function BookingsScreen() {
               <View style={[styles.bookingDivider, { backgroundColor: colors.divider }]} />
 
               <View style={styles.bookingDetails}>
-                <View style={styles.bookingDetail}>
-                  <Ionicons name="location-outline" size={16} color={colors.textSecondary} />
-                  <Text style={[styles.detailText, { color: colors.textSecondary }]}>{item.city}</Text>
-                </View>
+                {!!item.city && (
+                  <View style={styles.bookingDetail}>
+                    <Ionicons name="location-outline" size={16} color={colors.textSecondary} />
+                    <Text style={[styles.detailText, { color: colors.textSecondary }]}>{item.city}</Text>
+                  </View>
+                )}
                 <View style={styles.bookingDetail}>
                   <Ionicons
                     name={item.bookingType === 'pod' ? 'bed-outline' : 'business-outline'}
