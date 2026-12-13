@@ -388,6 +388,19 @@ export async function createBooking(input: CreateBookingInput): Promise<{ id: st
   return { id: res.data.booking.id, total: Number(res.data.booking.total) };
 }
 
+// Several pods booked together (seat-map). One payment covers all of them.
+export async function createGroupBooking(input: { podIds: string[]; checkInISO: string; hours: number; guestCount: number; couponCode?: string }): Promise<{ id: string; total: number } | { error: string }> {
+  const res = await api.post<{ success: boolean; message?: string; primaryBookingId: string; total: number }>('/api/v1/bookings/group', {
+    podIds: input.podIds,
+    checkIn: input.checkInISO,
+    hours: input.hours,
+    guestCount: input.guestCount,
+    couponCode: input.couponCode,
+  });
+  if (res.error || !res.data?.primaryBookingId) return { error: res.error || res.data?.message || 'Booking failed' };
+  return { id: res.data.primaryBookingId, total: Number(res.data.total) };
+}
+
 interface OrderInfo {
   success: boolean;
   provider?: 'razorpay' | 'cashfree';

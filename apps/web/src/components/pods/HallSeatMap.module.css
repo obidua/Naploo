@@ -1,0 +1,31 @@
+.wrap { background: #fff; border: 1px solid #e7e1d4; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.seg { display: inline-flex; background: #f0ede5; border-radius: 10px; padding: 3px; }
+.seg button { min-height: 40px; padding: 0 16px; border: 0; background: transparent; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 700; color: #4a554d; cursor: pointer; }
+.seg button.segOn { background: #004d3b; color: #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; margin: 0 0 12px; padding: 0; font-size: 13px; color: #4a554d; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid; display: inline-block; }
+.avail { background: #fff; border-color: #004d3b; }
+.sel { background: #004d3b; border-color: #004d3b; }
+.booked { background: #fee2e2; border-color: #fca5a5; }
+.held { background: #fef3c7; border-color: #f59e0b; }
+.blocked { background: #f0ede5; border-color: #d6cfbd; }
+.hall { overflow-x: auto; padding: 4px 2px 8px; }
+.door { display: inline-block; margin-left: 40px; padding: 3px 12px; border: 1px solid #004d3b; color: #004d3b; border-radius: 6px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.rowLabel { width: 28px; text-align: center; font-weight: 700; color: #6a756b; }
+.cells { display: flex; gap: 8px; flex-wrap: nowrap; }
+.cell { width: 56px; height: 56px; border-radius: 10px; border: 1.5px solid #004d3b; background: #fff; color: #004d3b; display: flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; cursor: pointer; padding: 0; flex-shrink: 0; }
+.cell b { font-size: 14px; }
+.cell small { font-size: 10px; }
+.cell:hover { background: #e9f1ea; }
+.wide { width: 78px; }
+.cSel, .cSel:hover { background: #004d3b; color: #fff; }
+.c_booked { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; cursor: not-allowed; }
+.c_held { background: #fef3c7; border-color: #f59e0b; color: #92400e; cursor: not-allowed; }
+.c_blocked { background: #f0ede5; border-color: #d6cfbd; color: #8a8f87; cursor: not-allowed; }
+.c_booked:hover, .c_held:hover, .c_blocked:hover { background: inherit; }
+.hint { font-size: 13px; color: #6a756b; margin: 8px 0 0; }
+.warn { font-size: 13px; color: #92400e; margin: 6px 0 0; }
+@media (max-width: 600px) { .cell { width: 48px; height: 52px; } .wide { width: 66px; } }

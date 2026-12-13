@@ -31,6 +31,7 @@ import type { Property } from '@/components/pods/PropertyCard';
 import type { StayMode } from '@/data/search';
 import { PortalCta } from '@/components/portal/PortalChrome';
 import { podSubtotal } from '@/lib/podPricing';
+import HallSeatMap, { type HallSeat } from '@/components/pods/HallSeatMap';
 import s from './property.module.css';
 import SectionNav from '@/components/portal/SectionNav';
 
@@ -71,6 +72,9 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   const [bookingVisible, setBookingVisible] = useState(false);
   // Units already taken for the chosen slot (the static "available" flag does not know about bookings)
   const [slotBusy, setSlotBusy] = useState<Set<string>>(new Set());
+  // Hall seat-map selection (several pods can be booked together)
+  const [seatSel, setSeatSel] = useState<HallSeat[]>([]);
+  const [hallCount, setHallCount] = useState<number | null>(null);
   useEffect(() => {
     let live = true;
     const ids = [...pods.map((p) => ({ kind: 'pod' as const, id: p.id })), ...rooms.map((r) => ({ kind: 'room' as const, id: r.id }))];
@@ -131,6 +135,28 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
     const diff = (new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000;
     return Math.max(1, Math.round(diff));
   }, [checkIn, checkOut]);
+
+  function bookSeats() {
+    if (!property || seatSel.length === 0) return;
+    const q = new URLSearchParams({
+      kind: 'pod',
+      propertyId: property.id,
+      itemId: seatSel[0].id,
+      seats: seatSel.map((x) => x.id).join(','),
+      seatLabels: seatSel.map((x) => x.label).join(','),
+      seatRates: seatSel.map((x) => x.hourlyRate).join(','),
+      startDate: checkIn,
+      startTime,
+      duration: String(duration),
+      guests: String(guests),
+    });
+    router.push(`/booking/checkout?${q.toString()}`);
+  }
+  const seatWindow = useMemo(() => {
+    const a = new Date(`${checkIn}T${startTime}:00`);
+    return { cin: a.toISOString(), cout: new Date(a.getTime() + duration * 3600000).toISOString() };
+  }, [checkIn, startTime, duration]);
+  const seatTotal = seatSel.reduce((a, x) => a + podPriceForDuration(x.hourlyRate), 0);
 
   function bookPod(pod: Pod) {
     if (!property) return;
@@ -303,6 +329,23 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
               <div className={s.items}>
                 {activeTab === 'pods' && pods.length > 0 && (
                   <>
+                    <HallSeatMap
+                      hotelId={property.id}
+                      checkInISO={seatWindow.cin}
+                      checkOutISO={seatWindow.cout}
+                      selectedIds={seatSel.map((x) => x.id)}
+                      onChange={setSeatSel}
+                      onLoaded={(n) => setHallCount(n)}
+                    />
+                    {seatSel.length > 0 && (
+                      <div className={s.item} style={{ gridTemplateColumns: '1fr auto', alignItems: 'center', padding: '14px 18px', position: 'sticky', bottom: 12, zIndex: 5 }}>
+                        <div>
+                          <strong>{seatSel.length === 1 ? `Pod ${seatSel[0].label}` : `${seatSel.length} pods: ${seatSel.map((x) => x.label).join(', ')}`}</strong>
+                          <p className={s.sub}>{duration} hr from {startTime}, ₹{seatTotal.toLocaleString('en-IN')} before taxes</p>
+                        </div>
+                        <button type="button" className={s.btn} onClick={bookSeats}>{seatSel.length > 1 ? `Book ${seatSel.length} pods` : 'Book pod'}</button>
+                      </div>
+                    )}
                     <p className={s.note}>
                       Showing prices for <strong>{duration} hr</strong> starting at <strong>{startTime}</strong>.
                     </p>

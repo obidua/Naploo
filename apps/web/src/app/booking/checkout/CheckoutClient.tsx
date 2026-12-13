@@ -12,7 +12,7 @@ import type { Property } from '@/components/pods/PropertyCard';
 import type { Room } from '@/data/rooms';
 import type { Pod } from '@/components/pods/PodCard';
 import styles from '../Booking.module.css';
-import { getHotel, getQuote, createBooking, payForBooking, type Quote } from '@/lib/naploo';
+import { getHotel, getQuote, createBooking, createGroupBooking, payForBooking, type Quote } from '@/lib/naploo';
 
 export default function CheckoutClient() {
   const router = useRouter();
@@ -22,6 +22,12 @@ export default function CheckoutClient() {
   const kind = (sp.get('kind') as BookingKind) || 'pod';
   const propertyId = sp.get('propertyId') || '';
   const itemId = sp.get('itemId') || '';
+  // Seat-map picks: one or several pod ids, with their labels and hourly rates
+  const seatIds = (sp.get('seats') || '').split(',').filter(Boolean);
+  const seatLabels = (sp.get('seatLabels') || '').split(',').filter(Boolean);
+  const seatRates = (sp.get('seatRates') || '').split(',').map(Number);
+  const seatMode = seatIds.length > 0;
+  const isGroup = seatIds.length > 1;
 
   // Pod params
   const startDate = sp.get('startDate') || new Date().toISOString().slice(0, 10);
@@ -58,7 +64,7 @@ export default function CheckoutClient() {
         if (!active) return;
         if (data) {
           setProperty(data.property);
-          if (kind === 'pod') setPodItem(data.pods.find((p) => p.id === itemId) || null);
+          if (kind === 'pod') setPodItem(data.pods.find((p) => p.id === itemId) || (seatMode ? ({ id: itemId, name: isGroup ? `${seatIds.length} pods` : `Pod ${seatLabels[0] || ''}`, image: data.property.images?.[0] || data.pods[0]?.image || '/images/naploo-lobby.webp', price: seatRates[0] || 0 } as any) : null));
           else setRoomItem(data.rooms.find((r) => r.id === itemId) || null);
         }
         setLoading(false);
@@ -83,15 +89,23 @@ export default function CheckoutClient() {
     if (!ready) return;
     let active = true;
     setQuoting(true);
-    getQuote({
+    const quoteOne = (id: string, withCoupon: boolean) => getQuote({
       kind,
-      itemId,
+      itemId: id,
       checkInISO,
       hours: kind === 'pod' ? duration : undefined,
       nights: kind === 'room' ? nights : undefined,
       guestCount: guests,
-      couponCode: discount > 0 ? coupon.trim().toUpperCase() : undefined,
-    })
+      couponCode: withCoupon && discount > 0 ? coupon.trim().toUpperCase() : undefined,
+    });
+    (isGroup
+      ? Promise.all(seatIds.map((id, i) => quoteOne(id, i === 0))).then((parts) => {
+          if (parts.some((x) => !x)) return null;
+          const sum = (k: 'subtotal' | 'discount' | 'gst' | 'total') => Math.round(parts.reduce((a, x) => a + (x as Quote)[k], 0) * 100) / 100;
+          return { ...(parts[0] as Quote), subtotal: sum('subtotal'), discount: sum('discount'), gst: sum('gst'), total: sum('total') } as Quote;
+        })
+      : quoteOne(itemId, true)
+    )
       .then((q) => {
         if (active) {
           setQuote(q);
@@ -184,7 +198,15 @@ export default function CheckoutClient() {
     }
     setSubmitting(true);
 
-    const created = await createBooking({
+    const created = isGroup
+      ? await createGroupBooking({
+          podIds: seatIds,
+          checkInISO,
+          hours: duration,
+          guestCount: guests,
+          couponCode: discount > 0 ? coupon.trim().toUpperCase() : undefined,
+        })
+      : await createBooking({
       userId: user.id,
       kind,
       itemId,
