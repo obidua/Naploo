@@ -6,6 +6,7 @@ import PortalShell from '../_lib/PortalShell';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { getMyHotel } from '../_lib/api';
+import HallCanvas, { type CanvasHall } from './HallCanvas';
 
 interface Seat {
   id: string; row: string; col: number | null; deck: 'upper' | 'lower'; label: string;
@@ -38,6 +39,9 @@ function Body() {
   const [wM, setWM] = useState('');
   const [dM, setDM] = useState('');
   const [cM, setCM] = useState('3');
+  const [entry, setEntry] = useState('bottom');
+  const [hall, setHall] = useState<CanvasHall | null>(null);
+  const [savingLayout, setSavingLayout] = useState(false);
 
   const load = useCallback(async (id: string) => {
     const a = new Date();
@@ -45,7 +49,8 @@ function Body() {
     const r = await api.get<any>(`/api/v1/hotels/${id}/layout?checkIn=${encodeURIComponent(a.toISOString())}&checkOut=${encodeURIComponent(b.toISOString())}`);
     setSeats(r.data?.pods || []);
     const h = r.data?.hall;
-    if (h) { setWM(String(h.widthMm / 1000)); setDM(String(h.depthMm / 1000)); setCM(String(h.ceilingMm / 1000)); }
+    if (h) { setWM(String(h.widthMm / 1000)); setDM(String(h.depthMm / 1000)); setCM(String(h.ceilingMm / 1000)); setEntry(h.entrySide || 'bottom'); setHall({ widthMm: h.widthMm, depthMm: h.depthMm, entrySide: h.entrySide || 'bottom', objects: h.objects || [] }); }
+    else setHall(null);
   }, []);
 
   useEffect(() => {
@@ -80,8 +85,18 @@ function Body() {
     const w = Math.round(Number(wM) * 1000), d = Math.round(Number(dM) * 1000), c = Math.round(Number(cM) * 1000);
     if (!(w >= 2000 && d >= 2000)) return flash('Enter the hall width and depth in metres (at least 2 m).');
     const cur = await api.get<any>('/api/v1/hotels/me/hall');
-    const r = await api.put<any>('/api/v1/hotels/me/hall', { widthMm: w, depthMm: d, ceilingMm: c, entrySide: cur.data?.hall?.entrySide || 'bottom', objects: cur.data?.hall?.objects || [] });
+    const r = await api.put<any>('/api/v1/hotels/me/hall', { widthMm: w, depthMm: d, ceilingMm: c, entrySide: entry, objects: cur.data?.hall?.objects || [] });
     flash(r.data?.success ? 'Hall size saved' : r.error || r.data?.message || 'Could not save the hall size');
+    if (r.data?.success) await load(hotelId);
+  }
+
+  async function saveLayout(objects: any[]) {
+    if (!hall) return;
+    setSavingLayout(true);
+    const r = await api.put<any>('/api/v1/hotels/me/hall', { widthMm: hall.widthMm, depthMm: hall.depthMm, ceilingMm: Math.round(Number(cM) * 1000) || 3000, entrySide: hall.entrySide, objects });
+    setSavingLayout(false);
+    flash(r.data?.success ? 'Layout saved. Guests now see pods where you placed them.' : r.error || r.data?.message || 'Could not save the layout');
+    if (r.data?.success) await load(hotelId);
   }
 
   const rows = useMemo(() => {
@@ -98,12 +113,26 @@ function Body() {
     <div className="space-y-4">
       <div>
         <h1 className="text-[28px] leading-tight flex items-center gap-2"><LayoutGrid className="w-6 h-6 text-primary-600" /> Hall layout</h1>
-        <p className="text-[15px] text-slate-500 mt-1">Set up rows of pods the way they stand in your hall. Guests pick their pod on this same map.</p>
+        <p className="text-[15px] text-slate-500 mt-1">Three steps: set the hall size, add your pods, then drag each pod to where it stands in the hall. Guests see the same plan when they pick a pod.</p>
         {msg && <p className="mt-2 text-[14px] text-emerald-700 inline-flex items-center gap-1" role="status"><CheckCircle2 className="w-4 h-4" />{msg}</p>}
       </div>
 
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 className="text-base font-semibold mb-3">Add a row of pods</h2>
+        <h2 className="text-base font-semibold mb-3">Step 1. Hall size</h2>
+        <div className="grid grid-cols-3 gap-3 max-w-xl">
+          <label className="text-[14px]">Width (m)<input className={input} inputMode="decimal" value={wM} onChange={(e) => setWM(e.target.value)} /></label>
+          <label className="text-[14px]">Depth (m)<input className={input} inputMode="decimal" value={dM} onChange={(e) => setDM(e.target.value)} /></label>
+          <label className="text-[14px]">Ceiling (m)<input className={input} inputMode="decimal" value={cM} onChange={(e) => setCM(e.target.value)} /></label>
+          <label className="text-[14px] col-span-3 sm:col-span-1">Entrance side
+            <select className={input} value={entry} onChange={(e) => setEntry(e.target.value)}>
+              <option value="bottom">Bottom</option><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option>
+            </select></label>
+        </div>
+        <button onClick={saveHall} className="mt-3 min-h-[44px] px-5 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save hall size</button>
+      </section>
+
+      <section className="bg-white border border-gray-200 rounded-2xl p-5">
+        <h2 className="text-base font-semibold mb-3">Step 2. Add your pods</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <label className="text-[14px]">Row name<input className={input} value={row} maxLength={4} onChange={(e) => setRow(e.target.value.toUpperCase())} /></label>
           <label className="text-[14px]">Number of pods<input className={input} type="number" min={1} max={60} value={count} onChange={(e) => setCount(Number(e.target.value))} /></label>
@@ -125,13 +154,10 @@ function Body() {
       </section>
 
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 className="text-base font-semibold mb-3">Hall size</h2>
-        <div className="grid grid-cols-3 gap-3 max-w-xl">
-          <label className="text-[14px]">Width (m)<input className={input} inputMode="decimal" value={wM} onChange={(e) => setWM(e.target.value)} /></label>
-          <label className="text-[14px]">Depth (m)<input className={input} inputMode="decimal" value={dM} onChange={(e) => setDM(e.target.value)} /></label>
-          <label className="text-[14px]">Ceiling (m)<input className={input} inputMode="decimal" value={cM} onChange={(e) => setCM(e.target.value)} /></label>
-        </div>
-        <button onClick={saveHall} className="mt-3 min-h-[44px] px-5 rounded-xl border border-primary-600 text-primary-700 font-semibold">Save hall size</button>
+        <h2 className="text-base font-semibold mb-3">Step 3. Place pods in the hall</h2>
+        {!hall ? <p className="text-[15px] text-slate-500">Save the hall size in step 1 first. The plan is drawn to that size.</p>
+          : seats.length === 0 ? <p className="text-[15px] text-slate-500">Add pods in step 2, then place them here.</p>
+          : <HallCanvas seats={seats} hall={hall} saving={savingLayout} onSave={saveLayout} />}
       </section>
 
       <section className="bg-white border border-gray-200 rounded-2xl p-5">

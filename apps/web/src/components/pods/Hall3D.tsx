@@ -42,8 +42,22 @@ export default function Hall3D({ seats, hall, selectedIds, onToggle }: { seats: 
       });
       maxX = Math.max(maxX, cx - AISLE_X);
     });
-    const needW = maxX + MARGIN;
-    const needD = MARGIN * 2 + rowNames.length * POD_LEN + Math.max(0, rowNames.length - 1) * AISLE_Y;
+    // pods the partner placed on the plan keep their exact spot and turn
+    const placed = new Map<string, any>();
+    for (const o of hall?.objects || []) if (o?.kind === 'pod' && o.refId) placed.set(o.refId, o);
+    if (placed.size > 0) {
+      for (const b of out) {
+        const o = placed.get(b.id);
+        if (!o) continue;
+        const turned = o.rotation === 90 || o.rotation === 270;
+        const w = o.wMm || b.w, l = o.dMm || b.l;
+        b.x = o.x; b.y = o.y; b.w = turned ? l : w; b.l = turned ? w : l;
+      }
+      if (out.every((b) => placed.has(b.id))) { maxX = 0; for (const b of out) maxX = Math.max(maxX, b.x + b.w); maxX -= MARGIN; }
+    }
+    const allPlaced = placed.size > 0 && out.every((b) => placed.has(b.id));
+    const needW = allPlaced ? 0 : maxX + MARGIN;
+    const needD = allPlaced ? 0 : MARGIN * 2 + rowNames.length * POD_LEN + Math.max(0, rowNames.length - 1) * AISLE_Y;
     void maxW;
     return { boxes: out, W: Math.max(needW, hall?.widthMm || 0), D: Math.max(needD, hall?.depthMm || 0) };
   }, [seats, hall]);
