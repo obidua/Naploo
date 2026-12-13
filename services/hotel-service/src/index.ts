@@ -364,6 +364,162 @@ const app = new Elysia()
     { body: t.Object({ widthMm: t.Number(), depthMm: t.Number(), ceilingMm: t.Optional(t.Number()), entrySide: t.Optional(t.String()), objects: t.Optional(t.Array(t.Any())) }) }
   )
 
+
+  // ─── Seat-map: whole hall with date-wise status for every pod ───────────
+  // status: available | booked (confirmed / checked in) | held (pending payment) | blocked (maintenance / switched off)
+  .get(
+    '/hotels/:id/layout',
+    async ({ params, query, set }) => {
+      const [p] = await db.select().from(partners).where(eq(partners.id, params.id));
+      if (!p) { set.status = 404; return { success: false, message: 'Hotel not found' }; }
+      const from = query.checkIn ? new Date(query.checkIn) : new Date();
+      const to = query.checkOut ? new Date(query.checkOut) : new Date(from.getTime() + 2 * 3600 * 1000);
+      if (isNaN(from.getTime()) || isNaN(to.getTime()) || to <= from) {
+        set.status = 400;
+        return { success: false, message: 'Check-out must be after check-in' };
+      }
+      const pSets = await db.select().from(podSets).where(eq(podSets.partnerId, p.id));
+      const setById = new Map(pSets.map((s) => [s.id, s]));
+      const ids = pSets.map((s) => s.id);
+      const pPods = await db.select().from(pods).where(or(eq(pods.partnerId, p.id), ids.length ? inArray(pods.podSetId, ids) : eq(pods.partnerId, p.id)));
+      const podIds = pPods.map((x) => x.id);
+      const busy: any = podIds.length
+        ? await db.execute(sql`
+            SELECT pod_id, status, created_at, group_id FROM bookings
+             WHERE pod_id IN (${sql.join(podIds.map((id) => sql`${id}`), sql`, `)})
+               AND status IN ('pending', 'confirmed', 'checked_in')
+               AND check_in < ${to} AND check_out > ${from}`)
+        : { rows: [] };
+      const busyRows: any[] = busy.rows ?? busy;
+      const statusOf = new Map<string, { status: string; holdUntil?: string }>();
+      for (const b of busyRows) {
+        const prev = statusOf.get(b.pod_id);
+        if (b.status === 'pending') {
+          if (!prev) statusOf.set(b.pod_id, { status: 'held', holdUntil: new Date(new Date(b.created_at).getTime() + 15 * 60 * 1000).toISOString() });
+        } else {
+          statusOf.set(b.pod_id, { status: 'booked' });
+        }
+      }
+      const out = pPods
+        .filter((x) => x.status !== 'inactive' || x.tag)
+        .map((x) => {
+          const set = x.podSetId ? setById.get(x.podSetId) : undefined;
+          const row = x.rowLabel || set?.section || 'A';
+          const deck = x.deck || (x.position === 'upper' ? 'upper' : 'lower');
+          const col = x.colNo ?? null;
+          const blocked = x.status === 'maintenance' || x.status === 'inactive';
+          const st = blocked ? { status: 'blocked' } : statusOf.get(x.id) ?? { status: 'available' };
+          return {
+            id: x.id,
+            podSetId: x.podSetId,
+            row,
+            col,
+            deck,
+            label: `${row}${col ?? ''}${x.isStandalone ? '' : deck === 'upper' ? '-U' : '-L'}`,
+            podNumber: x.podNumber,
+            podType: x.podType,
+            tag: x.tag,
+            occupancy: x.maxOccupancy,
+            dimensions: x.dimensions,
+            hourlyRate: num(x.hourlyRate) ?? num(set?.hourlyRate) ?? 0,
+            floor: set?.floor ?? 1,
+            amenities: [x.hasAC && 'AC', x.hasTV && 'TV', x.hasCharger && 'Charger', x.hasLight && 'Light', x.hasVentilation && 'Ventilation'].filter(Boolean),
+            ...st,
+          };
+        })
+        .sort((a, b) => a.floor - b.floor || String(a.row).localeCompare(String(b.row)) || (a.col ?? 0) - (b.col ?? 0) || (a.deck === 'upper' ? 0 : 1) - (b.deck === 'upper' ? 0 : 1));
+      const rowsMap = new Map<string, number>();
+      for (const o of out) rowsMap.set(`${o.floor}:${o.row}`, Math.max(rowsMap.get(`${o.floor}:${o.row}`) ?? 0, o.col ?? 0));
+      return {
+        success: true,
+        hotelId: p.id,
+        window: { checkIn: from.toISOString(), checkOut: to.toISOString() },
+        hall: await loadHall(p.id),
+        counts: {
+          total: out.length,
+          available: out.filter((o) => o.status === 'available').length,
+          booked: out.filter((o) => o.status === 'booked').length,
+          held: out.filter((o) => o.status === 'held').length,
+          blocked: out.filter((o) => o.status === 'blocked').length,
+        },
+        rows: [...rowsMap.entries()].map(([k, cols]) => ({ floor: Number(k.split(':')[0]), row: k.split(':')[1], cols })),
+        pods: out,
+      };
+    },
+    { query: t.Object({ checkIn: t.Optional(t.String()), checkOut: t.Optional(t.String()) }) }
+  )
+
+  // ─── Quick-generate: "Row A, 10 pods, upper + lower" ─────────
+  .post(
+    '/hotels/me/layout/generate',
+    async ({ headers, body, set }) => {
+      const userId = headers['x-user-id'] as string | undefined;
+      if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+      const [p] = await db.select().from(partners).where(eq(partners.userId, userId));
+      if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
+      const b: any = body;
+      const rowLabel = String(b.row || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      const count = clampInt(b.count, 1, 60, 0);
+      if (!rowLabel || !count) { set.status = 400; return { success: false, message: 'Give a row name (like A) and a pod count between 1 and 60' }; }
+      const decks: 'both' | 'lower' | 'upper' = ['both', 'lower', 'upper'].includes(b.decks) ? b.decks : 'both';
+      const podType = ['single', 'double', 'king'].includes(b.podType) ? b.podType : 'single';
+      const floor = clampInt(b.floor, 0, 50, 1);
+      const rate = Math.min(100000, Math.max(1, Number(b.hourlyRate) || 150));
+      const tag = typeof b.tag === 'string' && b.tag ? String(b.tag).slice(0, 30) : null;
+
+      const existing: any = await db.execute(sql`
+        SELECT COALESCE(MAX(p.col_no), 0) AS maxcol, COUNT(*) AS total
+          FROM pods p WHERE p.partner_id = ${p.id}`);
+      const er = (existing.rows ?? existing)[0];
+      if (Number(er.total) + count * (decks === 'both' ? 2 : 1) > 600) {
+        set.status = 400; return { success: false, message: 'A property can have at most 600 pods' };
+      }
+      const rowMax: any = await db.execute(sql`SELECT COALESCE(MAX(col_no), 0) AS m FROM pods WHERE partner_id = ${p.id} AND row_label = ${rowLabel}`);
+      let col = Number((rowMax.rows ?? rowMax)[0].m);
+      const created: string[] = [];
+      for (let i = 0; i < count; i++) {
+        col += 1;
+        const setNumber = `${rowLabel}${col}`;
+        const [ps] = await db.insert(podSets).values({ partnerId: p.id, floor, section: rowLabel, setNumber: `${p.id.slice(0, 4).toUpperCase()}-${setNumber}`, hourlyRate: String(rate), isActive: true } as any).returning();
+        const positions = decks === 'both' ? ['upper', 'lower'] : [decks];
+        for (const pos of positions) {
+          await db.insert(pods).values({
+            partnerId: p.id, podSetId: ps.id, podNumber: `${setNumber}-${pos === 'upper' ? 'U' : 'L'}`,
+            position: pos, podType, maxOccupancy: occupancyForType(podType), hourlyRate: String(rate),
+            status: 'available', rowLabel, colNo: col, deck: pos, tag,
+          } as any);
+        }
+        created.push(setNumber);
+      }
+      return { success: true, created: created.length, first: created[0], last: created[created.length - 1] };
+    },
+    { body: t.Object({ row: t.String(), count: t.Number(), decks: t.Optional(t.String()), podType: t.Optional(t.String()), floor: t.Optional(t.Number()), hourlyRate: t.Optional(t.Number()), tag: t.Optional(t.String()) }) }
+  )
+
+  // ─── Block / unblock a pod (maintenance) and edit its seat-map name ─────
+  .patch(
+    '/hotels/me/pods/:podId/seat',
+    async ({ headers, params, body, set }) => {
+      const userId = headers['x-user-id'] as string | undefined;
+      if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+      const [p] = await db.select().from(partners).where(eq(partners.userId, userId));
+      if (!p) { set.status = 404; return { success: false, message: 'No partner profile for this user' }; }
+      const [pod] = await db.select().from(pods).where(and(eq(pods.id, params.podId), eq(pods.partnerId, p.id)));
+      if (!pod) { set.status = 404; return { success: false, message: 'Pod not found in your property' }; }
+      const b: any = body;
+      const update: Record<string, unknown> = { updatedAt: new Date() };
+      if (b.blocked === true) update.status = 'maintenance';
+      if (b.blocked === false && pod.status === 'maintenance') update.status = 'available';
+      if (typeof b.rowLabel === 'string') update.rowLabel = b.rowLabel.trim().toUpperCase().slice(0, 4) || null;
+      if (b.colNo !== undefined) update.colNo = clampInt(b.colNo, 1, 200, 1);
+      if (['upper', 'lower'].includes(b.deck)) update.deck = b.deck;
+      if (b.tag !== undefined) update.tag = b.tag ? String(b.tag).slice(0, 30) : null;
+      const [updated] = await db.update(pods).set(update as any).where(eq(pods.id, pod.id)).returning();
+      return { success: true, pod: { id: updated.id, status: updated.status, rowLabel: updated.rowLabel, colNo: updated.colNo, deck: updated.deck, tag: updated.tag } };
+    },
+    { body: t.Object({ blocked: t.Optional(t.Boolean()), rowLabel: t.Optional(t.String()), colNo: t.Optional(t.Number()), deck: t.Optional(t.String()), tag: t.Optional(t.String()) }) }
+  )
+
   // ─── Update my property profile (what customers see) ────────
   .patch(
     '/hotels/me',

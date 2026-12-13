@@ -119,7 +119,12 @@ async function initiateCancellationRefund(booking: typeof bookings.$inferSelect,
   const [payment] = await db
     .select()
     .from(payments)
-    .where(and(eq(payments.bookingId, booking.id), inArray(payments.status, ['completed', 'partially_refunded'] as any)))
+    .where(and(
+      booking.groupId
+        ? inArray(payments.bookingId, (await db.select({ id: bookings.id }).from(bookings).where(eq(bookings.groupId, booking.groupId))).map((r) => r.id))
+        : eq(payments.bookingId, booking.id),
+      inArray(payments.status, ['completed', 'partially_refunded'] as any)
+    ))
     .limit(1);
   if (!payment) return { attempted: false, amount: policy.amount, policy: policy.policy, message: 'No refundable completed payment found' };
 
@@ -382,6 +387,93 @@ const app = new Elysia()
         guestNames: t.Optional(t.Array(t.String())),
         couponCode: t.Optional(t.String()),
         couponDiscount: t.Optional(t.Number()),
+        specialRequests: t.Optional(t.String()),
+      }),
+    }
+  )
+
+
+  // ─── Book several pods in one go (seat-map multi-select) ────
+  // All-or-nothing: every pod must be free, otherwise nothing is booked. The bookings share a group id
+  // and are paid with one payment (primary = first booking).
+  .post(
+    '/bookings/group',
+    async ({ body, set, headers }) => {
+      const userId = headers['x-user-id'] as string | undefined;
+      if (!userId) { set.status = 401; return { success: false, message: 'Authentication required' }; }
+      const podIds = [...new Set(body.podIds)];
+      if (podIds.length < 1 || podIds.length > 8) {
+        set.status = 400;
+        return { success: false, message: 'Select between 1 and 8 pods' };
+      }
+      const checkIn = new Date(body.checkIn);
+      const groupId = crypto.randomUUID();
+      const prepared: { podId: string; quote: any }[] = [];
+      for (let i = 0; i < podIds.length; i++) {
+        const podId = podIds[i];
+        const quote: any = await computeQuote({ bookingType: 'pod', podId, checkIn: body.checkIn, hours: body.hours, couponCode: i === 0 ? body.couponCode : undefined }, set);
+        if (!quote.success) return quote;
+        const [pod] = await db.select().from(pods).where(eq(pods.id, podId));
+        if (!pod || pod.status !== 'available') {
+          set.status = 409;
+          return { success: false, message: `Pod ${pod?.podNumber ?? ''} is not available`, podId };
+        }
+        const overlaps = await overlappingBookings('podId', podId, checkIn, quote.checkOut);
+        if (overlaps.length > 0) {
+          set.status = 409;
+          return { success: false, message: `Pod ${pod.podNumber} was just booked by someone else`, podId };
+        }
+        prepared.push({ podId, quote });
+      }
+      let created: any[] = [];
+      try {
+        created = await db.transaction(async (tx) => {
+          const rows: any[] = [];
+          for (const { podId, quote } of prepared) {
+            const [row] = await tx.insert(bookings).values({
+              bookingNumber: genBookingNumber(),
+              groupId,
+              userId,
+              bookingType: 'pod',
+              podId,
+              roomId: null,
+              guestCount: body.guestCount ?? 1,
+              checkIn,
+              checkOut: quote.checkOut,
+              hours: quote.units,
+              baseRate: String(quote.baseRate),
+              subtotal: String(quote.subtotal),
+              discount: String(quote.discount),
+              gst: String(quote.gst),
+              total: String(quote.total),
+              ownerShare: String(quote.ownerShare),
+              naplooShare: String(quote.naplooShare),
+              couponCode: quote.couponCode ?? null,
+              couponDiscount: String(quote.discount),
+              status: 'pending',
+              specialRequests: body.specialRequests,
+            }).returning();
+            rows.push(row);
+          }
+          return rows;
+        });
+      } catch (e: any) {
+        if (isOverlapViolation(e)) { set.status = 409; return { success: false, message: OVERLAP_MESSAGE }; }
+        throw e;
+      }
+      if (prepared[0].quote.couponCode) db.execute(sql`UPDATE coupons SET uses = COALESCE(uses, 0) + 1 WHERE upper(code) = ${prepared[0].quote.couponCode}`).catch(() => {});
+      for (const b of created) notifyBookingEvent(b.id, 'received').catch(() => {});
+      set.status = 201;
+      const total = Math.round(created.reduce((a, b) => a + Number(b.total), 0) * 100) / 100;
+      return { success: true, groupId, primaryBookingId: created[0].id, total, count: created.length, bookings: created };
+    },
+    {
+      body: t.Object({
+        podIds: t.Array(t.String()),
+        checkIn: t.String(),
+        hours: t.Number(),
+        guestCount: t.Optional(t.Number()),
+        couponCode: t.Optional(t.String()),
         specialRequests: t.Optional(t.String()),
       }),
     }

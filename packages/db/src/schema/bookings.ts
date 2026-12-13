@@ -23,6 +23,7 @@ export const bookingTypeEnum = pgEnum('booking_type', [
 export const bookings = pgTable('bookings', {
   id: uuid('id').primaryKey().defaultRandom(),
   bookingNumber: varchar('booking_number', { length: 20 }).unique().notNull(),
+  groupId: uuid('group_id'), // bookings made together (multi-pod) share one id
   
   // User
   userId: uuid('user_id').references(() => users.id).notNull(),

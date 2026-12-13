@@ -61,6 +61,12 @@ export const pods = pgTable('pods', {
   dimensions: varchar('dimensions', { length: 120 }),
   hourlyRate: decimal('hourly_rate', { precision: 10, scale: 2 }),
   isStandalone: boolean('is_standalone').default(false).notNull(),
+
+  // Seat-map position
+  rowLabel: varchar('row_label', { length: 10 }),
+  colNo: integer('col_no'),
+  deck: varchar('deck', { length: 8 }), // 'upper' | 'lower'
+  tag: varchar('tag', { length: 30 }), // e.g. 'women_only'
   
   // Status
   status: podStatusEnum('status').default('available').notNull(),

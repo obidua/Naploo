@@ -140,6 +140,31 @@ async function createRazorpayOrder(amountPaise: number, receipt: string, notes: 
   return res.json();
 }
 
+
+// ─── Multi-pod bookings: bookings made together share a group id, one payment covers all ───
+async function withGroupTotal<T extends typeof bookings.$inferSelect>(booking: T): Promise<T> {
+  if (!booking.groupId) return booking;
+  const members = await db.select({ total: bookings.total, status: bookings.status }).from(bookings).where(eq(bookings.groupId, booking.groupId));
+  const sum = members.filter((m) => m.status === 'pending' || m.status === 'confirmed').reduce((a, m) => a + Number(m.total), 0);
+  return { ...booking, total: String(Math.round(sum * 100) / 100) };
+}
+
+async function confirmBookingGroup(bookingId: string, notify: boolean) {
+  const [b] = await db.select({ id: bookings.id, groupId: bookings.groupId }).from(bookings).where(eq(bookings.id, bookingId));
+  const now = new Date();
+  await db.update(bookings).set({ status: 'confirmed', updatedAt: now }).where(eq(bookings.id, bookingId));
+  const ids = [bookingId];
+  if (b?.groupId) {
+    const rest = await db.update(bookings).set({ status: 'confirmed', updatedAt: now })
+      .where(and(eq(bookings.groupId, b.groupId), eq(bookings.status, 'pending'))).returning({ id: bookings.id });
+    ids.push(...rest.map((r) => r.id));
+  }
+  for (const id of ids) {
+    notifyInvestorIfPodOwner(id).catch(() => {});
+    if (notify) notifyBookingEvent(id, 'confirmed').catch(() => {});
+  }
+}
+
 async function createCashfreeOrder(input: {
   booking: typeof bookings.$inferSelect;
   user: typeof users.$inferSelect | undefined;
@@ -382,11 +407,12 @@ const app = new Elysia()
   .post(
     '/payments/create-order',
     async ({ body, headers, set }) => {
-      const [booking] = await db.select().from(bookings).where(eq(bookings.id, body.bookingId));
-      if (!booking) {
+      const [rawBooking] = await db.select().from(bookings).where(eq(bookings.id, body.bookingId));
+      if (!rawBooking) {
         set.status = 404;
         return { success: false, message: 'Booking not found' };
       }
+      const booking = await withGroupTotal(rawBooking);
       if (!canSee(headers as Record<string, unknown>, booking.userId)) {
         set.status = 403;
         return { success: false, message: 'You do not have access to this booking' };
@@ -480,11 +506,12 @@ const app = new Elysia()
   // ─── Hosted checkout page (for mobile WebView / SMS links) ──
   // Default provider follows PAYMENT_PROVIDER. Append ?provider=razorpay to force Razorpay.
   .get('/payments/checkout/:bookingId', async ({ params, query, set }) => {
-    const [booking] = await db.select().from(bookings).where(eq(bookings.id, params.bookingId));
-    if (!booking) {
+    const [rawBooking] = await db.select().from(bookings).where(eq(bookings.id, params.bookingId));
+    if (!rawBooking) {
       set.status = 404;
       return 'Booking not found';
     }
+    const booking = await withGroupTotal(rawBooking);
     const amountPaise = Math.round(Number(booking.total) * 100);
     const provider = (query?.provider === 'razorpay' ? 'razorpay' : DEFAULT_PROVIDER) as PaymentProvider;
     let order;
@@ -648,9 +675,7 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
         .returning();
 
       if (payment.bookingId) {
-        await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId));
-        notifyInvestorIfPodOwner(payment.bookingId).catch(() => {});
-        if (payment.status !== 'completed') notifyBookingEvent(payment.bookingId, 'confirmed').catch(() => {});
+        await confirmBookingGroup(payment.bookingId, payment.status !== 'completed');
       }
 
       return { success: true, paid: true, orderStatus: order.order_status, payment: updated, bookingConfirmed: !!payment.bookingId };
@@ -696,9 +721,7 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
         updatedAt: new Date(),
       }).where(and(eq(payments.id, payment.id), ne(payments.status, 'completed'))).returning();
       if (flipped.length && payment.bookingId) {
-        await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId));
-        notifyInvestorIfPodOwner(payment.bookingId).catch(() => {});
-        notifyBookingEvent(payment.bookingId, 'confirmed').catch(() => {});
+        await confirmBookingGroup(payment.bookingId, true);
       }
     }
     return { success: true, received: true };
@@ -736,10 +759,7 @@ setTimeout(()=>document.getElementById('pay').click(), 300);
 
       // Confirm the booking now that payment succeeded
       if (payment.bookingId) {
-        await db.update(bookings).set({ status: 'confirmed', updatedAt: new Date() }).where(eq(bookings.id, payment.bookingId));
-        // Fire-and-forget investor notification
-        notifyInvestorIfPodOwner(payment.bookingId).catch(() => {});
-        if (payment.status !== 'completed') notifyBookingEvent(payment.bookingId, 'confirmed').catch(() => {});
+        await confirmBookingGroup(payment.bookingId, payment.status !== 'completed');
       }
 
       return { success: true, payment: updated, bookingConfirmed: !!payment.bookingId };
