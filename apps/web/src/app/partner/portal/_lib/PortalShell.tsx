@@ -29,6 +29,7 @@ const ALL_NAV: NavItem[] = [
   { href: '/partner/portal/walk-in', label: 'Walk-in booking', icon: Plus, highlight: true, module: 'walk_in', group: 'Operations' },
   { href: '/partner/portal/bookings', label: 'Bookings', icon: Calendar, group: 'Operations' },
   { href: '/partner/portal/inventory', label: 'Rooms & pods', icon: Hotel, group: 'Operations' },
+  { href: '/partner/portal/hall-layout', label: 'Hall layout', icon: Hotel, group: 'Operations' },
   { href: '/partner/portal/calendar', label: 'Calendar', icon: Calendar, group: 'Operations' },
   { href: '/partner/portal/housekeeping', label: 'Housekeeping', icon: Wrench, module: 'housekeeping', group: 'Operations' },
   { href: '/partner/portal/pos', label: 'F&B POS', icon: UtensilsCrossed, module: 'fnb_pos', group: 'Food & Services' },
