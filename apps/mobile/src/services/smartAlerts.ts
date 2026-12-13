@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { Platform, AppState } from 'react-native';
 import { create } from 'zustand';
+import { useDataStore } from '@/store/app';
 
 // ─── Types ───
 interface NearbyPodLocation {
@@ -162,43 +163,21 @@ export async function ensureUserLocation({ prompt = false }: { prompt?: boolean 
   }
 }
 
-// ─── Simulated Nearby Pod Locations (India-wide coverage) ───
-const POD_NETWORK: NearbyPodLocation[] = [
-  // Airports
-  { id: 'np-del-ap', name: 'Delhi Airport T3', type: 'airport', lat: 28.5562, lng: 77.1000, podsAvailable: 24, priceFrom: 199 },
-  { id: 'np-bom-ap', name: 'Mumbai Airport T2', type: 'airport', lat: 19.0896, lng: 72.8656, podsAvailable: 18, priceFrom: 249 },
-  { id: 'np-blr-ap', name: 'Bangalore Airport', type: 'airport', lat: 13.1986, lng: 77.7066, podsAvailable: 16, priceFrom: 199 },
-  { id: 'np-maa-ap', name: 'Chennai Airport', type: 'airport', lat: 12.9941, lng: 80.1709, podsAvailable: 12, priceFrom: 179 },
-  { id: 'np-hyd-ap', name: 'Hyderabad Airport', type: 'airport', lat: 17.2403, lng: 78.4294, podsAvailable: 14, priceFrom: 199 },
-  // Railway Stations
-  { id: 'np-del-rly', name: 'New Delhi Railway', type: 'railway', lat: 28.6424, lng: 77.2192, podsAvailable: 20, priceFrom: 149 },
-  { id: 'np-bom-cst', name: 'Mumbai CST', type: 'railway', lat: 18.9398, lng: 72.8355, podsAvailable: 16, priceFrom: 149 },
-  { id: 'np-maa-central', name: 'Chennai Central', type: 'railway', lat: 13.0833, lng: 80.2750, podsAvailable: 14, priceFrom: 129 },
-  { id: 'np-hyd-stn', name: 'Secunderabad Junction', type: 'railway', lat: 17.4337, lng: 78.5011, podsAvailable: 12, priceFrom: 149 },
-  // Highways
-  { id: 'np-mum-pune-hw', name: 'Mumbai-Pune Expressway', type: 'highway', lat: 18.7500, lng: 73.4000, podsAvailable: 8, priceFrom: 99 },
-  { id: 'np-del-agra-hw', name: 'Delhi-Agra Highway', type: 'highway', lat: 27.8000, lng: 77.6000, podsAvailable: 6, priceFrom: 99 },
-  { id: 'np-blr-mys-hw', name: 'Bangalore-Mysore Highway', type: 'highway', lat: 12.5000, lng: 76.8000, podsAvailable: 8, priceFrom: 99 },
-  { id: 'np-nh48-hw', name: 'NH48 Rest Stop Dharuhera', type: 'highway', lat: 28.2076, lng: 76.7960, podsAvailable: 10, priceFrom: 99 },
-  // Hospitals
-  { id: 'np-aiims', name: 'Near AIIMS Delhi', type: 'hospital', lat: 28.5672, lng: 77.2100, podsAvailable: 8, priceFrom: 149 },
-  { id: 'np-fortis-blr', name: 'Near Fortis Bangalore', type: 'hospital', lat: 12.9600, lng: 77.6400, podsAvailable: 6, priceFrom: 149 },
-  // Bus Stands
-  { id: 'np-del-isbt', name: 'ISBT Kashmere Gate', type: 'bus_stand', lat: 28.6683, lng: 77.2296, podsAvailable: 12, priceFrom: 99 },
-  { id: 'np-blr-majestic', name: 'Majestic Bus Stand', type: 'bus_stand', lat: 12.9772, lng: 77.5714, podsAvailable: 10, priceFrom: 99 },
-  // Tourist Places
-  { id: 'np-agra-taj', name: 'Near Taj Mahal', type: 'tourist', lat: 27.1751, lng: 78.0421, podsAvailable: 12, priceFrom: 179 },
-  { id: 'np-jaipur-hawa', name: 'Near Hawa Mahal', type: 'tourist', lat: 26.9239, lng: 75.8267, podsAvailable: 10, priceFrom: 149 },
-  { id: 'np-goa-calangute', name: 'Calangute Beach Goa', type: 'tourist', lat: 15.5437, lng: 73.7554, podsAvailable: 14, priceFrom: 199 },
-  // Commercial / IT Parks
-  { id: 'np-blr-ecity', name: 'Electronic City BLR', type: 'commercial', lat: 12.8449, lng: 77.6603, podsAvailable: 20, priceFrom: 149 },
-  { id: 'np-hyd-hitech', name: 'HITEC City Hyderabad', type: 'commercial', lat: 17.4435, lng: 78.3772, podsAvailable: 16, priceFrom: 149 },
-  { id: 'np-pun-hinjewadi', name: 'Hinjewadi IT Park Pune', type: 'commercial', lat: 18.5912, lng: 73.7389, podsAvailable: 14, priceFrom: 149 },
-  { id: 'np-gurgaon-cyber', name: 'Cyber City Gurgaon', type: 'commercial', lat: 28.4949, lng: 77.0882, podsAvailable: 18, priceFrom: 179 },
-  // Malls
-  { id: 'np-del-mall', name: 'Select City Walk Delhi', type: 'mall', lat: 28.5285, lng: 77.2189, podsAvailable: 8, priceFrom: 199 },
-  { id: 'np-mum-phoenix', name: 'Phoenix Mall Mumbai', type: 'mall', lat: 19.0022, lng: 72.8263, podsAvailable: 10, priceFrom: 199 },
-];
+// ─── Nearby pod locations come from the live property list (no simulated data) ───
+function getPodNetwork(): NearbyPodLocation[] {
+  return useDataStore
+    .getState()
+    .properties.filter((p) => p.podsCount > 0 && p.latitude && p.longitude)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      type: 'general' as const,
+      lat: p.latitude,
+      lng: p.longitude,
+      podsAvailable: p.podsCount,
+      priceFrom: p.podStartPrice,
+    }));
+}
 
 // ─── Distance Calculation (Haversine) ───
 function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -215,7 +194,7 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
 
 // ─── Get Nearby Pods ───
 export function getNearbyPods(lat: number, lng: number, radiusKm: number = 25): NearbyPodLocation[] {
-  return POD_NETWORK
+  return getPodNetwork()
     .map((pod) => ({
       ...pod,
       distance: haversineDistance(lat, lng, pod.lat, pod.lng),

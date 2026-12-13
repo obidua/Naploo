@@ -174,6 +174,7 @@ export default function HomeScreen() {
       </View>
 
       {/* ── Popular Cities ── */}
+      {popularCities.length > 0 && (
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Popular Cities</Text>
@@ -213,8 +214,10 @@ export default function HomeScreen() {
           )}
         />
       </View>
+      )}
 
       {/* ── Featured Pods ── */}
+      {pods.filter((p) => p.status === 'available').length > 0 && (
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Featured Pods</Text>
@@ -232,8 +235,10 @@ export default function HomeScreen() {
           renderItem={({ item }) => <PodCard pod={item} />}
         />
       </View>
+      )}
 
       {/* ── Top Rated Properties ── */}
+      {properties.length > 0 && (
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Rated</Text>
@@ -252,25 +257,26 @@ export default function HomeScreen() {
             ))}
         </View>
       </View>
+      )}
 
       {/* ── Naploo Everywhere ── */}
       <View style={[styles.section, { paddingHorizontal: Spacing.lg }]}>
         <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: Spacing.sm }]}>
-          Naploo — Everywhere You Go
+          Pods where you travel
         </Text>
         <Text style={{ fontSize: 14, color: colors.textSecondary, marginBottom: Spacing.md, lineHeight: 20 }}>
-          Find pods at airports, railways, highways, hospitals, tourist places, bus stands, IT parks & malls across India.
+          Browse pods near airports, railways, highways, hospitals, tourist places, bus stands, IT parks and malls.
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
           {[
-            { icon: 'airplane' as const, label: 'Airports', count: '25+' },
-            { icon: 'train' as const, label: 'Railways', count: '40+' },
-            { icon: 'car-sport' as const, label: 'Highways', count: '100+' },
-            { icon: 'medkit' as const, label: 'Hospitals', count: '30+' },
-            { icon: 'bus' as const, label: 'Bus Stands', count: '35+' },
-            { icon: 'camera' as const, label: 'Tourist', count: '50+' },
-            { icon: 'business' as const, label: 'IT Parks', count: '45+' },
-            { icon: 'storefront' as const, label: 'Malls', count: '20+' },
+            { icon: 'airplane' as const, label: 'Airports' },
+            { icon: 'train' as const, label: 'Railways' },
+            { icon: 'car-sport' as const, label: 'Highways' },
+            { icon: 'medkit' as const, label: 'Hospitals' },
+            { icon: 'bus' as const, label: 'Bus Stands' },
+            { icon: 'camera' as const, label: 'Tourist' },
+            { icon: 'business' as const, label: 'IT Parks' },
+            { icon: 'storefront' as const, label: 'Malls' },
           ].map((loc) => (
             <TouchableOpacity
               key={loc.label}
@@ -283,7 +289,6 @@ export default function HomeScreen() {
             >
               <Ionicons name={loc.icon} size={18} color={colors.primary} />
               <Text style={{ fontSize: FontSize.sm, fontWeight: '600', color: colors.text }}>{loc.label}</Text>
-              <Text style={{ fontSize: FontSize.xs, color: colors.primary }}>{loc.count}</Text>
             </TouchableOpacity>
           ))}
         </View>

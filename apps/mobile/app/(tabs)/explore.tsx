@@ -99,13 +99,11 @@ export default function ExploreScreen() {
         style={[styles.searchBar, { backgroundColor: colors.surface, borderColor: colors.border }]}
       >
         <Ionicons name="search" size={18} color={colors.textTertiary} />
-        <Text style={[styles.searchPlaceholder, { color: colors.textTertiary }]}>
+        <Text numberOfLines={1} style={[styles.searchPlaceholder, { color: colors.textTertiary, flex: 1 }]}>
           Where are you going?
         </Text>
         <View style={[styles.searchDivider, { backgroundColor: colors.divider }]} />
         <Text style={[styles.searchPlaceholder, { color: colors.textTertiary }]}>Any dates</Text>
-        <Text style={[styles.searchPlaceholder, { color: colors.textTertiary }]}>·</Text>
-        <Text style={[styles.searchPlaceholder, { color: colors.textTertiary }]}>Guests</Text>
         <View style={[styles.filterIconBtn, { borderColor: colors.border }]}>
           <Ionicons name="options-outline" size={16} color={colors.text} />
         </View>
@@ -167,7 +165,7 @@ export default function ExploreScreen() {
       {/* Type + Sort Row */}
       <View style={styles.typeRow}>
         <View style={styles.typeChips}>
-          {(['all', 'hotel', 'homestay'] as const).map((type) => {
+          {(['all', 'hotel'] as const).map((type) => {
             const isActive = selectedType === type;
             return (
               <TouchableOpacity
