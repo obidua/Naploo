@@ -46,6 +46,10 @@ export default function HallSeatMap({ hotelId, checkInISO, checkOutISO, selected
         setSeats(list);
         setHall(res.data?.hall || null);
         setHalls(res.data?.halls || {});
+        // the owner has not placed any pod on the plan: the plan would be a guess, so open the list first
+        const all = [res.data?.hall, ...Object.values(res.data?.halls || {})] as any[];
+        const anyPlaced = all.some((h) => Array.isArray(h?.objects) && h.objects.some((o: any) => o?.kind === 'pod'));
+        if (!anyPlaced && list.length) setView('map');
         onLoaded?.(list.length, res.data?.hall || null, list);
         const free = new Set(list.filter((s) => s.status === 'available').map((s) => s.id));
         const keep = list.filter((s) => selectedIds.includes(s.id) && free.has(s.id));

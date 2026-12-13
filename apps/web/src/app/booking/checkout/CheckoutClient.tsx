@@ -38,7 +38,8 @@ export default function CheckoutClient() {
   const checkIn = sp.get('checkIn') || new Date().toISOString().slice(0, 10);
   const checkOut = sp.get('checkOut') || new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const rooms = Number(sp.get('rooms') || 1);
-  const guests = Number(sp.get('guests') || 1);
+  // one guest per pod picked on the map
+  const guests = Math.max(Number(sp.get('guests') || 1), seatIds.length);
 
   const nights = useMemo(() => {
     if (kind !== 'room') return 1;
