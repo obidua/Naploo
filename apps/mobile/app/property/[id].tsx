@@ -431,7 +431,7 @@ export default function PropertyDetailScreen() {
 
             {/* Quick Book CTAs — Pod (hourly) AND Room (nightly) */}
             <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
-              <TouchableOpacity
+              {property.podsCount > 0 && (<TouchableOpacity
                 onPress={() => setActiveTab('pods')}
                 style={[styles.quickBookCta, { flex: 1, backgroundColor: colors.primary + '10', borderColor: colors.primary }]}
               >
@@ -444,9 +444,9 @@ export default function PropertyDetailScreen() {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </TouchableOpacity>)}
 
-              <TouchableOpacity
+              {property.roomsCount > 0 && (<TouchableOpacity
                 onPress={() => setActiveTab('rooms')}
                 style={[styles.quickBookCta, { flex: 1, backgroundColor: '#10b98110', borderColor: '#10b981' }]}
               >
@@ -459,7 +459,7 @@ export default function PropertyDetailScreen() {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </TouchableOpacity>)}
             </View>
           </View>
         )}
