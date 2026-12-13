@@ -294,6 +294,11 @@ const app = new Elysia()
       let roomId: string | null = null;
       const checkIn = new Date(body.checkIn);
       const checkOut = quote.checkOut;
+      // an hourly pod stay cannot start in the past (10 minutes of slack for slow checkouts)
+      if (body.bookingType === 'pod' && checkIn.getTime() < Date.now() - 10 * 60000) {
+        set.status = 400;
+        return { success: false, message: 'This start time has already passed. Pick a later time.' };
+      }
 
       if (body.bookingType === 'pod') {
         // Preferred path: caller specified a single pod (single bunk)
@@ -407,6 +412,10 @@ const app = new Elysia()
         return { success: false, message: 'Select between 1 and 8 pods' };
       }
       const checkIn = new Date(body.checkIn);
+      if (checkIn.getTime() < Date.now() - 10 * 60000) {
+        set.status = 400;
+        return { success: false, message: 'This start time has already passed. Pick a later time.' };
+      }
       const groupId = crypto.randomUUID();
       const prepared: { podId: string; quote: any }[] = [];
       for (let i = 0; i < podIds.length; i++) {

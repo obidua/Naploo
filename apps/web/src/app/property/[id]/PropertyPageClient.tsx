@@ -48,10 +48,13 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   const router = useRouter();
   const sp = useSearchParams();
   const mode: StayMode = (sp.get('mode') as StayMode) || 'pods';
-  const checkInParam = sp.get('checkIn') || new Date().toISOString().slice(0, 10);
+  // today in the guest's own time zone (toISOString would give the UTC date)
+  const localISO = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const nextHour = () => { const d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); return d; };
+  const checkInParam = sp.get('checkIn') || (nextHour().getDate() === new Date().getDate() ? localISO(new Date()) : localISO(nextHour()));
   const checkOutParam =
     sp.get('checkOut') || new Date(new Date().getTime() + 86400000).toISOString().slice(0, 10);
-  const startTimeParam = sp.get('startTime') || '14:00';
+  const startTimeParam = sp.get('startTime') || (() => { const d = nextHour(); const t = `${String(d.getHours()).padStart(2, '0')}:00`; return localISO(d) === checkInParam ? t : '14:00'; })();
   const durationParam = Number(sp.get('duration') || 3);
   const guestsParam = Number(sp.get('guests') || 1);
   const roomsParam = Number(sp.get('rooms') || 1);
@@ -137,7 +140,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   }, [checkIn, checkOut]);
 
   function bookSeats() {
-    if (!property || seatSel.length === 0) return;
+    if (!property || seatSel.length === 0 || startPast) return;
     const q = new URLSearchParams({
       kind: 'pod',
       propertyId: property.id,
@@ -157,8 +160,10 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
     return { cin: a.toISOString(), cout: new Date(a.getTime() + duration * 3600000).toISOString() };
   }, [checkIn, startTime, duration]);
 
+  const startPast = activeTab === 'pods' && new Date(`${checkIn}T${startTime}:00`).getTime() < Date.now() - 5 * 60000;
+
   function bookPod(pod: Pod) {
-    if (!property) return;
+    if (!property || startPast) return;
     const q = new URLSearchParams({
       kind: 'pod',
       propertyId: property.id,
@@ -217,7 +222,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
   const roomFrom = rooms[0]?.pricePerNight ?? property.roomStartPrice;
   const amenities = property.amenities.length ? property.amenities : Array.from(new Set(pods.flatMap(p => p.amenities)));
   const kindLabel = pods.length > 0 && rooms.length > 0 ? 'Pods + private rooms' : 'Sleep pod';
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localISO(new Date());
   const sectionLinks = [{id:'property-overview',label:'Overview'},{id:'property-options',label:'Stay options'},{id:'property-units',label:'Pods & rooms'},{id:'property-amenities',label:'Amenities'},{id:'property-policies',label:'House rules'}];
   const tabs = (['pods', 'rooms'] as const).filter((t) => (t === 'rooms' ? rooms.length > 0 : pods.length > 0));
 
@@ -557,6 +562,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                         </select>
                       </Field>
                     </div>
+                    {startPast && <p role="alert" style={{ margin: '0 0 8px', fontSize: 13, color: '#b91c1c', fontWeight: 600 }}>This start time has already passed. Pick a later time.</p>}
                     <Field label="Guests" icon={<Users size={16} />}>
                       <input
                         type="number"
