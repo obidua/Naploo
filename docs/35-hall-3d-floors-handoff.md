@@ -6,7 +6,7 @@ Date: 2026-12-13. Branch: `claude/naploo-pms-folder-match-313c0d`. Status: commi
 
 - **Owner (partner portal, Hall layout):** every floor has its own plan (size, entrance, pods, stairs and other fixtures). The owner places pods on a 2D canvas, turns them vertical or horizontal, flips the door, and checks a live 3D preview before saving.
 - **Guest (web):** the seat map has three views: 2D plan (real positions), 3D hall (real BIDUA pod models), and the old list. Floors and upper/lower bunks work in all of them.
-- **Guest (app):** the same 2D plan and 3D hall, shown through a web view of the website page `/embed/hall`, so app and website always match. The old list view is still there.
+- **Guest (app):** a native hall plan drawn to scale from the owner's saved positions (pods with their door bar, entrance, stairs, reception and other fixtures, floors, upper/lower bunk switch, tap to pick), plus the list view. No web view. There is no 3D in the app; the 3D hall is on the website only. A property without a saved plan shows the list.
 
 ## Rules built in
 
@@ -36,11 +36,11 @@ Web (`apps/web`)
 - `src/components/pods/HallSeatMap.tsx`: views 2D plan / 3D / List, per-floor hall, optional locked view for the app.
 - `src/app/partner/portal/hall-layout/page.tsx`: floor tabs, Add floor, Copy from floor, per-floor size.
 - `src/app/partner/portal/hall-layout/HallCanvas.tsx`: 2D/3D toggle, vertical/horizontal/flip/turn, auto-arrange (4 ways), door clearance, no-gap tools.
-- `src/app/embed/hall/page.tsx` (new) and `src/components/layout/LayoutWrapper.tsx`: chrome-free page for the app.
+- `src/app/embed/hall/page.tsx` (new) and `src/components/layout/LayoutWrapper.tsx`: chrome-free page. Not used by the app any more; can be removed.
 - `public/models`, `public/hall-assets`, `public/draco` (new assets).
 
 App (`apps/mobile`)
-- `src/components/HallSeatMap.tsx`: 2D plan / 3D hall / List switch. Uses env `EXPO_PUBLIC_WEB_URL` (default `https://naploo.com`).
+- `src/components/HallSeatMap.tsx`: native hall plan (React Native views, no web view) and the list. It rebuilds the floor scene itself from `hall` / `halls` in the layout response.
 
 Backend and database
 - `services/hotel-service/src/index.ts`: per-floor halls (`loadHalls`), `floor` on PUT, new `halls` map in the layout, `lift` kind, door-clearance check.
@@ -56,17 +56,17 @@ Backend and database
 
 1. Run `20261214-hall-floors.sql`.
 2. Deploy hotel-service (it uses `ON CONFLICT (partner_id, floor)`, so it fails before step 1).
-3. Deploy web (the app's 2D/3D needs `/embed/hall`).
-4. Release the app.
+3. On the server run `bun install` (new packages: three, @react-three/fiber, @react-three/drei), then deploy web.
+4. Release the app (the native plan needs a new EAS build; it does not depend on the web deploy).
 
 ## What was tested, and what was not
 
 Tested in a browser on mock data: guest 3D (models, stairs, reception, entrance, status colours, tap to pick), guest 2D plan, owner canvas (vertical and horizontal auto-arrange, door clearance colours and blocked Save, 3D preview of unsaved changes, close gaps in row), the `/embed/hall` page loads. The door-clearance helper was run on sample layouts (600 and 761 mm flagged, 762 and 914 mm pass, wall cases).
 
-Not tested: the app web view on a device or simulator, the migration on a real database, the running hotel-service endpoints, a real property with several floors and bookings.
+Not tested: the native app plan on a device or simulator, the migration on a real database, the running hotel-service endpoints, a real property with several floors and bookings.
 
 ## Known limits
 
-- `tsc` shows 5 `TS2786` errors in `Hall3DScene.tsx` caused by two copies of `@types/react` in the monorepo (the repo already has 300+ such errors). No runtime effect.
+- **Open problem:** after installing the 3D packages `tsc` in `apps/web` reports about 320 `TS2786` errors across the whole web app (two copies of `@types/react`). Before the install it reported none. `next build` also type-checks, so this must be fixed before deploy.
 - The door-clearance rule applies to door-up and door-down only, which is all the owner can choose.
 - Pod group (upper/lower bunk) shares one footprint; the 3D model shows the whole stack.

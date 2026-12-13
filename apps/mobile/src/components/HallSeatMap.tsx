@@ -1,12 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Dimensions } from 'react-native';
 import { useTheme } from '@/theme/useTheme';
 import { Spacing, FontSize } from '@/theme';
 import { hallApi } from '@/services/api';
-import { WebView } from 'react-native-webview';
 
-// The 2D plan and the 3D hall are the web app's own pages, shown here so the app and the website always match.
-const WEB_BASE = process.env.EXPO_PUBLIC_WEB_URL || 'https://naploo.com';
+// Pod footprints in millimetres, same numbers as the website plan: length 2060, width by type.
+const POD_LEN = 2060;
+const POD_W: Record<string, number> = { single: 1140, double: 1580, king: 1950 };
+const AISLE_X = 350;
+const AISLE_Y = 1300;
+const MARGIN = 1500;
+const PLAN_MIN_POD_PX = 38; // pods never get smaller than a comfortable tap target; the plan scrolls instead
 
 export type HallSeat = {
   id: string;
@@ -41,10 +45,8 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
   const [deck, setDeck] = useState<'lower' | 'upper'>('lower');
   const [floor, setFloor] = useState<number | null>(null);
   const [note, setNote] = useState('');
-  const [view, setView] = useState<'plan' | '3d' | 'grid'>('plan');
-  const [webLoading, setWebLoading] = useState(true);
-  const selRef = useRef<string[]>(selectedIds);
-  selRef.current = selectedIds;
+  const [view, setView] = useState<'plan' | 'grid'>('plan');
+  const [hallRes, setHallRes] = useState<{ hall: any; halls: Record<string, any> | null }>({ hall: null, halls: null });
 
   useEffect(() => {
     let live = true;
@@ -55,6 +57,7 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
         if (!live) return;
         const list: HallSeat[] = r?.pods || [];
         setSeats(list);
+        setHallRes({ hall: r?.hall || null, halls: r?.halls || null });
         onLoaded?.(list.length);
         // Drop selections that are no longer free for the new time window.
         const free = new Set(list.filter((s) => s.status === 'available').map((s) => s.id));
@@ -105,22 +108,10 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
     onChange([...picked, seat]);
   };
 
-  // built once per view / floor / time window; later picks are sent back through messages, so the page does not reload
-  const webUri = useMemo(() => {
-    const q = new URLSearchParams({ hotelId, checkIn: checkInISO, checkOut: checkOutISO, view, floor: String(activeFloor), selected: selRef.current.join(','), max: String(maxSeats) });
-    return `${WEB_BASE}/embed/hall?${q.toString()}`;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hotelId, checkInISO, checkOutISO, view, activeFloor, maxSeats]);
-
-  const onWebMessage = (e: { nativeEvent: { data: string } }) => {
-    try {
-      const msg = JSON.parse(e.nativeEvent.data);
-      if (msg?.type === 'select' && Array.isArray(msg.ids)) {
-        const ids = new Set<string>(msg.ids);
-        onChange((seats || []).filter((s) => ids.has(s.id)));
-      }
-    } catch { /* ignore */ }
-  };
+  // The saved plan for this floor. Older properties only have one shared plan, kept as floor 1.
+  const scene = useMemo(() => buildScene(seats || [], hallRes.halls?.[String(activeFloor)] || hallRes.hall, activeFloor), [seats, hallRes, activeFloor]);
+  const planOn = scene.pods.length > 0 && scene.hasPlan;
+  const shownView = planOn ? view : 'grid';
 
   if (loading && !seats) return <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.lg }} />;
   if (!seats || seats.length === 0) return null;
@@ -161,33 +152,17 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
         </ScrollView>
       )}
 
-      <View style={[styles.segment, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-        {([['plan', '2D plan'], ['3d', '3D hall'], ['grid', 'List']] as const).map(([v, label]) => (
-          <TouchableOpacity key={v} onPress={() => { setView(v); setWebLoading(true); }} style={[styles.segBtn, view === v && { backgroundColor: colors.primary }]}>
-            <Text style={{ color: view === v ? '#fff' : colors.textSecondary, fontWeight: '600', fontSize: FontSize.sm }}>{label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {view !== 'grid' && (
-        <View style={{ height: 480, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, marginBottom: 6 }}>
-          <WebView
-            key={webUri}
-            source={{ uri: webUri }}
-            onMessage={onWebMessage}
-            onLoadEnd={() => setWebLoading(false)}
-            javaScriptEnabled
-            domStorageEnabled
-            originWhitelist={[WEB_BASE]}
-            nestedScrollEnabled
-            startInLoadingState={false}
-            style={{ backgroundColor: '#fff' }}
-          />
-          {webLoading && <ActivityIndicator color={colors.primary} style={StyleSheet.absoluteFill} />}
+      {planOn && (
+        <View style={[styles.segment, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          {([['plan', 'Hall plan'], ['grid', 'List']] as const).map(([v, label]) => (
+            <TouchableOpacity key={v} onPress={() => setView(v)} style={[styles.segBtn, view === v && { backgroundColor: colors.primary }]}>
+              <Text style={{ color: view === v ? '#fff' : colors.textSecondary, fontWeight: '600', fontSize: FontSize.sm }}>{label}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
       )}
 
-      {view === 'grid' && hasUpper && (
+      {hasUpper && (
         <View style={[styles.segment, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           {(['lower', 'upper'] as const).map((d) => (
             <TouchableOpacity key={d} onPress={() => setDeck(d)} style={[styles.segBtn, deck === d && { backgroundColor: colors.primary }]}>
@@ -199,16 +174,20 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
         </View>
       )}
 
-      {view === 'grid' && <View style={styles.legend}>
+      <View style={styles.legend}>
         {legend.map((l) => (
           <View key={l.label} style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: l.bg, borderColor: l.border }]} />
             <Text style={{ color: colors.textSecondary, fontSize: 11 }}>{l.label}</Text>
           </View>
         ))}
-      </View>}
+      </View>
 
-      {view === 'grid' && <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {shownView === 'plan' && (
+        <PlanView scene={scene} deck={deck} selectedIds={selectedIds} styleFor={styleFor} onPick={toggle} colors={colors} />
+      )}
+
+      {shownView === 'grid' && <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={{ paddingVertical: Spacing.sm }}>
           <View style={[styles.door, { borderColor: colors.primary }]}>
             <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '600' }}>Entrance</Text>
@@ -249,7 +228,139 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
   );
 }
 
+type ScenePod = { key: string; x: number; y: number; w: number; l: number; rot: number; name: string; seats: HallSeat[]; placed: boolean };
+type SceneAmenity = { id: string; kind: string; name: string; x: number; y: number; w: number; l: number };
+type Scene = { W: number; D: number; entry: string; pods: ScenePod[]; amenities: SceneAmenity[]; hasPlan: boolean };
+
+const normRot = (r: unknown): 0 | 90 | 180 | 270 => {
+  const n = ((Math.round(Number(r) / 90) * 90) % 360 + 360) % 360;
+  return (n === 90 || n === 180 || n === 270 ? n : 0) as 0 | 90 | 180 | 270;
+};
+// vertical (0, 180): long side runs up and down, door on the short end. horizontal (90, 270): long side runs across, door on the long side.
+const footprintOf = (podType: string, rot: number) => {
+  const w = POD_W[podType] || POD_W.single;
+  return rot === 90 || rot === 270 ? { w: POD_LEN, l: w } : { w, l: POD_LEN };
+};
+const podKeyOf = (s: HallSeat) => (s.col != null ? `${s.floor}|${s.row}|${s.col}` : `${s.floor}|${s.row}|id:${s.id}`);
+const AMENITY_NAMES = ['reception', 'washroom', 'locker', 'stairs', 'lift', 'door', 'sofa', 'table', 'wall'];
+
+function buildScene(all: HallSeat[], hall: any, floor: number): Scene {
+  const seats = all.filter((s) => s.floor === floor);
+  const objects: any[] = (hall?.objects || []).filter((o: any) => o && (o.kind === 'pod' || o.floor == null || o.floor === 0 || o.floor === floor));
+  const saved = new Map<string, any>();
+  for (const o of objects) if (o.kind === 'pod' && o.refId) saved.set(o.refId, o);
+  const groups = new Map<string, HallSeat[]>();
+  for (const s of seats) groups.set(podKeyOf(s), [...(groups.get(podKeyOf(s)) || []), s]);
+
+  const pods: ScenePod[] = [];
+  const loose: ScenePod[] = [];
+  groups.forEach((list, key) => {
+    const widest = list.reduce((a, s) => ((POD_W[s.podType] || 0) > (POD_W[a.podType] || 0) ? s : a), list[0]);
+    const name = `${list[0].row}${list[0].col ?? ''}`;
+    const sv = list.map((s) => saved.get(s.id)).find(Boolean);
+    if (sv) {
+      const rot = normRot(sv.rotation);
+      const fp = footprintOf(widest.podType, rot);
+      pods.push({ key, x: Number(sv.x) || 0, y: Number(sv.y) || 0, w: fp.w, l: fp.l, rot, name, seats: list, placed: true });
+    } else {
+      const fp = footprintOf(widest.podType, 0);
+      loose.push({ key, x: 0, y: 0, w: fp.w, l: fp.l, rot: 0, name, seats: list, placed: false });
+    }
+  });
+  if (loose.length) {
+    const startY = pods.length ? Math.max(...pods.map((p) => p.y + p.l)) + AISLE_Y : MARGIN;
+    const rowNames = [...new Set(loose.map((p) => p.seats[0].row))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    rowNames.forEach((r, ri) => {
+      let cx = MARGIN;
+      loose.filter((p) => p.seats[0].row === r).sort((a, b) => (a.seats[0].col ?? 0) - (b.seats[0].col ?? 0)).forEach((p) => {
+        p.x = cx;
+        p.y = startY + ri * (POD_LEN + AISLE_Y);
+        cx += p.w + AISLE_X;
+        pods.push(p);
+      });
+    });
+  }
+  const amenities: SceneAmenity[] = [];
+  for (const o of objects) {
+    if (o.kind === 'pod' || !AMENITY_NAMES.includes(o.kind)) continue;
+    const turned = normRot(o.rotation) === 90 || normRot(o.rotation) === 270;
+    const w = Number(o.wMm) || 1000;
+    const l = Number(o.dMm) || 1000;
+    amenities.push({ id: String(o.id), kind: o.kind, name: o.label || o.kind, x: Number(o.x) || 0, y: Number(o.y) || 0, w: turned ? l : w, l: turned ? w : l });
+  }
+  const needW = pods.length ? Math.max(...pods.map((p) => p.x + p.w)) + MARGIN : 0;
+  const needD = pods.length ? Math.max(...pods.map((p) => p.y + p.l)) + MARGIN : 0;
+  return {
+    W: Math.max(hall?.widthMm || 0, needW, 3000),
+    D: Math.max(hall?.depthMm || 0, needD, 3000),
+    entry: hall?.entrySide || 'bottom',
+    pods,
+    amenities,
+    hasPlan: pods.some((p) => p.placed),
+  };
+}
+
+// The hall drawn to scale with the owner's real pod positions. Tap a pod to pick it. All native views.
+function PlanView({ scene, deck, selectedIds, styleFor, onPick, colors }: {
+  scene: Scene; deck: 'lower' | 'upper'; selectedIds: string[];
+  styleFor: (s: HallSeat) => { bg: string; border: string; text: string };
+  onPick: (s: HallSeat) => void; colors: any;
+}) {
+  const [avail, setAvail] = useState(W - 64);
+  const minPod = Math.min(...scene.pods.map((p) => Math.min(p.w, p.l)), POD_W.single);
+  const planW = Math.max(avail, Math.ceil((PLAN_MIN_POD_PX / minPod) * scene.W));
+  const sc = planW / scene.W;
+  const planH = scene.D * sc;
+  const door = (rot: number) => (rot === 180 || rot === 270 ? 'top' : 'bottom');
+  return (
+    <View onLayout={(e) => setAvail(e.nativeEvent.layout.width)}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={planW > avail} nestedScrollEnabled>
+        <View style={{ width: planW, height: planH, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border, borderRadius: 8, overflow: 'hidden' }}>
+          <Text
+            style={[styles.planEntrance, { backgroundColor: colors.primary },
+              scene.entry === 'top' && { top: 0, left: planW / 2 - 28 },
+              scene.entry === 'bottom' && { bottom: 0, left: planW / 2 - 28 },
+              scene.entry === 'left' && { left: 0, top: planH / 2 - 8 },
+              scene.entry === 'right' && { right: 0, top: planH / 2 - 8 }]}
+          >Entrance</Text>
+          {scene.amenities.map((a) => (
+            <View key={a.id} style={[styles.planAmenity, { left: a.x * sc, top: a.y * sc, width: Math.max(14, a.w * sc), height: Math.max(10, a.l * sc), borderColor: colors.border, backgroundColor: colors.card }]}>
+              <Text numberOfLines={1} style={{ fontSize: 8, color: colors.textTertiary }}>{a.name}</Text>
+            </View>
+          ))}
+          {scene.pods.map((p) => {
+            // the bunk on this footprint that matches the chosen level; a single-level pod just uses its only bunk
+            const seat = p.seats.find((s) => s.deck === deck) || p.seats[0];
+            const c = styleFor(seat);
+            const wrongDeck = seat.deck !== deck;
+            return (
+              <TouchableOpacity
+                key={p.key}
+                activeOpacity={0.8}
+                onPress={() => onPick(seat)}
+                accessibilityRole="button"
+                accessibilityLabel={`Pod ${seat.label}, ${selectedIds.includes(seat.id) ? 'selected' : seat.status}`}
+                style={[styles.planPod, { left: p.x * sc, top: p.y * sc, width: p.w * sc, height: p.l * sc, backgroundColor: c.bg, borderColor: c.border, opacity: wrongDeck ? 0.55 : 1 }]}
+              >
+                <Text style={{ color: c.text, fontSize: Math.max(9, Math.min(13, p.w * sc * 0.3)), fontWeight: '700' }}>{p.name}</Text>
+                <View style={[styles.planDoor, door(p.rot) === 'top' ? { top: -1 } : { bottom: -1 }, { backgroundColor: c.border }]} />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </ScrollView>
+      <Text style={{ color: colors.textTertiary, fontSize: 11, marginTop: 4 }}>
+        Plan drawn to scale. The bar on a pod is its door. Scroll sideways if the hall is wide.
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  planEntrance: { position: 'absolute', color: '#fff', fontSize: 9, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden', zIndex: 2 },
+  planAmenity: { position: 'absolute', borderWidth: 1, borderStyle: 'dashed', borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
+  planPod: { position: 'absolute', borderWidth: 1.5, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
+  planDoor: { position: 'absolute', left: 4, right: 4, height: 3, borderRadius: 2 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1 },
   segment: { flexDirection: 'row', borderWidth: 1, borderRadius: 10, padding: 3, marginBottom: Spacing.sm },
   segBtn: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
