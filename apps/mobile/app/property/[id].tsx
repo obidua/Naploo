@@ -94,6 +94,7 @@ export default function PropertyDetailScreen() {
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const scrollRef = useRef<ScrollView>(null);
   const [viewerOpen, setViewerOpen] = useState(false);
+  const galleryRef = useRef<FlatList<string>>(null);
   const tabsY = useRef(0);
   // a tab press brings its content into view instead of leaving the top of the page on screen
   const openTab = (tab: Tab) => {
@@ -344,6 +345,8 @@ export default function PropertyDetailScreen() {
         {/* ── Image Gallery ── */}
         <View style={styles.gallery}>
           <FlatList
+            ref={galleryRef}
+            getItemLayout={(_, i) => ({ length: SCREEN_WIDTH, offset: SCREEN_WIDTH * i, index: i })}
             data={property.images}
             horizontal
             pagingEnabled
@@ -374,6 +377,28 @@ export default function PropertyDetailScreen() {
             <Text style={styles.imageCounterText}>{imageIndex + 1}/{property.images.length}</Text>
           </View>
         </View>
+        {property.images.length > 1 && (
+          <View style={{ paddingTop: 10 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: Spacing.lg }}>
+              {property.images.map((img: string, i: number) => (
+                <Touch
+                  key={i}
+                  haptic={false}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Photo ${i + 1} of ${property.images.length}`}
+                  accessibilityState={{ selected: i === imageIndex }}
+                  onPress={() => { setImageIndex(i); galleryRef.current?.scrollToIndex({ index: i, animated: true }); }}
+                  style={{ borderRadius: 10, borderWidth: 2, borderColor: i === imageIndex ? colors.primary : 'transparent', overflow: 'hidden' }}
+                >
+                  <Image source={fastImageSource(img)} style={{ width: 64, height: 48 }} contentFit="cover" cachePolicy={IMAGE_CACHE_POLICY} />
+                </Touch>
+              ))}
+            </ScrollView>
+            <Text style={{ color: colors.textSecondary, fontSize: 13, paddingHorizontal: Spacing.lg, paddingTop: 8 }}>
+              {property.images.length} photos · Tap a photo to open and zoom
+            </Text>
+          </View>
+        )}
 
         {/* ── Property Info ── */}
         <View style={styles.info}>

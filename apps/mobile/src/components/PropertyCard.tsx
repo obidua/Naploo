@@ -30,6 +30,21 @@ const stayKind = (p: { podsCount?: number; roomsCount?: number; type?: string })
       ? 'Hotel'
       : 'Homestay';
 
+/** Small "camera 5" badge on a photo, so the guest sees at a glance how many photos a stay has. */
+function PhotoCount({ count }: { count: number }) {
+  if (!count || count < 2) return null;
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityLabel={`${count} photos`}
+      style={{ position: 'absolute', left: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}
+    >
+      <Ionicons name="images-outline" size={12} color="#fff" />
+      <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{count}</Text>
+    </View>
+  );
+}
+
 export function PropertyCard({ property, variant = 'vertical' }: PropertyCardProps) {
   const { colors } = useTheme();
   const { toggle, isFavorite } = useFavoritesStore();
@@ -58,6 +73,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
               placeholder={{ blurhash: IMAGE_PLACEHOLDER_BLURHASH }}
               cachePolicy={IMAGE_CACHE_POLICY}
             />
+            <PhotoCount count={property.images.length} />
             <Touch
               accessibilityRole="button"
               accessibilityLabel={isFav ? 'Remove saved stay' : 'Save stay'}
@@ -205,6 +221,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
           cachePolicy={IMAGE_CACHE_POLICY}
           transition={120}
         />
+        <PhotoCount count={property.images.length} />
         <View style={styles.imageOverlay}>
           <View
             style={{
