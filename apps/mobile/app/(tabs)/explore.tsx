@@ -158,7 +158,7 @@ export default function ExploreScreen() {
       </ScrollView>
 
       {/* Type + Sort Row */}
-      <View style={styles.typeRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.typeRow}>
         <View style={styles.typeChips}>
           {(['all', 'pods', 'both'] as const).map((type) => {
             const isActive = selectedType === type;
@@ -197,7 +197,7 @@ export default function ExploreScreen() {
           <Ionicons name="swap-vertical-outline" size={16} color={colors.primary} />
           <Text style={[styles.sortText, { color: colors.text }]}>{sortLabel[sortBy]}</Text>
         </Touch>
-      </View>
+      </ScrollView>
 
       {/* Results count */}
       <Text style={[styles.resultCount, { color: colors.textTertiary }]}>
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   },
 
   typeRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    flexDirection: 'row', alignItems: 'center', gap: Spacing.sm,
     paddingHorizontal: Spacing.lg, marginBottom: Spacing.sm,
   },
   typeChips: { flexDirection: 'row', gap: Spacing.sm },
