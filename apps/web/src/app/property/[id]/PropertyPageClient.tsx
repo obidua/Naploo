@@ -492,7 +492,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                 <h2>Book your stay</h2>
               </div>
               <div className={s.bookBody}>
-                <div className={s.seg}>
+                <div className={s.seg} style={pods.length > 0 && rooms.length > 0 ? undefined : { display: 'none' }}>
                   {pods.length > 0 && (
                     <button type="button" className={cn(activeTab === 'pods' && s.segOn)} onClick={() => setActiveTab('pods')}>
                       <Clock size={16} /> Pods
@@ -553,13 +553,16 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                   </>
                 ) : (
                   <>
-                    <Field label="Date" icon={<Calendar size={16} />}>
-                      <input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
-                    </Field>
                     <div className={s.two}>
+                      <Field label="Date" icon={<Calendar size={16} />}>
+                        <input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+                      </Field>
                       <Field label="Start time" icon={<Clock size={16} />}>
                         <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
                       </Field>
+                    </div>
+                    {startPast && <p role="alert" style={{ margin: 0, fontSize: 13, color: '#b91c1c', fontWeight: 600 }}>This start time has already passed. Pick a later time.</p>}
+                    <div className={s.two}>
                       <Field label="Duration" icon={<Clock size={16} />}>
                         <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
                           {[1, 2, 3, 4, 6, 8, 12].map((h) => (
@@ -569,20 +572,19 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                           ))}
                         </select>
                       </Field>
+                      <Field label="Guests" icon={<Users size={16} />}>
+                        <input
+                          type="number"
+                          min={seatSel.length || 1}
+                          max={seatSel.length ? seatCap : 4}
+                          value={guests}
+                          onChange={(e) => {
+                            const v = Math.max(seatSel.length || 1, Number(e.target.value) || 1);
+                            setGuests(seatSel.length ? Math.min(v, seatCap) : v);
+                          }}
+                        />
+                      </Field>
                     </div>
-                    {startPast && <p role="alert" style={{ margin: '0 0 8px', fontSize: 13, color: '#b91c1c', fontWeight: 600 }}>This start time has already passed. Pick a later time.</p>}
-                    <Field label="Guests" icon={<Users size={16} />}>
-                      <input
-                        type="number"
-                        min={seatSel.length || 1}
-                        max={seatSel.length ? seatCap : 4}
-                        value={guests}
-                        onChange={(e) => {
-                          const v = Math.max(seatSel.length || 1, Number(e.target.value) || 1);
-                          setGuests(seatSel.length ? Math.min(v, seatCap) : v);
-                        }}
-                      />
-                    </Field>
                     {seatSel.length > 0 && <p style={{ margin: '0 0 8px', fontSize: 12, color: '#4a554d' }}>These pods fit up to {seatCap} guest{seatCap > 1 ? 's' : ''}.</p>}
                     <div className={s.from}>
                       {duration} hr, from <strong>₹{podPriceForDuration(podFrom).toLocaleString('en-IN')}</strong>
@@ -616,7 +618,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                 ) : (
                   <div className={s.hint}>
                     {activeTab === 'pods'
-                      ? <>Tap one or more free pods on the map. Your pods and the total show here.</>
+                      ? <>Tap free pods on the map. Your pods and total show here.</>
                       : <>Pick a room in the list and choose <strong>Reserve</strong> to continue.</>}
                     <button type="button" className={s.sumGhost} onClick={() => document.getElementById('property-units')?.scrollIntoView({ behavior: 'smooth' })}>
                       {activeTab === 'pods' ? 'Go to the pod map' : 'See rooms'}
