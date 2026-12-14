@@ -53,7 +53,7 @@ export default function DownloadPage() {
             <Download size={18} /> Partner app (APK)
           </a>
         </div>
-        <p className={s.note}>Android APK, install directly on your device. Updated 14 Dec 2026.</p>
+        <p className={s.note}>Android APK, install directly on your device. Updated 14 Dec 2026. Older partner app installed? Uninstall it first, then install this one.</p>
       </PageHero>
       <div className={ui.wrap}>
         <section>

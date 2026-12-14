@@ -77,3 +77,4 @@ docs/*.pdf
 
 # newest customer APK is copied to the server by hand
 apps/web/public/downloads/naploo-app.apk
+apps/web/public/downloads/naploo-partner-app.apk
