@@ -16,6 +16,7 @@ import { Rating } from '@/components/ui/Rating';
 import { PodSeatMap } from '@/components/PodSeatMap';
 import { HallSeatMap, podTypeName, seatCapacity, type HallSeat } from '@/components/HallSeatMap';
 import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
+import { ImageViewer } from '@/components/ImageViewer';
 import { getPodLayoutFromSets, loadPropertyDetail } from '@/data/properties';
 import { propertiesApi } from '@/services/api';
 import { useDataStore } from '@/store/app';
@@ -92,6 +93,7 @@ export default function PropertyDetailScreen() {
 
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const scrollRef = useRef<ScrollView>(null);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const tabsY = useRef(0);
   // a tab press brings its content into view instead of leaving the top of the page on screen
   const openTab = (tab: Tab) => {
@@ -337,6 +339,7 @@ export default function PropertyDetailScreen() {
         <Touch accessibilityRole="button" accessibilityLabel="Share stay" onPress={handleShare} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name="share-outline" size={22} color={colors.primary}/></Touch>
         <Touch accessibilityRole="button" accessibilityLabel={isFav ? 'Remove saved stay' : 'Save stay'} onPress={handleToggleFavorite} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={colors.primary}/></Touch>
       </View>}/>
+      <ImageViewer images={property.images} startIndex={imageIndex} visible={viewerOpen} onClose={() => setViewerOpen(false)} />
       <ScrollView ref={scrollRef} stickyHeaderIndices={[2]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         {/* ── Image Gallery ── */}
         <View style={styles.gallery}>
@@ -349,14 +352,16 @@ export default function PropertyDetailScreen() {
               setImageIndex(Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH));
             }}
             renderItem={({ item }) => (
-              <Image
-                source={fastImageSource(item)}
-                style={styles.galleryImage}
-                contentFit="cover"
-                placeholder={{ blurhash: IMAGE_PLACEHOLDER_BLURHASH }}
-                cachePolicy={IMAGE_CACHE_POLICY}
-                transition={120}
-              />
+              <Touch activeOpacity={0.9} haptic={false} accessibilityRole="imagebutton" accessibilityLabel="Open photo full screen" onPress={() => setViewerOpen(true)}>
+                <Image
+                  source={fastImageSource(item)}
+                  style={styles.galleryImage}
+                  contentFit="cover"
+                  placeholder={{ blurhash: IMAGE_PLACEHOLDER_BLURHASH }}
+                  cachePolicy={IMAGE_CACHE_POLICY}
+                  transition={120}
+                />
+              </Touch>
             )}
             keyExtractor={(_, i) => String(i)}
           />
