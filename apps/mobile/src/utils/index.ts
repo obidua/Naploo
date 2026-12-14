@@ -14,7 +14,8 @@ export function formatCurrency(amount: number): string {
 export function parseAppDate(value: string | Date): Date {
   if (value instanceof Date) return value;
   if (typeof value !== 'string' || !value.trim()) return new Date(NaN);
-  return parseISO(value.trim().replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
+  const normalized = value.trim().replace(' ', 'T');
+  return parseISO(normalized.includes('T') ? normalized.replace(/([+-]\d{2})$/, '$1:00') : normalized);
 }
 
 export function formatDate(date: string | Date): string {
