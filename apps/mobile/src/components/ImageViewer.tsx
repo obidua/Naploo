@@ -1,68 +1,81 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, FlatList, Dimensions, StyleSheet, StatusBar } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, View, Text, FlatList, Dimensions, StyleSheet, StatusBar, Animated, PanResponder, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Touch } from '@/components/ui/Touch';
 import { fastImageSource } from '@/utils/images';
 
 const { width: W, height: H } = Dimensions.get('window');
 const MAX_SCALE = 4;
 
-/** One photo you can pinch, drag and double tap. Paging stays free while the photo is not zoomed. */
+type Touches = ReadonlyArray<{ pageX: number; pageY: number }>;
+const dist = (t: Touches) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
+
+/**
+ * One photo you can pinch, drag and double tap. Plain React Native (no native gesture module), so it works the
+ * same on every phone. Paging stays free while the photo is not zoomed.
+ */
 function ZoomPhoto({ uri, onZoom }: { uri: string; onZoom: (zoomed: boolean) => void }) {
-  const scale = useSharedValue(1);
-  const saved = useSharedValue(1);
-  const tx = useSharedValue(0);
-  const ty = useSharedValue(0);
-  const sx = useSharedValue(0);
-  const sy = useSharedValue(0);
+  const scale = useRef(new Animated.Value(1)).current;
+  const tx = useRef(new Animated.Value(0)).current;
+  const ty = useRef(new Animated.Value(0)).current;
+  const st = useRef({ scale: 1, x: 0, y: 0, startDist: 0, startScale: 1, startX: 0, startY: 0, lastTap: 0 }).current;
 
-  const clamp = () => {
-    'worklet';
-    const maxX = (W * (scale.value - 1)) / 2;
-    const maxY = (H * (scale.value - 1)) / 2;
-    tx.value = withTiming(Math.max(-maxX, Math.min(maxX, tx.value)));
-    ty.value = withTiming(Math.max(-maxY, Math.min(maxY, ty.value)));
-  };
-  const reset = () => {
-    'worklet';
-    scale.value = withTiming(1); saved.value = 1;
-    tx.value = withTiming(0); ty.value = withTiming(0);
-    runOnJS(onZoom)(false);
+  const apply = (animated: boolean) => {
+    const cfg = { duration: 160, useNativeDriver: false };
+    const maxX = (W * (st.scale - 1)) / 2;
+    const maxY = (H * 0.8 * (st.scale - 1)) / 2;
+    st.x = Math.max(-maxX, Math.min(maxX, st.x));
+    st.y = Math.max(-maxY, Math.min(maxY, st.y));
+    if (animated) {
+      Animated.parallel([Animated.timing(scale, { toValue: st.scale, ...cfg }), Animated.timing(tx, { toValue: st.x, ...cfg }), Animated.timing(ty, { toValue: st.y, ...cfg })]).start();
+    } else { scale.setValue(st.scale); tx.setValue(st.x); ty.setValue(st.y); }
+    onZoom(st.scale > 1.02);
   };
 
-  const pinch = Gesture.Pinch()
-    .onUpdate((e) => { scale.value = Math.max(1, Math.min(MAX_SCALE, saved.value * e.scale)); })
-    .onEnd(() => {
-      if (scale.value <= 1.02) reset(); else { saved.value = scale.value; runOnJS(onZoom)(true); clamp(); }
-    });
-  const pan = Gesture.Pan()
-    .minPointers(1).maxPointers(2)
-    .manualActivation(true)
-    .onTouchesMove((_e, state) => { if (scale.value > 1.02) state.activate(); else state.fail(); })
-    .onStart(() => { sx.value = tx.value; sy.value = ty.value; })
-    .onUpdate((e) => { tx.value = sx.value + e.translationX; ty.value = sy.value + e.translationY; })
-    .onEnd(() => { clamp(); });
-  const double = Gesture.Tap().numberOfTaps(2).onEnd(() => {
-    if (scale.value > 1.02) reset();
-    else { scale.value = withTiming(2.5); saved.value = 2.5; runOnJS(onZoom)(true); }
-  });
-  const gesture = Gesture.Simultaneous(pinch, pan, double);
+  const pan = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponderCapture: (e) => e.nativeEvent.touches.length >= 2 || st.scale > 1.02,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: (e) => {
+      st.startX = st.x; st.startY = st.y; st.startScale = st.scale;
+      st.startDist = e.nativeEvent.touches.length >= 2 ? dist(e.nativeEvent.touches) : 0;
+    },
+    onPanResponderMove: (e, g) => {
+      const t = e.nativeEvent.touches;
+      if (t.length >= 2) {
+        if (!st.startDist) { st.startDist = dist(t); st.startScale = st.scale; }
+        st.scale = Math.max(1, Math.min(MAX_SCALE, st.startScale * (dist(t) / st.startDist)));
+        scale.setValue(st.scale);
+      } else if (st.scale > 1.02) {
+        st.x = st.startX + g.dx; st.y = st.startY + g.dy;
+        tx.setValue(st.x); ty.setValue(st.y);
+      }
+    },
+    onPanResponderRelease: () => {
+      st.startDist = 0;
+      if (st.scale <= 1.02) { st.scale = 1; st.x = 0; st.y = 0; }
+      apply(true);
+    },
+  }), []);
 
-  const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: scale.value }],
-  }));
+  const onTap = () => {
+    const now = Date.now();
+    if (now - st.lastTap < 300) {
+      if (st.scale > 1.02) { st.scale = 1; st.x = 0; st.y = 0; } else { st.scale = 2.5; st.x = 0; st.y = 0; }
+      apply(true);
+      st.lastTap = 0;
+    } else st.lastTap = now;
+  };
 
   return (
-    <View style={{ width: W, height: H, justifyContent: 'center' }}>
-      <GestureDetector gesture={gesture}>
-        <Animated.View style={[{ width: W, height: H * 0.8 }, style]}>
+    <View style={{ width: W, height: H, justifyContent: 'center' }} {...pan.panHandlers}>
+      <Pressable onPress={onTap} accessibilityLabel="Photo. Double tap to zoom.">
+        <Animated.View style={{ width: W, height: H * 0.8, transform: [{ translateX: tx }, { translateY: ty }, { scale }] }}>
           <Image source={fastImageSource(uri)} style={{ width: '100%', height: '100%' }} contentFit="contain" transition={120} />
         </Animated.View>
-      </GestureDetector>
+      </Pressable>
     </View>
   );
 }
@@ -78,7 +91,7 @@ export function ImageViewer({ images, startIndex = 0, visible, onClose }: { imag
 
   return (
     <Modal visible={visible} transparent={false} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <GestureHandlerRootView style={styles.root}>
+      <View style={styles.root}>
         <StatusBar hidden />
         <FlatList
           ref={list}
@@ -100,7 +113,7 @@ export function ImageViewer({ images, startIndex = 0, visible, onClose }: { imag
           </Touch>
         </View>
         {!zoomed && <Text style={[styles.hint, { bottom: insets.bottom + 24 }]}>Pinch or double tap to zoom</Text>}
-      </GestureHandlerRootView>
+      </View>
     </Modal>
   );
 }
