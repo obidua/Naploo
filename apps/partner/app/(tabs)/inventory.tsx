@@ -3,7 +3,6 @@ import {
   View,
   Text,
   FlatList,
-  TouchableOpacity,
   RefreshControl,
   StyleSheet,
 } from 'react-native';
@@ -17,6 +16,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useRoomsStore } from '@/store/partner';
 import type { Room } from '@/types';
+import { Touch } from '@/components/ui/Touch';
 
 type InventoryTab = 'rooms' | 'pods';
 
@@ -48,7 +48,7 @@ export default function InventoryScreen() {
 
   function renderRoom({ item }: { item: Room }) {
     return (
-      <TouchableOpacity onPress={() => router.push(`/room/${item.id}` as any)}>
+      <Touch onPress={() => router.push(`/room/${item.id}` as any)}>
         <Card style={styles.card}>
           <View style={styles.cardHeader}>
             <View style={[styles.roomIcon, { backgroundColor: c.primary + '15' }]}>
@@ -74,7 +74,7 @@ export default function InventoryScreen() {
             <Text style={[styles.perNight, { color: c.textTertiary }]}>/night</Text>
           </View>
         </Card>
-      </TouchableOpacity>
+      </Touch>
     );
   }
 
@@ -82,7 +82,7 @@ export default function InventoryScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={['top']}>
       {/* Tab toggle */}
       <View style={[styles.tabRow, { backgroundColor: c.surface }]}>
-        <TouchableOpacity
+        <Touch
           style={[styles.tabBtn, tab === 'rooms' && { backgroundColor: c.primary }]}
           onPress={() => setTab('rooms')}
         >
@@ -90,8 +90,8 @@ export default function InventoryScreen() {
           <Text style={{ color: tab === 'rooms' ? c.textInverse : c.textSecondary, fontWeight: FontWeight.semibold }}>
             Rooms ({rooms.length})
           </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </Touch>
+        <Touch
           style={[styles.tabBtn, tab === 'pods' && { backgroundColor: c.primary }]}
           onPress={() => setTab('pods')}
         >
@@ -99,7 +99,7 @@ export default function InventoryScreen() {
           <Text style={{ color: tab === 'pods' ? c.textInverse : c.textSecondary, fontWeight: FontWeight.semibold }}>
             Pods ({hotel?.podCount ?? 0})
           </Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       {tab === 'rooms' ? (
@@ -127,17 +127,17 @@ export default function InventoryScreen() {
         />
       ) : (
         <View style={styles.podPlaceholder}>
-          <TouchableOpacity
+          <Touch
             style={[styles.podCard, { backgroundColor: c.surface, borderColor: c.border }]}
             onPress={() => router.push('/pods' as any)}
           >
             <Ionicons name="cube-outline" size={40} color={c.primary} />
-            <Text style={[styles.podTitle, { color: c.text }]}>Manage Pod Sets</Text>
+            <Text style={[styles.podTitle, { color: c.text }]}>Manage pods</Text>
             <Text style={[styles.podSub, { color: c.textSecondary }]}>
-              {hotel?.podSetCount ?? 0} pod sets · {hotel?.podCount ?? 0} individual pods
+              {hotel?.podCount ?? 0} pods on this property
             </Text>
             <Ionicons name="chevron-forward" size={20} color={c.textTertiary} />
-          </TouchableOpacity>
+          </Touch>
         </View>
       )}
     </SafeAreaView>

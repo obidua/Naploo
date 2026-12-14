@@ -5,7 +5,6 @@ import {
   ScrollView,
   RefreshControl,
   StyleSheet,
-  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +17,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { usePayoutsStore, getEarningsData, getDashboardStats, usePartnerBookingsStore, useRoomsStore } from '@/store/partner';
 import type { Payout } from '@/types';
+import { Touch } from '@/components/ui/Touch';
 
 const PAYOUT_STATUS_VARIANT: Record<string, 'success' | 'warning' | 'error' | 'info' | 'default'> = {
   completed: 'success',
@@ -36,19 +36,22 @@ export default function EarningsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [period, setPeriod] = useState<'week' | 'month' | 'year'>('month');
   const payouts = usePayoutsStore((s) => s.payouts);
+  const payoutState = usePayoutsStore((s) => s.state);
+  const bank = usePayoutsStore((s) => s.bank);
+  const loadPayouts = usePayoutsStore((s) => s.load);
   const loadBookings = usePartnerBookingsStore((s) => s.load);
   const loadRooms = useRoomsStore((s) => s.load);
   usePartnerBookingsStore((s) => s.bookings);
   const stats = getDashboardStats();
   const earnings = getEarningsData(period);
 
-  useEffect(() => { loadBookings(); loadRooms(); }, [loadBookings, loadRooms]);
+  useEffect(() => { loadBookings(); loadRooms(); loadPayouts(); }, [loadBookings, loadRooms, loadPayouts]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([loadBookings(), loadRooms()]);
+    await Promise.all([loadBookings(), loadRooms(), loadPayouts()]);
     setRefreshing(false);
-  }, [loadBookings, loadRooms]);
+  }, [loadBookings, loadRooms, loadPayouts]);
 
   const totalEarned = stats.totalRevenue;
   const monthEarned = earnings.totalEarned;
@@ -88,7 +91,7 @@ export default function EarningsScreen() {
         {/* Period selector */}
         <View style={styles.periodRow}>
           {(['week', 'month', 'year'] as const).map((p) => (
-            <TouchableOpacity
+            <Touch
               key={p}
               onPress={() => setPeriod(p)}
               style={[
@@ -99,7 +102,7 @@ export default function EarningsScreen() {
               <Text style={{ color: period === p ? c.textInverse : c.textSecondary, fontWeight: FontWeight.medium, fontSize: FontSize.sm, textTransform: 'capitalize' }}>
                 {p}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </View>
 
@@ -128,9 +131,22 @@ export default function EarningsScreen() {
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: c.text }]}>Payouts</Text>
         </View>
-        {payouts.length === 0 && (
+        {payoutState === 'ready' && (
+          <Text style={{ color: c.textSecondary, fontSize: FontSize.xs, marginBottom: Spacing.sm }}>
+            {bank
+              ? `Paid to ${bank.bankName} ${bank.accountMasked}${bank.verified ? '' : ' (Naploo is still verifying this account)'}`
+              : 'No bank account added yet. Add it on the partner portal so Naploo can pay you.'}
+          </Text>
+        )}
+        {payoutState === 'ownerOnly' && (
+          <Text style={{ color: c.textSecondary, fontSize: FontSize.sm }}>Settlements are visible to the property owner only.</Text>
+        )}
+        {payoutState === 'error' && (
+          <Text style={{ color: c.textSecondary, fontSize: FontSize.sm }}>Could not load settlements. Pull down to try again.</Text>
+        )}
+        {payoutState === 'ready' && payouts.length === 0 && (
           <Text style={{ color: c.textSecondary, fontSize: FontSize.sm }}>
-            No payouts recorded here yet. Naploo settles earnings with you directly; this list will fill in once payout records are available.
+            No settlements yet. Naploo creates one for each period once your stays are complete, and it shows here with its status.
           </Text>
         )}
 

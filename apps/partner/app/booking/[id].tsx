@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Alert,
   Modal,
-  TouchableOpacity,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,6 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { usePartnerBookingsStore } from '@/store/partner';
 import { pmsApi } from '@/services/api';
+import { Touch } from '@/components/ui/Touch';
 
 const ID_TYPES = [
   { value: 'aadhaar', label: 'Aadhaar' },
@@ -140,13 +140,13 @@ export default function BookingDetailScreen() {
             </Text>
             <View style={styles.chips}>
               {ID_TYPES.map((t) => (
-                <TouchableOpacity
+                <Touch
                   key={t.value}
                   onPress={() => setIdForm((f) => ({ ...f, idType: t.value }))}
                   style={[styles.chip, { borderColor: idForm.idType === t.value ? c.primary : c.border, backgroundColor: idForm.idType === t.value ? c.primary : c.surface }]}
                 >
                   <Text style={{ color: idForm.idType === t.value ? c.textInverse : c.text, fontSize: FontSize.sm }}>{t.label}</Text>
-                </TouchableOpacity>
+                </Touch>
               ))}
             </View>
             <Input label="Last 4 characters of the ID number" value={idForm.idLast4} maxLength={4} autoCapitalize="characters" onChangeText={(v: string) => setIdForm((f) => ({ ...f, idLast4: v.replace(/[^A-Za-z0-9]/g, '') }))} />

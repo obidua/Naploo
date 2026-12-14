@@ -107,6 +107,17 @@ export const usePartnerBookingsStore = create<PartnerBookingsState>((set, get) =
   },
 }));
 
+// Every pod of the property: the ones inside pod sets plus standalone pods, each counted once. Inactive pods are not counted.
+export function allPodsOf(h: { podSets?: any[]; standalonePods?: any[] }): any[] {
+  const seen = new Set<string>();
+  const out: any[] = [];
+  const add = (p: any) => { if (p && !seen.has(p.id)) { seen.add(p.id); out.push(p); } };
+  (h.podSets || []).forEach((s) => (s.pods || []).forEach(add));
+  (h.standalonePods || []).forEach(add);
+  return out;
+}
+const countPods = (h: any) => allPodsOf(h).filter((p) => p.status !== 'inactive').length;
+
 // ─── Property: rooms, pods, rating (from the hotel record) ───
 interface HotelInfo { id: string; rating: number; totalReviews: number; podSetCount: number; podCount: number }
 
@@ -149,7 +160,7 @@ export const useRoomsStore = create<RoomsState>((set, get) => ({
           rating: h.rating,
           totalReviews: h.totalReviews,
           podSetCount: h.podSets.length,
-          podCount: h.podSets.reduce((n: number, s: any) => n + (Array.isArray(s.pods) ? s.pods.length : 0), 0),
+          podCount: countPods(h),
         },
         loaded: true,
         error: null,
@@ -188,7 +199,31 @@ export const useRoomsStore = create<RoomsState>((set, get) => ({
 
 // ─── Payouts ───
 // Payout history is not tracked yet, so nothing is shown here instead of made-up figures.
-export const usePayoutsStore = create<{ payouts: Payout[] }>(() => ({ payouts: [] }));
+export const usePayoutsStore = create<{
+  payouts: Payout[];
+  state: 'idle' | 'loading' | 'ready' | 'error' | 'ownerOnly';
+  bank: { holderName: string; bankName: string; ifsc: string; accountMasked: string; verified: boolean } | null;
+  load: () => Promise<void>;
+}>((set) => ({
+  payouts: [],
+  state: 'idle',
+  bank: null,
+  load: async () => {
+    set({ state: 'loading' });
+    try {
+      const rows = await partnerApi.getSettlements();
+      const bank = await partnerApi.getBankAccount().then((r) => r.account).catch(() => null);
+      set({
+        payouts: rows.map((r) => ({ ...r, userId: '', payoutType: 'partner' as const, createdAt: r.processedAt ?? r.periodEnd })) as Payout[],
+        bank,
+        state: 'ready',
+      });
+    } catch (e: any) {
+      // Only the property owner can see settlements; staff get a 403
+      set({ state: /owner/i.test(String(e?.message)) ? 'ownerOnly' : 'error' });
+    }
+  },
+}));
 
 // ─── Dashboard stats (computed from real bookings and rooms) ───
 export function getDashboardStats(): DashboardStats {

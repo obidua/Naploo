@@ -5,7 +5,6 @@ import {
   ScrollView,
   RefreshControl,
   StyleSheet,
-  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +17,7 @@ import { Badge } from '@/components/ui/Badge';
 import { useAuthStore } from '@/store/auth';
 import { getDashboardStats, usePartnerBookingsStore, useRoomsStore } from '@/store/partner';
 import type { DashboardStats, Booking } from '@/types';
+import { Touch } from '@/components/ui/Touch';
 
 function formatCurrency(n: number): string {
   if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
@@ -78,12 +78,12 @@ export default function DashboardScreen() {
               {user?.firstName || 'Partner'}
             </Text>
           </View>
-          <TouchableOpacity
+          <Touch
             style={[styles.notifBtn, { backgroundColor: c.surface }]}
             onPress={() => router.push('/(tabs)/bookings')}
           >
             <Ionicons name="notifications-outline" size={22} color={c.text} />
-          </TouchableOpacity>
+          </Touch>
         </View>
 
         {/* Quick Stats */}
@@ -125,7 +125,7 @@ export default function DashboardScreen() {
             { label: 'Earnings', icon: 'cash-outline' as const, route: '/(tabs)/earnings' },
             { label: 'Property', icon: 'business-outline' as const, route: '/property/edit' },
           ].map((a) => (
-            <TouchableOpacity
+            <Touch
               key={a.label}
               style={[styles.actionBtn, { backgroundColor: c.surface }]}
               onPress={() => router.push(a.route as any)}
@@ -134,20 +134,20 @@ export default function DashboardScreen() {
                 <Ionicons name={a.icon} size={20} color={c.primary} />
               </View>
               <Text style={[styles.actionLabel, { color: c.text }]}>{a.label}</Text>
-            </TouchableOpacity>
+            </Touch>
           ))}
         </View>
 
         {/* Recent Bookings */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: c.text }]}>Recent Bookings</Text>
-          <TouchableOpacity onPress={() => router.push('/(tabs)/bookings')}>
+          <Touch onPress={() => router.push('/(tabs)/bookings')}>
             <Text style={{ color: c.primary, fontWeight: FontWeight.semibold }}>View All</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
 
         {recentBookings.map((b) => (
-          <TouchableOpacity
+          <Touch
             key={b.id}
             onPress={() => router.push(`/booking/${b.id}` as any)}
           >
@@ -169,7 +169,7 @@ export default function DashboardScreen() {
                 </View>
               </View>
             </Card>
-          </TouchableOpacity>
+          </Touch>
         ))}
 
         {/* Property Summary */}

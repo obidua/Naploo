@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  TouchableOpacity,
   Text,
   ActivityIndicator,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
 } from 'react-native';
 import { BorderRadius, FontSize, FontWeight, Spacing } from "@/theme";
 import { useTheme } from '@/theme/useTheme';
+import { Touch } from '@/components/ui/Touch';
 
 interface ButtonProps {
   title: string;
@@ -55,7 +55,7 @@ export function Button({
   const fontSize = { sm: FontSize.sm, md: FontSize.md, lg: FontSize.lg }[size];
 
   return (
-    <TouchableOpacity
+    <Touch
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}
@@ -79,7 +79,7 @@ export function Button({
           <Text style={[styles.text, { color: txtColor, fontSize }, textStyle]}>{title}</Text>
         </>
       )}
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

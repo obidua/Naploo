@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Alert,
   Linking,
-  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/store/auth';
 import { authApi } from '@/services/api';
 import { useRoomsStore } from '@/store/partner';
+import { Touch } from '@/components/ui/Touch';
 
 export default function ProfileScreen() {
   const { colors: c } = useTheme();
@@ -97,7 +97,7 @@ export default function ProfileScreen() {
               const selected = mode === opt;
               const icon = opt === 'system' ? 'phone-portrait-outline' : opt === 'light' ? 'sunny-outline' : 'moon-outline';
               return (
-                <TouchableOpacity
+                <Touch
                   key={opt}
                   onPress={() => setMode(opt)}
                   style={[
@@ -109,7 +109,7 @@ export default function ProfileScreen() {
                   <Text style={[styles.themeLabel, { color: selected ? c.primary : c.text }]}>
                     {opt.charAt(0).toUpperCase() + opt.slice(1)}
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               );
             })}
           </View>
@@ -156,14 +156,14 @@ function MenuItem({
   last?: boolean;
 }) {
   return (
-    <TouchableOpacity
+    <Touch
       style={[styles.menuItem, !last && { borderBottomWidth: 1, borderBottomColor: c.divider }]}
       onPress={onPress}
     >
       <Ionicons name={icon} size={20} color={c.textSecondary} />
       <Text style={[styles.menuLabel, { color: c.text }]}>{label}</Text>
       <Ionicons name="chevron-forward" size={18} color={c.textTertiary} />
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

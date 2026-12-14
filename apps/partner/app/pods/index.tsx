@@ -1,170 +1,144 @@
-import { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { View, Text, FlatList, StyleSheet, Alert, RefreshControl } from 'react-native';
 import { FontSize, FontWeight, Spacing, BorderRadius } from '@/theme';
 import { useTheme } from '@/theme/useTheme';
 import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import type { PodSet, Pod } from '@/types';
-import { useMemo } from 'react';
+import { Touch } from '@/components/ui/Touch';
 import { partnerApi } from '@/services/api';
+import { allPodsOf } from '@/store/partner';
 
-const POD_STATUS_COLOR: Record<string, string> = {
+const STATUS_COLOR: Record<string, string> = {
   available: '#16a34a',
   occupied: '#7c3aed',
   maintenance: '#d97706',
   inactive: '#dc2626',
 };
+const TYPES = ['all', 'single', 'double', 'king'] as const;
+type TypeFilter = (typeof TYPES)[number];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// "2000 x 900 mm" from the hall sizes the owner set for this pod type
+const sizeText = (s?: { lengthMm: number; widthMm: number }) => (s ? `${s.lengthMm} x ${s.widthMm} mm` : '');
 
 export default function PodsScreen() {
   const { colors: c } = useTheme();
-  const router = useRouter();
-
-  const [podSets, setPodSets] = useState<(PodSet & { pods: Pod[] })[]>([]);
+  const [pods, setPods] = useState<any[]>([]);
+  const [sizes, setSizes] = useState<Record<string, { lengthMm: number; widthMm: number }>>({});
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
-  useEffect(() => {
-    partnerApi.getMyHotel()
-      .then((h) => { setPodSets(h.podSets as any); setState('ready'); })
-      .catch(() => setState('error'));
+  const [filter, setFilter] = useState<TypeFilter>('all');
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const h = await partnerApi.getMyHotel();
+      const set = new Map<string, number>(h.podSets.map((s: any) => [s.id, s.hourlyRate] as [string, number]));
+      // a pod without its own rate uses the rate of its pod set
+      const all = allPodsOf(h).map((p) => ({ ...p, rate: Number(p.hourlyRate) > 0 ? Number(p.hourlyRate) : set.get(p.podSetId) ?? 0 }));
+      all.sort((a, b) => String(a.podNumber).localeCompare(String(b.podNumber), undefined, { numeric: true }));
+      setPods(all);
+      setSizes(await partnerApi.getPodSizes().catch(() => ({})));
+      setState('ready');
+    } catch {
+      setState('error');
+    }
   }, []);
-  const allPods = useMemo(() => podSets.flatMap((s) => s.pods), [podSets]);
-  const counts = useMemo(() => ({
-    available: allPods.filter((p) => p.status === 'available').length,
-    occupied: allPods.filter((p) => p.status === 'occupied').length,
-    maintenance: allPods.filter((p) => p.status === 'maintenance').length,
-  }), [allPods]);
+  useEffect(() => { load(); }, [load]);
 
-  function renderPodSet({ item }: { item: (typeof podSets)[0] }) {
-    return (
-      <Card style={styles.setCard}>
-        <View style={styles.setHeader}>
-          <View>
-            <Text style={[styles.setNum, { color: c.text }]}>{item.setNumber}</Text>
-            <Text style={[styles.setSub, { color: c.textSecondary }]}>
-              Floor {item.floor} · Section {item.section}
-            </Text>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={[styles.rate, { color: c.primary }]}>₹{item.hourlyRate}/hr</Text>
-            <Badge text={item.ownership} variant={item.ownership === 'naploo' ? 'info' : item.ownership === 'investor' ? 'warning' : 'success'} />
-          </View>
-        </View>
+  const visible = useMemo(() => (filter === 'all' ? pods : pods.filter((p) => p.podType === filter)), [pods, filter]);
+  const count = (st: string) => pods.filter((p) => p.status === st).length;
+  const typeCount = (t: TypeFilter) => (t === 'all' ? pods.length : pods.filter((p) => p.podType === t).length);
 
-        <View style={[styles.podsGrid, { borderTopColor: c.divider }]}>
-          {item.pods.map((pod) => (
-            <View key={pod.id} style={[styles.podItem, { backgroundColor: c.surface }]}>
-              <View style={[styles.statusDot, { backgroundColor: POD_STATUS_COLOR[pod.status] }]} />
-              <View>
-                <Text style={[styles.podNum, { color: c.text }]}>{pod.podNumber}</Text>
-                <Text style={[styles.podDetail, { color: c.textTertiary }]}>
-                  {pod.position} · {pod.podType}
-                </Text>
-              </View>
-              <Text style={[styles.podStatus, { color: POD_STATUS_COLOR[pod.status] }]}>
-                {pod.status}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </Card>
+  function toggleBlock(pod: any) {
+    if (pod.status === 'occupied') { Alert.alert('Pod in use', 'A guest is checked in to this pod right now.'); return; }
+    const block = pod.status !== 'maintenance';
+    Alert.alert(
+      block ? `Block ${pod.podNumber}?` : `Unblock ${pod.podNumber}?`,
+      block ? 'Guests will not be able to book this pod until you unblock it.' : 'Guests will be able to book this pod again.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: block ? 'Block pod' : 'Unblock pod',
+          onPress: async () => {
+            try { await partnerApi.setPodBlocked(pod.id, block); await load(); }
+            catch (e: any) { Alert.alert('Could not update the pod', e?.message || 'Try again.'); }
+          },
+        },
+      ],
     );
   }
 
   return (
     <FlatList
-      data={podSets}
-      renderItem={renderPodSet}
-      keyExtractor={(item) => item.id}
+      data={visible}
+      keyExtractor={(p) => p.id}
       contentContainerStyle={styles.list}
       style={{ backgroundColor: c.background }}
+      refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.primary} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
       ListEmptyComponent={
         <Text style={{ color: c.textSecondary, textAlign: 'center', marginTop: Spacing.xl }}>
-          {state === 'loading' ? 'Loading pods' : state === 'error' ? 'Could not load your pods. Go back and try again.' : 'No pod sets on this property yet.'}
+          {state === 'loading' ? 'Loading pods' : state === 'error' ? 'Could not load your pods. Pull down to try again.' : 'No pods here yet. Add pods from the hall editor on the partner portal.'}
         </Text>
       }
       ListHeaderComponent={
         <View>
-          {/* Layout Config Button */}
-          <TouchableOpacity
-            onPress={() => router.push('/pods/layout')}
-            style={[styles.layoutBtn, { backgroundColor: c.primary + '12', borderColor: c.primary + '40' }]}
-          >
-            <Ionicons name="grid-outline" size={20} color={c.primary} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.layoutBtnTitle, { color: c.text }]}>Pod Layout Setup</Text>
-              <Text style={[styles.layoutBtnSub, { color: c.textSecondary }]}>Configure pod alignment, rows & positions</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={c.primary} />
-          </TouchableOpacity>
-
           <View style={styles.summary}>
-            <View style={[styles.summaryItem, { backgroundColor: '#16a34a15' }]}>
-              <Text style={[styles.summaryVal, { color: '#16a34a' }]}>{counts.available}</Text>
-              <Text style={[styles.summaryLabel, { color: c.textSecondary }]}>Available</Text>
-            </View>
-            <View style={[styles.summaryItem, { backgroundColor: c.primary + '15' }]}>
-              <Text style={[styles.summaryVal, { color: c.primary }]}>{counts.occupied}</Text>
-              <Text style={[styles.summaryLabel, { color: c.textSecondary }]}>Occupied</Text>
-            </View>
-            <View style={[styles.summaryItem, { backgroundColor: '#d9770615' }]}>
-              <Text style={[styles.summaryVal, { color: '#d97706' }]}>{counts.maintenance}</Text>
-              <Text style={[styles.summaryLabel, { color: c.textSecondary }]}>Maintenance</Text>
-            </View>
+            {[['Available', count('available'), '#16a34a'], ['Occupied', count('occupied'), '#7c3aed'], ['Blocked', count('maintenance'), '#d97706']].map(([l, n, col]) => (
+              <View key={String(l)} style={[styles.summaryItem, { backgroundColor: String(col) + '15' }]}>
+                <Text style={[styles.summaryVal, { color: String(col) }]}>{n}</Text>
+                <Text style={[styles.summaryLabel, { color: c.textSecondary }]}>{l}</Text>
+              </View>
+            ))}
           </View>
+          <View style={styles.chips}>
+            {TYPES.filter((t) => t === 'all' || typeCount(t) > 0).map((t) => (
+              <Touch key={t} onPress={() => setFilter(t)} style={[styles.chip, { backgroundColor: filter === t ? c.primary : c.surface, borderColor: filter === t ? c.primary : c.border }]}>
+                <Text style={{ color: filter === t ? c.textInverse : c.textSecondary, fontSize: FontSize.sm, fontWeight: FontWeight.medium }}>
+                  {cap(t)} ({typeCount(t)})
+                </Text>
+              </Touch>
+            ))}
+          </View>
+          <Text style={{ color: c.textTertiary, fontSize: FontSize.xs, marginBottom: Spacing.md }}>
+            Hall layout, pod positions, sizes and rates are edited in the hall editor on the partner portal. Tap a pod here to block or unblock it.
+          </Text>
         </View>
       }
+      renderItem={({ item: pod }) => {
+        const col = STATUS_COLOR[pod.status] || c.textTertiary;
+        const size = sizeText(sizes[pod.podType]);
+        return (
+          <Touch onPress={() => toggleBlock(pod)}>
+            <Card style={styles.podCard}>
+              <View style={[styles.dot, { backgroundColor: col }]} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.podNum, { color: c.text }]}>{pod.displayName || pod.podNumber}</Text>
+                <Text style={[styles.podDetail, { color: c.textSecondary }]}>
+                  {cap(String(pod.podType))}{pod.position ? ` · ${pod.position === 'upper' ? 'Upper' : 'Lower'} bunk` : ''}{size ? ` · ${size}` : ''}
+                </Text>
+                <Text style={[styles.podDetail, { color: c.textTertiary }]}>
+                  Sleeps {pod.maxOccupancy}{pod.rate ? ` · ₹${pod.rate}/hr` : ''}
+                </Text>
+              </View>
+              <Text style={[styles.podStatus, { color: col }]}>{pod.status === 'maintenance' ? 'Blocked' : cap(String(pod.status))}</Text>
+            </Card>
+          </Touch>
+        );
+      }}
     />
   );
 }
 
 const styles = StyleSheet.create({
   list: { padding: Spacing.lg },
-  layoutBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    marginBottom: Spacing.lg,
-  },
-  layoutBtnTitle: { fontSize: FontSize.md, fontWeight: FontWeight.bold },
-  layoutBtnSub: { fontSize: FontSize.xs, marginTop: 2 },
-  summary: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-    marginBottom: Spacing.xl,
-  },
-  summaryItem: {
-    flex: 1,
-    alignItems: 'center',
-    padding: Spacing.md,
-    borderRadius: BorderRadius.md,
-  },
+  summary: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
+  summaryItem: { flex: 1, alignItems: 'center', padding: Spacing.md, borderRadius: BorderRadius.md },
   summaryVal: { fontSize: FontSize.xl, fontWeight: FontWeight.bold },
   summaryLabel: { fontSize: FontSize.xs, marginTop: 2 },
-  setCard: { marginBottom: Spacing.md },
-  setHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm },
-  setNum: { fontSize: FontSize.lg, fontWeight: FontWeight.bold },
-  setSub: { fontSize: FontSize.sm, marginTop: 2 },
-  rate: { fontSize: FontSize.md, fontWeight: FontWeight.bold },
-  podsGrid: { borderTopWidth: 1, paddingTop: Spacing.sm, gap: Spacing.sm },
-  podItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: Spacing.md,
-    borderRadius: BorderRadius.sm,
-    gap: Spacing.md,
-  },
-  statusDot: { width: 10, height: 10, borderRadius: 5 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: Spacing.md },
+  chip: { paddingHorizontal: Spacing.md, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },
+  podCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
+  dot: { width: 10, height: 10, borderRadius: 5 },
   podNum: { fontSize: FontSize.md, fontWeight: FontWeight.semibold },
-  podDetail: { fontSize: FontSize.xs },
-  podStatus: { marginLeft: 'auto', fontSize: FontSize.xs, fontWeight: FontWeight.semibold, textTransform: 'capitalize' },
+  podDetail: { fontSize: FontSize.xs, marginTop: 1 },
+  podStatus: { fontSize: FontSize.xs, fontWeight: FontWeight.semibold },
 });

@@ -35,8 +35,10 @@ db.execute(sql`ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS rotated_at ti
 // refresh issues a fresh one, so regular use never runs it out. Everyone else keeps the 7 day limit.
 const APP_REFRESH_DAYS = 365;
 const WEB_REFRESH_DAYS = 30;
+// Partners on the Naploo Partner app stay signed in the same way. Partner and admin web sessions keep the 7 day limit.
 const refreshDays = (client: unknown, role: unknown) =>
-  role !== 'customer' ? 7 : client === 'app' ? APP_REFRESH_DAYS : client === 'web' ? WEB_REFRESH_DAYS : 7;
+  client === 'app' && (role === 'customer' || role === 'partner') ? APP_REFRESH_DAYS
+    : role === 'customer' && client === 'web' ? WEB_REFRESH_DAYS : 7;
 const ROTATION_GRACE_MS = 2 * 60 * 1000; // a parallel request from the same client may still present the old token
 // email -> failed password logins; locks that email out of /login for 15 minutes after 5 misses
 const loginFailures = new Map<string, { count: number; until: number }>();
@@ -433,15 +435,16 @@ const app = new Elysia()
       phone: u.phone,
       exp: Math.floor(Date.now() / 1000) + 15 * 60,
     });
+    const loginDays = refreshDays((body as any).client, u.role);
     const refreshTokenValue = await refreshJwt.sign({
       userId: u.id,
       tokenId: randomUUID(),
-      exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+      exp: Math.floor(Date.now() / 1000) + loginDays * 24 * 60 * 60,
     });
     await db.insert(refreshTokens).values({
       userId: u.id,
       token: refreshTokenValue,
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(Date.now() + loginDays * 24 * 60 * 60 * 1000),
     });
     return {
       success: true,
@@ -460,7 +463,7 @@ const app = new Elysia()
       refreshToken: refreshTokenValue,
     };
   }, {
-    body: t.Object({ email: t.String(), password: t.String() }),
+    body: t.Object({ email: t.String(), password: t.String(), client: t.Optional(t.String()) }),
   })
 
   // ─── Forgot password: send a code to the phone on the account ───

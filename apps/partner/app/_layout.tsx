@@ -34,9 +34,7 @@ export default function RootLayout() {
         <Stack.Screen name="booking/[id]" options={{ title: 'Booking Details' }} />
         <Stack.Screen name="room/[id]" options={{ title: 'Room Details' }} />
         <Stack.Screen name="room/create" options={{ title: 'Add Room' }} />
-        <Stack.Screen name="pods/index" options={{ title: 'Pod Sets' }} />
-        <Stack.Screen name="pods/layout" options={{ headerShown: false }} />
-        <Stack.Screen name="payout/request" options={{ title: 'Request Payout' }} />
+        <Stack.Screen name="pods/index" options={{ title: 'Pods' }} />
         <Stack.Screen name="property/edit" options={{ title: 'Edit Property' }} />
       </Stack>
     </>

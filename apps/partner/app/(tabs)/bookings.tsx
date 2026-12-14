@@ -3,7 +3,6 @@ import {
   View,
   Text,
   FlatList,
-  TouchableOpacity,
   RefreshControl,
   StyleSheet,
 } from 'react-native';
@@ -16,6 +15,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { usePartnerBookingsStore } from '@/store/partner';
 import type { Booking } from '@/types';
+import { Touch } from '@/components/ui/Touch';
 
 type BookingFilter = 'all' | 'today' | 'upcoming' | 'checked_in' | 'completed';
 
@@ -61,7 +61,7 @@ export default function BookingsScreen() {
     const checkInDate = new Date(item.checkIn);
 
     return (
-      <TouchableOpacity onPress={() => router.push(`/booking/${item.id}` as any)}>
+      <Touch onPress={() => router.push(`/booking/${item.id}` as any)}>
         <Card style={styles.card}>
           <View style={styles.cardHeader}>
             <View style={styles.typeTag}>
@@ -103,7 +103,7 @@ export default function BookingsScreen() {
             </Text>
           </View>
         </Card>
-      </TouchableOpacity>
+      </Touch>
     );
   }
 
@@ -112,7 +112,7 @@ export default function BookingsScreen() {
       {/* Filter chips */}
       <View style={styles.filterRow}>
         {FILTERS.map((f) => (
-          <TouchableOpacity
+          <Touch
             key={f.key}
             onPress={() => setFilter(f.key)}
             style={[
@@ -132,7 +132,7 @@ export default function BookingsScreen() {
             >
               {f.label}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         ))}
       </View>
 

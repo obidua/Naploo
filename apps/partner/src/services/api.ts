@@ -11,8 +11,9 @@ async function getRefreshToken(): Promise<string | null> {
   return SecureStore.getItemAsync('refreshToken');
 }
 export async function setTokens(tokens: AuthTokens): Promise<void> {
-  await SecureStore.setItemAsync('accessToken', tokens.accessToken);
+  // refresh token first: if the app dies between the two writes the session can still renew itself
   await SecureStore.setItemAsync('refreshToken', tokens.refreshToken);
+  await SecureStore.setItemAsync('accessToken', tokens.accessToken);
 }
 async function clearTokens(): Promise<void> {
   await SecureStore.deleteItemAsync('accessToken');
@@ -33,13 +34,13 @@ async function doRefresh(): Promise<boolean> {
     const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
+      body: JSON.stringify({ refreshToken, client: 'app' }),
     });
     if (!res.ok) return false;
     const data = await res.json();
     if (data.accessToken) {
-      await SecureStore.setItemAsync('accessToken', data.accessToken);
       if (data.refreshToken) await SecureStore.setItemAsync('refreshToken', data.refreshToken);
+      await SecureStore.setItemAsync('accessToken', data.accessToken);
       return true;
     }
     return false;
@@ -116,7 +117,7 @@ export const authApi = {
   login: (email: string, password: string) =>
     request<{ success: boolean; user: any; accessToken: string; refreshToken: string }>(
       '/api/v1/auth/login',
-      { method: 'POST', body: { email, password }, auth: false }
+      { method: 'POST', body: { email, password, client: 'app' }, auth: false }
     ),
   sendOtp: (phone: string) =>
     request<{ success: boolean; otp?: string }>('/api/v1/auth/send-otp', {
@@ -127,7 +128,7 @@ export const authApi = {
   verifyOtp: (phone: string, otp: string) =>
     request<{ success: boolean; user: any; accessToken: string; refreshToken: string }>(
       '/api/v1/auth/verify-otp',
-      { method: 'POST', body: { phone, otp }, auth: false }
+      { method: 'POST', body: { phone, otp, client: 'app' }, auth: false }
     ),
   getMe: () => request<{ success: boolean; user: any }>('/api/v1/auth/me'),
   logout: () => clearTokens(),
@@ -169,6 +170,7 @@ export const partnerApi = {
         status: r.status,
         isActive: r.isActive,
       })),
+      standalonePods: (h.standalonePods || []) as any[],
       podSets: (h.podSets || []).map((s: any) => ({
         id: s.id,
         setNumber: s.setNumber,
@@ -190,6 +192,27 @@ export const partnerApi = {
     request<{ success: boolean; podSet: any }>(`/api/v1/hotels/${hotelId}/pod-sets`, { method: 'POST', body: input }),
   updatePodSet: (podSetId: string, patch: any) =>
     request<{ success: boolean; podSet: any }>(`/api/v1/pod-sets/${podSetId}`, { method: 'PATCH', body: patch }),
+  // Block or unblock one pod (maintenance)
+  setPodBlocked: (podId: string, blocked: boolean) =>
+    request<{ success: boolean }>(`/api/v1/hotels/me/pods/${podId}/seat`, { method: 'PATCH', body: { blocked } }),
+  getPodSizes: () =>
+    request<{ success: boolean; podSizes: Record<string, { lengthMm: number; widthMm: number }> }>('/api/v1/hotels/me/hall').then((r) => r.podSizes || {}),
+  getSettlements: async () => {
+    const res = await request<{ success: boolean; settlements: any[] }>('/api/v1/pms/settlements');
+    return (res.settlements || []).map((r) => ({
+      id: r.id as string,
+      amount: Number(r.amount) || 0,
+      tdsDeducted: Number(r.tds_deducted) || 0,
+      netAmount: Number(r.net_amount) || 0,
+      status: r.status as string,
+      periodStart: String(r.period_start ?? '').slice(0, 10),
+      periodEnd: String(r.period_end ?? '').slice(0, 10),
+      processedAt: (r.processed_at as string) ?? null,
+      failureReason: (r.failure_reason as string) ?? null,
+    }));
+  },
+  getBankAccount: () =>
+    request<{ success: boolean; account: null | { holderName: string; bankName: string; ifsc: string; accountMasked: string; verified: boolean } }>('/api/v1/pms/bank-account'),
   getBookings: async (partnerId: string) => {
     const res = await request<{ success: boolean; bookings: any[] }>(`/api/v1/partner/${partnerId}/bookings`);
     return (res.bookings || []).map((b) => ({
