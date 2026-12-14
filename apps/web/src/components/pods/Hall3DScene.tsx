@@ -253,12 +253,15 @@ function GridLines({ W, D }: { W: number; D: number }) {
 
 // ── Camera ────────────────────────────────────────────────────────────────────
 function Rig({ W, D, view, nonce, controls }: { W: number; D: number; view: CameraView; nonce: number; controls: React.MutableRefObject<any> }) {
-  const { camera, invalidate } = useThree();
+  const { camera, invalidate, size } = useThree();
+  // On a tall, narrow screen (a phone) the hall is wider than the view, so pull the camera back until the width fits.
+  const aspect = size.width > 0 && size.height > 0 ? size.width / size.height : 1;
   useEffect(() => {
     const cx = W / 2, cz = D / 2;
     const span = Math.max(W, D);
     const target = new Vector3(cx, 0.6, cz);
-    const dist = span * 0.95 + 2.5;
+    const narrow = aspect < 1.1 ? Math.min(2.4, 1.1 / Math.max(aspect, 0.4)) : 1;
+    const dist = (span * 0.95 + 2.5) * narrow;
     if (view === 'top') camera.position.set(cx, dist * 1.25, cz + 0.001);
     else if (view === 'front') camera.position.set(cx, Math.max(2.2, span * 0.28), D + dist * 0.85);
     else camera.position.set(cx - dist * 0.45, dist * 0.82, cz + dist * 0.85);
@@ -266,7 +269,7 @@ function Rig({ W, D, view, nonce, controls }: { W: number; D: number; view: Came
     camera.updateProjectionMatrix();
     if (controls.current) { controls.current.target.copy(target); controls.current.update(); }
     invalidate();
-  }, [W, D, view, nonce, camera, controls, invalidate]);
+  }, [W, D, view, nonce, camera, controls, invalidate, aspect]);
   return null;
 }
 

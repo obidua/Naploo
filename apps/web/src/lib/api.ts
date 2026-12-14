@@ -1,3 +1,5 @@
+import { useAuthStore } from '@/store/auth';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || (typeof window !== 'undefined' ? `${window.location.protocol}//api.${window.location.hostname}` : 'http://localhost:3000');
 
 interface ApiResponse<T> {
@@ -22,12 +24,27 @@ function getAuthTokens() {
   }
 }
 
+function accessTokenExpiresSoon(token: string): boolean {
+  try {
+    const exp = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp;
+    return typeof exp === 'number' && exp * 1000 - Date.now() < 60_000;
+  } catch {
+    return false;
+  }
+}
+
 async function request<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
-  const { token } = getAuthTokens();
-  
+  let { token } = getAuthTokens();
+  // An access token lasts 15 minutes. Renew it just before it runs out instead of failing a request first,
+  // so a checkout left open for hours does not hit "Authentication required".
+  if (token && accessTokenExpiresSoon(token) && !endpoint.includes('/auth/refresh')) {
+    const fresh = await tryRefreshToken();
+    if (fresh) token = fresh;
+  }
+
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...(token && { Authorization: `Bearer ${token}` }),
@@ -98,7 +115,7 @@ async function doRefresh(): Promise<string | null> {
     const response = await fetch(`${API_URL}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
+      body: JSON.stringify({ refreshToken, client: 'web' }),
     });
 
     if (!response.ok) return null;
@@ -117,6 +134,15 @@ async function doRefresh(): Promise<string | null> {
           }
           localStorage.setItem('naploo-auth', JSON.stringify(parsed));
         }
+      } catch {}
+      // Keep the in-memory store in step. Refresh tokens are single use: if the store kept the old one, its next
+      // save would write the used token back to localStorage and the following refresh would end the session.
+      try {
+        useAuthStore.setState((s) => ({
+          token: data.accessToken,
+          refreshToken: data.refreshToken || s.refreshToken,
+          ...(data.user ? { user: { ...(s.user as any), ...data.user } } : {}),
+        }));
       } catch {}
       return data.accessToken;
     }

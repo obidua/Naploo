@@ -34,7 +34,9 @@ db.execute(sql`ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS rotated_at ti
 // A customer signed in on the mobile app stays signed in until they sign out: the refresh token lives a year and every
 // refresh issues a fresh one, so regular use never runs it out. Everyone else keeps the 7 day limit.
 const APP_REFRESH_DAYS = 365;
-const refreshDays = (client: unknown, role: unknown) => (client === 'app' && role === 'customer' ? APP_REFRESH_DAYS : 7);
+const WEB_REFRESH_DAYS = 30;
+const refreshDays = (client: unknown, role: unknown) =>
+  role !== 'customer' ? 7 : client === 'app' ? APP_REFRESH_DAYS : client === 'web' ? WEB_REFRESH_DAYS : 7;
 const ROTATION_GRACE_MS = 2 * 60 * 1000; // a parallel request from the same client may still present the old token
 // email -> failed password logins; locks that email out of /login for 15 minutes after 5 misses
 const loginFailures = new Map<string, { count: number; until: number }>();
