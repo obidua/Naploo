@@ -1,0 +1,6 @@
+node_modules
+**/node_modules
+.next
+apps/web/public/downloads
+apps/web/public/Pods_Images
+**/*.apk

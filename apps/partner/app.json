@@ -16,12 +16,14 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.naploo.partner",
-      "associatedDomains": ["applinks:naploo.com"]
+      "associatedDomains": [
+        "applinks:naploo.com"
+      ]
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-          "backgroundColor": "#163b45"
+        "backgroundColor": "#163b45"
       },
       "package": "com.naploo.partner",
       "intentFilters": [
@@ -29,10 +31,20 @@
           "action": "VIEW",
           "autoVerify": true,
           "data": [
-            { "scheme": "https", "host": "naploo.com", "pathPrefix": "/partner" },
-            { "scheme": "naploo-partner", "host": "*" }
+            {
+              "scheme": "https",
+              "host": "naploo.com",
+              "pathPrefix": "/partner"
+            },
+            {
+              "scheme": "naploo-partner",
+              "host": "*"
+            }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -51,6 +63,13 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "77aa1917-75bd-4c72-bd6a-c61860d8107e"
+      }
+    },
+    "owner": "worldbestservices"
   }
 }
