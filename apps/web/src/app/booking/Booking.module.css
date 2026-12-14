@@ -115,3 +115,39 @@
   .payBar .btn { flex: 1; min-height: 48px; width: auto; }
 }
 @media print { .actions, .back { display: none; } }
+/* desktop: compact checkout so the form, payment and summary fit one screen */
+@media (min-width: 801px) {
+  .wrap { padding: 8px 16px 32px; }
+  .back { min-height: 32px; font-size: 15px; }
+  .h1 { font-size: 28px; margin: 0 0 2px; }
+  .lead { font-size: 15px; margin: 0 0 12px; line-height: 1.35; }
+  .layout { grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; }
+  .stack { gap: 12px; }
+  .card { padding: 14px 16px; }
+  .card h2 { font-size: 18px; margin: 0 0 10px; }
+  .card p { font-size: 14px; line-height: 1.4; }
+  .fields { gap: 10px; }
+  .label span { font-size: 13px; margin-bottom: 3px; }
+  .input { min-height: 40px; padding: 7px 12px; font-size: 15px; }
+  .pays { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pay { min-height: 0; padding: 10px 10px; gap: 8px; align-items: flex-start; }
+  .pay strong { font-size: 14px; line-height: 1.25; }
+  .pay small { font-size: 12px; line-height: 1.3; }
+  .dot { width: 18px; height: 18px; margin-top: 1px; }
+  .dot i { width: 8px; height: 8px; }
+  .note { font-size: 13px; margin-top: 8px; }
+  .summary { top: 74px; max-height: calc(100vh - 90px); }
+  .item { padding: 10px 12px; gap: 10px; }
+  .thumb { width: 56px; height: 56px; }
+  .item strong { font-size: 15px; line-height: 1.25; }
+  .item .sm { font-size: 13px; }
+  .rows { padding: 10px 12px; grid-template-columns: 1fr 1fr; gap: 4px 18px; font-size: 14px; }
+  .coupon { padding: 0 12px 10px; }
+  .coupon input, .apply { min-height: 38px; font-size: 14px; }
+  .totals { padding: 10px 12px; gap: 4px; font-size: 14px; }
+  .total { font-size: 18px; padding-top: 8px; margin-top: 2px; }
+  .cta { padding: 0 12px 12px; }
+  .btn { min-height: 46px; font-size: 16px; }
+  .fine { font-size: 12px; margin-top: 6px; }
+  .state { padding: 60px 16px; }
+}
