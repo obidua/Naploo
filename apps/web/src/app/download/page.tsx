@@ -18,7 +18,8 @@ import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
 import ui from '@/components/portal/Portal.module.css';
 import s from './download.module.css';
 
-const customerApkPath = '/downloads/naploo-customer.apk';
+// the newest customer build; the file sits on the server beside the older one and is not kept in git (it is large)
+const customerApkPath = '/downloads/naploo-app.apk';
 const partnerApkPath = '/downloads/naploo-partner.apk';
 
 const features = [
@@ -52,7 +53,7 @@ export default function DownloadPage() {
             <Download size={18} /> Partner app (APK)
           </a>
         </div>
-        <p className={s.note}>Android APK, install directly on your device.</p>
+        <p className={s.note}>Android APK, install directly on your device. Updated 14 Dec 2026.</p>
       </PageHero>
       <div className={ui.wrap}>
         <section>

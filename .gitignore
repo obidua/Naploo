@@ -74,3 +74,6 @@ docs/*.pdf
 # env backups must never be committed
 .env.bak*
 .env.*.bak
+
+# newest customer APK is copied to the server by hand
+apps/web/public/downloads/naploo-app.apk
