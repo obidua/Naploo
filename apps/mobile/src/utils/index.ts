@@ -1,4 +1,4 @@
-import { format, formatDistance, parseISO } from 'date-fns';
+import { format, formatDistance, parseISO, isValid } from 'date-fns';
 
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-IN', {
@@ -9,24 +9,32 @@ export function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
+// PostgreSQL timestamps include a space, microseconds and sometimes a +00 offset.
+// Native Date parsing differs across Hermes/JSC; normalize before parsing them.
+export function parseAppDate(value: string | Date): Date {
+  if (value instanceof Date) return value;
+  if (typeof value !== 'string' || !value.trim()) return new Date(NaN);
+  return parseISO(value.trim().replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
+}
+
 export function formatDate(date: string | Date): string {
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return format(d, 'dd MMM yyyy');
+  const d = parseAppDate(date);
+  return isValid(d) ? format(d, 'dd MMM yyyy') : '—';
 }
 
 export function formatTime(date: string | Date): string {
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return format(d, 'hh:mm a');
+  const d = parseAppDate(date);
+  return isValid(d) ? format(d, 'hh:mm a') : '—';
 }
 
 export function formatDateTime(date: string | Date): string {
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return format(d, 'dd MMM yyyy, hh:mm a');
+  const d = parseAppDate(date);
+  return isValid(d) ? format(d, 'dd MMM yyyy, hh:mm a') : '—';
 }
 
 export function formatRelative(date: string | Date): string {
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return formatDistance(d, new Date(), { addSuffix: true });
+  const d = parseAppDate(date);
+  return isValid(d) ? formatDistance(d, new Date(), { addSuffix: true }) : '—';
 }
 
 export function getInitials(name: string): string {

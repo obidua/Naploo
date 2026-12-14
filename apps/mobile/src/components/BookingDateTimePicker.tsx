@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Modal } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Touch } from '@/components/ui/Touch';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/useTheme';
@@ -29,6 +30,7 @@ export function BookingDateTimePicker({
   onDurationChange,
 }: BookingDateTimePickerProps) {
   const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
   const [showTimePicker, setShowTimePicker] = useState(false);
   const today = startOfDay(new Date());
 
@@ -56,7 +58,11 @@ export function BookingDateTimePicker({
           <Ionicons name="calendar-outline" size={16} color={colors.primary} />
           <Text style={[styles.sectionLabel, { color: colors.text }]}>Date</Text>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateScroll}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.dateScroll}
+        >
           {dates.map((date) => {
             const isSelected = format(date, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
             const isToday = format(date, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
@@ -72,13 +78,20 @@ export function BookingDateTimePicker({
                   },
                 ]}
               >
-                <Text style={[styles.dateDay, { color: isSelected ? '#fff' : colors.textTertiary }]}>
+                <Text
+                  style={[styles.dateDay, { color: isSelected ? '#fff' : colors.textTertiary }]}
+                >
                   {isToday ? 'Today' : format(date, 'EEE')}
                 </Text>
                 <Text style={[styles.dateNum, { color: isSelected ? '#fff' : colors.text }]}>
                   {format(date, 'd')}
                 </Text>
-                <Text style={[styles.dateMonth, { color: isSelected ? 'rgba(255,255,255,0.7)' : colors.textTertiary }]}>
+                <Text
+                  style={[
+                    styles.dateMonth,
+                    { color: isSelected ? 'rgba(255,255,255,0.7)' : colors.textTertiary },
+                  ]}
+                >
                   {format(date, 'MMM')}
                 </Text>
               </Touch>
@@ -103,30 +116,10 @@ export function BookingDateTimePicker({
           </View>
         </Touch>
 
-        {/* Duration */}
-        <View style={[styles.durationBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.timeBoxLabel, { color: colors.textTertiary }]}>Duration</Text>
-          <View style={styles.durationControls}>
-            <Touch
-              onPress={() => onDurationChange(Math.max(1, duration - 1))}
-              style={[styles.durationBtn, { borderColor: colors.border }]}
-            >
-              <Ionicons name="remove" size={14} color={colors.text} />
-            </Touch>
-            <Text style={[styles.durationVal, { color: colors.primary }]}>
-              {duration}h
-            </Text>
-            <Touch
-              onPress={() => onDurationChange(Math.min(12, duration + 1))}
-              style={[styles.durationBtn, { borderColor: colors.border }]}
-            >
-              <Ionicons name="add" size={14} color={colors.text} />
-            </Touch>
-          </View>
-        </View>
-
         {/* Check-out */}
-        <View style={[styles.timeBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View
+          style={[styles.timeBox, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
           <Ionicons name="log-out-outline" size={16} color={colors.textTertiary} />
           <View>
             <Text style={[styles.timeBoxLabel, { color: colors.textTertiary }]}>Check-out</Text>
@@ -137,10 +130,57 @@ export function BookingDateTimePicker({
         </View>
       </View>
 
+      {/* Duration */}
+      <View
+        style={[
+          styles.durationBox,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.timeBoxLabel, { color: colors.textTertiary }]}>Duration</Text>
+        <View style={styles.durationControls}>
+          <Touch
+            accessibilityRole="button"
+            accessibilityLabel="Decrease duration"
+            accessibilityState={{ disabled: duration <= 1 }}
+            disabled={duration <= 1}
+            onPress={() => onDurationChange(Math.max(1, duration - 1))}
+            style={[styles.durationBtn, { borderColor: colors.border }]}
+          >
+            <Ionicons name="remove" size={14} color={colors.text} />
+          </Touch>
+          <Text style={[styles.durationVal, { color: colors.primary }]}>{duration}h</Text>
+          <Touch
+            accessibilityRole="button"
+            accessibilityLabel="Increase duration"
+            accessibilityState={{ disabled: duration >= 12 }}
+            disabled={duration >= 12}
+            onPress={() => onDurationChange(Math.min(12, duration + 1))}
+            style={[styles.durationBtn, { borderColor: colors.border }]}
+          >
+            <Ionicons name="add" size={14} color={colors.text} />
+          </Touch>
+        </View>
+      </View>
+
       {/* Time Picker Modal */}
-      <Modal visible={showTimePicker} transparent animationType="slide">
-        <Touch style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowTimePicker(false)}>
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
+      <Modal
+        visible={showTimePicker}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowTimePicker(false)}
+      >
+        <Touch
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowTimePicker(false)}
+        >
+          <View
+            style={[
+              styles.modalContent,
+              { backgroundColor: colors.card, paddingBottom: Math.max(insets.bottom, 16) },
+            ]}
+          >
             <View style={styles.modalHandle}>
               <View style={[styles.handle, { backgroundColor: colors.border }]} />
             </View>
@@ -149,19 +189,34 @@ export function BookingDateTimePicker({
               <View style={styles.timeGridInner}>
                 {TIME_SLOTS.map((time) => {
                   const isSelected = time === selectedTime;
+                  const [hour, minute] = time.split(':').map(Number);
+                  const isPast = isBefore(
+                    setMinutes(setHours(selectedDate, hour), minute),
+                    new Date(),
+                  );
                   return (
                     <Touch
                       key={time}
-                      onPress={() => { onTimeChange(time); setShowTimePicker(false); }}
+                      accessibilityRole="button"
+                      accessibilityLabel={formatTimeDisplay(time)}
+                      accessibilityState={{ selected: isSelected, disabled: isPast }}
+                      disabled={isPast}
+                      onPress={() => {
+                        onTimeChange(time);
+                        setShowTimePicker(false);
+                      }}
                       style={[
                         styles.timeSlot,
+                        { opacity: isPast ? 0.4 : 1 },
                         {
                           backgroundColor: isSelected ? colors.primary : colors.surface,
                           borderColor: isSelected ? colors.primary : colors.border,
                         },
                       ]}
                     >
-                      <Text style={[styles.timeSlotText, { color: isSelected ? '#fff' : colors.text }]}>
+                      <Text
+                        style={[styles.timeSlotText, { color: isSelected ? '#fff' : colors.text }]}
+                      >
                         {formatTimeDisplay(time)}
                       </Text>
                     </Touch>
@@ -213,9 +268,10 @@ const styles = StyleSheet.create({
   timeBoxValue: { fontSize: FontSize.sm, fontWeight: FontWeight.bold },
 
   durationBox: {
-    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    padding: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
     gap: 2,
@@ -226,14 +282,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   durationBtn: {
-    width: 24,
-    height: 24,
+    width: 44,
+    height: 44,
     borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  durationVal: { fontSize: FontSize.md, fontWeight: FontWeight.bold, minWidth: 24, textAlign: 'center' },
+  durationVal: {
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.bold,
+    minWidth: 24,
+    textAlign: 'center',
+  },
 
   modalOverlay: {
     flex: 1,
@@ -245,7 +306,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: BorderRadius['2xl'],
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing['3xl'],
-    maxHeight: '60%',
+    height: '65%',
+    maxHeight: '75%',
   },
   modalHandle: { alignItems: 'center', paddingVertical: Spacing.md },
   handle: { width: 40, height: 4, borderRadius: 2 },
@@ -263,6 +325,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
     minWidth: 90,
+    minHeight: 44,
     alignItems: 'center',
   },
   timeSlotText: { fontSize: FontSize.sm, fontWeight: FontWeight.medium },

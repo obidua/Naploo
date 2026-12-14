@@ -128,7 +128,7 @@ export default function ProfileScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 100 }}
+      contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
       showsVerticalScrollIndicator={false}
     >
       {/* Profile Header */}
@@ -137,10 +137,10 @@ export default function ProfileScreen() {
           <Text style={styles.avatarText}>{initials}</Text>
         </View>
         <View style={styles.profileInfo}>
-          <Text style={[styles.userName, { color: colors.text }]}>{userName}</Text>
+          <Text style={[styles.userName, { color: colors.text }]} numberOfLines={2}>{userName}</Text>
           <Text style={[styles.userPhone, { color: colors.textSecondary }]}>{user.phone}</Text>
           {user.email && (
-            <Text style={[styles.userEmail, { color: colors.textTertiary }]}>{user.email}</Text>
+            <Text style={[styles.userEmail, { color: colors.textTertiary }]} numberOfLines={1}>{user.email}</Text>
           )}
         </View>
         <Touch style={[styles.editBtn, { borderColor: colors.border }]} onPress={handleEditProfile}>
@@ -153,7 +153,7 @@ export default function ProfileScreen() {
         {[
           { value: String(bookings.length), label: 'Bookings' },
           { value: String(favoriteIds.size), label: 'Saved' },
-          { value: user.referralCode || '--', label: 'Referral' },
+          ...(user.referralCode ? [{ value: user.referralCode, label: 'Referral' }] : []),
         ].map((s, i) => (
           <View key={s.label} style={[styles.statItem, i > 0 && { borderLeftWidth: 1, borderLeftColor: colors.divider }]}>
             <Text style={[styles.statValue, { color: colors.primary }]}>{s.value}</Text>
@@ -251,7 +251,7 @@ export default function ProfileScreen() {
 
       <Modal visible={editing} transparent animationType="slide" onRequestClose={() => setEditing(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }}>
-          <View style={{ backgroundColor: colors.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: Spacing.lg, paddingBottom: insets.bottom + Spacing.lg, gap: Spacing.md }}>
+          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{flexGrow:0,maxHeight:'95%',backgroundColor:colors.background,borderTopLeftRadius:24,borderTopRightRadius:24}} contentContainerStyle={{padding:16,paddingBottom:insets.bottom+16,gap:12}}>
             <Text style={{ fontFamily: Typography.heading, fontSize: FontSize.xl, fontWeight: FontWeight.bold, color: colors.text }}>Edit profile</Text>
             <Input label="First name" value={fFirst} onChangeText={setFFirst} autoCapitalize="words" returnKeyType="next" />
             <Input label="Last name" value={fLast} onChangeText={setFLast} autoCapitalize="words" returnKeyType="next" />
@@ -260,7 +260,7 @@ export default function ProfileScreen() {
             {editError ? <Text style={{ fontSize: FontSize.sm, color: colors.error }}>{editError}</Text> : null}
             <Button title="Save changes" onPress={handleSaveProfile} loading={saving} fullWidth />
             <Button title="Cancel" onPress={() => setEditing(false)} variant="ghost" fullWidth />
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
     </ScrollView>
@@ -294,8 +294,8 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
   },
   avatar: {
-    width: 64,
-    height: 64,
+    width: 48,
+    height: 48,
     borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
@@ -306,8 +306,8 @@ const styles = StyleSheet.create({
   userPhone: { fontSize: FontSize.sm, marginTop: 2 },
   userEmail: { fontSize: FontSize.xs, marginTop: 2 },
   editBtn: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: 20,
     borderWidth: 1,
     alignItems: 'center',
@@ -347,7 +347,9 @@ const styles = StyleSheet.create({
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.lg,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md,
+    minHeight: 52,
     gap: Spacing.md,
   },
   menuLabel: { fontSize: FontSize.md, fontWeight: FontWeight.medium },
@@ -387,7 +389,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.sm,
     marginHorizontal: Spacing.lg,
-    paddingVertical: Spacing.lg,
+    paddingVertical: Spacing.md,
     borderRadius: BorderRadius.xl,
     borderWidth: 1.5,
     marginBottom: Spacing.lg,

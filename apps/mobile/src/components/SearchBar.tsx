@@ -26,7 +26,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
   const [cityQuery, setCityQuery] = useState('');
   const [datePickTarget, setDatePickTarget] = useState<'checkIn' | 'checkOut'>('checkIn');
   const [tempGuests, setTempGuests] = useState(params.guests || 1);
-  const [tempRooms, setTempRooms] = useState(params.rooms || 1);
+  const [tempRooms, setTempRooms] = useState(params.rooms || 0);
   const [tempPods, setTempPods] = useState(params.pods || 1);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -190,13 +190,6 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
             <Text style={[styles.collapseText, { color: colors.primary }]}>Minimize search</Text>
           </Touch>
         )}
-        <View style={styles.searchHeader}>
-          <Ionicons name="search" size={22} color={colors.primary} />
-          <Text style={[styles.searchTitle, { color: colors.text }]}>
-            Find your perfect stay
-          </Text>
-        </View>
-
         {/* City / Destination */}
         <Touch
           onPress={() => setActiveModal('city')}
@@ -207,7 +200,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
           <View style={styles.searchField}>
             <Text style={[styles.searchLabel, { color: colors.textTertiary }]}>City / Destination</Text>
             <Text style={[styles.searchValue, { color: params.query || params.city ? colors.text : colors.textTertiary }]}> 
-              {params.query || params.city || 'Search hotels, places & pods'}
+              {params.query || params.city || 'City, airport or pod hotel'}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
@@ -230,7 +223,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
           </Touch>
           <Touch
             onPress={() => { setDatePickTarget('checkOut'); setActiveModal('dates'); }}
-            style={styles.dateField}
+            style={[styles.dateField, {borderRightWidth:0,paddingLeft:12,paddingRight:0}]}
             activeOpacity={0.7}
           >
             <Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />
@@ -245,13 +238,13 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
 
         {/* Guests & Rooms */}
         <Touch
-          onPress={() => { setTempGuests(params.guests || 1); setTempRooms(params.rooms || 1); setTempPods(params.pods || 1); setActiveModal('guests'); }}
+          onPress={() => { setTempGuests(params.guests || 1); setTempRooms(params.rooms || 0); setTempPods(params.pods || 1); setActiveModal('guests'); }}
           style={[styles.searchRow, { borderBottomWidth: 0 }]}
           activeOpacity={0.7}
         >
           <Ionicons name="people-outline" size={20} color={colors.textSecondary} />
           <View style={styles.searchField}>
-            <Text style={[styles.searchLabel, { color: colors.textTertiary }]}>Guests, Rooms & Pods</Text>
+            <Text style={[styles.searchLabel, { color: colors.textTertiary }]}>Guests & stay options</Text>
             <Text style={[styles.searchValue, { color: colors.text }]}>
               {params.guests || 1} Guest{(params.guests || 1) > 1 ? 's' : ''}{(params.rooms || 0) > 0 ? `, ${params.rooms} Room${params.rooms! > 1 ? 's' : ''}` : ''}{(params.pods || 0) > 0 ? `, ${params.pods} Pod${params.pods! > 1 ? 's' : ''}` : ''}
             </Text>
@@ -265,7 +258,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
           style={[styles.searchButton, { backgroundColor: colors.primary }]}
         >
           <Ionicons name="search" size={20} color="#fff" />
-          <Text style={styles.searchButtonText}>Search</Text>
+          <Text style={styles.searchButtonText}>Search stays</Text>
         </Touch>
       </View>
 
@@ -399,7 +392,7 @@ export function SearchBar({ onSearch, compact = false, collapsible = false }: Se
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: colors.card, maxHeight: 480 }]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>Guests, Rooms & Pods</Text>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>Guests & stay options</Text>
               <Touch onPress={() => setActiveModal(null)}>
                 <Ionicons name="close" size={24} color={colors.text} />
               </Touch>
@@ -509,8 +502,8 @@ const styles = StyleSheet.create({
   compactTitle: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
   compactSub: { fontSize: FontSize.xs },
   filterBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 18,
     borderWidth: 1,
     alignItems: 'center',
@@ -534,8 +527,8 @@ const styles = StyleSheet.create({
   // ── Full search card ──
   searchCard: {
     borderRadius: BorderRadius.xl,
-    padding: Spacing.lg,
-    gap: Spacing.xs,
+    padding: Spacing.md,
+    gap: 0,
   },
   searchHeader: {
     flexDirection: 'row',
@@ -547,20 +540,22 @@ const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Spacing.md,
+    paddingVertical: 9,
+    minHeight: 52,
     borderBottomWidth: 1,
     gap: Spacing.md,
   },
   searchField: { flex: 1 },
   searchLabel: { fontSize: FontSize.xs, marginBottom: 2 },
-  searchValue: { fontSize: FontSize.md, fontWeight: FontWeight.medium },
+  searchValue: { fontSize: FontSize.sm, fontWeight: FontWeight.medium },
   dateGuestRow: { flexDirection: 'row' },
   dateField: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    paddingVertical: Spacing.md,
+    paddingVertical: 9,
+    minHeight: 52,
     borderRightWidth: 1,
     paddingRight: Spacing.md,
   },
@@ -568,14 +563,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 52,
-    borderRadius: BorderRadius.lg,
+    minHeight: 46,
+    borderRadius: BorderRadius.md,
     gap: Spacing.sm,
     marginTop: Spacing.sm,
   },
   searchButtonText: {
     color: '#fff',
-    fontSize: FontSize.lg,
+    fontSize: FontSize.md,
     fontWeight: FontWeight.bold,
   },
   // ── Modal shared ──
@@ -626,7 +621,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    paddingVertical: Spacing.md,
+    paddingVertical: 9,
+    minHeight: 52,
     borderBottomWidth: 1,
   },
   cityName: { fontSize: FontSize.md, fontWeight: FontWeight.medium },
@@ -665,8 +661,8 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   counterBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 18,
     borderWidth: 1.5,
     alignItems: 'center',

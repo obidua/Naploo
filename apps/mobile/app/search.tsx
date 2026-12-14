@@ -52,6 +52,7 @@ export default function SearchScreen() {
   const allCities = getCities();
   const allProperties = getProperties();
   const allPods = getPods();
+  const supportsPodTypes = storeProperties.some(property=>property.podTypeRates?.length);
 
   // Read guests/pods from store for display
   const storeGuests = searchStore.params.guests || 1;
@@ -59,7 +60,13 @@ export default function SearchScreen() {
   const storeCheckIn = searchStore.params.checkIn;
   const storeCheckOut = searchStore.params.checkOut;
 
+  useEffect(()=>{
+    if(urlParams.city || urlParams.q){setQuery(urlParams.q || urlParams.city || '');setSelectedCity(urlParams.city || null);}
+    if(urlParams.category)setSelectedCategory(urlParams.category);
+  },[urlParams.city,urlParams.q,urlParams.category]);
+
   const inputRef = useRef<TextInput>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
 
   const results = useMemo(() => {
     return filterProperties({
@@ -79,9 +86,10 @@ export default function SearchScreen() {
       query: query || undefined,
       city: selectedCity,
       type: selectedPodType !== 'all' ? selectedPodType : undefined,
+      minRating,
       sortBy: sortBy === 'price_low' ? 'price_low' : sortBy === 'price_high' ? 'price_high' : sortBy === 'rating' ? 'rating' : undefined,
     });
-  }, [query, selectedCity, selectedPodType, sortBy, livePods]);
+  }, [query, selectedCity, selectedPodType, sortBy, minRating, livePods]);
 
   const suggestions = useMemo(() => {
     if (!query || query.length < 2) return [];
@@ -111,13 +119,14 @@ export default function SearchScreen() {
           <TextInput
             ref={inputRef}
             value={query}
-            onChangeText={setQuery}
+            onChangeText={text => {setQuery(text);setSelectedCity(null);setSearchFocused(true);}}
+            onFocus={() => setSearchFocused(true)}
             placeholder="Search city, hotel, or pod..."
             placeholderTextColor={colors.textTertiary}
             style={[styles.searchTextInput, { color: colors.text }]}
-            autoFocus={!initialCity}
+            autoFocus={false}
             returnKeyType="search"
-            onSubmitEditing={() => Keyboard.dismiss()}
+            onSubmitEditing={() => {setSearchFocused(false);Keyboard.dismiss();}}
           />
           {query.length > 0 && (
             <Touch onPress={() => { setQuery(''); setSelectedCity(null); }}>
@@ -128,9 +137,9 @@ export default function SearchScreen() {
       </View>
 
       {/* Suggestions */}
-      {!controlsCollapsed && suggestions.length > 0 && query.length >= 2 && (
+      {!controlsCollapsed && searchFocused && suggestions.length > 0 && query.length >= 2 && (
         <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          {suggestions.map((s) => (
+          {suggestions.slice(0, 4).map((s) => (
             <Touch
               key={`${s.type}-${s.id}`}
               onPress={() => {
@@ -140,6 +149,7 @@ export default function SearchScreen() {
                 } else {
                   router.push(`/property/${s.id}`);
                 }
+                setSearchFocused(false);
                 Keyboard.dismiss();
               }}
               style={[styles.suggestionItem, { borderBottomColor: colors.divider }]}
@@ -220,8 +230,8 @@ export default function SearchScreen() {
             </Text>
           </Touch>
 
-          {/* Pod type: Single / Double */}
-          <Touch
+          {/* Pod types are available only when supplied by the inventory API. */}
+          {viewMode === 'pods' && supportsPodTypes && <Touch
             onPress={() => {
               const types: ('all' | 'single' | 'double')[] = ['all', 'single', 'double'];
               setSelectedPodType(types[(types.indexOf(selectedPodType) + 1) % types.length]);
@@ -236,6 +246,8 @@ export default function SearchScreen() {
               {selectedPodType === 'all' ? 'Pod Type' : selectedPodType === 'single' ? '1 Person' : '2 Person'}
             </Text>
           </Touch>
+
+          }
 
           {/* Rating filter */}
           <Touch
@@ -300,9 +312,11 @@ export default function SearchScreen() {
           refreshControl={<RefreshControl refreshing={loading} onRefresh={() => loadAll(true)} tintColor={colors.primary} />}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 100 }}
-          ItemSeparatorComponent={() => <View style={{ height: Spacing.lg }} />}
-          renderItem={({ item }) => <PropertyCard property={item} />}
+          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: insets.bottom + 20, flexGrow: 1 }}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          renderItem={({ item }) => <PropertyCard property={item} variant="compact" />}
           ListEmptyComponent={
             loading ? (
               <View style={styles.empty}>
@@ -334,9 +348,11 @@ export default function SearchScreen() {
           refreshControl={<RefreshControl refreshing={loading} onRefresh={() => loadAll(true)} tintColor={colors.primary} />}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 100 }}
-          ItemSeparatorComponent={() => <View style={{ height: Spacing.lg }} />}
-          renderItem={({ item }) => <PodCard pod={item} />}
+          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: insets.bottom + 20, flexGrow: 1 }}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          renderItem={({ item }) => <PodCard pod={item} compact />}
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="bed-outline" size={64} color={colors.textTertiary} />
@@ -362,7 +378,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     gap: Spacing.sm,
   },
-  backBtn: { padding: Spacing.xs },
+  backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   collapseBtn: {
     width: 40,
     height: 40,

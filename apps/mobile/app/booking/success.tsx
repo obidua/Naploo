@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -13,11 +13,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
+import { bookingsApi } from '@/services/api';
+import { ScreenHeader } from '@/components/portal/ScreenHeader';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/utils';
 
 export default function BookingSuccessScreen() {
-  const params = useLocalSearchParams<{
+  const routeParams = useLocalSearchParams<{
+    bookingId?: string;
     bookingNumber: string;
     propertyName: string;
     propertyId?: string;
@@ -27,6 +30,48 @@ export default function BookingSuccessScreen() {
     city: string;
     duration: string;
   }>();
+
+  const [verifiedBooking, setVerifiedBooking] = useState<any>(null);
+  const [verification, setVerification] = useState<'checking' | 'confirmed' | 'pending' | 'error'>(
+    'checking',
+  );
+  const verifyBooking = useCallback(async () => {
+    if (!routeParams.bookingId) {
+      setVerification('error');
+      return;
+    }
+    setVerification('checking');
+    try {
+      const response = await bookingsApi.getRaw(routeParams.bookingId);
+      const booking = response.booking;
+      if (booking && ['confirmed', 'checked_in', 'checked_out'].includes(booking.status)) {
+        setVerifiedBooking(booking);
+        setVerification('confirmed');
+      } else setVerification(booking?.status === 'pending' ? 'pending' : 'error');
+    } catch {
+      setVerification('error');
+    }
+  }, [routeParams.bookingId]);
+  useEffect(() => {
+    verifyBooking();
+  }, [verifyBooking]);
+  const params = {
+    ...routeParams,
+    ...(verifiedBooking
+      ? {
+          bookingNumber: verifiedBooking.bookingNumber,
+          total: String(verifiedBooking.group?.total ?? verifiedBooking.total),
+          propertyName: verifiedBooking.hotel?.name || routeParams.propertyName,
+          propertyId: verifiedBooking.hotel?.id || routeParams.propertyId,
+          city: verifiedBooking.hotel?.city || routeParams.city,
+          type: verifiedBooking.bookingType,
+          itemName: verifiedBooking.group
+            ? `${verifiedBooking.group.count} pods`
+            : verifiedBooking.unit?.podNumber || verifiedBooking.unit?.name || routeParams.itemName,
+          duration: String(verifiedBooking.hours || verifiedBooking.nights || routeParams.duration),
+        }
+      : {}),
+  };
 
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -75,6 +120,49 @@ export default function BookingSuccessScreen() {
 
   const duration = Number(params.duration) || 1;
 
+  if (verification !== 'confirmed')
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <ScreenHeader title="Booking status" back />
+        <View
+          style={{ flex: 1, padding: 24, justifyContent: 'center', alignItems: 'center', gap: 16 }}
+        >
+          <Ionicons
+            name={verification === 'checking' ? 'time-outline' : 'receipt-outline'}
+            size={40}
+            color={colors.primary}
+          />
+          <Text
+            style={{ fontSize: 22, fontWeight: '700', color: colors.text, textAlign: 'center' }}
+          >
+            {verification === 'checking'
+              ? 'Checking your booking'
+              : verification === 'pending'
+                ? 'Waiting for confirmation'
+                : 'Check your booking status'}
+          </Text>
+          <Text
+            style={{
+              fontSize: 14,
+              lineHeight: 21,
+              color: colors.textSecondary,
+              textAlign: 'center',
+            }}
+          >
+            Your reservation and payment status are available in My bookings.
+          </Text>
+          <Button
+            title="View my bookings"
+            onPress={() => router.replace('/(tabs)/bookings')}
+            fullWidth
+          />
+          {verification !== 'checking' && routeParams.bookingId && (
+            <Button title="Check again" variant="outline" onPress={verifyBooking} fullWidth />
+          )}
+        </View>
+      </View>
+    );
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
@@ -96,7 +184,13 @@ export default function BookingSuccessScreen() {
           { backgroundColor: colors.successLight, transform: [{ scale: scaleAnim }] },
         ]}
       >
-        <View style={[styles.iconInner, compact && styles.iconInnerCompact, { backgroundColor: colors.success }]}>
+        <View
+          style={[
+            styles.iconInner,
+            compact && styles.iconInnerCompact,
+            { backgroundColor: colors.success },
+          ]}
+        >
           <Ionicons name="checkmark" size={compact ? 36 : 48} color="#fff" />
         </View>
       </Animated.View>
@@ -130,9 +224,11 @@ export default function BookingSuccessScreen() {
         ]}
       >
         {/* Booking Number */}
-        <View style={[styles.bookingNumberBox, { backgroundColor: colors.primaryLight }]}>
+        <View style={[styles.bookingNumberBox, { backgroundColor: colors.surfaceTint }]}>
           <Text style={[styles.bookingNumberLabel, { color: colors.primary }]}>Booking Number</Text>
-          <Text style={[styles.bookingNumber, { color: colors.primary }]}>{params.bookingNumber}</Text>
+          <Text style={[styles.bookingNumber, { color: colors.primary }]}>
+            {params.bookingNumber}
+          </Text>
         </View>
 
         {/* Details */}
@@ -149,12 +245,7 @@ export default function BookingSuccessScreen() {
             value={params.itemName}
             colors={colors}
           />
-          <DetailRow
-            icon="location-outline"
-            label="Location"
-            value={params.city}
-            colors={colors}
-          />
+          <DetailRow icon="location-outline" label="Location" value={params.city} colors={colors} />
           <DetailRow
             icon="time-outline"
             label="Duration"
@@ -163,7 +254,7 @@ export default function BookingSuccessScreen() {
           />
           <View style={[styles.detailDivider, { backgroundColor: colors.divider }]} />
           <View style={styles.totalRow}>
-            <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>Amount Paid</Text>
+            <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>Booking total</Text>
             <Text style={[styles.totalValue, { color: colors.primary }]}>
               {formatCurrency(Number(params.total) || 0)}
             </Text>
@@ -173,14 +264,11 @@ export default function BookingSuccessScreen() {
 
       {/* Confirmation Note */}
       <Animated.View
-        style={[
-          styles.noteBox,
-          { backgroundColor: colors.infoLight, opacity: fadeAnim },
-        ]}
+        style={[styles.noteBox, { backgroundColor: colors.infoLight, opacity: fadeAnim }]}
       >
         <Ionicons name="mail-outline" size={16} color={colors.info} />
         <Text style={[styles.noteText, { color: colors.info }]}>
-          Confirmation details sent to your phone & email
+          Find your confirmation and stay details in My bookings
         </Text>
       </Animated.View>
 
@@ -191,7 +279,7 @@ export default function BookingSuccessScreen() {
           onPress={() =>
             router.replace({
               pathname: '/booking/[id]',
-              params: { id: params.bookingNumber },
+              params: { id: routeParams.bookingId! },
             })
           }
           size="lg"
@@ -271,7 +359,8 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
   },
-  title: { fontFamily: Typography.heading,
+  title: {
+    fontFamily: Typography.heading,
     fontSize: FontSize['2xl'],
     fontWeight: FontWeight.bold,
     textAlign: 'center',

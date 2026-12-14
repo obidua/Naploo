@@ -111,7 +111,7 @@ export default function LoginScreen() {
 
       <ScrollView
         style={[styles.form, { backgroundColor: colors.background }]}
-        contentContainerStyle={{ padding: Spacing['2xl'], gap: Spacing.lg, paddingBottom: insets.bottom + 280 }}
+        contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md, paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
       >
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   gradient: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing['3xl'],
+    paddingBottom: Spacing.xl,
   },
   closeBtn: {
     alignSelf: 'flex-end',
@@ -235,21 +235,21 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
   },
   header: {
-    marginTop: Spacing.lg,
+    marginTop: Spacing.xs,
   },
   logo: {
-    fontSize: FontSize['2xl'],
+    fontSize: 22,
     fontWeight: FontWeight.extrabold,
     color: '#fff',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.sm,
   },
   headerTitle: { fontFamily: Typography.heading,
-    fontSize: FontSize['3xl'],
+    fontSize: 26,
     fontWeight: FontWeight.bold,
     color: '#fff',
   },
   headerDesc: {
-    fontSize: FontSize.md,
+    fontSize: FontSize.sm,
     color: 'rgba(255,255,255,0.8)',
     marginTop: Spacing.sm,
   },

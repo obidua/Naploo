@@ -113,7 +113,7 @@ export default function SignupScreen() {
           onPress={() => (step === 'details' ? router.back() : setStep(step === 'otp' ? 'phone' : 'details'))}
           style={styles.backBtn}
         >
-          <Ionicons name={step === 'details' ? 'close' : 'arrow-back'} size={28} color="#fff" />
+          <Ionicons name={step === 'details' ? 'close' : 'arrow-back'} size={24} color={colors.text} />
         </Touch>
 
         <View style={styles.header}>
@@ -129,8 +129,8 @@ export default function SignupScreen() {
                   {
                     backgroundColor:
                       s <= (step === 'details' ? 1 : step === 'phone' ? 2 : 3)
-                        ? '#fff'
-                        : 'rgba(255,255,255,0.3)',
+                        ? colors.primary
+                        : colors.border,
                   },
                 ]}
               />
@@ -144,7 +144,7 @@ export default function SignupScreen() {
 
       <ScrollView
         style={[styles.form, { backgroundColor: colors.background }]}
-        contentContainerStyle={{ padding: Spacing['2xl'], gap: Spacing.lg }}
+        contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md }}
         keyboardShouldPersistTaps="handled"
       >
         {step === 'details' && (
@@ -267,24 +267,24 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   gradient: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing['3xl'],
+    paddingBottom: Spacing.xl,
   },
   backBtn: {
     alignSelf: 'flex-start',
     padding: Spacing.sm,
     marginTop: Spacing.sm,
   },
-  header: { marginTop: Spacing.md },
+  header: { marginTop: Spacing.xs },
   logo: {
     fontSize: FontSize.xl,
     fontWeight: FontWeight.extrabold,
     color: '#fff',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.sm,
   },
   steps: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.sm,
   },
   stepDot: {
     width: 32,
@@ -292,12 +292,12 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   headerTitle: { fontFamily: Typography.heading,
-    fontSize: FontSize['3xl'],
+    fontSize: 26,
     fontWeight: FontWeight.bold,
     color: '#fff',
   },
   headerDesc: {
-    fontSize: FontSize.md,
+    fontSize: FontSize.sm,
     color: 'rgba(255,255,255,0.8)',
     marginTop: Spacing.xs,
   },

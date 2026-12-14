@@ -17,7 +17,7 @@ export const useSearchStore = create<SearchState>((set, get) => ({
   params: {
     type: 'all',
     guests: 1,
-    rooms: 1,
+    rooms: 0,
     pods: 1,
   },
   filters: {},

@@ -57,7 +57,7 @@ function backendPodSetToPod(ps: any, hotel: any): Pod {
     position: 'upper',
     status: 'available',
     features: { ac: true, charger: true, tv: false, light: true, ventilation: true },
-    hourlyRate: ps.hourlyRate || 150,
+    hourlyRate: Number(ps.hourlyRate) || 0,
     rating: hotel.rating || 0,
     reviewsCount: hotel.reviews || 0,
     available: ps.available !== false,
@@ -124,7 +124,7 @@ export const useDataStore = create<DataState>((set, get) => ({
         .filter((h: any) => h.podsCount > 0)
         .map((h: any) =>
           backendPodSetToPod(
-            { id: `${h.id}-set`, setNumber: '01', hourlyRate: h.podStartPrice || 150, available: true },
+            { id: `${h.id}-set`, setNumber: '01', hourlyRate: h.podStartPrice || 0, available: true },
             h
           )
         );
@@ -287,7 +287,7 @@ export function filterProperties(opts: {
   city?: string | null;
   /** Place category key from PLACE_CATEGORIES (airport, railway, bus, ...) */
   category?: string | null;
-  type?: 'all' | 'hotel' | 'homestay';
+  type?: 'all' | 'hotel' | 'homestay' | 'pods' | 'both';
   minRating?: number;
   priceMin?: number;
   priceMax?: number;
@@ -314,7 +314,9 @@ export function filterProperties(opts: {
   }
   if (opts.city) result = result.filter((p) => p.city.toLowerCase() === opts.city!.toLowerCase());
   if (opts.category) result = result.filter((p) => matchesPlaceCategory(p, opts.category));
-  if (opts.type && opts.type !== 'all') result = result.filter((p) => p.type === opts.type);
+  if (opts.type === 'pods') result = result.filter(p => p.podsCount > 0);
+  else if (opts.type === 'both') result = result.filter(p => p.podsCount > 0 && p.roomsCount > 0);
+  else if (opts.type && opts.type !== 'all') result = result.filter(p => p.type === opts.type);
   if (opts.minRating && opts.minRating > 0) result = result.filter((p) => p.rating >= opts.minRating!);
   if (opts.priceMin != null) result = result.filter((p) => p.podStartPrice >= opts.priceMin!);
   if (opts.priceMax != null) result = result.filter((p) => p.podStartPrice <= opts.priceMax!);
@@ -366,6 +368,7 @@ export function filterPods(opts: {
     });
   }
   if (opts.city) result = result.filter((p) => p.city.toLowerCase() === opts.city!.toLowerCase());
+  if (opts.type) result = result.filter(p => useDataStore.getState().properties.find(property => property.id === p.propertyId)?.podTypeRates?.some(rate => rate.type === opts.type));
   if (opts.minRating && opts.minRating > 0) result = result.filter((p) => p.rating >= opts.minRating!);
   if (opts.priceMin != null) result = result.filter((p) => p.hourlyRate >= opts.priceMin!);
   if (opts.priceMax != null) result = result.filter((p) => p.hourlyRate <= opts.priceMax!);

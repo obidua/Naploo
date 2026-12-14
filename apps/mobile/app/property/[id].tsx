@@ -21,7 +21,7 @@ import { propertiesApi } from '@/services/api';
 import { useDataStore } from '@/store/app';
 import { useFavoritesStore } from '@/store/app';
 import { useSearchStore } from '@/store/search';
-import { formatCurrency } from '@/utils';
+import { formatCurrency, formatDate } from '@/utils';
 import { IMAGE_CACHE_POLICY, IMAGE_PLACEHOLDER_BLURHASH, fastImageSource, prefetchImages } from '@/utils/images';
 import type { Pod, Room, PodSlot, PodRow, Review } from '@/types';
 import { format, addHours, addDays, differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
@@ -389,7 +389,7 @@ export default function PropertyDetailScreen() {
           <View style={[styles.quickStats, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
             {[
               { icon: 'bed-outline' as const, value: `${property.podsCount}`, label: 'Pods' },
-              { icon: 'business-outline' as const, value: `${property.roomsCount}`, label: 'Rooms' },
+              ...(property.roomsCount > 0 ? [{ icon: 'business-outline' as const, value: `${property.roomsCount}`, label: 'Rooms' }] : []),
               { icon: 'time-outline' as const, value: property.checkInTime, label: 'Check-in' },
               { icon: 'star' as const, value: `${property.rating}`, label: 'Rating' },
             ].map((s, i) => (
@@ -912,7 +912,7 @@ export default function PropertyDetailScreen() {
                     </View>
                   </View>
                   <Text style={[styles.reviewDate, { color: colors.textTertiary }]}>
-                    {format(new Date(review.createdAt), 'dd MMM')}
+                    {formatDate(review.createdAt)}
                   </Text>
                 </View>
                 <Text style={[styles.reviewComment, { color: colors.textSecondary }]}>{review.comment}</Text>
@@ -975,7 +975,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
   gallery: { position: 'relative' },
-  galleryImage: { width: SCREEN_WIDTH, height: 320 },
+  galleryImage: { width: SCREEN_WIDTH, height: 210 },
   galleryOverlay: {
     position: 'absolute', top: 0, left: 0, right: 0,
     flexDirection: 'row', justifyContent: 'space-between',
@@ -988,9 +988,9 @@ const styles = StyleSheet.create({
   imageCounterText: { color: '#fff', fontSize: FontSize.xs },
 
   info: { padding: Spacing.lg, gap: Spacing.sm },
-  infoHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  infoHeader: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center' },
   infoBadges: { flexDirection: 'row', gap: Spacing.sm },
-  propertyName: { fontFamily: Typography.heading, fontSize: FontSize['2xl'], fontWeight: FontWeight.bold },
+  propertyName: { fontFamily: Typography.heading, fontSize: 22, fontWeight: FontWeight.bold },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   locationText: { fontSize: FontSize.sm, flex: 1 },
   quickStats: { flexDirection: 'row', borderRadius: BorderRadius.xl, borderWidth: 1, padding: Spacing.md, marginTop: Spacing.sm },

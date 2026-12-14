@@ -200,87 +200,21 @@ export default function BookingConfirmScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: Spacing.lg, paddingBottom: 140, gap: Spacing.lg }}
+        contentContainerStyle={{ padding: Spacing.lg, paddingBottom: 140, gap: Spacing.md }}
       >
-        {/* Booking Summary */}
-        <View style={[styles.card, Shadow.sm, { backgroundColor: colors.card, borderColor: colors.borderLight }]}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Booking Summary</Text>
-          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-
-          <View style={styles.summaryRow}>
-            <Ionicons name="business-outline" size={18} color={colors.textSecondary} />
-            <View style={styles.summaryContent}>
-              <Text style={[styles.summaryLabel, { color: colors.textTertiary }]}>Property</Text>
-              <Text style={[styles.summaryValue, { color: colors.text }]}>{params.propertyName}</Text>
-            </View>
+        {/* Compact summary keeps the exact stay window above guest details. */}
+        <View style={[styles.card,{backgroundColor:colors.card,borderColor:colors.borderLight}]}>
+          <Text style={{fontSize:16,lineHeight:22,fontWeight:'700',color:colors.text}}>{params.propertyName}</Text>
+          <Text style={{fontSize:13,lineHeight:19,color:colors.textSecondary}}>{params.city} · {params.itemName}{params.type==='room' && roomQty>1 ? ` · ${roomQty} rooms` : ''}</Text>
+          <View style={{flexDirection:'row',flexWrap:'wrap',gap:12,borderTopWidth:1,borderTopColor:colors.divider,paddingTop:10}}>
+            {([['Check-in',params.checkIn],['Check-out',params.checkOut]] as const).map(([label,value])=>{
+              const date=value ? new Date(value) : null;
+              const valid=date && !Number.isNaN(date.getTime());
+              const text=valid ? date.toLocaleString('en-IN',{day:'numeric',month:'short',...(params.type==='pod'?{hour:'numeric' as const,minute:'2-digit' as const}:{})}) : 'See stay details';
+              return <View key={label} style={{flex:1,minWidth:120,gap:3}}><Text style={{fontSize:12,color:colors.textTertiary}}>{label}</Text><Text style={{fontSize:14,lineHeight:20,fontWeight:'600',color:colors.text}}>{text}</Text></View>;
+            })}
           </View>
-
-          <View style={styles.summaryRow}>
-            <Ionicons
-              name={params.type === 'pod' ? 'bed-outline' : 'key-outline'}
-              size={18}
-              color={colors.textSecondary}
-            />
-            <View style={styles.summaryContent}>
-              <Text style={[styles.summaryLabel, { color: colors.textTertiary }]}>
-                {params.type === 'pod' ? 'Pod' : 'Room'}
-              </Text>
-              <Text style={[styles.summaryValue, { color: colors.text }]}>{params.itemName}</Text>
-            </View>
-          </View>
-
-          <View style={styles.summaryRow}>
-            <Ionicons name="location-outline" size={18} color={colors.textSecondary} />
-            <View style={styles.summaryContent}>
-              <Text style={[styles.summaryLabel, { color: colors.textTertiary }]}>Location</Text>
-              <Text style={[styles.summaryValue, { color: colors.text }]}>{params.city}</Text>
-            </View>
-          </View>
-
-          <View style={styles.summaryRow}>
-            <Ionicons name="time-outline" size={18} color={colors.textSecondary} />
-            <View style={styles.summaryContent}>
-              <Text style={[styles.summaryLabel, { color: colors.textTertiary }]}>Duration</Text>
-              <Text style={[styles.summaryValue, { color: colors.text }]}>
-                {duration} {params.type === 'pod' ? `hour${duration > 1 ? 's' : ''}` : `night${duration > 1 ? 's' : ''}`}
-              </Text>
-            </View>
-          </View>
-
-          {params.type === 'room' && roomQty > 1 && (
-            <View style={styles.summaryRow}>
-              <Ionicons name="key-outline" size={18} color={colors.textSecondary} />
-              <View style={styles.summaryContent}>
-                <Text style={[styles.summaryLabel, { color: colors.textTertiary }]}>Rooms</Text>
-                <Text style={[styles.summaryValue, { color: colors.text }]}>{roomQty} rooms</Text>
-              </View>
-            </View>
-          )}
-
-          {params.checkIn && (
-            <View style={styles.summaryRow}>
-              <Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />
-              <View style={styles.summaryContent}>
-                <Text style={[styles.summaryLabel, { color: colors.textTertiary }]}>
-                  {params.type === 'pod' ? 'Check-in' : 'Check-in → Check-out'}
-                </Text>
-                <Text style={[styles.summaryValue, { color: colors.text }]}>
-                  {new Date(params.checkIn).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
-                  {params.checkOut ? ` → ${new Date(params.checkOut).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}
-                </Text>
-              </View>
-            </View>
-          )}
-
-          <View style={styles.summaryRow}>
-            <Ionicons name="people-outline" size={18} color={colors.textSecondary} />
-            <View style={styles.summaryContent}>
-              <Text style={[styles.summaryLabel, { color: colors.textTertiary }]}>Guests</Text>
-              <Text style={[styles.summaryValue, { color: colors.text }]}>
-                {params.guests} guest{Number(params.guests) > 1 ? 's' : ''}
-              </Text>
-            </View>
-          </View>
+          <View style={{flexDirection:'row',flexWrap:'wrap',gap:14}}><Text style={{fontSize:13,color:colors.textSecondary}}>{duration} {params.type==='pod'?'hours':'nights'}</Text><Text style={{fontSize:13,color:colors.textSecondary}}>{Number(params.guests)||1} guest{Number(params.guests)>1?'s':''}</Text></View>
         </View>
 
         {/* Guest Details */}

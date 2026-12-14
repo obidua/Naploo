@@ -17,12 +17,18 @@ const CARD_WIDTH = Dimensions.get('window').width - Spacing.lg * 2;
 
 interface PropertyCardProps {
   property: Property;
-  variant?: 'vertical' | 'horizontal';
+  variant?: 'vertical' | 'horizontal' | 'compact';
 }
 
 // Naploo is pod first: a place with pods is a pod stay, whatever its business type.
 const stayKind = (p: { podsCount?: number; roomsCount?: number; type?: string }) =>
-  (p.podsCount || 0) > 0 ? ((p.roomsCount || 0) > 0 ? 'Pods + rooms' : 'Sleep pods') : p.type === 'hotel' ? 'Hotel' : 'Homestay';
+  (p.podsCount || 0) > 0
+    ? (p.roomsCount || 0) > 0
+      ? 'Pods + rooms'
+      : 'Sleep pods'
+    : p.type === 'hotel'
+      ? 'Hotel'
+      : 'Homestay';
 
 export function PropertyCard({ property, variant = 'vertical' }: PropertyCardProps) {
   const { colors } = useTheme();
@@ -33,12 +39,113 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
     router.push(`/property/${property.id}`);
   };
 
+  if (variant === 'compact') {
+    const hasPods = property.podsCount > 0;
+    const price = hasPods ? property.podStartPrice : property.roomStartPrice;
+    return (
+      <Touch
+        accessibilityRole="button"
+        accessibilityLabel={`${property.name}, ${property.city}, from ${formatCurrency(price)} per ${hasPods ? 'hour' : 'night'}`}
+        onPress={handlePress}
+        style={[styles.compactCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+      >
+        <View style={styles.compactMain}>
+          <View style={styles.compactPhoto}>
+            <Image
+              source={fastImageSource(property.images[0])}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              placeholder={{ blurhash: IMAGE_PLACEHOLDER_BLURHASH }}
+              cachePolicy={IMAGE_CACHE_POLICY}
+            />
+            <Touch
+              accessibilityRole="button"
+              accessibilityLabel={isFav ? 'Remove saved stay' : 'Save stay'}
+              accessibilityState={{ selected: isFav }}
+              onPress={(event) => {
+                event.stopPropagation();
+                toggle(property.id);
+              }}
+              style={styles.compactHeart}
+            >
+              <Ionicons
+                name={isFav ? 'heart' : 'heart-outline'}
+                size={19}
+                color={isFav ? colors.error : colors.primary}
+              />
+            </Touch>
+          </View>
+          <View style={styles.compactBody}>
+            <Text style={[styles.compactName, { color: colors.text }]} numberOfLines={2}>
+              {property.name}
+            </Text>
+            <View style={styles.locationRow}>
+              <Ionicons name="location-outline" size={12} color={colors.textTertiary} />
+              <Text
+                style={[styles.compactMeta, { color: colors.textSecondary, flex: 1 }]}
+                numberOfLines={1}
+              >
+                {property.city}
+              </Text>
+              {property.isVerified && (
+                <Ionicons name="checkmark-circle-outline" size={13} color={colors.primary} />
+              )}
+            </View>
+            <View style={styles.locationRow}>
+              <Ionicons name="star" size={12} color={colors.starFilled} />
+              <Text style={[styles.compactMeta, { color: colors.text }]}>
+                {property.reviewsCount
+                  ? `${property.rating.toFixed(1)} (${property.reviewsCount})`
+                  : 'New stay'}
+              </Text>
+              <Text
+                style={[styles.compactMeta, { color: colors.textTertiary, flexShrink: 1 }]}
+                numberOfLines={1}
+              >
+                {' '}
+                · {hasPods ? `${property.podsCount} pods` : `${property.roomsCount} rooms`}
+              </Text>
+            </View>
+            <View style={styles.compactPriceRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.compactMeta, { color: colors.textTertiary }]}>
+                  From{' '}
+                  <Text style={[styles.compactPrice, { color: colors.primary }]}>
+                    {formatCurrency(price)}
+                  </Text>{' '}
+                  / {hasPods ? 'hour' : 'night'}
+                </Text>
+              </View>
+              <Ionicons name="arrow-forward" size={17} color={colors.primary} />
+            </View>
+          </View>
+        </View>
+        {(property.podTypeRates?.length || 0) > 1 && (
+          <View style={[styles.compactRates, { borderTopColor: colors.divider }]}>
+            {property.podTypeRates!.map((rate) => (
+              <Text key={rate.type} style={[styles.compactMeta, { color: colors.textSecondary }]}>
+                {rate.type === 'king' ? 'King' : rate.type === 'double' ? 'Double' : 'Single'}{' '}
+                <Text style={{ fontWeight: '700', color: colors.text }}>
+                  {formatCurrency(rate.from)}
+                </Text>
+              </Text>
+            ))}
+          </View>
+        )}
+      </Touch>
+    );
+  }
+
   if (variant === 'horizontal') {
     return (
       <Touch
         onPress={handlePress}
         activeOpacity={0.9}
-        style={[styles.hCard, Shadow.md, { backgroundColor: colors.card, borderColor: colors.borderLight }]}
+        style={[
+          styles.hCard,
+          Shadow.md,
+          { backgroundColor: colors.card, borderColor: colors.borderLight },
+        ]}
       >
         <Image
           source={fastImageSource(property.images[0])}
@@ -50,7 +157,10 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
         />
         <View style={styles.hContent}>
           <View style={styles.hHeader}>
-            <Badge text={stayKind(property)} variant={property.type === 'hotel' ? 'primary' : 'secondary'} />
+            <Badge
+              text={stayKind(property)}
+              variant={property.type === 'hotel' ? 'primary' : 'secondary'}
+            />
             {property.isVerified && (
               <Ionicons name="checkmark-circle" size={16} color={colors.success} />
             )}
@@ -80,7 +190,11 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
     <Touch
       onPress={handlePress}
       activeOpacity={0.9}
-      style={[styles.card, Shadow.sm, { backgroundColor: colors.card, borderWidth:1, borderColor:colors.border }]}
+      style={[
+        styles.card,
+        Shadow.sm,
+        { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+      ]}
     >
       <View style={styles.imageContainer}>
         <Image
@@ -92,11 +206,34 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
           transition={120}
         />
         <View style={styles.imageOverlay}>
-          <View style={{ backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-            <Text style={{ color: '#064e3b', fontSize: 12, fontWeight: '700' }}>{stayKind(property)}</Text>
+          <View
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.92)',
+              borderRadius: 999,
+              paddingHorizontal: 10,
+              paddingVertical: 4,
+            }}
+          >
+            <Text style={{ color: '#064e3b', fontSize: 12, fontWeight: '700' }}>
+              {stayKind(property)}
+            </Text>
           </View>
-          <Touch accessibilityRole="button" accessibilityLabel={isFav?'Remove from saved places':'Save this stay'} accessibilityState={{selected:isFav}} hitSlop={8} style={styles.heartButton} onPress={(event) => {event.stopPropagation();toggle(property.id);}}>
-            <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={isFav ? '#ef4444' : '#fff'} />
+          <Touch
+            accessibilityRole="button"
+            accessibilityLabel={isFav ? 'Remove from saved places' : 'Save this stay'}
+            accessibilityState={{ selected: isFav }}
+            hitSlop={8}
+            style={styles.heartButton}
+            onPress={(event) => {
+              event.stopPropagation();
+              toggle(property.id);
+            }}
+          >
+            <Ionicons
+              name={isFav ? 'heart' : 'heart-outline'}
+              size={22}
+              color={isFav ? '#ef4444' : '#fff'}
+            />
           </Touch>
         </View>
         {property.isVerified && (
@@ -128,7 +265,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
               {property.podsCount} Pods
             </Text>
           </View>
-        {property.roomsCount > 0 && (
+          {property.roomsCount > 0 && (
             <>
               <View style={[styles.statDivider, { backgroundColor: colors.divider }]} />
               <View style={styles.statItem}>
@@ -157,9 +294,22 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
         {(property.podTypeRates?.length || 0) > 1 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
             {property.podTypeRates!.map((r) => (
-              <View key={r.type} style={{ borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+              <View
+                key={r.type}
+                style={{
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  backgroundColor: colors.surface,
+                  borderRadius: 8,
+                  paddingHorizontal: 8,
+                  paddingVertical: 3,
+                }}
+              >
                 <Text style={{ fontSize: 12, color: colors.textSecondary }}>
-                  {r.type === 'king' ? 'King' : r.type === 'double' ? 'Double' : 'Single'} <Text style={{ fontWeight: '700', color: colors.text }}>{formatCurrency(r.from)}</Text>
+                  {r.type === 'king' ? 'King' : r.type === 'double' ? 'Double' : 'Single'}{' '}
+                  <Text style={{ fontWeight: '700', color: colors.text }}>
+                    {formatCurrency(r.from)}
+                  </Text>
                 </Text>
               </View>
             ))}
@@ -189,6 +339,39 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
 }
 
 const styles = StyleSheet.create({
+  compactCard: { borderWidth: 1, borderRadius: 14, padding: 10 },
+  compactMain: { flexDirection: 'row', gap: 12 },
+  compactPhoto: { width: 96, minHeight: 112, borderRadius: 10, overflow: 'hidden' },
+  compactHeart: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderBottomLeftRadius: 12,
+  },
+  compactBody: { flex: 1, minWidth: 0, gap: 5, paddingVertical: 1 },
+  compactName: { fontSize: 15, lineHeight: 20, fontWeight: '700' },
+  compactMeta: { fontSize: 12, lineHeight: 17 },
+  compactPrice: { fontSize: 16, fontWeight: '700' },
+  compactPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 'auto',
+    paddingTop: 3,
+  },
+  compactRates: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    paddingTop: 8,
+    marginTop: 9,
+    borderTopWidth: 1,
+  },
   card: {
     borderRadius: BorderRadius.xl,
     overflow: 'hidden',
@@ -238,10 +421,7 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.sm,
   },
-  name: { fontFamily: Typography.heading,
-    fontSize: FontSize.lg,
-    fontWeight: FontWeight.bold,
-  },
+  name: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.bold },
   locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -324,10 +504,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  hName: { fontFamily: Typography.heading,
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.bold,
-  },
+  hName: { fontFamily: Typography.heading, fontSize: FontSize.md, fontWeight: FontWeight.bold },
   hPricing: {
     marginTop: 'auto',
   },

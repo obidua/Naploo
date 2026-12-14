@@ -78,10 +78,8 @@ export default function HomeScreen() {
       <View style={styles.portalHero}>
         <Image source={require('../../assets/portal-lobby.webp')} style={StyleSheet.absoluteFill} contentFit="cover"/>
         <LinearGradient colors={isDark ? ['#0c2018f5','#0c2018c0','#0c201840'] : ['#faf8f5f5','#faf8f5d0','#faf8f540']} start={{x:0,y:0}} end={{x:1,y:0}} style={StyleSheet.absoluteFill}/>
-        <Text style={[styles.heroEyebrow,{color:colors.primary}]}>A LITTLE PAUSE. A BETTER JOURNEY.</Text>
         <Text accessibilityRole="header" style={[styles.portalHeadline,{color:colors.text}]}>Find your space{'\n'}to rest.</Text>
-        <View style={[styles.heroRule,{backgroundColor:colors.primary}]}/>
-        <Text style={[styles.portalSubtitle,{color:colors.textSecondary}]}>Private pods. Flexible hours.{'\n'}A better pause for every journey.</Text>
+        <Text style={[styles.portalSubtitle,{color:colors.textSecondary}]}>Private pods. Flexible hours. Rest on your terms.</Text>
         <Touch onPress={handleLocationPress} accessibilityRole="button" accessibilityLabel="Choose your current location" style={[styles.portalLocation,{backgroundColor:colors.card,borderColor:colors.border}]}><Ionicons name="location-outline" size={15} color={colors.primary}/><Text style={{fontSize:12,color:colors.textSecondary,flexShrink:1}} numberOfLines={1}>{locationLabel || 'Find pods near you'}</Text><Ionicons name="chevron-forward" size={13} color={colors.primary}/></Touch>
       </View>
       {/* ── Search Bar (overlapping hero) ── */}
@@ -90,6 +88,28 @@ export default function HomeScreen() {
       </View>
 
       {loadError && <View style={{marginHorizontal:20,marginBottom:16,padding:13,borderWidth:1,borderColor:colors.border,borderRadius:12,backgroundColor:colors.card}}><Text style={{fontSize:13,color:colors.textSecondary}}>Live stays could not refresh. Pull down to try again.</Text></View>}
+      {/* ── Top Rated Properties ── */}
+      {properties.length > 0 && (
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Rated</Text>
+          <Touch onPress={() => router.push('/(tabs)/explore')}>
+            <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
+          </Touch>
+        </View>
+        <View style={styles.propertyList}>
+          {[...properties]
+            .sort((a, b) => b.rating - a.rating)
+            .slice(0, 4)
+            .map((property) => (
+              <View key={property.id} style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.lg }}>
+                <PropertyCard property={property} variant="compact" />
+              </View>
+            ))}
+        </View>
+      </View>
+      )}
+
       {/* ── Nearby Pods — Location Aware ── */}
       <View style={[styles.section, { paddingHorizontal: Spacing.lg }]}>
         <NearbyPodsBar />
@@ -124,6 +144,7 @@ export default function HomeScreen() {
         />
       </View>
 
+      {deals.length > 0 && <>
       {/* ── Deals & Offers ── */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
@@ -165,6 +186,7 @@ export default function HomeScreen() {
         />
       </View>
 
+      </>}
       {/* ── Popular Cities ── */}
       {popularCities.length > 0 && (
       <View style={styles.section}>
@@ -229,28 +251,6 @@ export default function HomeScreen() {
       </View>
       )}
 
-      {/* ── Top Rated Properties ── */}
-      {properties.length > 0 && (
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Rated</Text>
-          <Touch onPress={() => router.push('/(tabs)/explore')}>
-            <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
-          </Touch>
-        </View>
-        <View style={styles.propertyList}>
-          {properties
-            .sort((a, b) => b.rating - a.rating)
-            .slice(0, 4)
-            .map((property) => (
-              <View key={property.id} style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.lg }}>
-                <PropertyCard property={property} />
-              </View>
-            ))}
-        </View>
-      </View>
-      )}
-
       {/* ── Naploo Everywhere ── */}
       <View style={[styles.section, { paddingHorizontal: Spacing.lg }]}>
         <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: Spacing.sm }]}>
@@ -272,7 +272,7 @@ export default function HomeScreen() {
           ].map((loc) => (
             <Touch
               key={loc.label}
-              onPress={() => router.push('/search' as any)}
+              onPress={() => { const category = PLACE_CATEGORIES.find(c=>c.label.toLowerCase().startsWith(loc.label.toLowerCase().replace(/s$/, ''))); router.push(category ? `/search?category=${category.key}` as any : '/search'); }}
               style={[{
                 flexDirection: 'row', alignItems: 'center', gap: 7,
                 backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 10,
@@ -347,12 +347,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  portalHero:{paddingHorizontal:22,paddingTop:24,paddingBottom:58,overflow:'hidden'},
+  portalHero:{paddingHorizontal:18,paddingTop:16,paddingBottom:34,overflow:'hidden'},
   heroEyebrow:{fontSize:9,fontWeight:'700',letterSpacing:1.2,marginBottom:11},
-  portalHeadline:{fontFamily:Typography.heading,fontSize:36,lineHeight:40,fontWeight:'700',letterSpacing:-1},
+  portalHeadline:{fontFamily:Typography.heading,fontSize:28,lineHeight:32,fontWeight:'700',letterSpacing:-1},
   heroRule:{width:43,height:3,marginTop:12,marginBottom:11,borderRadius:3},
   portalSubtitle:{fontSize:13,lineHeight:19},
-  portalLocation:{flexDirection:'row',alignItems:'center',gap:6,alignSelf:'flex-start',marginTop:15,paddingHorizontal:10,paddingVertical:9,borderRadius:9,borderWidth:1,maxWidth:'75%'},
+  portalLocation:{flexDirection:'row',alignItems:'center',gap:6,alignSelf:'flex-start',marginTop:10,paddingHorizontal:10,paddingVertical:8,borderRadius:9,borderWidth:1,maxWidth:'75%'},
   // Hero
   hero: {
     paddingHorizontal: Spacing.lg,

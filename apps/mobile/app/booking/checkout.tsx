@@ -7,6 +7,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import { useTheme } from '@/theme/useTheme';
+import { Button } from '@/components/ui/Button';
 import { Typography, FontSize, FontWeight, Spacing } from '@/theme';
 import { paymentsApi, bookingsApi } from '@/services/api';
 
@@ -33,6 +34,7 @@ export default function BookingCheckoutScreen() {
 
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const url = paymentsApi.getCheckoutUrl(params.bookingId);
 
@@ -54,11 +56,19 @@ export default function BookingCheckoutScreen() {
     if (cancelling) return;
     setCancelling(true);
     try {
-      await bookingsApi.cancel(params.bookingId, 'User cancelled at payment screen');
+      const result = await bookingsApi.cancel(params.bookingId, 'User cancelled at payment screen');
+      if (!result.success) throw new Error('Cancellation not confirmed');
     } catch {
-      // Even if the cancel call fails (offline, etc.) we still close the
-      // screen so the user isn't stuck. A background job / next refresh
-      // will surface the pending state.
+      setCancelling(false);
+      Alert.alert(
+        'Cancellation not confirmed',
+        'We could not confirm cancellation with the property. Check My bookings before trying again.',
+        [
+          { text: 'Stay here', style: 'cancel' },
+          { text: 'My bookings', onPress: () => router.replace('/(tabs)/bookings') },
+        ],
+      );
+      return;
     }
     setCancelling(false);
     if (!silent) {
@@ -68,14 +78,10 @@ export default function BookingCheckoutScreen() {
   };
 
   const confirmCancel = () => {
-    Alert.alert(
-      'Cancel payment?',
-      'This will cancel your booking. You can rebook anytime.',
-      [
-        { text: 'Keep paying', style: 'cancel' },
-        { text: 'Cancel booking', style: 'destructive', onPress: () => cancelBookingAndExit(false) },
-      ]
-    );
+    Alert.alert('Cancel payment?', 'This will cancel your booking. You can rebook anytime.', [
+      { text: 'Keep paying', style: 'cancel' },
+      { text: 'Cancel booking', style: 'destructive', onPress: () => cancelBookingAndExit(false) },
+    ]);
   };
 
   // Intercept `naploo://` redirects so we don't actually leave the app.
@@ -85,6 +91,7 @@ export default function BookingCheckoutScreen() {
       router.replace({
         pathname: '/booking/success',
         params: {
+          bookingId: params.bookingId,
           bookingNumber: params.bookingNumber || params.bookingId,
           propertyName: params.propertyName,
           propertyId: params.propertyId,
@@ -130,58 +137,139 @@ export default function BookingCheckoutScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.sm, borderBottomColor: colors.divider }]}>
-        <Touch
-          onPress={confirmCancel}
-          style={styles.backBtn}
-        >
+      <View
+        style={[
+          styles.header,
+          { paddingTop: insets.top + Spacing.sm, borderBottomColor: colors.divider },
+        ]}
+      >
+        <Touch onPress={confirmCancel} style={styles.backBtn}>
           <Ionicons name="close" size={24} color={colors.text} />
         </Touch>
         <View>
           <Text style={[styles.headerTitle, { color: colors.text }]}>Secure Checkout</Text>
           {params.total ? (
-            <Text style={[styles.headerSub, { color: colors.textTertiary }]}>Pay ₹{params.total}</Text>
+            <Text style={[styles.headerSub, { color: colors.textTertiary }]}>
+              Pay ₹{params.total}
+            </Text>
           ) : null}
         </View>
         <View style={{ width: 40 }} />
       </View>
 
-      <WebView
-        ref={webRef}
-        source={{ uri: url, headers: token ? { Authorization: `Bearer ${token}` } : undefined }}
-        originWhitelist={['*']}
-        javaScriptEnabled
-        domStorageEnabled
-        thirdPartyCookiesEnabled
-        mixedContentMode="always"
-        setSupportMultipleWindows={false}
-        onLoadStart={() => setLoading(true)}
-        onLoadEnd={() => setLoading(false)}
-        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
-        onNavigationStateChange={onNavigationStateChange}
-        onError={(e) => {
-          setLoading(false);
-          Alert.alert('Payment unavailable', e.nativeEvent.description || 'Unable to load secure checkout. Please try again.');
-        }}
-        style={{ flex: 1, backgroundColor: '#042f2e' }}
-      />
+      <View style={{ flex: 1 }}>
+        <WebView
+          ref={webRef}
+          source={{ uri: url, headers: token ? { Authorization: `Bearer ${token}` } : undefined }}
+          originWhitelist={['*']}
+          javaScriptEnabled
+          domStorageEnabled
+          thirdPartyCookiesEnabled
+          mixedContentMode="always"
+          setSupportMultipleWindows={false}
+          onLoadStart={() => {
+            setCheckoutError('');
+            setLoading(true);
+          }}
+          onLoadEnd={() => setLoading(false)}
+          onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+          onNavigationStateChange={onNavigationStateChange}
+          onError={(e) => {
+            setLoading(false);
+            setCheckoutError(
+              'Secure checkout could not load. Check your connection and try again.',
+            );
+          }}
+          onHttpError={(event) => {
+            if (event.nativeEvent.statusCode >= 400 && event.nativeEvent.url.startsWith(url)) {
+              setLoading(false);
+              setCheckoutError(
+                'Checkout is unavailable for this reservation. Check its status in My bookings.',
+              );
+            }
+          }}
+          style={{ flex: 1, backgroundColor: colors.background }}
+        />
 
-      {loading && (
-        <View style={styles.loaderOverlay} pointerEvents="none">
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={[styles.loaderText, { color: colors.textSecondary }]}>Loading secure checkout…</Text>
-        </View>
-      )}
+        {loading && (
+          <View
+            style={[styles.loaderOverlay, { backgroundColor: colors.background }]}
+            pointerEvents="none"
+          >
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={[styles.loaderText, { color: colors.textSecondary }]}>
+              Loading secure checkout…
+            </Text>
+          </View>
+        )}
+
+        {checkoutError && (
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor: colors.background,
+                padding: 24,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 16,
+              },
+            ]}
+          >
+            <Ionicons name="cloud-offline-outline" size={36} color={colors.primary} />
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>
+              Could not open checkout
+            </Text>
+            <Text
+              style={{
+                fontSize: 14,
+                lineHeight: 21,
+                textAlign: 'center',
+                color: colors.textSecondary,
+              }}
+            >
+              {checkoutError}
+            </Text>
+            <Button
+              title="Try again"
+              onPress={() => {
+                setCheckoutError('');
+                setLoading(true);
+                webRef.current?.reload();
+              }}
+              fullWidth
+            />
+            <Button
+              title="View my bookings"
+              variant="outline"
+              onPress={() => router.replace('/(tabs)/bookings')}
+              fullWidth
+            />
+          </View>
+        )}
+      </View>
 
       {/* Always-visible cancel button below the checkout so the user
           has an obvious way out (and so any pending payment is cancelled
           server-side, releasing the pod for someone else). */}
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.sm), borderTopColor: colors.divider, backgroundColor: colors.background }]}>
+      <View
+        style={[
+          styles.footer,
+          {
+            paddingBottom: Math.max(insets.bottom, Spacing.sm),
+            borderTopColor: colors.divider,
+            backgroundColor: colors.background,
+          },
+        ]}
+      >
         <Touch
           onPress={confirmCancel}
           disabled={cancelling}
           activeOpacity={0.85}
-          style={[styles.cancelBtn, { borderColor: colors.error || '#dc2626', opacity: cancelling ? 0.6 : 1 }]}
+          style={[
+            styles.cancelBtn,
+            { borderColor: colors.error || '#dc2626', opacity: cancelling ? 0.6 : 1 },
+          ]}
         >
           {cancelling ? (
             <ActivityIndicator size="small" color={colors.error || '#dc2626'} />
@@ -210,7 +298,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   backBtn: { padding: 6, width: 40, alignItems: 'flex-start' },
-  headerTitle: { fontFamily: Typography.heading, fontSize: FontSize.lg, fontWeight: FontWeight.bold, textAlign: 'center' },
+  headerTitle: {
+    fontFamily: Typography.heading,
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.bold,
+    textAlign: 'center',
+  },
   headerSub: { fontSize: FontSize.xs, marginTop: 2, textAlign: 'center' },
   loaderOverlay: {
     position: 'absolute',

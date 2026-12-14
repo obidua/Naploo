@@ -173,7 +173,7 @@ export default function BookingDetailScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load('refresh')} tintColor={colors.primary} />}
-        contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg, paddingBottom: insets.bottom + Spacing.xl }}
+        contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md, paddingBottom: insets.bottom + Spacing.xl }}
       >
         {/* Status Banner */}
         <View style={[styles.statusBanner, { backgroundColor: toneBg }]}>
@@ -410,8 +410,8 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: BorderRadius.xl,
     borderWidth: 1,
-    padding: Spacing.lg,
-    gap: Spacing.md,
+    padding: Spacing.md,
+    gap: Spacing.sm,
   },
   sectionTitle: { fontFamily: Typography.heading, fontSize: FontSize.md, fontWeight: FontWeight.bold },
   propertyHeader: {
