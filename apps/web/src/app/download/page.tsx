@@ -20,7 +20,7 @@ import s from './download.module.css';
 
 // the newest customer build; the file sits on the server beside the older one and is not kept in git (it is large)
 const customerApkPath = '/downloads/naploo-app.apk';
-const partnerApkPath = '/downloads/naploo-partner.apk';
+const partnerApkPath = '/downloads/naploo-partner-app.apk';
 
 const features = [
   { icon: MapPin, title: 'Find pods nearby', desc: 'Discover sleep pods at airports, railways, malls, and hotels across India.' },
