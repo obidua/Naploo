@@ -40,8 +40,8 @@ export default function AdminOffersPage() {
     <main className="min-h-screen bg-slate-50 p-6 pt-24 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><Briefcase className="w-6 h-6 text-emerald-600" /> Investor offers</h1>
-          <p className="text-sm text-slate-500">Premises offers for investors to claim pod sets. Investors see open offers in their portal.</p>
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><Briefcase className="w-6 h-6 text-emerald-600" /> Pod owner offers</h1>
+          <p className="text-sm text-slate-500">Location offers for pod owners to take pod sets. Pod owners see open offers in their portal.</p>
         </div>
         <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold">
           <Plus className="w-4 h-4" /> Create offer
@@ -53,7 +53,7 @@ export default function AdminOffersPage() {
       ) : offers.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
           <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">No offers yet. Create your first offer for investors.</p>
+          <p className="text-sm text-slate-500">No offers yet. Create your first offer for pod owners.</p>
         </div>
       ) : (
         <div className="grid lg:grid-cols-2 gap-3">
@@ -122,7 +122,7 @@ function NewOfferModal({ onClose, onSaved }: { onClose: () => void; onSaved: () 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative bg-white rounded-2xl p-5 w-full max-w-lg shadow-xl">
-        <div className="flex items-center justify-between mb-4"><h3 className="text-lg font-semibold text-slate-900">New investor offer</h3><button onClick={onClose}><X className="w-5 h-5" /></button></div>
+        <div className="flex items-center justify-between mb-4"><h3 className="text-lg font-semibold text-slate-900">New pod owner offer</h3><button onClick={onClose}><X className="w-5 h-5" /></button></div>
         <div className="space-y-3">
           <Field label="Property name *" value={propertyName} onChange={setPropertyName} placeholder="Naploo Pods @ Hotel Grand Bangalore" />
           <Field label="Location" value={location} onChange={setLocation} placeholder="Indiranagar, Bangalore" />
@@ -135,7 +135,7 @@ function NewOfferModal({ onClose, onSaved }: { onClose: () => void; onSaved: () 
             <span className="block text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">Delivery default</span>
             <select value={deliveryDefault} onChange={(e) => setDeliveryDefault(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
               <option value="leaseback">Leaseback (pods stay at partner hotel)</option>
-              <option value="doorstep">Doorstep (delivered to investor)</option>
+              <option value="doorstep">Doorstep (delivered to pod owner)</option>
             </select>
           </label>
           <label className="block">

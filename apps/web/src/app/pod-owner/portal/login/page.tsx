@@ -19,7 +19,7 @@ export default function InvestorLoginPage() {
 
   useEffect(() => {
     if (isAuthenticated && user) {
-      router.replace('/investor/portal');
+      router.replace('/pod-owner/portal');
       return;
     }
     setChecked(true);
@@ -57,7 +57,7 @@ export default function InvestorLoginPage() {
     const store = useAuthStore.getState();
     store.setTokens(accessToken, refreshToken);
     store.setUser(user as any);
-    router.push('/investor/portal');
+    router.push('/pod-owner/portal');
   }
 
   if (!checked) {
@@ -75,8 +75,8 @@ export default function InvestorLoginPage() {
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
             <TrendingUp className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Investor Portal</h1>
-          <p className="text-sm text-slate-500 mt-1">Track your pod investments + earnings + payouts</p>
+          <h1 className="text-2xl font-bold text-slate-900">Pod Owner Portal</h1>
+          <p className="text-sm text-slate-500 mt-1">Track your pods, revenue share and payouts</p>
         </div>
 
         {step === 'phone' && (
@@ -109,7 +109,7 @@ export default function InvestorLoginPage() {
               {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending OTP…</> : <>Send OTP <ArrowRight className="w-4 h-4" /></>}
             </button>
             <p className="text-center text-xs text-slate-500">
-              New here? <Link href="/investor" className="text-emerald-700 hover:underline">Learn about pod investments</Link>
+              New here? <Link href="/pod-owner" className="text-emerald-700 hover:underline">Learn about owning pods</Link>
             </p>
           </form>
         )}

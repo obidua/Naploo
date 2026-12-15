@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Apply | Naploo Partnership & Investment",
-  description: "Apply to become a Naploo partner or investor. Submit your application and track its status.",
-  keywords: "naploo partner application, investor application, naploo franchise",
+  title: "Apply | Naploo Partnership & Pod Ownership",
+  description: "Apply to become a Naploo partner or pod owner. Submit your application and track its status.",
+  keywords: "naploo partner application, pod owner application, naploo franchise",
   openGraph: {
-    title: "Apply | Naploo Partnership & Investment",
-    description: "Submit your partner or investor application to join the Naploo network.",
+    title: "Apply | Naploo Partnership & Pod Ownership",
+    description: "Submit your partner or pod owner application to join the Naploo network.",
     url: "https://naploo.com/apply",
     siteName: "Naploo",
     type: "website",

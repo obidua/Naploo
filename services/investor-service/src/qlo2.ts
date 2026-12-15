@@ -62,7 +62,7 @@ export function registerInvestorOffers(app: any) {
     // Investor responds (request a set count + delivery)
     .post('/offers/:id/respond', async ({ headers, params, body, set }: any) => {
       const inv = await resolveInvestor(headers);
-      if (!inv) { set.status = 401; return { success: false, message: 'Enroll as investor first' }; }
+      if (!inv) { set.status = 401; return { success: false, message: 'Register as a pod owner first' }; }
       if (!['approved', 'active'].includes(inv.status)) {
         set.status = 403; return { success: false, message: 'KYC pending — admin approval required' };
       }

@@ -31,14 +31,14 @@ export function registerInvestorPayouts(app: any) {
   return app
     .get('/bank-account', async ({ headers, set }: any) => {
       const inv = await me(headers);
-      if (!inv) { set.status = 401; return { success: false, message: 'Enroll as an investor first' }; }
+      if (!inv) { set.status = 401; return { success: false, message: 'Register as a pod owner first' }; }
       const row = rows(await db.execute(sql`SELECT holder_name, bank_name, ifsc, account_last4, verified, updated_at FROM investor_bank_accounts WHERE investor_id = ${inv.investorId}`))[0];
       return { success: true, account: row ? { holderName: row.holder_name, bankName: row.bank_name, ifsc: row.ifsc, accountMasked: 'XXXXXX' + row.account_last4, verified: row.verified, updatedAt: row.updated_at } : null };
     })
 
     .put('/bank-account', async ({ headers, body, set }: any) => {
       const inv = await me(headers);
-      if (!inv) { set.status = 401; return { success: false, message: 'Enroll as an investor first' }; }
+      if (!inv) { set.status = 401; return { success: false, message: 'Register as a pod owner first' }; }
       const holder = String(body.holderName || '').trim().replace(/\s+/g, ' ');
       const bank = String(body.bankName || '').trim();
       const ifsc = String(body.ifsc || '').trim().toUpperCase();
@@ -61,7 +61,7 @@ export function registerInvestorPayouts(app: any) {
     // Balance summary + settlement history
     .get('/payouts', async ({ headers, set }: any) => {
       const inv = await me(headers);
-      if (!inv) { set.status = 401; return { success: false, message: 'Enroll as an investor first' }; }
+      if (!inv) { set.status = 401; return { success: false, message: 'Register as a pod owner first' }; }
       const sums = rows(await db.execute(sql`
         SELECT
           COALESCE(SUM(e.investor_share), 0)::float AS earned,

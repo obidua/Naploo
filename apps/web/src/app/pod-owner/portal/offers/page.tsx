@@ -38,7 +38,7 @@ function Body() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2"><Briefcase className="w-5 h-5 text-emerald-600" /> Premises offers</h1>
-        <p className="text-sm text-slate-500">New properties looking for pod-set investors. Pick the count of sets you want — Naploo handles installation + revenue tracking.</p>
+        <p className="text-sm text-slate-500">New locations looking for pod sets. Pick the number of sets you want. Naploo handles setup and booking records.</p>
       </div>
 
       {loading ? (

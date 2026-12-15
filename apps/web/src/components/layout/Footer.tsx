@@ -19,7 +19,7 @@ const footerLinks = {
   partners: [
     { name: 'Become a Partner', href: '/partner' },
     { name: 'Partner Benefits', href: '/partner#benefits' },
-    { name: 'Buy Pods', href: '/investor' },
+    { name: 'Buy Pods', href: '/pod-owner' },
     { name: 'Apply Now', href: '/apply' },
     { name: 'Contact Support', href: '/contact' },
   ],

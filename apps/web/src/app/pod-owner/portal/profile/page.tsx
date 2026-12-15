@@ -52,7 +52,7 @@ function Body() {
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
         <h2 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2"><ShieldCheck className="w-4 h-4" /> KYC status</h2>
         {!investor ? (
-          <div className="text-sm text-slate-500">Enroll as an investor from the Dashboard to begin KYC.</div>
+          <div className="text-sm text-slate-500">Register as a pod owner from the Dashboard to begin KYC.</div>
         ) : (
           <KycStatus status={investor.status} />
         )}
@@ -61,7 +61,7 @@ function Body() {
       <section className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
         <div className="text-sm text-amber-900">
-          KYC verification (PAN + Aadhaar + bank account) is currently handled manually by our investor relations team. Please email <a href="mailto:investors@naploo.com" className="underline">investors@naploo.com</a> with your documents OR call <a href="tel:+918448445554" className="underline">+91 84484 45554</a>.
+          KYC verification (PAN + Aadhaar + bank account) is currently handled manually by our pod owner support team. Please email <a href="mailto:podowners@naploo.com" className="underline">podowners@naploo.com</a> with your documents OR call <a href="tel:+918448445554" className="underline">+91 84484 45554</a>.
         </div>
       </section>
     </div>
@@ -80,9 +80,9 @@ function Field({ label, value }: { label: string; value: string }) {
 function KycStatus({ status }: { status: Investor['status'] }) {
   const map = {
     pending: { icon: AlertCircle, color: 'amber', text: 'Enrollment received. Awaiting team contact for KYC.' },
-    kyc_pending: { icon: AlertCircle, color: 'amber', text: 'Submit your KYC documents to begin investing.' },
+    kyc_pending: { icon: AlertCircle, color: 'amber', text: 'Submit your KYC documents to begin buying pods.' },
     approved: { icon: CheckCircle2, color: 'emerald', text: 'KYC approved. You can claim pod sets anytime.' },
-    active: { icon: CheckCircle2, color: 'emerald', text: 'Active investor with one or more pod sets.' },
+    active: { icon: CheckCircle2, color: 'emerald', text: 'Active pod owner with one or more pod sets.' },
     suspended: { icon: AlertCircle, color: 'red', text: 'Account temporarily suspended. Contact support.' },
     blocked: { icon: AlertCircle, color: 'red', text: 'Account blocked. Contact support.' },
   } as const;

@@ -11,13 +11,13 @@ import { useAuthStore } from '@/store/auth';
 import { cn } from '@/lib/utils';
 
 const NAV = [
-  { href: '/investor/portal', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/investor/portal/offers', label: 'Open offers', icon: Briefcase },
-  { href: '/investor/portal/investments', label: 'My investments', icon: Package },
-  { href: '/investor/portal/earnings', label: 'Earnings', icon: TrendingUp },
-  { href: '/investor/portal/payouts', label: 'Payouts', icon: Wallet },
-  { href: '/investor/portal/agreements', label: 'Agreements', icon: FileText },
-  { href: '/investor/portal/profile', label: 'Profile & KYC', icon: User },
+  { href: '/pod-owner/portal', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+  { href: '/pod-owner/portal/offers', label: 'Open offers', icon: Briefcase },
+  { href: '/pod-owner/portal/purchases', label: 'My pod purchases', icon: Package },
+  { href: '/pod-owner/portal/earnings', label: 'Revenue share', icon: TrendingUp },
+  { href: '/pod-owner/portal/payouts', label: 'Payouts', icon: Wallet },
+  { href: '/pod-owner/portal/agreements', label: 'Agreements', icon: FileText },
+  { href: '/pod-owner/portal/profile', label: 'Profile & KYC', icon: User },
 ];
 
 export default function InvestorShell({ children }: { children: ReactNode }) {
@@ -28,10 +28,10 @@ export default function InvestorShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
-      router.replace('/investor/portal/login');
+      router.replace('/pod-owner/portal/login');
       return;
     }
-    // Investors can be customer/investor/admin role — for simplicity, any auth user can access
+    // Pod owners can be customer/admin role — for simplicity, any auth user can access
     setChecking(false);
   }, [isAuthenticated, user, router]);
 
@@ -54,7 +54,7 @@ export default function InvestorShell({ children }: { children: ReactNode }) {
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-slate-900 truncate">
-                  {[user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Investor'}
+                  {[user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Pod owner'}
                 </div>
                 <div className="text-xs text-slate-500 truncate">{user?.email || user?.phone}</div>
               </div>
@@ -80,7 +80,7 @@ export default function InvestorShell({ children }: { children: ReactNode }) {
               <button
                 onClick={() => {
                   logout();
-                  router.push('/investor/portal/login');
+                  router.push('/pod-owner/portal/login');
                 }}
                 className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50"
               >
@@ -88,7 +88,7 @@ export default function InvestorShell({ children }: { children: ReactNode }) {
               </button>
             </nav>
           </div>
-          <div className="hidden lg:block text-[11px] text-slate-400 text-center">Naploo Investor Portal</div>
+          <div className="hidden lg:block text-[11px] text-slate-400 text-center">Naploo Pod Owner Portal</div>
         </aside>
 
         <section>{children}</section>

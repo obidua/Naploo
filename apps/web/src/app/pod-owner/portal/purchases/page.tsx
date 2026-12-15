@@ -46,12 +46,12 @@ function Body() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">My investments</h1>
-          <p className="text-sm text-slate-500">Pod sets you've purchased + earnings + 3× guarantee progress.</p>
+          <h1 className="text-xl font-bold text-slate-900">My pod purchases</h1>
+          <p className="text-sm text-slate-500">Pod sets you've purchased and the revenue share received so far.</p>
         </div>
         {canInvest && (
           <button onClick={() => setShowInvest(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-semibold">
-            <Plus className="w-4 h-4" /> New investment
+            <Plus className="w-4 h-4" /> New pod purchase
           </button>
         )}
       </div>
@@ -60,7 +60,7 @@ function Body() {
         <div className="bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl p-4 flex items-start gap-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
           <div>
-            Your account status is <b>{investor.status.replace('_', ' ')}</b>. Submit KYC at <Link href="/investor/portal/profile" className="underline">Profile</Link> and wait for admin approval before claiming pod sets.
+            Your account status is <b>{investor.status.replace('_', ' ')}</b>. Submit KYC at <Link href="/pod-owner/portal/profile" className="underline">Profile</Link> and wait for admin approval before buying pod sets.
           </div>
         </div>
       )}
@@ -68,15 +68,13 @@ function Body() {
       {investments.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
           <Package className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">No investments yet.</p>
+          <p className="text-sm text-slate-500">No pod purchases yet.</p>
         </div>
       ) : (
         <div className="grid lg:grid-cols-2 gap-3">
           {investments.map((inv) => {
             const earned = Number(inv.earnedSoFar);
-            const guarantee = Number(inv.guaranteeAmount);
-            const progress = Math.min(100, Math.round((earned / guarantee) * 100));
-            return (
+                        return (
               <article key={inv.id} className="bg-white border border-gray-200 rounded-2xl p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -94,30 +92,10 @@ function Body() {
                 <div className="grid grid-cols-2 gap-3 mt-3 text-sm">
                   <Cell label="Pod sets" value={String(inv.podSetCount)} />
                   <Cell label="Delivery" value={inv.deliveryOption} />
-                  <Cell label="Total invested" value={formatMoney(inv.totalAmount)} />
-                  <Cell label="3× guarantee" value={formatMoney(guarantee)} />
+                  <Cell label="Purchase total" value={formatMoney(inv.totalAmount)} />
+                  <Cell label="Revenue share received" value={formatMoney(earned)} />
                 </div>
 
-                <div className="mt-4">
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-slate-500">Progress to guarantee</span>
-                    <span className="font-semibold text-emerald-700">{formatMoney(earned)} / {formatMoney(guarantee)}</span>
-                  </div>
-                  <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                    <div className={cn(
-                      'h-full bg-gradient-to-r transition-all duration-500',
-                      inv.guaranteeReached ? 'from-emerald-500 to-teal-500' : 'from-blue-500 to-cyan-500'
-                    )} style={{ width: `${progress}%` }} />
-                  </div>
-                  <div className="text-[10px] text-right mt-1 text-slate-500">{progress}%</div>
-                </div>
-
-                {inv.guaranteeReached && (
-                  <div className="mt-3 flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2">
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>3× guarantee reached! Pods now belong to Naploo (scrap policy applied).</span>
-                  </div>
-                )}
               </article>
             );
           })}
@@ -161,7 +139,7 @@ function InvestModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative bg-white rounded-2xl p-5 w-full max-w-md shadow-xl">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-slate-900">New investment</h3>
+          <h3 className="text-lg font-semibold text-slate-900">New pod purchase</h3>
           <button onClick={onClose}><X className="w-5 h-5 text-slate-500" /></button>
         </div>
 
@@ -184,7 +162,7 @@ function InvestModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
                 delivery === 'leaseback' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'
               )}>
                 <div className="font-semibold text-slate-900 text-sm">🏨 Leaseback</div>
-                <div className="text-[11px] text-slate-500 mt-1">Pods installed at Naploo partner hotels. You earn 60% per booking.</div>
+                <div className="text-[11px] text-slate-500 mt-1">Pods installed at Naploo partner hotels. You receive the agreed share of each booking while the pods are in service.</div>
               </button>
               <button onClick={() => setDelivery('doorstep')} className={cn(
                 'p-3 rounded-xl border text-left',
@@ -200,7 +178,6 @@ function InvestModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
             <div className="flex justify-between"><span className="text-slate-500">Base ({count} × ₹{PRICE_PER_SET.toLocaleString('en-IN')})</span><span>{formatMoney(baseAmount)}</span></div>
             <div className="flex justify-between"><span className="text-slate-500">GST 18%</span><span>{formatMoney(gst)}</span></div>
             <div className="flex justify-between font-bold pt-1 border-t border-slate-200"><span>Total</span><span>{formatMoney(total)}</span></div>
-            <div className="flex justify-between text-emerald-700 font-semibold pt-1"><span>3× guarantee</span><span>{formatMoney(total * 3)}</span></div>
           </div>
 
           {error && <p className="text-xs text-red-600">{error}</p>}

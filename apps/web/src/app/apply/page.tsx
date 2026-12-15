@@ -35,9 +35,9 @@ const appTypes = [
   {
     type: 'investor' as AppType,
     icon: TrendingUp,
-    title: 'Invest in pods',
-    desc: 'Own Naploo pods and earn from bookings. Operate them yourself or lease them to Naploo.',
-    benefits: ['Self-operate or lease to Naploo', 'Revenue share under lease terms', 'Revenue reports', 'Returns depend on occupancy and are not guaranteed'],
+    title: 'Own pods',
+    desc: 'Buy BIDUA pods and use them yourself, or lease them for use at Naploo locations. You receive an agreed share of bookings while they are in service.',
+    benefits: ['Use at your own property or lease out', 'Lease and sublease agreement of up to 5 years', 'Booking and revenue reports', 'Revenue share depends on bookings and is not guaranteed'],
   },
   {
     type: 'franchise' as AppType,
@@ -114,7 +114,7 @@ export default function ApplyPage() {
       email: form.email,
       phone: form.phone,
       subject: form.businessName,
-      message: form.message || `Application to ${selectedType === 'partner' ? 'become a partner' : selectedType === 'investor' ? 'invest in pods' : 'become a franchise partner'}.`,
+      message: form.message || `Application to ${selectedType === 'partner' ? 'become a partner' : selectedType === 'investor' ? 'own pods' : 'become a franchise partner'}.`,
       details,
     });
     setSending(false);
@@ -403,7 +403,7 @@ export default function ApplyPage() {
     <div>
       <PageHero
         title="Grow with Naploo"
-        subtitle="Whether you want to host pods, invest in them or run a franchise, apply here and our team will guide you through the next steps."
+        subtitle="Whether you want to host pods, own them or run a franchise, apply here and our team will guide you through the next steps."
         image="/pods/home/pod-corridor.jpg"
       >
         <div className={s.heroBtns}>

@@ -58,11 +58,11 @@ const appBase = new Elysia()
     const [investor] = await db.select().from(investors).where(eq(investors.userId, userId));
     if (!investor) {
       set.status = 400;
-      return { success: false, message: 'Enroll as an investor first' };
+      return { success: false, message: 'Register as a pod owner first' };
     }
     if (!['approved', 'active'].includes(investor.status)) {
       set.status = 403;
-      return { success: false, message: 'Your investor account is pending admin approval' };
+      return { success: false, message: 'Your pod owner account is pending admin approval' };
     }
     const count = body.podSetCount ?? 1;
     const base = count * PRICE_PER_SET;

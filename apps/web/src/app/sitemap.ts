@@ -26,7 +26,7 @@ const staticPages: Array<{ path: string; priority: number; changeFrequency: Site
   { path: '/locations', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/download', priority: 0.85, changeFrequency: 'monthly' },
   { path: '/partner', priority: 0.85, changeFrequency: 'weekly' },
-  { path: '/investor', priority: 0.8, changeFrequency: 'weekly' },
+  { path: '/pod-owner', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/pricing', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/how-it-works', priority: 0.75, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.7, changeFrequency: 'monthly' },

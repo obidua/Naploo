@@ -67,12 +67,12 @@ function Body() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold text-slate-900">Payouts</h1>
-        <p className="text-sm text-slate-500">Your earnings are settled to your bank account once a month.</p>
+        <p className="text-sm text-slate-500">Your revenue share is settled to your bank account once a month.</p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          ['Total earned', summary.earned],
+          ['Total revenue share', summary.earned],
           ['Waiting for next settlement', summary.notYetSettled],
           ['Being paid', summary.inProcess],
           ['Paid to you', summary.paid],
@@ -161,7 +161,7 @@ function Body() {
         </div>
       )}
 
-      <p className="text-xs text-slate-500">Need a TDS and settlement statement for your CA? Email <a href="mailto:investors@naploo.com" className="underline text-emerald-700">investors@naploo.com</a> from your registered phone number.</p>
+      <p className="text-xs text-slate-500">Need a TDS and settlement statement for your CA? Email <a href="mailto:podowners@naploo.com" className="underline text-emerald-700">podowners@naploo.com</a> from your registered phone number.</p>
     </div>
   );
 }

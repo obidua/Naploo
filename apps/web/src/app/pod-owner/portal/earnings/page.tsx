@@ -55,20 +55,20 @@ function Body() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Earnings history</h1>
-        <p className="text-sm text-slate-500">Every booking that paid you a share. Updated in real-time as bookings complete.</p>
+        <h1 className="text-xl font-bold text-slate-900">Revenue share history</h1>
+        <p className="text-sm text-slate-500">Every booking that earned you a share. Updated as bookings complete.</p>
       </div>
 
       <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-5">
-        <div className="text-xs uppercase tracking-wide text-white/80">Lifetime earnings</div>
+        <div className="text-xs uppercase tracking-wide text-white/80">Total revenue share</div>
         <div className="text-3xl font-bold mt-1">{formatMoney(totalEarned)}</div>
-        <div className="text-xs text-white/80 mt-1">{all.length} payouts across {investments.length} investment{investments.length === 1 ? '' : 's'}</div>
+        <div className="text-xs text-white/80 mt-1">{all.length} entries across {investments.length} pod purchase{investments.length === 1 ? '' : 's'}</div>
       </div>
 
       {all.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
           <TrendingUp className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">No earnings yet. You'll see them here once bookings start paying out.</p>
+          <p className="text-sm text-slate-500">Nothing here yet. Your share shows up once your pods are booked.</p>
         </div>
       ) : (
         <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
@@ -76,7 +76,7 @@ function Body() {
             <thead className="bg-slate-50">
               <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500">
                 <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Investment</th>
+                <th className="px-4 py-3">Purchase</th>
                 <th className="px-4 py-3 text-right">Gross</th>
                 <th className="px-4 py-3 text-right">Your share</th>
               </tr>

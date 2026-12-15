@@ -67,10 +67,10 @@ async function notifyInvestorIfPodOwner(bookingId: string) {
 
     // Send SMS + email
     const name = [investorUser.firstName, investorUser.lastName].filter(Boolean).join(' ') || 'Investor';
-    const html = `<p>Hi ${name},</p><p>Your pod set <b>${set.setNumber}</b> just earned <b>Rs.${investorShare.toFixed(2)}</b> from a confirmed booking (${booking.bookingNumber}).</p><p>Total booking amount: Rs.${bookingAmt.toFixed(2)}<br>Your 60% share: Rs.${investorShare.toFixed(2)}</p><p>Login to your investor portal to see cumulative earnings.</p>`;
+    const html = `<p>Hi ${name},</p><p>Your pod set <b>${set.setNumber}</b> just received a revenue share of <b>Rs.${investorShare.toFixed(2)}</b> from a confirmed booking (${booking.bookingNumber}).</p><p>Total booking amount: Rs.${bookingAmt.toFixed(2)}<br>Your revenue share: Rs.${investorShare.toFixed(2)}</p><p>Login to your pod owner portal to see your revenue share history.</p>`;
     fetch(`${NOTIFY}/notify/email`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to: investorUser.email || 'biduaindustries@gmail.com', subject: `New pod earning: Rs.${investorShare.toFixed(2)}`, html }),
+      body: JSON.stringify({ to: investorUser.email || 'biduaindustries@gmail.com', subject: `Pod revenue share: Rs.${investorShare.toFixed(2)}`, html }),
     }).catch(() => {});
     if (investorUser.phone) {
       fetch(`${NOTIFY}/notify/sms`, {

@@ -114,7 +114,7 @@ const sidebarSections: { title: string; items: { id: AdminPage; label: string; i
     items: [
       { id: 'users', label: 'All Users', icon: Users, badge: 12 },
       { id: 'partners', label: 'Partners', icon: Hotel },
-      { id: 'investors', label: 'Investors', icon: Wallet },
+      { id: 'investors', label: 'Pod Owners', icon: Wallet },
       { id: 'associates', label: 'Associates (MLM)', icon: Network },
     ],
   },
@@ -133,7 +133,7 @@ const sidebarSections: { title: string; items: { id: AdminPage; label: string; i
       { id: 'payments', label: 'Payments', icon: CreditCard },
       { id: 'payouts', label: 'Payouts', icon: IndianRupee },
       { id: 'coupons', label: 'Coupons & Deals', icon: Tag },
-      { id: 'investor-offers', label: 'Investor Offers', icon: Tag, href: '/admin/offers' },
+      { id: 'investor-offers', label: 'Pod Owner Offers', icon: Tag, href: '/admin/offers' },
     ],
   },
   {
@@ -476,7 +476,7 @@ function DashboardView() {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Active Partners" value={stats.totalPartners} icon={Hotel} color="from-indigo-500 to-blue-500" />
-        <StatCard label="Active Investors" value={stats.activeInvestors} icon={Wallet} color="from-emerald-500 to-teal-500" />
+        <StatCard label="Active Pod Owners" value={stats.activeInvestors} icon={Wallet} color="from-emerald-500 to-teal-500" />
         <StatCard label="Total Pods" value={stats.totalPods} icon={Building2} color="from-amber-500 to-rose-500" />
         <StatCard label="Avg Occupancy" value={stats.avgOccupancy} icon={BarChart3} color="from-cyan-500 to-blue-500" />
       </div>
@@ -683,12 +683,12 @@ function InvestorsView() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <StatCard label="Active Investors" value={String(D.mockInvestors.filter(i => i.status === 'active').length)} icon={Wallet} color="from-emerald-500 to-teal-500" />
-        <StatCard label="Total Invested" value={`₹${(D.mockInvestors.reduce((s, i) => s + i.totalInvested, 0) / 100000).toFixed(1)}L`} icon={IndianRupee} color="from-green-500 to-emerald-500" />
-        <StatCard label="Total Earned (Investors)" value={`₹${(D.mockInvestors.reduce((s, i) => s + i.totalEarned, 0) / 100000).toFixed(1)}L`} icon={CreditCard} color="from-blue-500 to-cyan-500" />
+        <StatCard label="Active Pod Owners" value={String(D.mockInvestors.filter(i => i.status === 'active').length)} icon={Wallet} color="from-emerald-500 to-teal-500" />
+        <StatCard label="Total Pod Purchases" value={`₹${(D.mockInvestors.reduce((s, i) => s + i.totalInvested, 0) / 100000).toFixed(1)}L`} icon={IndianRupee} color="from-green-500 to-emerald-500" />
+        <StatCard label="Revenue Share Paid Out" value={`₹${(D.mockInvestors.reduce((s, i) => s + i.totalEarned, 0) / 100000).toFixed(1)}L`} icon={CreditCard} color="from-blue-500 to-cyan-500" />
         <StatCard label="KYC Pending" value={String(D.mockInvestors.filter(i => i.status === 'kyc_pending').length)} icon={Shield} color="from-amber-500 to-orange-500" />
       </div>
-      <DataTable headers={[{ label: 'Investor' }, { label: 'Contact' }, { label: 'Invested' }, { label: 'Earned' }, { label: 'Pod Sets', align: 'center' }, { label: 'KYC', align: 'center' }, { label: 'Status', align: 'center' }, { label: 'Actions', align: 'right' }]}>
+      <DataTable headers={[{ label: 'Pod Owner' }, { label: 'Contact' }, { label: 'Purchases' }, { label: 'Revenue share' }, { label: 'Pod Sets', align: 'center' }, { label: 'KYC', align: 'center' }, { label: 'Status', align: 'center' }, { label: 'Actions', align: 'right' }]}>
         {D.mockInvestors.map(inv => (
           <tr key={inv.id} className="hover:bg-gray-50/50 transition">
             <td className="px-5 py-4"><div className="flex items-center gap-3"><Avatar name={inv.userName} /><div><p className="text-sm font-medium text-slate-700">{inv.userName}</p><p className="text-[10px] text-slate-400">{inv.id} · Since {inv.createdAt}</p></div></div></td>
@@ -704,11 +704,11 @@ function InvestorsView() {
       </DataTable>
       {/* Investment details */}
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
-        <div className="p-5 border-b border-gray-100"><h3 className="font-semibold text-slate-800">Investments &amp; 3x Guarantee Tracking</h3></div>
+        <div className="p-5 border-b border-gray-100"><h3 className="font-semibold text-slate-800">Pod Purchases &amp; Revenue Share</h3></div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead><tr className="border-b border-gray-100 bg-gray-50/50">
-              <th className="text-left text-xs font-medium text-slate-400 px-5 py-3">Invoice</th><th className="text-left text-xs font-medium text-slate-400 px-5 py-3">Investor</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">Amount</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">Delivery</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">3x Progress</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">Monthly</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">Contract</th>
+              <th className="text-left text-xs font-medium text-slate-400 px-5 py-3">Invoice</th><th className="text-left text-xs font-medium text-slate-400 px-5 py-3">Pod Owner</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">Amount</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">Delivery</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">Monthly</th><th className="text-center text-xs font-medium text-slate-400 px-5 py-3">Contract</th>
             </tr></thead>
             <tbody className="divide-y divide-gray-50">
               {D.mockInvestors.flatMap(inv => inv.investments.map(i => (
@@ -717,7 +717,7 @@ function InvestorsView() {
                   <td className="px-5 py-3 text-sm text-slate-600">{inv.userName}</td>
                   <td className="text-center text-sm font-semibold text-slate-700">₹{(i.totalAmount / 100000).toFixed(1)}L</td>
                   <td className="text-center"><StatusBadge status={i.deliveryOption} map={{ doorstep: 'bg-blue-50 text-blue-600', leaseback: 'bg-teal-50 text-teal-600' }} /></td>
-                  <td className="px-5 py-3 text-center"><div className="flex items-center justify-center gap-2"><div className="w-20 h-2 bg-gray-200 rounded-full overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-primary-500 to-teal-600" style={{ width: `${i.guaranteeProgress}%` }} /></div><span className="text-[10px] text-slate-500">{i.guaranteeProgress}%</span></div></td>
+
                   <td className="text-center text-sm text-green-600 font-medium">₹{(i.monthlyEarnings / 1000).toFixed(1)}K</td>
                   <td className="text-center text-[10px] text-slate-400">{i.contractStart} — {i.contractEnd}</td>
                 </tr>
@@ -1057,7 +1057,7 @@ function PayoutsView() {
   async function generateInvestorSettlements() {
     const res = await api.post<{ success: boolean; created: number; skipped: number; message?: string }>('/api/v1/admin/payouts/generate-investor-settlements', {});
     if (res.error || res.data?.success === false) { alert(res.error || res.data?.message || 'Settlement generation failed'); return; }
-    alert(`Created ${res.data?.created || 0} investor settlement(s). Skipped ${res.data?.skipped || 0}.`);
+    alert(`Created ${res.data?.created || 0} pod owner settlement(s). Skipped ${res.data?.skipped || 0}.`);
     await useAdminData.getState().loadAll();
   }
   async function generateTeamSettlements() {
@@ -1093,7 +1093,7 @@ function PayoutsView() {
         <StatCard label="Pending" value={String(D.mockPayouts.filter(p => p.status === 'pending').length)} icon={Clock} color="from-blue-500 to-cyan-500" />
         <StatCard label="Processing" value={String(D.mockPayouts.filter(p => p.status === 'processing').length)} icon={RefreshCw} color="from-teal-500 to-teal-500" />
       </div>
-      <PageHeader><AddBtn label="Generate partner settlements" onClick={generatePartnerSettlements} /><AddBtn label="Generate investor settlements" onClick={generateInvestorSettlements} /><AddBtn label="Generate team settlements" onClick={generateTeamSettlements} /><FilterBtn /><ExportBtn /></PageHeader>
+      <PageHeader><AddBtn label="Generate partner settlements" onClick={generatePartnerSettlements} /><AddBtn label="Generate pod owner settlements" onClick={generateInvestorSettlements} /><AddBtn label="Generate team settlements" onClick={generateTeamSettlements} /><FilterBtn /><ExportBtn /></PageHeader>
       <DataTable headers={[{ label: 'Payout' }, { label: 'Recipient' }, { label: 'Type', align: 'center' }, { label: 'Amount' }, { label: 'TDS' }, { label: 'Net Amount' }, { label: 'Bank' }, { label: 'Period' }, { label: 'Status', align: 'center' }, { label: 'Actions', align: 'right' }]}>
         {D.mockPayouts.map(p => (
           <tr key={p.id} className="hover:bg-gray-50/50 transition">
@@ -1942,7 +1942,7 @@ function NotificationsView() {
     { type: 'payout', title: 'Payout PO003 pending approval for Vikram Kumar', time: '8h ago', read: false },
     { type: 'system', title: 'Pod maintenance scheduled at Delhi Station', time: '1d ago', read: true },
     { type: 'revenue', title: 'Monthly payout of ₹6.2L processed successfully', time: '1d ago', read: true },
-    { type: 'investor', title: 'New investor KYC submitted — Meera Patel', time: '2d ago', read: true },
+    { type: 'investor', title: 'New pod owner KYC submitted — Meera Patel', time: '2d ago', read: true },
   ];
   return (
     <div className="space-y-4 max-w-3xl">
@@ -1968,7 +1968,7 @@ function SettingsView() {
       {[
         { title: 'General Settings', items: ['Site Name', 'Contact Email', 'Support Phone', 'Business Hours', 'Timezone', 'Currency'] },
         { title: 'Booking Configuration', items: ['Min Pod Booking (hrs)', 'Max Pod Booking (hrs)', 'Room Check-in Time', 'Room Check-out Time', 'Cancellation Policy', 'Grace Period (mins)', 'Auto-Checkout', 'GST Rate (%)'] },
-        { title: 'Revenue Split', items: ['Default Owner Share (%)', 'Default Naploo Share (%)', 'Partner Commission (%)', 'Investor Share (%)', 'TDS Rate (%)'] },
+        { title: 'Revenue Split', items: ['Default Owner Share (%)', 'Default Naploo Share (%)', 'Partner Commission (%)', 'Pod Owner Share (%)', 'TDS Rate (%)'] },
         { title: 'Payment Configuration', items: ['Razorpay Key', 'Razorpay Secret', 'Payment Gateway Mode', 'Auto Refund', 'Wallet Limits', 'Min Payout Amount'] },
         { title: 'Notification Preferences', items: ['New Booking Alerts', 'Ticket Alerts', 'Application Alerts', 'Revenue Reports', 'SMS Gateway (Twilio/MSG91)', 'Push Notification Config'] },
         { title: 'Security', items: ['Admin Password Policy', 'Session Timeout', 'IP Whitelist', '2FA Requirement', 'Audit Log Retention'] },

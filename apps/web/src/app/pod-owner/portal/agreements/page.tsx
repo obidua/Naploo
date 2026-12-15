@@ -5,10 +5,10 @@ import { FileText, Download, ShieldCheck } from 'lucide-react';
 
 export default function InvestorAgreementsPage() {
   const docs = [
-    { name: 'Investor enrollment agreement', size: '~14 KB', kind: 'pdf' },
-    { name: '3× return guarantee letter', size: '~9 KB', kind: 'pdf' },
-    { name: 'Leaseback terms (if applicable)', size: '~22 KB', kind: 'pdf' },
-    { name: 'Scrap & end-of-contract policy', size: '~7 KB', kind: 'pdf' },
+    { name: 'Pod owner registration agreement', size: '~14 KB', kind: 'pdf' },
+    { name: 'Lease and sublease agreement (up to 5 years)', size: '~9 KB', kind: 'pdf' },
+    { name: 'Revenue share schedule', size: '~22 KB', kind: 'pdf' },
+    { name: 'Take-back and scrap policy', size: '~7 KB', kind: 'pdf' },
   ];
 
   return (
@@ -16,7 +16,7 @@ export default function InvestorAgreementsPage() {
       <div className="space-y-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Agreements & documents</h1>
-          <p className="text-sm text-slate-500">Signed contracts + Naploo's investor policy documents.</p>
+          <p className="text-sm text-slate-500">Signed contracts + Naploo's pod owner policy documents.</p>
         </div>
 
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">

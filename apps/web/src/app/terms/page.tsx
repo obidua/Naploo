@@ -54,7 +54,7 @@ export default function TermsPage() {
                 By accessing or using Naploo&apos;s services, website, or mobile application, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
               </p>
               <p>
-                These terms apply to all users of our platform, including guests, partners, and investors.
+                These terms apply to all users of our platform, including guests, partners, and pod owners.
               </p>
             </section>
 
@@ -125,6 +125,9 @@ export default function TermsPage() {
                 <li>We are not liable for technical failures beyond our control</li>
                 <li>Maximum liability is limited to the booking amount paid</li>
               </ul>
+              <p>
+                Pod owners: any share of revenue shown on our platform is illustrative and not a guarantee. Revenue depends on market conditions and bookings. Naploo and BIDUA Industries are not liable for business loss, lack of bookings, natural calamities or other events outside their control. Pods leased to BIDUA Industries are not returned before the end of the term. If the company is in loss and chooses to return pods, that is its own separate decision.
+              </p>
             </section>
 
 <section id="intellectual-property" className={s.section}>
