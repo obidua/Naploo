@@ -60,7 +60,7 @@ export function registerAdminTeam(app: any) {
       const m = rows(await db.execute(sql`SELECT id FROM sales_team_members WHERE id = ${body.memberId}`))[0];
       if (!m) { set.status = 404; return { success: false, message: 'Member not found' }; }
       const soldAt = body.soldAt ? new Date(body.soldAt) : new Date();
-      const r = rows(await db.execute(sql`UPDATE pod_sets SET sold_by_member_id = ${body.memberId}, sold_at = ${soldAt}, sold_via_distributor = ${!!body.viaDistributor} WHERE id = ${params.id} RETURNING id`));
+      const r = rows(await db.execute(sql`UPDATE pod_sets SET sold_by_member_id = ${body.memberId}, sold_at = ${soldAt.toISOString()}::timestamptz, sold_via_distributor = ${!!body.viaDistributor} WHERE id = ${params.id} RETURNING id`));
       if (!r.length) { set.status = 404; return { success: false, message: 'Pod set not found' }; }
       return { success: true };
     }, { body: t.Object({ memberId: t.Union([t.String(), t.Null()]), soldAt: t.Optional(t.String()), viaDistributor: t.Optional(t.Boolean()) }) })
@@ -122,9 +122,9 @@ export function registerAdminTeam(app: any) {
       const due = rows(await db.execute(sql`
         SELECT m.id AS member_id, m.user_id, SUM(e.amount)::float AS amount, MIN(e.created_at) AS first_at
         FROM team_commission_entries e JOIN sales_team_members m ON m.id = e.member_id
-        WHERE e.status = 'accrued' AND e.created_at <= ${periodEnd}
+        WHERE e.status = 'accrued' AND e.created_at <= ${periodEnd.toISOString()}::timestamptz
           AND ((e.kind = 'tail' AND e.booking_id IN (SELECT id FROM bookings WHERE status = 'checked_out'))
-            OR (e.kind = 'hardware' AND e.created_at <= ${clawbackCut}))
+            OR (e.kind = 'hardware' AND e.created_at <= ${clawbackCut.toISOString()}::timestamptz))
         GROUP BY m.id, m.user_id`));
       const created: any[] = [];
       let skipped = 0;
@@ -138,9 +138,9 @@ export function registerAdminTeam(app: any) {
             netAmount: String(round2(amount - tds)), status: 'pending', periodStart: new Date(d.first_at), periodEnd,
           }).returning();
           await tx.execute(sql`UPDATE team_commission_entries SET status = 'paid', payout_id = ${payout.id}
-            WHERE member_id = ${d.member_id} AND status = 'accrued' AND created_at <= ${periodEnd}
+            WHERE member_id = ${d.member_id} AND status = 'accrued' AND created_at <= ${periodEnd.toISOString()}::timestamptz
               AND ((kind = 'tail' AND booking_id IN (SELECT id FROM bookings WHERE status = 'checked_out'))
-                OR (kind = 'hardware' AND created_at <= ${clawbackCut}))`);
+                OR (kind = 'hardware' AND created_at <= ${clawbackCut.toISOString()}::timestamptz))`);
           created.push(payout);
         });
       }

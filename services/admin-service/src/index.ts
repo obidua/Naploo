@@ -364,7 +364,7 @@ const appBase = new Elysia()
       FROM investment_earnings e
       JOIN investments i ON i.id = e.investment_id
       JOIN investors inv ON inv.id = i.investor_id
-      WHERE e.is_paid_out = false AND e.created_at <= ${periodEnd}
+      WHERE e.is_paid_out = false AND e.created_at <= ${periodEnd.toISOString()}::timestamptz
       GROUP BY inv.id, inv.user_id`);
     const created: any[] = [];
     let skipped = 0;
@@ -384,7 +384,7 @@ const appBase = new Elysia()
           periodEnd,
         }).returning();
         await tx.execute(sql`UPDATE investment_earnings SET is_paid_out = true, payout_id = ${payout.id}
-          WHERE is_paid_out = false AND created_at <= ${periodEnd}
+          WHERE is_paid_out = false AND created_at <= ${periodEnd.toISOString()}::timestamptz
             AND investment_id IN (SELECT id FROM investments WHERE investor_id = ${d.investor_id})`);
         created.push(payout);
       });
