@@ -5,6 +5,8 @@ import { db } from '@naploo/db';
 import { payments, bookings, users, pods, podSets, investors, investmentEarnings, investments } from '@naploo/db/schema';
 import { eq, and, ne, sql } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
+import { ensureTeamTables, accrueTeamTail } from '../../_shared/team';
+ensureTeamTables(db).catch((e: any) => console.error('team tables init failed', e?.message));
 // Imports for investor notification hook
 
 const NOTIFY = process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3008';
@@ -15,6 +17,7 @@ db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS uq_investment_earnings_booking 
   .catch((e) => console.warn('[payment] earnings unique index not created (duplicates exist?)', e?.message));
 
 async function notifyInvestorIfPodOwner(bookingId: string) {
+  accrueTeamTail(db, bookingId).catch((e: any) => console.error('team tail accrual failed', e?.message));
   if (investorCredited.has(bookingId)) return;
   investorCredited.add(bookingId);
   try {

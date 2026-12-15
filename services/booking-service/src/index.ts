@@ -6,6 +6,8 @@ import { bookings, rooms, pods, podSets, partners, payments, users } from '@napl
 import { eq, and, inArray, or, lt, gt, desc, isNull, sql } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
 import { unlockFieldsForOwner } from '../../_shared/unlock';
+import { ensureModelColumns, ownerShareRateForPodSet } from '../../_shared/models';
+ensureModelColumns(db).catch((e: any) => console.error('model columns init failed', e?.message));
 
 // ─── Revenue / tax config ─────────────────────────────────────
 import { isOverlapViolation, OVERLAP_MESSAGE } from '../../_shared/overlap';
@@ -914,7 +916,7 @@ async function computeQuote(body: any, set: any) {
     const taxable = Math.max(0, subtotal - discount);
     const gst = round2(taxable * gstRateFor(baseRate, 'pod'));
     const total = round2(taxable + gst);
-    const ownerShare = round2(taxable * POD_OWNER_SHARE);
+    const ownerShare = round2(taxable * (await ownerShareRateForPodSet(db, podSetIdToPrice)));
     const naplooShare = round2(taxable - ownerShare);
     const checkOut = new Date(checkIn.getTime() + units * 60 * 60 * 1000);
     return { success: true, bookingType: 'pod', couponCode: coupon.code, units, baseRate, subtotal, discount, gst, total, ownerShare, naplooShare, checkOut, podSetId: podSetIdToPrice, podId: body.podId } as any;

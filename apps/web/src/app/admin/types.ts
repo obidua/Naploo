@@ -246,7 +246,7 @@ export interface Payment {
 }
 
 // Payout - from payouts table
-export type PayoutType = 'partner' | 'investor' | 'associate';
+export type PayoutType = 'partner' | 'investor' | 'associate' | 'team';
 export type PayoutStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled';
 
 export interface Payout {

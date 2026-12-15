@@ -1054,6 +1054,18 @@ function PayoutsView() {
     alert(`Created ${res.data?.created || 0} settlement payout(s). Skipped ${res.data?.skipped || 0}.`);
     await useAdminData.getState().loadAll();
   }
+  async function generateInvestorSettlements() {
+    const res = await api.post<{ success: boolean; created: number; skipped: number; message?: string }>('/api/v1/admin/payouts/generate-investor-settlements', {});
+    if (res.error || res.data?.success === false) { alert(res.error || res.data?.message || 'Settlement generation failed'); return; }
+    alert(`Created ${res.data?.created || 0} investor settlement(s). Skipped ${res.data?.skipped || 0}.`);
+    await useAdminData.getState().loadAll();
+  }
+  async function generateTeamSettlements() {
+    const res = await api.post<{ success: boolean; created: number; skipped: number; message?: string }>('/api/v1/admin/payouts/generate-team-settlements', {});
+    if (res.error || res.data?.success === false) { alert(res.error || res.data?.message || 'Settlement generation failed'); return; }
+    alert(`Created ${res.data?.created || 0} team settlement(s). Skipped ${res.data?.skipped || 0}.`);
+    await useAdminData.getState().loadAll();
+  }
   async function processPayout(id: string, status: 'processing' | 'completed') {
     const transferId = status === 'completed' ? (window.prompt('Bank transfer/reference ID', '') || undefined) : undefined;
     const res = await api.post<{ success: boolean; message?: string }>(`/api/v1/admin/payouts/${id}/process`, { status, transferId, transferMode: 'manual_bank_transfer' });
@@ -1061,12 +1073,16 @@ function PayoutsView() {
     await useAdminData.getState().loadAll();
   }
   async function checkBank(id: string) {
-    const r = await api.get<{ success: boolean; holderName?: string; bankName?: string; ifsc?: string; accountNumber?: string | null; verified?: boolean; partnerId?: string; message?: string }>(`/api/v1/admin/payouts/${id}/bank`);
+    const r = await api.get<{ success: boolean; holderName?: string; bankName?: string; ifsc?: string; accountNumber?: string | null; verified?: boolean; partnerId?: string; investorId?: string; memberId?: string; payoutType?: string; message?: string }>(`/api/v1/admin/payouts/${id}/bank`);
     if (!r.data?.success) { alert(r.error || r.data?.message || 'No bank details on file'); return; }
     const d = r.data;
     const text = `${d.holderName}\n${d.bankName}  IFSC ${d.ifsc}\nAccount ${d.accountNumber ?? '(cannot be decrypted)'}\nStatus: ${d.verified ? 'verified' : 'not verified'}\n\n${d.verified ? 'Press OK to keep it verified, Cancel to mark it not verified.' : 'Press OK to mark this bank account verified (check it first), Cancel to leave it unverified.'}`;
     const ok = window.confirm(text);
-    const res = await api.post<{ success: boolean }>(`/api/v1/admin/partners/${d.partnerId}/bank-verified`, { verified: ok });
+    const res = d.payoutType === 'team'
+      ? await api.post<{ success: boolean }>(`/api/v1/admin/team/members/${d.memberId}/bank-verified`, { verified: ok })
+      : d.payoutType === 'investor'
+      ? await api.post<{ success: boolean }>(`/api/v1/admin/investors/${d.investorId}/bank-verified`, { verified: ok })
+      : await api.post<{ success: boolean }>(`/api/v1/admin/partners/${d.partnerId}/bank-verified`, { verified: ok });
     if (res.error) alert(res.error);
   }
   return (
@@ -1077,13 +1093,13 @@ function PayoutsView() {
         <StatCard label="Pending" value={String(D.mockPayouts.filter(p => p.status === 'pending').length)} icon={Clock} color="from-blue-500 to-cyan-500" />
         <StatCard label="Processing" value={String(D.mockPayouts.filter(p => p.status === 'processing').length)} icon={RefreshCw} color="from-teal-500 to-teal-500" />
       </div>
-      <PageHeader><AddBtn label="Generate partner settlements" onClick={generatePartnerSettlements} /><FilterBtn /><ExportBtn /></PageHeader>
+      <PageHeader><AddBtn label="Generate partner settlements" onClick={generatePartnerSettlements} /><AddBtn label="Generate investor settlements" onClick={generateInvestorSettlements} /><AddBtn label="Generate team settlements" onClick={generateTeamSettlements} /><FilterBtn /><ExportBtn /></PageHeader>
       <DataTable headers={[{ label: 'Payout' }, { label: 'Recipient' }, { label: 'Type', align: 'center' }, { label: 'Amount' }, { label: 'TDS' }, { label: 'Net Amount' }, { label: 'Bank' }, { label: 'Period' }, { label: 'Status', align: 'center' }, { label: 'Actions', align: 'right' }]}>
         {D.mockPayouts.map(p => (
           <tr key={p.id} className="hover:bg-gray-50/50 transition">
             <td className="px-5 py-3"><p className="text-sm font-mono text-slate-600">{p.id}</p><p className="text-[10px] text-slate-400">{p.createdAt}</p></td>
             <td className="px-5 py-3 text-sm text-slate-700">{p.userName}</td>
-            <td className="text-center"><StatusBadge status={p.payoutType} map={{ partner: 'bg-teal-50 text-teal-600', investor: 'bg-emerald-50 text-emerald-600', associate: 'bg-orange-50 text-orange-600' }} /></td>
+            <td className="text-center"><StatusBadge status={p.payoutType} map={{ partner: 'bg-teal-50 text-teal-600', investor: 'bg-emerald-50 text-emerald-600', associate: 'bg-orange-50 text-orange-600', team: 'bg-sky-50 text-sky-600' }} /></td>
             <td className="px-5 py-3 text-sm text-slate-700">₹{p.amount.toLocaleString()}</td>
             <td className="px-5 py-3 text-sm text-red-500">-₹{p.tdsAmount.toLocaleString()}</td>
             <td className="px-5 py-3 text-sm font-semibold text-green-600">₹{p.netAmount.toLocaleString()}</td>
@@ -1091,7 +1107,7 @@ function PayoutsView() {
             <td className="px-5 py-3 text-[10px] text-slate-400">{p.periodStart} —<br/>{p.periodEnd}</td>
             <td className="text-center"><StatusBadge status={p.status} map={statusColors} /></td>
             <td className="text-right px-5">
-              {p.payoutType === 'partner' && <button onClick={() => checkBank(p.id)} className="mr-1 px-2.5 py-1 text-[10px] font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">Bank</button>}
+              {(p.payoutType === 'partner' || p.payoutType === 'investor' || p.payoutType === 'team') && <button onClick={() => checkBank(p.id)} className="mr-1 px-2.5 py-1 text-[10px] font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">Bank</button>}
               {p.status === 'pending' && <button onClick={() => processPayout(p.id, 'processing')} className="px-2.5 py-1 text-[10px] font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100">Process</button>}
               {p.status === 'processing' && <button onClick={() => processPayout(p.id, 'completed')} className="px-2.5 py-1 text-[10px] font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100">Mark paid</button>}
             </td>

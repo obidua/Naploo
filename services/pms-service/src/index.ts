@@ -231,6 +231,8 @@ async function computeTax(partnerId: string, subtotal: number, applies: 'room' |
 
 // Overlap check for room or pod bookings
 import { encryptField } from '../../_shared/secret';
+import { ensureModelColumns, ownerShareRateForPodSet } from '../../_shared/models';
+ensureModelColumns(db).catch((e: any) => console.error('model columns init failed', e?.message));
 import { isOverlapViolation, OVERLAP_MESSAGE } from '../../_shared/overlap';
 const ACTIVE_STATUSES = ['pending', 'confirmed', 'checked_in'] as const;
 async function findFreePod(podSetId: string, checkIn: Date, checkOut: Date): Promise<string | null> {
@@ -518,6 +520,11 @@ const app = new Elysia()
     const taxableBase = Math.max(0, stayCharge - discount);
     const tax = await computeTax(partnerId, taxableBase, 'room');
     const total = round2(taxableBase + tax);
+    let ownerRate = 0.82;
+    if (bookingType === 'pod' && lockedPodId) {
+      const [lp] = await db.select({ podSetId: pods.podSetId }).from(pods).where(eq(pods.id, lockedPodId));
+      ownerRate = await ownerShareRateForPodSet(db, lp?.podSetId);
+    }
 
     // 3. Create booking (source = walk_in)
     const [booking] = await db
@@ -538,8 +545,8 @@ const app = new Elysia()
         discount: String(discount),
         gst: String(tax),
         total: String(total),
-        ownerShare: String(round2(taxableBase * (bookingType === 'pod' ? 0.6 : 0.82))),
-        naplooShare: String(round2(taxableBase * (bookingType === 'pod' ? 0.4 : 0.18))),
+        ownerShare: String(round2(taxableBase * ownerRate)),
+        naplooShare: String(round2(taxableBase - round2(taxableBase * ownerRate))),
         status: 'confirmed',
         source: 'walk_in' as any,
         specialRequests: body.notes,

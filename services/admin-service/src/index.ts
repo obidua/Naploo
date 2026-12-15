@@ -1,8 +1,10 @@
 import { Elysia, t } from 'elysia';
 import { registerAdminQlo } from "./qlo-parity";
 import { decryptField } from "../../_shared/secret";
+import { MODELS, isModelKey, feeFor, ensureModelColumns } from "../../_shared/models";
 import { registerPublicSupport } from "./public-support";
 import { registerAdminQlo2 } from "./qlo2";
+import { registerAdminTeam } from "./team";
 import { registerAdminErp } from "./erp-rollup";
 import { cors } from '@elysiajs/cors';
 import { db } from '@naploo/db';
@@ -10,6 +12,7 @@ import { users, partners, bookings, payments, payouts, rooms, pods, podSets, inv
 import { and, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 
 const PAYMENT = process.env.PAYMENT_SERVICE_URL || 'http://127.0.0.1:3003';
+ensureModelColumns(db).catch((e: any) => console.error('model columns init failed', e?.message));
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -263,6 +266,8 @@ const appBase = new Elysia()
     const podRows = podIds.length ? await db.select().from(pods).where(inArray(pods.id, podIds)) : [];
     const setRows = await db.select().from(podSets);
     const partnerRows = await db.select().from(partners);
+    const modelRows: any = await db.execute(sql`SELECT id, operating_model FROM pod_sets WHERE operating_model IS NOT NULL`);
+    const modelBySet = new Map<string, string>((Array.isArray(modelRows) ? modelRows : modelRows.rows || []).map((r: any) => [r.id, r.operating_model]));
     const existing = await db.select().from(payouts).where(and(eq(payouts.payoutType, 'partner'), gte(payouts.periodStart, periodStart), lte(payouts.periodEnd, periodEnd)));
     const existingUsers = new Set(existing.map((p) => p.userId));
 
@@ -279,7 +284,9 @@ const appBase = new Elysia()
         const pod = podRows.find((p) => p.id === booking.podId);
         const set = setRows.find((s) => s.id === pod?.podSetId);
         const partner = partnerRows.find((p) => p.id === set?.partnerId);
-        if (set?.ownership === 'partner') {
+        // Naploo-owned pods run by the hotel (COFO) or hosted at the hotel (COCO) pay the hotel its share too.
+        const model = set ? modelBySet.get(set.id) : undefined;
+        if (set?.ownership === 'partner' || (set?.ownership === 'naploo' && (model === 'cofo' || model === 'coco'))) {
           payoutUserId = set.ownerId || partner?.userId || null;
           amount = Number(booking.ownerShare);
         } else if (Number(booking.partnerCommission || 0) > 0) {
@@ -318,15 +325,114 @@ const appBase = new Elysia()
     })),
   })
 
+  // ─── Operating models (who earns what on a pod booking) ───
+  .get('/pod-models', async () => {
+    const r: any = await db.execute(sql`SELECT s.id, s.set_number, s.ownership::text AS ownership, s.operating_model, s.platform_fee_percent, p.business_name
+      FROM pod_sets s LEFT JOIN partners p ON p.id = s.partner_id ORDER BY p.business_name, s.set_number LIMIT 500`);
+    return {
+      success: true,
+      models: Object.values(MODELS),
+      podSets: (Array.isArray(r) ? r : r.rows || []).map((x: any) => ({ ...x, effectiveFee: feeFor(x.operating_model, x.platform_fee_percent) })),
+    };
+  })
+
+  .put('/pod-sets/:id/model', async ({ params, body, set }) => {
+    if (body.model !== null && !isModelKey(body.model)) { set.status = 400; return { success: false, message: 'Unknown model' }; }
+    if (body.model === null) {
+      await db.execute(sql`UPDATE pod_sets SET operating_model = NULL, platform_fee_percent = NULL WHERE id = ${params.id}`);
+      return { success: true, fee: feeFor(null) };
+    }
+    const m = MODELS[body.model as keyof typeof MODELS];
+    if (body.feePercent != null && (body.feePercent < m.minFee || body.feePercent > m.maxFee)) {
+      set.status = 400;
+      return { success: false, message: `${m.label} fee must be between ${m.minFee}% and ${m.maxFee}%` };
+    }
+    const fee = feeFor(body.model, body.feePercent);
+    const r: any = await db.execute(sql`UPDATE pod_sets SET operating_model = ${body.model}, platform_fee_percent = ${fee} WHERE id = ${params.id} RETURNING id`);
+    if (!(Array.isArray(r) ? r : r.rows || []).length) { set.status = 404; return { success: false, message: 'Pod set not found' }; }
+    return { success: true, model: body.model, fee };
+  }, { body: t.Object({ model: t.Union([t.String(), t.Null()]), feePercent: t.Optional(t.Number()) }) })
+
+  // Investor settlements: every unsettled investor earning up to periodEnd is rolled into one payout per investor.
+  .post('/payouts/generate-investor-settlements', async ({ body }) => {
+    const input = body || {};
+    const periodEnd = input.periodEnd ? new Date(input.periodEnd) : monthBounds().end;
+    const tdsPercent = input.tdsPercent ?? 0;
+    const minAmount = input.minAmount ?? 0;
+    const due: any = await db.execute(sql`
+      SELECT inv.id AS investor_id, inv.user_id, SUM(e.investor_share)::float AS amount, MIN(e.created_at) AS first_at, COUNT(*)::int AS n
+      FROM investment_earnings e
+      JOIN investments i ON i.id = e.investment_id
+      JOIN investors inv ON inv.id = i.investor_id
+      WHERE e.is_paid_out = false AND e.created_at <= ${periodEnd}
+      GROUP BY inv.id, inv.user_id`);
+    const created: any[] = [];
+    let skipped = 0;
+    for (const d of (Array.isArray(due) ? due : due.rows || [])) {
+      const amount = round2(Number(d.amount));
+      if (amount <= 0 || amount < minAmount) { skipped += 1; continue; }
+      const tdsDeducted = round2(amount * (tdsPercent / 100));
+      await db.transaction(async (tx) => {
+        const [payout] = await tx.insert(payouts).values({
+          userId: d.user_id,
+          payoutType: 'investor',
+          amount: String(amount),
+          tdsDeducted: String(tdsDeducted),
+          netAmount: String(round2(amount - tdsDeducted)),
+          status: 'pending',
+          periodStart: new Date(d.first_at),
+          periodEnd,
+        }).returning();
+        await tx.execute(sql`UPDATE investment_earnings SET is_paid_out = true, payout_id = ${payout.id}
+          WHERE is_paid_out = false AND created_at <= ${periodEnd}
+            AND investment_id IN (SELECT id FROM investments WHERE investor_id = ${d.investor_id})`);
+        created.push(payout);
+      });
+    }
+    return { success: true, created: created.length, skipped, payouts: created };
+  }, {
+    body: t.Optional(t.Object({
+      periodEnd: t.Optional(t.String()),
+      tdsPercent: t.Optional(t.Number()),
+      minAmount: t.Optional(t.Number()),
+    })),
+  })
+
+  .post('/investors/:id/bank-verified', async ({ params, body, set }) => {
+    const r: any = await db.execute(sql`UPDATE investor_bank_accounts SET verified = ${body.verified}, verified_at = ${body.verified ? sql`now()` : null} WHERE investor_id = ${params.id} RETURNING investor_id`);
+    if (!(Array.isArray(r) ? r : r.rows || []).length) { set.status = 404; return { success: false, message: 'No bank details on file' }; }
+    return { success: true };
+  }, { body: t.Object({ verified: t.Boolean() }) })
+
   // Bank details for one payout (admin only, via the gateway). Full number is decrypted only here.
   .get('/payouts/:id/bank', async ({ params, set }) => {
+    const pt: any = await db.execute(sql`SELECT payout_type FROM payouts WHERE id = ${params.id} LIMIT 1`);
+    const ptype = (Array.isArray(pt) ? pt : pt.rows || [])[0]?.payout_type;
+    if (ptype === 'investor') {
+      const ir: any = await db.execute(sql`SELECT b.holder_name, b.bank_name, b.ifsc, b.account_enc, b.verified, b.investor_id
+        FROM payouts p JOIN investors inv ON inv.user_id = p.user_id JOIN investor_bank_accounts b ON b.investor_id = inv.id WHERE p.id = ${params.id} LIMIT 1`);
+      const irow = (Array.isArray(ir) ? ir : ir.rows || [])[0];
+      if (!irow) { set.status = 404; return { success: false, message: 'This investor has not added bank details' }; }
+      let acct: string | null = null;
+      try { acct = decryptField(irow.account_enc); } catch { /* key missing or changed */ }
+      return { success: true, holderName: irow.holder_name, bankName: irow.bank_name, ifsc: irow.ifsc, accountNumber: acct, verified: irow.verified, investorId: irow.investor_id, payoutType: 'investor' };
+    }
+    if (ptype === 'team') {
+      const tr: any = await db.execute(sql`SELECT b.holder_name, b.bank_name, b.ifsc, b.account_enc, b.verified, b.member_id
+        FROM payouts p JOIN sales_team_members m ON m.user_id = p.user_id JOIN team_bank_accounts b ON b.member_id = m.id WHERE p.id = ${params.id} LIMIT 1`);
+      const trow = (Array.isArray(tr) ? tr : tr.rows || [])[0];
+      if (!trow) { set.status = 404; return { success: false, message: 'This team member has no bank details on file' }; }
+      let tacct: string | null = null;
+      try { tacct = decryptField(trow.account_enc); } catch { /* key missing or changed */ }
+      return { success: true, holderName: trow.holder_name, bankName: trow.bank_name, ifsc: trow.ifsc, accountNumber: tacct, verified: trow.verified, memberId: trow.member_id, payoutType: 'team' };
+    }
     const r: any = await db.execute(sql`SELECT b.holder_name, b.bank_name, b.ifsc, b.account_enc, b.account_last4, b.verified, b.partner_id
       FROM payouts p JOIN partners pr ON pr.user_id = p.user_id JOIN partner_bank_accounts b ON b.partner_id = pr.id WHERE p.id = ${params.id} LIMIT 1`);
     const row = (Array.isArray(r) ? r : r.rows || [])[0];
     if (!row) { set.status = 404; return { success: false, message: 'This partner has not added bank details' }; }
     let accountNumber: string | null = null;
     try { accountNumber = decryptField(row.account_enc); } catch { /* key missing or changed */ }
-    return { success: true, holderName: row.holder_name, bankName: row.bank_name, ifsc: row.ifsc, accountNumber, verified: row.verified, partnerId: row.partner_id };
+    return { success: true, holderName: row.holder_name, bankName: row.bank_name, ifsc: row.ifsc, accountNumber, verified: row.verified, partnerId: row.partner_id, payoutType: 'partner' };
   })
 
   .post('/partners/:id/bank-verified', async ({ params, body, set }) => {
@@ -341,6 +447,12 @@ const appBase = new Elysia()
       const chk: any = await db.execute(sql`SELECT b.verified FROM payouts p JOIN partners pr ON pr.user_id = p.user_id LEFT JOIN partner_bank_accounts b ON b.partner_id = pr.id WHERE p.id = ${params.id} AND p.payout_type = 'partner' LIMIT 1`);
       const row = (Array.isArray(chk) ? chk : chk.rows || [])[0];
       if (row && !row.verified) { set.status = 409; return { success: false, message: 'Partner bank details are missing or not verified yet' }; }
+      const ichk: any = await db.execute(sql`SELECT b.verified FROM payouts p JOIN investors inv ON inv.user_id = p.user_id LEFT JOIN investor_bank_accounts b ON b.investor_id = inv.id WHERE p.id = ${params.id} AND p.payout_type = 'investor' LIMIT 1`);
+      const irow = (Array.isArray(ichk) ? ichk : ichk.rows || [])[0];
+      if (irow && !irow.verified) { set.status = 409; return { success: false, message: 'Investor bank details are missing or not verified yet' }; }
+      const tchk: any = await db.execute(sql`SELECT b.verified FROM payouts p JOIN sales_team_members m ON m.user_id = p.user_id LEFT JOIN team_bank_accounts b ON b.member_id = m.id WHERE p.id = ${params.id} AND p.payout_type = 'team' LIMIT 1`);
+      const trow = (Array.isArray(tchk) ? tchk : tchk.rows || [])[0];
+      if (trow && !trow.verified) { set.status = 409; return { success: false, message: 'Team member bank details are missing or not verified yet' }; }
     }
     const [updated] = await db.update(payouts).set({
       status: status as any,
@@ -353,6 +465,17 @@ const appBase = new Elysia()
     if (!updated) {
       set.status = 404;
       return { success: false, message: 'Payout not found' };
+    }
+    if (updated.payoutType === 'team' && status === 'failed') {
+      await db.execute(sql`UPDATE team_commission_entries SET status = 'accrued', payout_id = NULL WHERE payout_id = ${updated.id}`);
+    }
+    if (updated.payoutType === 'investor') {
+      if (status === 'completed') {
+        await db.execute(sql`UPDATE investment_earnings SET paid_out_at = now() WHERE payout_id = ${updated.id}`);
+      } else if (status === 'failed') {
+        // Release the earnings so the next settlement run picks them up again.
+        await db.execute(sql`UPDATE investment_earnings SET is_paid_out = false, payout_id = NULL, paid_out_at = NULL WHERE payout_id = ${updated.id}`);
+      }
     }
     return { success: true, payout: updated };
   }, {
@@ -385,7 +508,7 @@ const appBase = new Elysia()
   })
 
   ;
-const app = registerAdminErp(registerAdminQlo2(registerAdminQlo(registerPublicSupport(appBase)))).listen({
+const app = registerAdminErp(registerAdminTeam(registerAdminQlo2(registerAdminQlo(registerPublicSupport(appBase))))).listen({
     hostname: process.env.ADMIN_SERVICE_HOST || '127.0.0.1',
     port: Number(process.env.ADMIN_SERVICE_PORT || 3011),
   });

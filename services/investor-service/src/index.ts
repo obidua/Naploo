@@ -1,4 +1,5 @@
 import { registerInvestorOffers } from "./qlo2";
+import { registerInvestorPayouts } from "./payouts";
 import { Elysia, t } from 'elysia';
 import { cors } from '@elysiajs/cors';
 import { db } from '@naploo/db';
@@ -106,11 +107,11 @@ const appBase = new Elysia()
   // ─── Earnings for an investment ─────────────────────────────
   .get('/investments/:id/earnings', async ({ params }) => {
     const rows = await db.select().from(investmentEarnings).where(eq(investmentEarnings.investmentId, params.id)).orderBy(desc(investmentEarnings.createdAt));
-    return { success: true, count: rows.length, earnings: rows };
+    return { success: true, count: rows.length, earnings: rows.map((r) => ({ ...r, grossAmount: r.bookingAmount, earnedAt: r.createdAt })) };
   })
 
   ;
-const app = registerInvestorOffers(appBase).listen({
+const app = registerInvestorPayouts(registerInvestorOffers(appBase)).listen({
     hostname: process.env.INVESTOR_SERVICE_HOST || '127.0.0.1',
     port: Number(process.env.INVESTOR_SERVICE_PORT || 3004),
   });

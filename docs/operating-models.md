@@ -1,0 +1,36 @@
+# Pod operating models (final table)
+
+Status: rates are Naploo's proposal. Saved per pod set, so each deal can differ inside the allowed range.
+A pod set with no model saved keeps the old split (Naploo 40%), nothing changes until admin assigns one.
+
+"Fee" is Naploo's cut of the booking amount before GST. The rest is the owner/operator share.
+
+| Model | Key | Pods owned by | Run by | Naploo fee (default, range) | Owner share paid to |
+|---|---|---|---|---|---|
+| Marketplace (FOFO) | `marketplace` | Hotel | Hotel | 15% (10 to 20) | Hotel |
+| Naploo managed (FOCO) | `foco` | Hotel or investor | Naploo | 40% (30 to 45) | Hotel or investor |
+| Investor lease | `lease` | Investor | Naploo | 40% (40 to 65) | Investor (60% share by default, 3x target applies) |
+| Naploo pods, hotel runs (COFO) | `cofo` | Naploo | Hotel | 60% (50 to 65) | Hotel (operator share) |
+| Naploo owned and run (COCO) | `coco` | Naploo | Naploo | 90% (85 to 95) | Hotel (rent for the space) |
+
+Example, one booking of Rs 1,000 before GST:
+
+| Model | Naploo | Owner/operator |
+|---|---|---|
+| Marketplace | 150 | 850 |
+| Naploo managed | 400 | 600 |
+| Investor lease | 400 | 600 |
+| COFO | 600 | 400 |
+| COCO | 900 | 100 |
+
+## How it works in the system
+- `pod_sets.operating_model` and `pod_sets.platform_fee_percent` (added automatically on service start).
+- Booking quote, PMS walk-in and admin settlements all read the saved fee through `services/_shared/models.ts`.
+- Admin API: `GET /admin/pod-models` lists models and pod sets with their effective fee; `PUT /admin/pod-sets/:id/model` with `{ model, feePercent }` sets it (model `null` goes back to the old split). A fee outside the model's range is rejected.
+- Partner settlements pay the hotel its share for ownership `partner`, and for Naploo-owned pods when the model is COFO or COCO. Investor-owned pods are paid through the investor settlement.
+- Room bookings are unchanged (hotel 82%, Naploo 18%).
+
+## Open decisions
+1. Confirm the default fee for each model above.
+2. Distributor stream C (BIDUA doc 30) is a share of Naploo's fee, so it moves with these rates. At a 15% marketplace fee it is about 40% of the figure shown there at 40%.
+3. Online-only (OTA) room bookings still use a fixed 82/18.

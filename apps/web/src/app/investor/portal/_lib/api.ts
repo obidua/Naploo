@@ -30,7 +30,20 @@ export interface Investment {
   createdAt: string;
 }
 
+export interface InvestorBank { holderName: string; bankName: string; ifsc: string; accountMasked: string; verified: boolean }
+export interface InvestorPayout {
+  id: string; amount: string; tds_deducted: string; net_amount: string;
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  transfer_id: string | null; processed_at: string | null; failure_reason: string | null;
+  period_start: string | null; period_end: string | null; created_at: string;
+}
+
 export const investorApi = {
+  bank: () => api.get<{ success: boolean; account: InvestorBank | null }>('/api/v1/investors/bank-account'),
+  saveBank: (input: { holderName: string; bankName: string; ifsc: string; accountNumber: string; confirmAccountNumber: string }) =>
+    api.put<{ success: boolean; message?: string }>('/api/v1/investors/bank-account', input),
+  payouts: () => api.get<{ success: boolean; summary: { earned: number; notYetSettled: number; inProcess: number; paid: number }; payouts: InvestorPayout[] }>('/api/v1/investors/payouts'),
+
   // Status + my profile
   me: () => api.get<{ success: boolean; enrolled: boolean; investor: Investor | null; investments: Investment[] }>('/api/v1/investors/me'),
 
