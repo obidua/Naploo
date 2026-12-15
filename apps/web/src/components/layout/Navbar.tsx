@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
+import { api } from '@/lib/api';
 
 const navLinks = [
   { name: 'Find a Pod', href: '/search' },
@@ -23,6 +24,20 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuthStore();
+  // Portals this person has beyond their normal account: pod owner and sales team.
+  const [extraPortals, setExtraPortals] = useState<{ podOwner: boolean; salesTeam: boolean }>({ podOwner: false, salesTeam: false });
+  useEffect(() => {
+    if (!isAuthenticated || !user) { setExtraPortals({ podOwner: false, salesTeam: false }); return; }
+    let cancelled = false;
+    (async () => {
+      const [o, t] = await Promise.all([
+        api.get<{ enrolled?: boolean }>('/api/v1/investors/me'),
+        api.get<{ member?: unknown }>('/api/v1/investors/team/me'),
+      ]);
+      if (!cancelled) setExtraPortals({ podOwner: !!o.data?.enrolled, salesTeam: !!t.data?.member });
+    })();
+    return () => { cancelled = true; };
+  }, [isAuthenticated, user]);
   const displayName = user ? [user.firstName, user.lastName].filter(Boolean).join(' ') : '';
 
   // Pages that have a dark hero section
@@ -183,6 +198,12 @@ export function Navbar() {
                           }
                           return null;
                         })()}
+                        {extraPortals.podOwner && (
+                          <Link href="/pod-owner/portal" onClick={() => setShowProfileMenu(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-primary-700 hover:bg-primary-50 transition-colors font-semibold">Pod Owner Portal</Link>
+                        )}
+                        {extraPortals.salesTeam && (
+                          <Link href="/sales-team/portal" onClick={() => setShowProfileMenu(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-primary-700 hover:bg-primary-50 transition-colors font-semibold">Sales Team Portal</Link>
+                        )}
                         <Link href="/profile" onClick={() => setShowProfileMenu(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-gray-50 transition-colors">
                           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                           My Profile
@@ -288,6 +309,8 @@ export function Navbar() {
                   }
                   return null;
                 })()}
+                {extraPortals.podOwner && <Link href="/pod-owner/portal" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl font-semibold">Pod Owner Portal</Link>}
+                {extraPortals.salesTeam && <Link href="/sales-team/portal" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-white bg-gradient-to-r from-primary-500 to-teal-600 rounded-xl font-semibold">Sales Team Portal</Link>}
                 <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-3 text-center text-slate-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors font-medium">
                   My Profile
                 </Link>

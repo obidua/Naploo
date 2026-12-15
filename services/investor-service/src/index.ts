@@ -1,5 +1,6 @@
 import { registerInvestorOffers } from "./qlo2";
 import { registerInvestorPayouts } from "./payouts";
+import { registerTeamPortal } from "./team";
 import { Elysia, t } from 'elysia';
 import { cors } from '@elysiajs/cors';
 import { db } from '@naploo/db';
@@ -111,7 +112,7 @@ const appBase = new Elysia()
   })
 
   ;
-const app = registerInvestorPayouts(registerInvestorOffers(appBase)).listen({
+const app = registerTeamPortal(registerInvestorPayouts(registerInvestorOffers(appBase))).listen({
     hostname: process.env.INVESTOR_SERVICE_HOST || '127.0.0.1',
     port: Number(process.env.INVESTOR_SERVICE_PORT || 3004),
   });

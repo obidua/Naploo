@@ -116,6 +116,7 @@ const sidebarSections: { title: string; items: { id: AdminPage; label: string; i
       { id: 'partners', label: 'Partners', icon: Hotel },
       { id: 'investors', label: 'Pod Owners', icon: Wallet },
       { id: 'associates', label: 'Associates (MLM)', icon: Network },
+      { id: 'sales-team', label: 'Sales Team', icon: Users, href: '/admin/sales-team' },
     ],
   },
   {
@@ -134,6 +135,7 @@ const sidebarSections: { title: string; items: { id: AdminPage; label: string; i
       { id: 'payouts', label: 'Payouts', icon: IndianRupee },
       { id: 'coupons', label: 'Coupons & Deals', icon: Tag },
       { id: 'investor-offers', label: 'Pod Owner Offers', icon: Tag, href: '/admin/offers' },
+      { id: 'pod-models', label: 'Pod Models & Fees', icon: Layers, href: '/admin/pod-models' },
     ],
   },
   {
@@ -380,7 +382,7 @@ export default function AdminDashboard() {
                 {sec.items.map(item => {
                   const isActive = activePage === item.id;
                   return (
-                    <button key={item.id} onClick={() => { setActivePage(item.id); setMobileMenuOpen(false); }} title={!sidebarOpen ? item.label : undefined}
+                    <button key={item.id} onClick={() => { if (item.href) { window.location.href = item.href; return; } setActivePage(item.id); setMobileMenuOpen(false); }} title={!sidebarOpen ? item.label : undefined}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${isActive ? 'bg-gradient-to-r from-primary-500/20 to-teal-600/20 text-white border border-primary-500/30' : 'text-white/50 hover:text-white hover:bg-white/5'}`}>
                       <item.icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-primary-400' : ''}`} />
                       {sidebarOpen && (

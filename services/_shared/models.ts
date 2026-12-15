@@ -20,8 +20,8 @@ export interface OperatingModel {
 
 export const MODELS: Record<ModelKey, OperatingModel> = {
   marketplace: { key: 'marketplace', label: 'Marketplace (FOFO)', pods: 'Hotel', runs: 'Hotel', defaultFee: 15, minFee: 10, maxFee: 20, payee: 'hotel' },
-  foco:        { key: 'foco',        label: 'Naploo managed (FOCO)', pods: 'Hotel or investor', runs: 'Naploo', defaultFee: 40, minFee: 30, maxFee: 45, payee: 'hotel' },
-  lease:       { key: 'lease',       label: 'Investor lease', pods: 'Investor', runs: 'Naploo', defaultFee: 40, minFee: 40, maxFee: 65, payee: 'investor' },
+  foco:        { key: 'foco',        label: 'Naploo managed (FOCO)', pods: 'Hotel or pod owner', runs: 'Naploo', defaultFee: 40, minFee: 30, maxFee: 45, payee: 'hotel' },
+  lease:       { key: 'lease',       label: 'Pod owner lease', pods: 'Pod owner', runs: 'Naploo', defaultFee: 40, minFee: 40, maxFee: 65, payee: 'investor' },
   cofo:        { key: 'cofo',        label: 'Naploo pods, hotel runs (COFO)', pods: 'Naploo', runs: 'Hotel', defaultFee: 60, minFee: 50, maxFee: 65, payee: 'hotel' },
   coco:        { key: 'coco',        label: 'Naploo owned and run (COCO)', pods: 'Naploo', runs: 'Naploo', defaultFee: 90, minFee: 85, maxFee: 95, payee: 'hotel' },
 };

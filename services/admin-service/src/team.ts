@@ -33,13 +33,17 @@ export function registerAdminTeam(app: any) {
         const p = rows(await db.execute(sql`SELECT role FROM sales_team_members WHERE id = ${body.parentId ?? null} AND active = true`))[0];
         if (!p || p.role !== wantParent) { set.status = 400; return { success: false, message: `A ${body.role} reports to an active ${wantParent}` }; }
       } else if (body.parentId) { set.status = 400; return { success: false, message: 'A team leader has no manager' }; }
-      const u = rows(await db.execute(sql`SELECT id FROM users WHERE id = ${body.userId} LIMIT 1`))[0];
-      if (!u) { set.status = 404; return { success: false, message: 'User not found' }; }
+      const digits = String(body.phone || '').replace(/\D/g, '').slice(-10);
+      if (!body.userId && digits.length < 10) { set.status = 400; return { success: false, message: 'Enter the 10 digit mobile number' }; }
+      const u = rows(await db.execute(body.userId
+        ? sql`SELECT id FROM users WHERE id = ${body.userId} LIMIT 1`
+        : sql`SELECT id FROM users WHERE right(regexp_replace(phone, '\\D', '', 'g'), 10) = ${digits} LIMIT 1`))[0];
+      if (!u) { set.status = 404; return { success: false, message: 'No user with this mobile number. Ask them to sign in to Naploo once first.' }; }
       try {
-        const r = rows(await db.execute(sql`INSERT INTO sales_team_members (user_id, name, role, parent_id) VALUES (${body.userId}, ${body.name.trim()}, ${body.role}, ${body.parentId ?? null}) RETURNING *`));
+        const r = rows(await db.execute(sql`INSERT INTO sales_team_members (user_id, name, role, parent_id) VALUES (${u.id}, ${body.name.trim()}, ${body.role}, ${body.parentId ?? null}) RETURNING *`));
         return { success: true, member: r[0] };
       } catch { set.status = 409; return { success: false, message: 'This user is already in the team' }; }
-    }, { body: t.Object({ userId: t.String(), name: t.String(), role: t.String(), parentId: t.Optional(t.Union([t.String(), t.Null()])) }) })
+    }, { body: t.Object({ userId: t.Optional(t.String()), phone: t.Optional(t.String()), name: t.String(), role: t.String(), parentId: t.Optional(t.Union([t.String(), t.Null()])) }) })
 
     // Leaving: marks inactive. Earned hardware commission is still paid, tail stops from now on.
     .patch('/team/members/:id', async ({ params, body, set }: any) => {
