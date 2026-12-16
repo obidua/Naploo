@@ -6,6 +6,8 @@ import { payments, bookings, users, pods, podSets, investors, investmentEarnings
 import { eq, and, ne, sql } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
 import { ensureTeamTables, accrueTeamTail } from '../../_shared/team';
+import { ensureFeeTables, accrueDistributorShare } from '../../_shared/fees';
+ensureFeeTables(db).catch((e: any) => console.error('fee tables init failed', e?.message));
 ensureTeamTables(db).catch((e: any) => console.error('team tables init failed', e?.message));
 // Imports for investor notification hook
 
@@ -18,6 +20,7 @@ db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS uq_investment_earnings_booking 
 
 async function notifyInvestorIfPodOwner(bookingId: string) {
   accrueTeamTail(db, bookingId).catch((e: any) => console.error('team tail accrual failed', e?.message));
+  accrueDistributorShare(db, bookingId).catch((e: any) => console.error('distributor accrual failed', e?.message));
   if (investorCredited.has(bookingId)) return;
   investorCredited.add(bookingId);
   try {

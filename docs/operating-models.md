@@ -34,3 +34,18 @@ Example, one booking of Rs 1,000 before GST:
 1. Confirm the default fee for each model above.
 2. Distributor stream C (BIDUA doc 30) is a share of Naploo's fee, so it moves with these rates. At a 15% marketplace fee it is about 40% of the figure shown there at 40%.
 3. Online-only (OTA) room bookings still use a fixed 82/18.
+
+## Owner-funded pods (Marketplace model): fee by booking source
+
+Applies only to pod sets whose model is **Marketplace**. Every other model (Pod owner lease, FOCO, COFO, COCO) and pod sets with no model keep their fixed fee, whatever the booking source.
+
+| Booking came from | First 5 years from install date | After 5 years |
+|---|---|---|
+| Naploo website, app or OTA channel | model fee (default 15%) | 18% |
+| Walk-in, phone, hotel's own site | 10% | 0% |
+
+- The 5-year clock starts at the pod set's install date (set in Admin, Pod models). With no install date it starts at the pod set's created date.
+- Source is stored on each booking (`bookings.source`, `platform_fee_percent`, `fee_model`). Customer bookings are always `naploo_web` or `naploo_app`. Front desk bookings are `walk_in` unless marked `phone_direct`, `hotel_website` or `partner_portal`.
+- Distributor: 20% of Naploo's fee on that pod set's bookings (Gold 25%), only inside the 5-year term, booked when the booking is paid online or checked out at the desk. A cancelled booking reverses its unpaid share. Tables: `distributors`, `distributor_ledger`; link on `pod_sets.distributor_id`.
+- A pod set sold by a distributor is marked `sold_via_distributor`, so the sales team tail does not apply to it.
+- Not built yet: monthly fee statements and GST invoices to hotels, distributor payouts and portal, booking audit log, mandatory source dropdown in the PMS screens, fee collection on walk-ins by invoice.

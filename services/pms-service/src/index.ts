@@ -231,8 +231,10 @@ async function computeTax(partnerId: string, subtotal: number, applies: 'room' |
 
 // Overlap check for room or pod bookings
 import { encryptField } from '../../_shared/secret';
-import { ensureModelColumns, ownerShareRateForPodSet } from '../../_shared/models';
+import { ensureModelColumns, ownerFeeFor, normalizeSource, DIRECT_SOURCES } from '../../_shared/models';
+import { ensureFeeTables, stampBookingFee, accrueDistributorShare } from '../../_shared/fees';
 ensureModelColumns(db).catch((e: any) => console.error('model columns init failed', e?.message));
+ensureFeeTables(db).catch((e: any) => console.error('fee tables init failed', e?.message));
 import { isOverlapViolation, OVERLAP_MESSAGE } from '../../_shared/overlap';
 const ACTIVE_STATUSES = ['pending', 'confirmed', 'checked_in'] as const;
 async function findFreePod(podSetId: string, checkIn: Date, checkOut: Date): Promise<string | null> {
@@ -520,10 +522,15 @@ const app = new Elysia()
     const taxableBase = Math.max(0, stayCharge - discount);
     const tax = await computeTax(partnerId, taxableBase, 'room');
     const total = round2(taxableBase + tax);
+    // Where the booking came from decides the platform fee on owner-funded pods. Front desk bookings are walk-ins unless marked otherwise.
+    const source = normalizeSource(body.source, DIRECT_SOURCES, 'walk_in');
     let ownerRate = 0.82;
+    let feePercent = 18;
+    let feeModel = 'split';
     if (bookingType === 'pod' && lockedPodId) {
       const [lp] = await db.select({ podSetId: pods.podSetId }).from(pods).where(eq(pods.id, lockedPodId));
-      ownerRate = await ownerShareRateForPodSet(db, lp?.podSetId);
+      const fi = await ownerFeeFor(db, lp?.podSetId, source, checkIn);
+      ownerRate = fi.ownerRate; feePercent = fi.fee; feeModel = fi.feeModel;
     }
 
     // 3. Create booking (source = walk_in)
@@ -548,10 +555,10 @@ const app = new Elysia()
         ownerShare: String(round2(taxableBase * ownerRate)),
         naplooShare: String(round2(taxableBase - round2(taxableBase * ownerRate))),
         status: 'confirmed',
-        source: 'walk_in' as any,
         specialRequests: body.notes,
       })
       .returning();
+    await stampBookingFee(db, booking.id, source, feePercent, feeModel);
 
     // 4. Open folio + post stay charge + tax
     const [folio] = await db
@@ -659,6 +666,7 @@ const app = new Elysia()
       guestEmail: t.Optional(t.String()),
       discount: t.Optional(t.Number()),
       notes: t.Optional(t.String()),
+      source: t.Optional(t.String()), // walk_in (default), phone_direct, hotel_website, partner_portal
       checkInNow: t.Optional(t.Boolean()),
       guestId: t.Optional(guestIdSchema),
       payment: t.Optional(t.Object({
@@ -836,6 +844,7 @@ const app = new Elysia()
         actualCheckOut: new Date(),
         updatedAt: new Date(),
       }).where(eq(bookings.id, booking.id));
+      accrueDistributorShare(db, booking.id).catch((e: any) => console.error('distributor accrual failed', e?.message));
     }
 
     return { success: true, invoice, folioClosed: true };
@@ -1031,6 +1040,7 @@ const app = new Elysia()
       updatedAt: new Date(),
     }).where(eq(bookings.id, params.id)).returning();
     notifyBookingEvent(params.id, 'checked_out').catch(() => {});
+    accrueDistributorShare(db, params.id).catch((e: any) => console.error('distributor accrual failed', e?.message));
     return { success: true, booking: updated };
   })
 

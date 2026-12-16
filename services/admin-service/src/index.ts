@@ -5,6 +5,7 @@ import { MODELS, isModelKey, feeFor, ensureModelColumns } from "../../_shared/mo
 import { registerPublicSupport } from "./public-support";
 import { registerAdminQlo2 } from "./qlo2";
 import { registerAdminTeam } from "./team";
+import { registerAdminDistributors } from './distributors';
 import { registerAdminErp } from "./erp-rollup";
 import { cors } from '@elysiajs/cors';
 import { db } from '@naploo/db';
@@ -327,7 +328,7 @@ const appBase = new Elysia()
 
   // ─── Operating models (who earns what on a pod booking) ───
   .get('/pod-models', async () => {
-    const r: any = await db.execute(sql`SELECT s.id, s.set_number, s.ownership::text AS ownership, s.operating_model, s.platform_fee_percent, p.business_name
+    const r: any = await db.execute(sql`SELECT s.id, s.set_number, s.ownership::text AS ownership, s.operating_model, s.platform_fee_percent, s.installed_at, s.distributor_id, p.business_name
       FROM pod_sets s LEFT JOIN partners p ON p.id = s.partner_id ORDER BY p.business_name, s.set_number LIMIT 500`);
     return {
       success: true,
@@ -508,7 +509,7 @@ const appBase = new Elysia()
   })
 
   ;
-const app = registerAdminErp(registerAdminTeam(registerAdminQlo2(registerAdminQlo(registerPublicSupport(appBase))))).listen({
+const app = registerAdminErp(registerAdminDistributors(registerAdminTeam(registerAdminQlo2(registerAdminQlo(registerPublicSupport(appBase)))))).listen({
     hostname: process.env.ADMIN_SERVICE_HOST || '127.0.0.1',
     port: Number(process.env.ADMIN_SERVICE_PORT || 3011),
   });

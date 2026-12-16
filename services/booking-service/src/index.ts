@@ -6,8 +6,10 @@ import { bookings, rooms, pods, podSets, partners, payments, users } from '@napl
 import { eq, and, inArray, or, lt, gt, desc, isNull, sql } from 'drizzle-orm';
 import { notifyBookingEvent } from '../../_shared/notify';
 import { unlockFieldsForOwner } from '../../_shared/unlock';
-import { ensureModelColumns, ownerShareRateForPodSet } from '../../_shared/models';
+import { ensureModelColumns, ownerFeeFor, normalizeSource } from '../../_shared/models';
+import { ensureFeeTables, stampBookingFee, reverseDistributorShare } from '../../_shared/fees';
 ensureModelColumns(db).catch((e: any) => console.error('model columns init failed', e?.message));
+ensureFeeTables(db).catch((e: any) => console.error('fee tables init failed', e?.message));
 
 // ─── Revenue / tax config ─────────────────────────────────────
 import { isOverlapViolation, OVERLAP_MESSAGE } from '../../_shared/overlap';
@@ -385,6 +387,7 @@ const app = new Elysia()
         .returning();
 
       if (quote.couponCode) db.execute(sql`UPDATE coupons SET uses = COALESCE(uses, 0) + 1 WHERE upper(code) = ${quote.couponCode}`).catch(() => {});
+      if (body.bookingType === 'pod') await stampBookingFee(db, created.id, (quote as any).source, (quote as any).feePercent, (quote as any).feeModel);
       notifyBookingEvent(created.id, 'received').catch(() => {});
       set.status = 201;
       return { success: true, booking: created };
@@ -440,7 +443,7 @@ const app = new Elysia()
       const prepared: { podId: string; quote: any }[] = [];
       for (let i = 0; i < podIds.length; i++) {
         const podId = podIds[i];
-        const quote: any = await computeQuote({ bookingType: 'pod', podId, checkIn: body.checkIn, hours: body.hours, couponCode: i === 0 ? body.couponCode : undefined }, set);
+        const quote: any = await computeQuote({ bookingType: 'pod', podId, checkIn: body.checkIn, hours: body.hours, source: (body as any).source, couponCode: i === 0 ? body.couponCode : undefined }, set);
         if (!quote.success) return quote;
         const [pod] = await db.select().from(pods).where(eq(pods.id, podId));
         if (!pod || pod.status !== 'available') {
@@ -491,6 +494,10 @@ const app = new Elysia()
         throw e;
       }
       if (prepared[0].quote.couponCode) db.execute(sql`UPDATE coupons SET uses = COALESCE(uses, 0) + 1 WHERE upper(code) = ${prepared[0].quote.couponCode}`).catch(() => {});
+      for (let i = 0; i < created.length; i++) {
+        const q = prepared[i].quote;
+        await stampBookingFee(db, created[i].id, q.source, q.feePercent, q.feeModel);
+      }
       for (const b of created) notifyBookingEvent(b.id, 'received').catch(() => {});
       set.status = 201;
       const total = Math.round(created.reduce((a, b) => a + Number(b.total), 0) * 100) / 100;
@@ -728,6 +735,7 @@ ${disc > 0 ? `<tr><td>Discount${b.couponCode ? ' (' + esc(b.couponCode) + ')' : 
       .set({ status: 'cancelled', cancelledAt: new Date(), cancelReason: body?.reason ?? null, updatedAt: new Date() })
       .where(eq(bookings.id, params.id))
       .returning();
+    reverseDistributorShare(db, params.id).catch(() => {});
     const refund = await initiateCancellationRefund(b, body?.reason ?? null, headers as Record<string, unknown>);
     notifyBookingEvent(b.id, 'cancelled', { refundAmount: (refund as any)?.attempted ? Number((refund as any).amount) : undefined }).catch(() => {});
     return { success: true, booking: updated, refund };
@@ -872,6 +880,7 @@ async function updateStatus(id: string, status: string, set: any, extra: Record<
     set.status = 404;
     return { success: false, message: 'Booking not found' };
   }
+  if (status === 'cancelled') reverseDistributorShare(db, id).catch(() => {});
   return { success: true, booking: updated };
 }
 
@@ -916,10 +925,13 @@ async function computeQuote(body: any, set: any) {
     const taxable = Math.max(0, subtotal - discount);
     const gst = round2(taxable * gstRateFor(baseRate, 'pod'));
     const total = round2(taxable + gst);
-    const ownerShare = round2(taxable * (await ownerShareRateForPodSet(db, podSetIdToPrice)));
+    // Customers book through Naploo's own site or app, so the source is always a Naploo one.
+    const source = normalizeSource(body.source, ['naploo_web', 'naploo_app'], 'naploo_web');
+    const feeInfo = await ownerFeeFor(db, podSetIdToPrice, source, checkIn);
+    const ownerShare = round2(taxable * feeInfo.ownerRate);
     const naplooShare = round2(taxable - ownerShare);
     const checkOut = new Date(checkIn.getTime() + units * 60 * 60 * 1000);
-    return { success: true, bookingType: 'pod', couponCode: coupon.code, units, baseRate, subtotal, discount, gst, total, ownerShare, naplooShare, checkOut, podSetId: podSetIdToPrice, podId: body.podId } as any;
+    return { success: true, bookingType: 'pod', couponCode: coupon.code, units, baseRate, subtotal, discount, gst, total, ownerShare, naplooShare, checkOut, podSetId: podSetIdToPrice, podId: body.podId, source, feePercent: feeInfo.fee, feeModel: feeInfo.feeModel } as any;
   }
 
   // room
