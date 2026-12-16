@@ -63,7 +63,7 @@ const faqs = [
   { q: 'Can a normal room-only hotel list on Naploo?', a: 'Not yet. We currently onboard only properties that have at least one pod. Room-only listings may come in a later phase.' },
   { q: 'What are the requirements for pod properties?', a: 'You need at least one sleep pod, a verifiable address and basic contact details. Our team will confirm the rest during verification.' },
   { q: 'How long does onboarding take?', a: 'Our partnerships team reviews every application and reaches out within 48 hours to discuss next steps.' },
-  { q: 'What fees or commission does Naploo charge?', a: 'Our partner team shares the commercial terms with you after reviewing your application.' },
+  { q: 'What fees or commission does Naploo charge?', a: 'It depends on the partnership model. If you own and run your pods, the platform fee is 15% on bookings from Naploo and 10% on your own bookings for 5 years. See the partnership models page for every model with worked examples. The fee for your property is written in your agreement.' },
   { q: 'How can I get support during the listing process?', a: 'Use the contact page or reply to the email from our partner team and we will help you through each step.' },
 ];
 
@@ -164,6 +164,7 @@ export default function PartnerPage() {
         <div className={s.heroBtns}>
           <a className={ui.btn} href="#partner-form">List your property <ArrowRight size={18} aria-hidden="true" /></a>
           <Link className={ui.btnOutline} href="/contact"><Headset size={18} aria-hidden="true" /> Talk to the partner team</Link>
+          <Link className={ui.btnOutline} href="/partner/models">See partnership models</Link>
         </div>
       </PageHero>
 
