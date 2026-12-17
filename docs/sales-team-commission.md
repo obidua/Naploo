@@ -35,11 +35,10 @@ A share of Naploo's fee on every booking of a pod the team sold, for 24 months f
 | Level | Share of Naploo's fee |
 |---|---|
 | Field executive | 10% |
-| Coordinator | 2% |
-| Team leader | 1% |
-| **Total** | **13%** (Naploo keeps 87%) |
+| Coordinator | 4% |
+| Team leader | 2% |
 
-Example, metro pod at the planning assumption (Naploo fee about Rs 2,574 a month at a 40% fee): executive Rs 257 a month, Rs 6,178 over 24 months; coordinator Rs 51 and Rs 1,236; leader Rs 26 and Rs 618. At a 15% marketplace fee, multiply by 15/40.
+Example, metro pod at the planning assumption (Naploo fee about Rs 2,574 a month at a 40% fee): executive Rs 257 a month, Rs 6,178 over 24 months; coordinator Rs 103 and Rs 2,471; leader Rs 51 and Rs 1,236. At a 15% marketplace fee, multiply by 15/40.
 These are planning figures, not promises. They depend on how many nights Naploo actually books.
 
 ## Rules

@@ -1,12 +1,12 @@
 // Sales team commission ledger. Rates and rules: docs/sales-team-commission.md
 //   hardware: share of the profit on a pod sale (executive 20, coordinator 5, leader 3)
-//   tail:     share of Naploo's fee on bookings of the pods they sold, 24 months from the sale (10, 2, 1)
+//   tail:     share of Naploo's fee on bookings of the pods they sold, 24 months from the sale (10, 4, 2)
 import { sql } from 'drizzle-orm';
 
 export const ROLES = ['executive', 'coordinator', 'leader'] as const;
 export type TeamRole = (typeof ROLES)[number];
 export const HARDWARE_PCT = [20, 5, 3]; // seller, their parent, their parent's parent
-export const TAIL_PCT = [10, 2, 1];
+export const TAIL_PCT = [10, 4, 2];
 export const TAIL_MONTHS = 24;
 export const CLAWBACK_DAYS = 30;
 
