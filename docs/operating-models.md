@@ -49,3 +49,14 @@ Applies only to pod sets whose model is **Marketplace**. Every other model (Pod 
 - Distributor: 20% of Naploo's fee on that pod set's bookings (Gold 25%), only inside the 5-year term, booked when the booking is paid online or checked out at the desk. A cancelled booking reverses its unpaid share. Tables: `distributors`, `distributor_ledger`; link on `pod_sets.distributor_id`.
 - A pod set sold by a distributor is marked `sold_via_distributor`, so the sales team tail does not apply to it.
 - Not built yet: monthly fee statements and GST invoices to hotels, distributor payouts and portal, booking audit log, mandatory source dropdown in the PMS screens, fee collection on walk-ins by invoice.
+
+## Listing partner (hotel that already has pods)
+
+For hotels whose pods did not come through a BIDUA distributor. Naploo charges only on bookings it brings.
+
+| Booking came from | Fee |
+|---|---|
+| Naploo website, app or OTA channel | 18% (model default, allowed 15% to 20%) |
+| Walk-in, phone, hotel's own | 0% |
+
+No 5-year term, no distributor share, and the hotel does not have to record its own bookings. Agreement is 1 year, renewing, 30 days' notice. Select the model "Listing partner (existing pods)" per pod set in Admin, Pod models. Decided 2026-12-17.

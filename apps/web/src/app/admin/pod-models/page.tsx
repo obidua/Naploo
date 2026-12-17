@@ -59,9 +59,9 @@ export default function AdminPodModelsPage() {
     <main className="min-h-screen bg-slate-50 p-6 max-w-7xl mx-auto">
       <Link href="/admin" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800 mb-3"><ArrowLeft className="w-4 h-4" /> Admin</Link>
       <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2 mb-1"><Layers className="w-6 h-6 text-emerald-600" /> Pod operating models</h1>
-      <p className="text-sm text-slate-500 mb-4">The platform fee is Naploo's share of the booking amount before GST. The rest goes to whoever owns or hosts the pod set. A pod set with no model uses the standard 40% fee. Marketplace (owner-funded) pods pay by booking source: Naploo website, app or OTA bookings pay the model fee for 5 years from the install date and 18% after. Walk-in and phone bookings pay 10% for 5 years and nothing after. The distributor who sold the pod earns 20% of Naploo's fee (Gold 25%) for the same 5 years.</p>
+      <p className="text-sm text-slate-500 mb-4">The platform fee is Naploo's share of the booking amount before GST. The rest goes to whoever owns or hosts the pod set. A pod set with no model uses the standard 40% fee. Marketplace (owner-funded) pods pay by booking source: Naploo website, app or OTA bookings pay the model fee for 5 years from the install date and 18% after. Walk-in and phone bookings pay 10% for 5 years and nothing after. Listing partner (hotel with its own pods) pays the model fee, default 18%, on Naploo bookings only and 0% on its own bookings, with no term. The distributor who sold the pod earns 20% of Naploo's fee (Gold 25%) for the same 5 years.</p>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-5">
         {models.map((m) => (
           <div key={m.key} className="bg-white border border-gray-200 rounded-2xl p-4">
             <div className="font-semibold text-slate-900">{m.label}</div>
@@ -83,7 +83,7 @@ export default function AdminPodModelsPage() {
                   <td className="px-4 py-3 text-sm text-slate-600">{s.business_name || '—'}</td>
                   <td className="px-4 py-3 text-sm capitalize">{s.ownership}</td>
                   <td className="px-4 py-3 text-sm">{label(s.operating_model)}</td>
-                  <td className="px-4 py-3 text-sm font-semibold">{s.operating_model === 'marketplace' ? `${Number(s.effectiveFee)}% / 10%` : `${Number(s.effectiveFee)}%`}</td>
+                  <td className="px-4 py-3 text-sm font-semibold">{s.operating_model === 'marketplace' ? `${Number(s.effectiveFee)}% / 10%` : s.operating_model === 'listing' ? `${Number(s.effectiveFee)}% / 0%` : `${Number(s.effectiveFee)}%`}</td>
                   <td className="px-4 py-3 text-sm text-slate-600">{dists.find((d) => d.id === s.distributor_id)?.name || '—'}</td>
                   <td className="px-4 py-3 text-right"><button onClick={() => setEdit(s)} className="text-xs text-emerald-700 hover:underline">Change</button></td>
                 </tr>

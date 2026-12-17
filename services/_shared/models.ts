@@ -5,7 +5,7 @@
 // admin assigns a model to a pod set.
 import { sql } from 'drizzle-orm';
 
-export type ModelKey = 'marketplace' | 'foco' | 'lease' | 'cofo' | 'coco';
+export type ModelKey = 'marketplace' | 'listing' | 'foco' | 'lease' | 'cofo' | 'coco';
 
 export interface OperatingModel {
   key: ModelKey;
@@ -20,6 +20,7 @@ export interface OperatingModel {
 
 export const MODELS: Record<ModelKey, OperatingModel> = {
   marketplace: { key: 'marketplace', label: 'Marketplace (FOFO)', pods: 'Hotel', runs: 'Hotel', defaultFee: 15, minFee: 10, maxFee: 20, payee: 'hotel' },
+  listing:     { key: 'listing',     label: 'Listing partner (existing pods)', pods: 'Hotel (bought elsewhere)', runs: 'Hotel', defaultFee: 18, minFee: 15, maxFee: 20, payee: 'hotel' },
   foco:        { key: 'foco',        label: 'Naploo managed (FOCO)', pods: 'Hotel or pod owner', runs: 'Naploo', defaultFee: 40, minFee: 30, maxFee: 45, payee: 'hotel' },
   lease:       { key: 'lease',       label: 'Pod owner lease', pods: 'Pod owner', runs: 'Naploo', defaultFee: 40, minFee: 40, maxFee: 65, payee: 'investor' },
   cofo:        { key: 'cofo',        label: 'Naploo pods, hotel runs (COFO)', pods: 'Naploo', runs: 'Hotel', defaultFee: 60, minFee: 50, maxFee: 65, payee: 'hotel' },
@@ -50,6 +51,7 @@ export async function ensureModelColumns(db: any) {
 // ─── Owner-funded pods (marketplace model): fee depends on where the booking came from, for 5 years ───
 //   Naploo-sourced booking (website, app, OTA channel): the model's fee (default 15%) for the first 5 years, 18% after.
 //   Walk-in, phone or hotel's own booking: 10% for the first 5 years, 0% after.
+//   Listing partner (hotel with its own pods): the model's fee (default 18%) on Naploo-sourced bookings, 0% on direct ones, no term.
 // Every other model, and pod sets with no model, ignore the booking source and keep their fixed fee.
 export const NAPLOO_SOURCES = ['naploo_web', 'naploo_app', 'ota'] as const;
 export const DIRECT_SOURCES = ['walk_in', 'phone_direct', 'hotel_website', 'partner_portal'] as const;
@@ -92,6 +94,10 @@ export interface PodSetFeeRow {
 export function feeForBooking(row: PodSetFeeRow | null | undefined, source: string, when: Date = new Date()):
   { fee: number; feeModel: 'split' | 'platform_fee'; inTerm: boolean } {
   const model = row?.operating_model;
+  // Listing partner: hotel already has its own pods. Naploo charges only on bookings it brings. No term, no distributor.
+  if (model === 'listing') {
+    return { fee: isNaplooSource(source) ? feeFor('listing', row?.platform_fee_percent) : 0, feeModel: 'platform_fee', inTerm: true };
+  }
   if (model !== 'marketplace') {
     return { fee: feeFor(model, row?.platform_fee_percent), feeModel: 'split', inTerm: true };
   }
