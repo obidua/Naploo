@@ -8,7 +8,7 @@ A pod set with no model saved keeps the old split (Naploo 40%), nothing changes 
 | Model | Key | Pods owned by | Run by | Naploo fee (default, range) | Owner share paid to |
 |---|---|---|---|---|---|
 | Marketplace (FOFO) | `marketplace` | Hotel | Hotel | 15% (10 to 20) | Hotel |
-| Naploo managed (FOCO) | `foco` | Hotel or investor | Naploo | 40% (30 to 45) | Hotel or investor |
+| Naploo managed (FOCO) | `foco` | Hotel or investor | Naploo | 50% (30 to 50), Naploo pays the running cost, minimum monthly fee applies | Hotel or investor |
 | Investor lease | `lease` | Investor | Naploo | 40% (40 to 65) | Investor (60% share by default, 3x target applies) |
 | Naploo pods, hotel runs (COFO) | `cofo` | Naploo | Hotel | 60% (50 to 65) | Hotel (operator share) |
 | Naploo owned and run (COCO) | `coco` | Naploo | Naploo | 90% (85 to 95) | Hotel (rent for the space) |
@@ -18,7 +18,7 @@ Example, one booking of Rs 1,000 before GST:
 | Model | Naploo | Owner/operator |
 |---|---|---|
 | Marketplace | 150 | 850 |
-| Naploo managed | 400 | 600 |
+| Naploo managed | 500 | 500 |
 | Investor lease | 400 | 600 |
 | COFO | 600 | 400 |
 | COCO | 900 | 100 |
