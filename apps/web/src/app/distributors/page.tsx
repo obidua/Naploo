@@ -11,7 +11,7 @@ import { FEES, rupee, rupee2, marketplaceMonth } from '../partner/models/_calc';
 
 export default function DistributorsPage() {
   const [pods, setPods] = useState(10);
-  const [hours, setHours] = useState(10);
+  const [hours, setHours] = useState(5);
   const [rate, setRate] = useState(150);
   const [sourced, setSourced] = useState(30);
   const [gold, setGold] = useState(false);
@@ -22,6 +22,9 @@ export default function DistributorsPage() {
     const monthly = (t.fee * share) / 100;
     return { ...t, monthly, yearly: monthly * 12 };
   }, [pods, hours, rate, sourced, share]);
+
+  const lowHours = Math.max(1, Math.round(hours / 2));
+  const lowMonthly = (marketplaceMonth({ pods, hoursPerDay: lowHours, rate, sourcedPct: sourced }, false).fee * share) / 100;
 
   const web = (FEES.naplooSourced / 100) * 1000;
   const direct = (FEES.direct / 100) * 1000;
@@ -109,6 +112,7 @@ export default function DistributorsPage() {
                   </tbody>
                 </table>
               </div>
+              <p className={s.note}><Info size={18} aria-hidden="true" /><span>Low case: if the hotels are half as busy ({lowHours} hours a pod a day), your share is {rupee(lowMonthly)} a month.</span></p>
               <p className={s.note}><Info size={18} aria-hidden="true" /><span>Your share is worked out only from bookings the hotels actually receive and Naploo is paid for. Tax deducted at source and GST, where they apply to you, are handled as the law requires and set out in your agreement.</span></p>
             </div>
           </div>

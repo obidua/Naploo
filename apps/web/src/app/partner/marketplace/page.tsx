@@ -11,13 +11,15 @@ import { FEES, rupee, marketplaceMonth } from '../models/_calc';
 
 export default function MarketplaceModelPage() {
   const [pods, setPods] = useState(10);
-  const [hours, setHours] = useState(10);
+  const [hours, setHours] = useState(5);
   const [rate, setRate] = useState(150);
   const [sourced, setSourced] = useState(30);
 
   const input = { pods, hoursPerDay: hours, rate, sourcedPct: sourced };
   const inTerm = useMemo(() => marketplaceMonth(input, false), [pods, hours, rate, sourced]); // eslint-disable-line react-hooks/exhaustive-deps
   const after = useMemo(() => marketplaceMonth(input, true), [pods, hours, rate, sourced]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lowHours = Math.max(1, Math.round(hours / 2));
+  const low = useMemo(() => marketplaceMonth({ pods, hoursPerDay: lowHours, rate, sourcedPct: sourced }, false), [pods, lowHours, rate, sourced]);
   const pct = (n: number) => `${Math.round(n * 10) / 10}%`;
 
   return (
@@ -113,6 +115,7 @@ export default function MarketplaceModelPage() {
                   </tbody>
                 </table>
               </div>
+              <p className={s.note}><Info size={18} aria-hidden="true" /><span>Low case: if bookings are half as busy ({lowHours} hours a pod a day), the month is worth {rupee(low.value)}, the platform fee in years 1 to {FEES.termYears} is {rupee(low.fee)} and you keep {rupee(low.keep)}. Your own costs do not fall with bookings, so plan for a slow month as well.</span></p>
               <p className={s.note}><Info size={18} aria-hidden="true" /><span>You keep this before your own costs such as staff, power, cleaning and payment gateway charges. GST on the fee is extra. Bookings depend on demand, location and pricing, so this is not a promise of any income.</span></p>
             </div>
           </div>
