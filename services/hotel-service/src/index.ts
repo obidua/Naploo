@@ -4,6 +4,7 @@ import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import { partners, rooms, podSets, pods } from '@naploo/db/schema';
 import { eq, and, inArray, or, sql } from 'drizzle-orm';
+import { publicRows, withRealReviews } from '../../_shared/publicListing';
 
 // ─── Helpers ──────────────────────────────────────────────────
 // Columns like amenities/images are stored as jsonb but were seeded as
@@ -308,7 +309,7 @@ const app = new Elysia()
       if (query.city) conds.push(eq(partners.city, query.city));
       if (query.type) conds.push(eq(partners.businessType, query.type as 'hotel' | 'homestay'));
 
-      const rows = await db.select().from(partners).where(and(...conds));
+      const rows = await publicRows(db, await db.select().from(partners).where(and(...conds)));
       const ids = rows.map((r) => r.id);
 
       const allRooms = ids.length ? await db.select().from(rooms).where(inArray(rooms.partnerId, ids)) : [];
@@ -735,7 +736,8 @@ const app = new Elysia()
   })
 
   .get('/hotels/:id', async ({ params, set }) => {
-    const [p] = await db.select().from(partners).where(eq(partners.id, params.id));
+    const [p0] = await db.select().from(partners).where(eq(partners.id, params.id));
+    const [p] = p0 ? await withRealReviews(db, [p0]) : [];
     if (!p) {
       set.status = 404;
       return { success: false, message: 'Hotel not found' };

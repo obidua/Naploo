@@ -268,9 +268,11 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
             <section style={{ marginTop: 0 }}>
               <h1 className={s.title}>{property.name}</h1>
               <div className={s.meta}>
-                <span>
-                  <Star size={16} className={s.star} /> <strong>{property.rating}</strong> ({property.reviews.toLocaleString('en-IN')} reviews)
-                </span>
+                {property.reviews > 0 && (
+                  <span>
+                    <Star size={16} className={s.star} /> <strong>{property.rating}</strong> ({property.reviews.toLocaleString('en-IN')} reviews)
+                  </span>
+                )}
                 <span>
                   <MapPin size={16} /> {property.address}
                 </span>
@@ -395,7 +397,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                             </div>
                             <div className={s.itemFoot}>
                               <span className={s.rate}>
-                                <Star size={14} className={s.star} /> {pod.rating} ({pod.reviews})
+                                {pod.reviews > 0 ? <><Star size={14} className={s.star} /> {pod.rating} ({pod.reviews})</> : <span>New</span>}
                               </span>
                               <button type="button" className={s.btn} onClick={() => bookPod(pod)} disabled={!pod.available || slotBusy.has(pod.id)}>
                                 {!pod.available ? 'Occupied' : slotBusy.has(pod.id) ? 'Booked for this time' : 'Book pod'}
@@ -480,7 +482,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                   <li><CheckCircle2 size={16} /> Check the cancellation terms for your selected stay before completing payment.</li>
                   <li><CheckCircle2 size={16} /> Valid government ID is required at check-in.</li>
                   <li><CheckCircle2 size={16} /> Pod stays use OTP-based smart locks. Share the OTP only with your group.</li>
-                  <li><CheckCircle2 size={16} /> Smoking and pets are not permitted inside pods.</li>
+                  <li><CheckCircle2 size={16} /> Smoking is not permitted inside pods. Pets are not allowed inside pods; ask the property about pets in its other areas.</li>
                 </ul>
               </div>
             </section>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | Naploo",
+  title: "Admin Dashboard",
   description: "Naploo administration dashboard. Manage pods, bookings, users, tickets, and applications.",
   robots: { index: false, follow: false },
 };

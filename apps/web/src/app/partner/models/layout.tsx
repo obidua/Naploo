@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Partnership models for pod properties | Naploo',
+  title: 'Partnership models for pod properties',
   description: 'The ways a property can run pods on Naploo: own the pods, lease from Naploo, or let Naploo run them. See who owns what, who runs the property and how each booking is shared, with worked examples.',
   alternates: { canonical: 'https://naploo.com/partner/models' },
 };

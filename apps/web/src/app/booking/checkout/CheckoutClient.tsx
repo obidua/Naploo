@@ -283,7 +283,7 @@ export default function CheckoutClient() {
                   id="razorpay"
                   active={payMethod === 'razorpay'}
                   onSelect={() => setPayMethod('razorpay')}
-                  title="Cashfree / Razorpay (UPI / Card / NetBanking)"
+                  title="UPI, Card or NetBanking"
                   subtitle="Secure checkout through the active payment gateway"
                 />
                 <PayOption

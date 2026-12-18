@@ -71,10 +71,12 @@ export function PropertyCard({ property, variant = 'grid' }: PropertyCardProps) 
                     <span>📍</span> {property.city}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-lg">
-                  <span className="text-amber-400">★</span>
-                  <span className="text-slate-800 font-medium">{property.rating}</span>
-                </div>
+                {property.rating > 0 && (
+                  <div className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-lg">
+                    <span className="text-amber-400">★</span>
+                    <span className="text-slate-800 font-medium">{property.rating}</span>
+                  </div>
+                )}
               </div>
 
               <p className="text-sm text-slate-500 mb-4 line-clamp-2">{property.description}</p>

@@ -310,10 +310,12 @@ export default function SearchPageClient() {
                             <MapPin size={14} /> <span>{p.address || p.city}</span>
                           </div>
                         </div>
-                        <div className={s.rating}>
-                          <Star size={15} /> {p.rating}
-                          <span>({p.reviews.toLocaleString('en-IN')} reviews, {ratingLabel(p.rating)})</span>
-                        </div>
+                        {p.reviews > 0 && (
+                          <div className={s.rating}>
+                            <Star size={15} /> {p.rating}
+                            <span>({p.reviews.toLocaleString('en-IN')} reviews, {ratingLabel(p.rating)})</span>
+                          </div>
+                        )}
                       </div>
                       <p className={s.desc}>{p.description}</p>
                       {mode === 'pods' && (p.podTypeRates?.length || 0) > 1 && (
@@ -339,7 +341,7 @@ export default function SearchPageClient() {
                             <div>From</div>
                             <strong>₹{price.toLocaleString('en-IN')}</strong>
                             <small>{mode === 'pods' ? '/ hour' : '/ night'}</small>
-                            <div>About ₹{totalEstimate.toLocaleString('en-IN')} total</div>
+                            <div>About ₹{totalEstimate.toLocaleString('en-IN')} total, plus GST</div>
                           </div>
                           <span className={s.view}>
                             View stay <ArrowRight size={16} />

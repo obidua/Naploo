@@ -4,6 +4,7 @@ import { swagger } from '@elysiajs/swagger';
 import { db } from '@naploo/db';
 import { partners, rooms, podSets, pods, bookings } from '@naploo/db/schema';
 import { eq, and, inArray, lt, gt } from 'drizzle-orm';
+import { publicRows } from '../../_shared/publicListing';
 
 function parseJson<T>(value: unknown, fallback: T): T {
   if (value == null) return fallback;
@@ -140,7 +141,7 @@ const app = new Elysia()
     async ({ query }) => {
       const conds = [eq(partners.status, 'active')];
       if (query.city) conds.push(eq(partners.city, query.city));
-      const rows = await db.select().from(partners).where(and(...conds));
+      const rows = await publicRows(db, await db.select().from(partners).where(and(...conds)));
       let cards = await buildCards(rows, parseWindow(query));
       cards = applyFilters(cards, query);
 
@@ -178,7 +179,7 @@ const app = new Elysia()
         return { success: false, message: 'lat and lng are required numbers' };
       }
       const radius = query.radius ? Number(query.radius) : 25; // km
-      const rows = await db.select().from(partners).where(eq(partners.status, 'active'));
+      const rows = await publicRows(db, await db.select().from(partners).where(eq(partners.status, 'active')));
       let cards = await buildCards(rows);
       cards = applyFilters(cards, query);
 

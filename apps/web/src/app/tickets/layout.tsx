@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Support Tickets | Naploo",
+  title: "Support Tickets",
   description: "Create and track your support tickets. Get help with bookings, payments, pods, and more.",
   keywords: "naploo support, tickets, help, customer support",
   openGraph: {
