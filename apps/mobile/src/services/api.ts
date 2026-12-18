@@ -146,6 +146,18 @@ function adaptRoom(r: any) {
     amenities: Array.isArray(r.amenities) ? r.amenities : parseJsonArr(r.amenities),
     image: (Array.isArray(r.images) && r.images.length ? r.images[0] : FALLBACK_IMAGE),
     available: r.isActive && r.status === 'available',
+    // Fields the property screen reads (Room type). Without them the Rooms tab crashed on room.type.charAt.
+    roomNumber: r.roomNumber ?? '',
+    type: String(r.roomType || 'standard'),
+    bedType: String(r.bedType || 'double'),
+    floor: Number(r.floor ?? 1),
+    capacity: Number(r.maxGuests ?? 2),
+    dailyRate: Number(r.dailyRate),
+    weeklyRate: r.weeklyRate != null ? Number(r.weeklyRate) : undefined,
+    extraGuestCharge: Number(r.extraGuestCharge ?? 0),
+    images: Array.isArray(r.images) ? r.images : parseJsonArr(r.images),
+    description: r.description || '',
+    status: r.isActive === false ? 'inactive' : (r.status || 'available'),
   };
 }
 

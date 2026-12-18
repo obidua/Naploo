@@ -876,7 +876,7 @@ export default function PropertyDetailScreen() {
                   </View>
                   <Text style={[styles.roomDesc, { color: colors.textSecondary }]}>{room.description}</Text>
                   <View style={styles.roomAmenities}>
-                    {room.amenities.map((a) => (
+                    {(room.amenities || []).map((a) => (
                       <View key={a} style={[styles.roomAmenityChip, { backgroundColor: colors.surface }]}>
                         <Text style={[styles.roomAmenityText, { color: colors.textSecondary }]}>{a}</Text>
                       </View>
@@ -932,7 +932,7 @@ export default function PropertyDetailScreen() {
               <View key={review.id} style={[styles.reviewCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
                 <View style={styles.reviewHeader}>
                   <View style={[styles.reviewAvatar, { backgroundColor: colors.primary }]}>
-                    <Text style={styles.reviewAvatarText}>{review.userName.charAt(0)}</Text>
+                    <Text style={styles.reviewAvatarText}>{(review.userName || 'G').charAt(0)}</Text>
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.reviewName, { color: colors.text }]}>{review.userName}</Text>
