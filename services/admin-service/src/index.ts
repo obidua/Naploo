@@ -6,6 +6,7 @@ import { registerPublicSupport } from "./public-support";
 import { registerAdminQlo2 } from "./qlo2";
 import { registerAdminTeam } from "./team";
 import { registerAdminDistributors } from './distributors';
+import { registerAdminMinFee, planShortfall, commitShortfall } from './minfee';
 import { registerAdminErp } from "./erp-rollup";
 import { cors } from '@elysiajs/cors';
 import { db } from '@naploo/db';
@@ -303,18 +304,24 @@ const appBase = new Elysia()
     let skipped = 0;
     for (const [userId, amount] of totals) {
       if (existingUsers.has(userId)) { skipped += 1; continue; }
-      const tdsDeducted = round2(amount * (tdsPercent / 100));
-      const [payout] = await db.insert(payouts).values({
-        userId,
-        payoutType: 'partner',
-        amount: String(amount),
-        tdsDeducted: String(tdsDeducted),
-        netAmount: String(round2(amount - tdsDeducted)),
-        status: 'pending',
-        periodStart,
-        periodEnd,
-      }).returning();
-      created.push(payout);
+      await db.transaction(async (tx) => {
+        // Minimum monthly fee shortfall (FOCO) comes out of the hotel's payout, never below zero.
+        const plan = await planShortfall(tx, 'partner', userId, amount);
+        const payable = round2(amount - plan.deducted);
+        const tdsDeducted = round2(payable * (tdsPercent / 100));
+        const [payout] = await tx.insert(payouts).values({
+          userId,
+          payoutType: 'partner',
+          amount: String(payable),
+          tdsDeducted: String(tdsDeducted),
+          netAmount: String(round2(payable - tdsDeducted)),
+          status: payable > 0 ? 'pending' : 'completed',
+          periodStart,
+          periodEnd,
+        }).returning();
+        await commitShortfall(tx, plan.allocations, payout.id);
+        created.push(payout);
+      });
     }
 
     return { success: true, created: created.length, skipped, payouts: created };
@@ -372,18 +379,22 @@ const appBase = new Elysia()
     for (const d of (Array.isArray(due) ? due : due.rows || [])) {
       const amount = round2(Number(d.amount));
       if (amount <= 0 || amount < minAmount) { skipped += 1; continue; }
-      const tdsDeducted = round2(amount * (tdsPercent / 100));
       await db.transaction(async (tx) => {
+        // Minimum monthly fee shortfall (pod owner lease) comes out of the payout, never below zero.
+        const plan = await planShortfall(tx, 'investor', d.user_id, amount);
+        const payable = round2(amount - plan.deducted);
+        const tdsDeducted = round2(payable * (tdsPercent / 100));
         const [payout] = await tx.insert(payouts).values({
           userId: d.user_id,
           payoutType: 'investor',
-          amount: String(amount),
+          amount: String(payable),
           tdsDeducted: String(tdsDeducted),
-          netAmount: String(round2(amount - tdsDeducted)),
-          status: 'pending',
+          netAmount: String(round2(payable - tdsDeducted)),
+          status: payable > 0 ? 'pending' : 'completed',
           periodStart: new Date(d.first_at),
           periodEnd,
         }).returning();
+        await commitShortfall(tx, plan.allocations, payout.id);
         await tx.execute(sql`UPDATE investment_earnings SET is_paid_out = true, payout_id = ${payout.id}
           WHERE is_paid_out = false AND created_at <= ${periodEnd.toISOString()}::timestamptz
             AND investment_id IN (SELECT id FROM investments WHERE investor_id = ${d.investor_id})`);
@@ -509,7 +520,7 @@ const appBase = new Elysia()
   })
 
   ;
-const app = registerAdminErp(registerAdminDistributors(registerAdminTeam(registerAdminQlo2(registerAdminQlo(registerPublicSupport(appBase)))))).listen({
+const app = registerAdminErp(registerAdminMinFee(registerAdminDistributors(registerAdminTeam(registerAdminQlo2(registerAdminQlo(registerPublicSupport(appBase))))))).listen({
     hostname: process.env.ADMIN_SERVICE_HOST || '127.0.0.1',
     port: Number(process.env.ADMIN_SERVICE_PORT || 3011),
   });

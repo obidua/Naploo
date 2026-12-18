@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 
 interface Model { key: string; label: string; defaultFee: number; minFee: number; maxFee: number; pods?: string; runs?: string }
 interface PodSetRow { id: string; set_number: string; ownership: string; operating_model: string | null; platform_fee_percent: string | null; business_name?: string; effectiveFee: number; installed_at?: string | null; distributor_id?: string | null }
+interface MinFeeRow { id: string; month: string; set_number: string; business_name?: string; operating_model: string; pods: number; minimum: string; fee_taken: string; shortfall: string; applied: string; remaining: number; status: string }
 interface Distributor { id: string; name: string; city: string | null; tier: string; active: boolean; pod_sets: number; accrued: number; paid: number }
 
 export default function AdminPodModelsPage() {
@@ -17,6 +18,10 @@ export default function AdminPodModelsPage() {
   const [edit, setEdit] = useState<PodSetRow | null>(null);
   const [dists, setDists] = useState<Distributor[]>([]);
   const [newDist, setNewDist] = useState({ name: '', city: '', phone: '' });
+  const [minRows, setMinRows] = useState<MinFeeRow[]>([]);
+  const [minPerPod, setMinPerPod] = useState(15000);
+  const [minMonth, setMinMonth] = useState(() => { const n = new Date(); const p = new Date(n.getFullYear(), n.getMonth() - 1, 1); return `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, '0')}`; });
+  const [minMsg, setMinMsg] = useState('');
 
   async function load() {
     setLoading(true);
@@ -25,6 +30,16 @@ export default function AdminPodModelsPage() {
     if (r.data) { setModels(r.data.models); setSets(r.data.podSets); }
     const d = await api.get<{ distributors: Distributor[] }>('/api/v1/admin/distributors');
     if (d.data) setDists(d.data.distributors);
+    const m = await api.get<{ adjustments: MinFeeRow[]; config: { perPod: number } }>('/api/v1/admin/min-fee');
+    if (m.data) { setMinRows(m.data.adjustments); setMinPerPod(m.data.config.perPod); }
+  }
+  async function runMinFee(e: React.FormEvent) {
+    e.preventDefault();
+    setMinMsg('');
+    const r = await api.post<{ success: boolean; count?: number; shortfallTotal?: number; message?: string }>('/api/v1/admin/min-fee/run', { month: minMonth });
+    if (r.data?.success) setMinMsg(`${r.data.count} pod sets checked for ${minMonth}. Shortfall ₹${Number(r.data.shortfallTotal || 0).toLocaleString('en-IN')}.`);
+    else setMinMsg(r.error || (r as any).data?.message || 'Could not run');
+    load();
   }
   async function addDist(e: React.FormEvent) {
     e.preventDefault();
@@ -104,6 +119,34 @@ export default function AdminPodModelsPage() {
         <input className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white" placeholder="Mobile" value={newDist.phone} onChange={(e) => setNewDist({ ...newDist, phone: e.target.value })} />
         <button className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-sm">Add distributor</button>
       </form>
+      <h2 className="text-lg font-semibold text-slate-900 mt-8 mb-2">Minimum monthly fee</h2>
+      <p className="text-sm text-slate-500 mb-3">Naploo managed (FOCO) and Pod owner lease sets owe the higher of the percentage fee and ₹{minPerPod.toLocaleString('en-IN')} per pod each month. The month of install is free. Run a finished month to record any shortfall. It is taken from the next payout (hotel or pod owner), never below zero, and what is left carries over.</p>
+      <form onSubmit={runMinFee} className="flex flex-wrap gap-2 mb-3 items-center">
+        <input type="month" className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white" value={minMonth} onChange={(e) => setMinMonth(e.target.value)} />
+        <button className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-sm">Calculate month</button>
+        {minMsg && <span className="text-sm text-slate-600">{minMsg}</span>}
+      </form>
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-x-auto mb-3">
+        <table className="w-full text-left">
+          <thead><tr className="bg-gray-50">{['Month', 'Pod set', 'Property', 'Pods', 'Minimum', 'Fee on bookings', 'Shortfall', 'Taken', 'Still due'].map((h, i) => <th key={i} className="px-4 py-3 text-xs font-medium text-slate-400">{h}</th>)}</tr></thead>
+          <tbody>
+            {minRows.map((r) => (
+              <tr key={r.id} className="border-t border-gray-100">
+                <td className="px-4 py-3 text-sm">{r.month}</td>
+                <td className="px-4 py-3 text-sm font-medium">{r.set_number}</td>
+                <td className="px-4 py-3 text-sm text-slate-600">{r.business_name || '—'}</td>
+                <td className="px-4 py-3 text-sm">{r.pods}</td>
+                <td className="px-4 py-3 text-sm">₹{Number(r.minimum).toLocaleString('en-IN')}</td>
+                <td className="px-4 py-3 text-sm">₹{Number(r.fee_taken).toLocaleString('en-IN')}</td>
+                <td className="px-4 py-3 text-sm">₹{Number(r.shortfall).toLocaleString('en-IN')}</td>
+                <td className="px-4 py-3 text-sm">₹{Number(r.applied).toLocaleString('en-IN')}</td>
+                <td className="px-4 py-3 text-sm font-medium">₹{Number(r.remaining).toLocaleString('en-IN')}</td>
+              </tr>
+            ))}
+            {minRows.length === 0 && <tr><td colSpan={9} className="px-4 py-6 text-center text-sm text-slate-500">Nothing recorded yet. Calculate a finished month above.</td></tr>}
+          </tbody>
+        </table>
+      </div>
       {edit && <EditModal set={edit} models={models} dists={dists} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); }} />}
     </main>
   );
