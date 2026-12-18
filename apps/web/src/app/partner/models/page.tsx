@@ -8,10 +8,10 @@ import m from './models.module.css';
 const MODELS = [
   { name: 'Marketplace (you own and run)', who: 'You buy the pods with your own money and run the property. Naploo lists the pods and brings bookings.', fee: '15% on Naploo bookings, 10% on your own', note: 'Rate by booking source for 5 years from install, then 18% and 0%. See the full page.', href: '/partner/marketplace' },
   { name: 'Listing partner (you already have pods)', who: 'You already own pods, or bought them elsewhere. You run them and list them on Naploo. No fixed term.', fee: '18% on Naploo bookings, 0% on your own', note: 'Naploo charges only on the bookings it brings you. Agreement renews every year.', href: '/partner/listing' },
-  { name: 'Naploo managed', who: 'The pods belong to you or a pod owner. Naploo runs the pods day to day.', fee: '50% (30% to 50%)', note: 'You keep the rest of each booking.' },
+  { name: 'Naploo managed', who: 'The pods belong to you or a pod owner. Naploo runs the pods day to day.', fee: 'Agreed for each property', note: 'The share is set in a written agreement for your property. Talk to our partner team.' },
   { name: 'Pod owner lease', who: 'A pod owner leases pods to BIDUA Industries for up to 5 years. Naploo runs them and shares revenue with the owner.', fee: '40% to 65%', note: 'The owner share depends on the location and is written in the agreement.', href: '/pod-owner' },
-  { name: 'Naploo pods, hotel runs', who: 'Naploo owns the pods. Your hotel runs them and handles guests.', fee: '60% (50% to 65%)', note: 'You keep the rest of each booking.' },
-  { name: 'Naploo owned and run', who: 'Naploo owns and runs the pods at your property. You provide the space.', fee: '90% (85% to 95%)', note: 'You keep the rest of each booking.' },
+  { name: 'Naploo pods, hotel runs', who: 'Naploo owns the pods. Your hotel runs them and handles guests.', fee: 'Agreed for each property', note: 'The share is set in a written agreement for your property. Talk to our partner team.' },
+  { name: 'Naploo owned and run', who: 'Naploo owns and runs the pods at your property. You provide the space.', fee: 'Agreed for each property', note: 'The share is set in a written agreement for your property. Talk to our partner team.' },
 ];
 
 const example = (fee: number) => ({ naploo: 1000 * fee / 100, you: 1000 - (1000 * fee / 100) });
@@ -20,9 +20,6 @@ const rows = [
   ['Marketplace, your own booking (years 1 to 5)', 10],
   ['Listing partner, Naploo booking', 18],
   ['Listing partner, your own booking', 0],
-  ['Naploo managed', 40],
-  ['Naploo pods, hotel runs', 60],
-  ['Naploo owned and run', 90],
 ] as const;
 
 export default function PartnerModelsPage() {
