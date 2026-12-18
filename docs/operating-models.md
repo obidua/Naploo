@@ -60,3 +60,8 @@ For hotels whose pods did not come through a BIDUA distributor. Naploo charges o
 | Walk-in, phone, hotel's own | 0% |
 
 No 5-year term, no distributor share, and the hotel does not have to record its own bookings. Agreement is 1 year, renewing, 30 days' notice. Select the model "Listing partner (existing pods)" per pod set in Admin, Pod models. Decided 2026-12-17.
+
+## Minimum monthly fee (FOCO and Pod owner lease) - decided 19 Dec 2026, not built yet
+- Naploo pays the running cost of these pods, so each month it charges the higher of the model fee on bookings and Rs.15,000 per pod.
+- Starts from the second month after install (proposed). The shortfall is taken from the hotel or pod owner share in the settlement run, never below zero. Any remainder is carried to the next month (to be confirmed).
+- Not in code: settlements today only pay (100% minus fee) of each booking. Needs a per-pod-set minimum, a pod count, a shortfall line in both partner and investor settlement runs, and an admin view.
