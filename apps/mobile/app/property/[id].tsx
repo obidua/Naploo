@@ -341,7 +341,7 @@ export default function PropertyDetailScreen() {
         <Touch accessibilityRole="button" accessibilityLabel={isFav ? 'Remove saved stay' : 'Save stay'} onPress={handleToggleFavorite} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Ionicons name={isFav ? 'heart' : 'heart-outline'} size={22} color={colors.primary}/></Touch>
       </View>}/>
       <ImageViewer images={property.images} startIndex={imageIndex} visible={viewerOpen} onClose={() => setViewerOpen(false)} />
-      <ScrollView ref={scrollRef} stickyHeaderIndices={[2]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+      <ScrollView ref={scrollRef} stickyHeaderIndices={[property.images.length > 1 ? 3 : 2]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         {/* ── Image Gallery ── */}
         <View style={styles.gallery}>
           <FlatList
