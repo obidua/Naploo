@@ -7,6 +7,8 @@
 .steps h3 { font-size: 16px; margin: 10px 0 6px; color: #17301f; }
 .steps p { font-size: 15px; line-height: 1.5; color: #4a554d; margin: 0; }
 .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.calc > * { min-width: 0; }
+.calc .card { overflow-x: auto; }
 .card { background: #fff; border: 1px solid #e7e1d4; border-radius: 14px; padding: 22px; }
 .cardTitle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; color: #17301f; margin: 0 0 16px; }
 .cardTitle svg { color: #004d3b; }
@@ -67,7 +69,7 @@
   .steps { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 800px) {
-  .calc, .splitGrid, .points { grid-template-columns: 1fr; }
+  .calc, .splitGrid, .points { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: 1fr; }
   .splitCard { flex-direction: column; }
   .card { padding: 16px; }
