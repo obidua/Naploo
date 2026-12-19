@@ -390,10 +390,10 @@ export default function TicketsPage() {
                 <p className={s.muted}>Tickets are linked to your account.</p>
                 <Link href="/login?next=/tickets" className={ui.btn}>Sign in</Link>
               </div>
-            ) : filteredTickets.length === 0 ? (
+            ) : !loaded && tickets.length === 0 ? null : filteredTickets.length === 0 ? (
               <div className={`${s.card} ${s.empty}`}>
                 <Ticket size={40} aria-hidden="true" />
-                <h3>{!loaded ? 'Loading your tickets' : loadError ? 'Could not load your tickets' : tickets.length === 0 ? 'No tickets yet' : 'No tickets found'}</h3>
+                <h3>{loadError ? 'Could not load your tickets' : tickets.length === 0 ? 'No tickets yet' : 'No tickets found'}</h3>
                 <p className={s.muted}>{loadError ? 'Please refresh the page to try again.' : tickets.length === 0 && loaded ? 'Raise a ticket if you need help with a booking.' : 'Try adjusting your search or filters.'}</p>
               </div>
             ) : (

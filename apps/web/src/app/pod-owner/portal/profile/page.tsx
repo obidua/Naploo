@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Loader2, User, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-react';
 import InvestorShell, { ErrorBanner } from '../_lib/InvestorShell';
-import { investorApi, type Investor } from '../_lib/api';
+import { investorApi, useRefreshOn, type Investor } from '../_lib/api';
 import { useAuthStore } from '@/store/auth';
 
 export default function InvestorProfilePage() {
@@ -20,16 +20,16 @@ function Body() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    (async () => {
-      const res = await investorApi.me();
-      setLoading(false);
-      if (!res.data) { setError(res.error || 'Failed'); return; }
-      setInvestor(res.data.investor);
-    })();
+  const load = useCallback(async () => {
+    const res = await investorApi.me();
+    setLoading(false);
+    if (!res.data) { setError(res.error || 'Failed'); return; }
+    setInvestor(res.data.investor);
   }, []);
+  useEffect(() => { load(); }, [load]);
+  useRefreshOn(load);
 
-  if (loading) return <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600 mx-auto" /></div>;
+  if (loading) return null;
   if (error) return <ErrorBanner message={error} />;
 
   return (

@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { Loader2, Briefcase, MapPin, TrendingUp, X, ArrowRight, CheckCircle2 } from 'lucide-react';
 import InvestorShell from '../_lib/InvestorShell';
 import { api } from '@/lib/api';
-import { formatMoney } from '../_lib/api';
+import { formatMoney, useRefreshOn } from '../_lib/api';
+import { getPrivate } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 interface Offer {
@@ -28,11 +29,12 @@ function Body() {
 
   async function load() {
     setLoading(true);
-    const r = await api.get<{ offers: Offer[] }>('/api/v1/investors/offers');
+    const r = await getPrivate<{ offers: Offer[] }>('/api/v1/investors/offers');
     setLoading(false);
     if (r.data?.offers) setOffers(r.data.offers);
   }
   useEffect(() => { load(); }, []);
+  useRefreshOn(load);
 
   return (
     <div className="space-y-4">
@@ -41,9 +43,7 @@ function Body() {
         <p className="text-sm text-slate-500">New locations looking for pod sets. Pick the number of sets you want. Naploo handles setup and booking records.</p>
       </div>
 
-      {loading ? (
-        <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600 mx-auto" /></div>
-      ) : offers.length === 0 ? (
+      {loading && offers.length === 0 ? null : offers.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center">
           <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-2" />
           <p className="text-sm text-slate-500">No open offers right now. Check back soon.</p>

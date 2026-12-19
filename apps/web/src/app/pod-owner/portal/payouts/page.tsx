@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Wallet, Landmark, ShieldCheck, Clock } from 'lucide-react';
 import InvestorShell, { ErrorBanner } from '../_lib/InvestorShell';
-import { investorApi, formatMoney, type InvestorBank, type InvestorPayout } from '../_lib/api';
+import { investorApi, useRefreshOn, formatMoney, type InvestorBank, type InvestorPayout } from '../_lib/api';
 
 export default function InvestorPayoutsPage() {
   return (
@@ -40,6 +40,7 @@ function Body() {
     setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
+  useRefreshOn(load);
 
   async function save() {
     setSaving(true); setMsg('');
@@ -52,7 +53,7 @@ function Body() {
     load();
   }
 
-  if (loading) return <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600 mx-auto" /></div>;
+  if (loading) return null;
   if (error) return <ErrorBanner message={error} />;
 
   const field = (k: keyof typeof form, label: string, extra = '') => (

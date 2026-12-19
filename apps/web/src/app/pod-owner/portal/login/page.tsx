@@ -62,9 +62,7 @@ export default function InvestorLoginPage() {
 
   if (!checked) {
     return (
-      <main className="min-h-screen bg-slate-50 flex items-center justify-center pt-24">
-        <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
-      </main>
+      <main className="min-h-screen bg-slate-50" />
     );
   }
 

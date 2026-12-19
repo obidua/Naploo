@@ -37,9 +37,7 @@ export default function InvestorShell({ children }: { children: ReactNode }) {
 
   if (checking) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-50">
-        <Loader2 className="w-7 h-7 animate-spin text-primary-600" />
-      </main>
+      <main className="min-h-screen bg-slate-50" />
     );
   }
 

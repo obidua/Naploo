@@ -37,6 +37,7 @@ async function request<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
+  if (options.method && options.method !== 'GET') clearPrivateCache();
   let { token } = getAuthTokens();
   // An access token lasts 15 minutes. Renew it just before it runs out instead of failing a request first,
   // so a checkout left open for hours does not hit "Authentication required".
@@ -211,6 +212,69 @@ export function prefetchApi(endpoint: string) {
   if (!CACHEABLE.test(endpoint)) return;
   const hit = readCache(endpoint);
   if (!hit || Date.now() - hit.t > FRESH_MS) void refresh(endpoint);
+}
+
+// Signed-in pages (pod owner portal): show the last answer at once and refresh it quietly.
+// Kept per user in this tab only. Any write (post, put, patch, delete) clears it so a page
+// never shows data from before the owner's own change.
+const privateMem = new Map<string, { t: number; r: ApiResponse<any> }>();
+const privateFlight = new Map<string, Promise<void>>();
+const PRIVATE_FRESH_MS = 5_000;
+
+function privateKey(endpoint: string) {
+  const uid = useAuthStore.getState().user?.id || 'anon';
+  return `po:${uid}:${endpoint}`;
+}
+
+export function clearPrivateCache() {
+  privateMem.clear();
+  if (typeof window === 'undefined') return;
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith('po:')) sessionStorage.removeItem(k);
+    }
+  } catch { /* ignore */ }
+}
+
+function readPrivate(key: string) {
+  const m = privateMem.get(key);
+  if (m) return m;
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return undefined;
+    const v = JSON.parse(raw);
+    privateMem.set(key, v);
+    return v as { t: number; r: ApiResponse<any> };
+  } catch { return undefined; }
+}
+
+/**
+ * Read a signed-in page's data. A cached answer is returned at once and a quiet refresh runs behind it;
+ * when the refresh brings different data a "private-refresh" event tells the page to read again.
+ */
+export async function getPrivate<T>(endpoint: string): Promise<ApiResponse<T>> {
+  const key = privateKey(endpoint);
+  const hit = readPrivate(key);
+  const run = async () => {
+    const r = await request<T>(endpoint, { method: 'GET' });
+    if (r.data === undefined) return;
+    const before = hit ? JSON.stringify(hit.r.data) : '';
+    const v = { t: Date.now(), r };
+    privateMem.set(key, v);
+    try { sessionStorage.setItem(key, JSON.stringify(v)); } catch { /* ignore */ }
+    if (hit && before !== JSON.stringify(r.data) && typeof window !== 'undefined') window.dispatchEvent(new Event('private-refresh'));
+  };
+  if (hit) {
+    if (Date.now() - hit.t > PRIVATE_FRESH_MS && !privateFlight.has(key)) {
+      const p = run().finally(() => privateFlight.delete(key));
+      privateFlight.set(key, p);
+    }
+    return hit.r as ApiResponse<T>;
+  }
+  await run();
+  return (readPrivate(key)?.r ?? (await request<T>(endpoint, { method: 'GET' }))) as ApiResponse<T>;
 }
 
 export const api = {

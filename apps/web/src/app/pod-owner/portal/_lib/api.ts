@@ -1,4 +1,14 @@
-import { api } from '@/lib/api';
+import { useEffect } from 'react';
+import { api, getPrivate } from '@/lib/api';
+
+/** Run a page's loader again when a quiet background refresh brings newer data. */
+export function useRefreshOn(load: () => void) {
+  useEffect(() => {
+    const h = () => load();
+    window.addEventListener('private-refresh', h);
+    return () => window.removeEventListener('private-refresh', h);
+  }, [load]);
+}
 
 export interface Investor {
   id: string;
@@ -39,13 +49,13 @@ export interface InvestorPayout {
 }
 
 export const investorApi = {
-  bank: () => api.get<{ success: boolean; account: InvestorBank | null }>('/api/v1/investors/bank-account'),
+  bank: () => getPrivate<{ success: boolean; account: InvestorBank | null }>('/api/v1/investors/bank-account'),
   saveBank: (input: { holderName: string; bankName: string; ifsc: string; accountNumber: string; confirmAccountNumber: string }) =>
     api.put<{ success: boolean; message?: string }>('/api/v1/investors/bank-account', input),
-  payouts: () => api.get<{ success: boolean; summary: { earned: number; notYetSettled: number; inProcess: number; paid: number }; payouts: InvestorPayout[] }>('/api/v1/investors/payouts'),
+  payouts: () => getPrivate<{ success: boolean; summary: { earned: number; notYetSettled: number; inProcess: number; paid: number }; payouts: InvestorPayout[] }>('/api/v1/investors/payouts'),
 
   // Status + my profile
-  me: () => api.get<{ success: boolean; enrolled: boolean; investor: Investor | null; investments: Investment[] }>('/api/v1/investors/me'),
+  me: () => getPrivate<{ success: boolean; enrolled: boolean; investor: Investor | null; investments: Investment[] }>('/api/v1/investors/me'),
 
   // Enroll as investor
   enroll: () => api.post<{ success: boolean; investor: Investor; alreadyEnrolled?: boolean }>('/api/v1/investors/enroll', {}),
@@ -56,7 +66,7 @@ export const investorApi = {
 
   // Earnings for an investment
   earningsFor: (investmentId: string) =>
-    api.get<{ success: boolean; count: number; earnings: any[] }>(`/api/v1/investors/investments/${investmentId}/earnings`),
+    getPrivate<{ success: boolean; count: number; earnings: any[] }>(`/api/v1/investors/investments/${investmentId}/earnings`),
 };
 
 export function formatMoney(value: number | string): string {

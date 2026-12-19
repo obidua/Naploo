@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Loader2, Plus, Package, X, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import InvestorShell, { ErrorBanner } from '../_lib/InvestorShell';
-import { investorApi, formatMoney, type Investor, type Investment } from '../_lib/api';
+import { investorApi, useRefreshOn, formatMoney, type Investor, type Investment } from '../_lib/api';
 import { cn } from '@/lib/utils';
 
 const PRICE_PER_SET = 500000;
@@ -34,9 +34,10 @@ function Body() {
     setInvestments(res.data.investments || []);
   }
   useEffect(() => { load(); }, []);
+  useRefreshOn(load);
 
   if (loading && !investor) {
-    return <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600 mx-auto" /></div>;
+    return null;
   }
   if (error || !investor) return <ErrorBanner message={error || 'Enroll first'} />;
 

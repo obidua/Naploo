@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Loader2, TrendingUp, Calendar } from 'lucide-react';
 import InvestorShell, { ErrorBanner } from '../_lib/InvestorShell';
-import { investorApi, formatMoney, type Investment } from '../_lib/api';
+import { investorApi, useRefreshOn, formatMoney, type Investment } from '../_lib/api';
 
 interface Earning {
   id: string;
@@ -29,8 +29,8 @@ function Body() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    (async () => {
+  const load = useCallback(async () => {
+    {
       const me = await investorApi.me();
       if (!me.data) { setError(me.error || 'Failed'); setLoading(false); return; }
       const invs = me.data.investments || [];
@@ -42,10 +42,12 @@ function Body() {
       }
       setEarnings(map);
       setLoading(false);
-    })();
+    }
   }, []);
+  useEffect(() => { load(); }, [load]);
+  useRefreshOn(load);
 
-  if (loading) return <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600 mx-auto" /></div>;
+  if (loading) return null;
   if (error) return <ErrorBanner message={error} />;
 
   const all = investments.flatMap((inv) => (earnings[inv.id] || []).map((e) => ({ ...e, inv })));

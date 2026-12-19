@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Loader2, TrendingUp, Package, Wallet, IndianRupee, AlertCircle, CheckCircle2, ArrowRight, Plus } from 'lucide-react';
 import InvestorShell, { ErrorBanner } from './_lib/InvestorShell';
-import { investorApi, formatMoney, type Investor, type Investment } from './_lib/api';
+import { investorApi, useRefreshOn, formatMoney, type Investor, type Investment } from './_lib/api';
 import { cn } from '@/lib/utils';
 
 export default function InvestorDashboardPage() {
@@ -33,6 +33,7 @@ function Body() {
   }
 
   useEffect(() => { load(); }, []);
+  useRefreshOn(load);
 
   async function enroll() {
     setEnrolling(true);
@@ -42,7 +43,7 @@ function Body() {
   }
 
   if (loading && !data) {
-    return <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600 mx-auto" /></div>;
+    return null;
   }
   if (error || !data) return <ErrorBanner message={error || 'No data'} />;
 
