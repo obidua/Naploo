@@ -152,8 +152,69 @@ async function doRefresh(): Promise<string | null> {
   }
 }
 
+// Stale-while-revalidate cache for public listing reads (search, nearby, hotel detail).
+// A repeat visit shows the last result at once and refreshes it quietly in the background,
+// so lists and property pages open without a loading state. Bookings, accounts and
+// availability checks are never cached.
+const CACHEABLE = /\/(search|nearby|hotels)(\/|\?|$)/;
+const FRESH_MS = 60_000;
+const STALE_MS = 30 * 60_000;
+const memCache = new Map<string, { t: number; r: ApiResponse<any> }>();
+const inFlight = new Map<string, Promise<ApiResponse<any>>>();
+
+function readCache(key: string) {
+  const m = memCache.get(key);
+  if (m) return m;
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const raw = sessionStorage.getItem('nc:' + key);
+    if (!raw) return undefined;
+    const v = JSON.parse(raw);
+    memCache.set(key, v);
+    return v as { t: number; r: ApiResponse<any> };
+  } catch {
+    return undefined;
+  }
+}
+
+function writeCache(key: string, r: ApiResponse<any>) {
+  const v = { t: Date.now(), r };
+  memCache.set(key, v);
+  if (typeof window === 'undefined') return;
+  try { sessionStorage.setItem('nc:' + key, JSON.stringify(v)); } catch { /* storage full: memory copy is enough */ }
+}
+
+function refresh<T>(endpoint: string): Promise<ApiResponse<T>> {
+  let p = inFlight.get(endpoint);
+  if (!p) {
+    p = request<T>(endpoint, { method: 'GET' })
+      .then((r) => { if (r.data !== undefined) writeCache(endpoint, r); return r; })
+      .finally(() => { inFlight.delete(endpoint); });
+    inFlight.set(endpoint, p);
+  }
+  return p as Promise<ApiResponse<T>>;
+}
+
+function cachedGet<T>(endpoint: string): Promise<ApiResponse<T>> {
+  if (!CACHEABLE.test(endpoint) || /avail/i.test(endpoint)) return request<T>(endpoint, { method: 'GET' });
+  const hit = readCache(endpoint);
+  if (hit) {
+    const age = Date.now() - hit.t;
+    if (age < FRESH_MS) return Promise.resolve(hit.r as ApiResponse<T>);
+    if (age < STALE_MS) { void refresh<T>(endpoint); return Promise.resolve(hit.r as ApiResponse<T>); }
+  }
+  return refresh<T>(endpoint);
+}
+
+/** Warm the cache for a page the visitor is likely to open next (call on hover or touch). */
+export function prefetchApi(endpoint: string) {
+  if (!CACHEABLE.test(endpoint)) return;
+  const hit = readCache(endpoint);
+  if (!hit || Date.now() - hit.t > FRESH_MS) void refresh(endpoint);
+}
+
 export const api = {
-  get: <T>(endpoint: string) => request<T>(endpoint, { method: 'GET' }),
+  get: <T>(endpoint: string) => cachedGet<T>(endpoint),
   
   post: <T>(endpoint: string, body: unknown) =>
     request<T>(endpoint, {

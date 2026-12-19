@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ApiResponse, AuthTokens } from '@/types';
 
 // Gateway base URL. Override via EXPO_PUBLIC_API_URL at build time.
@@ -60,10 +61,65 @@ interface RequestOptions {
   body?: unknown;
   headers?: Record<string, string>;
   auth?: boolean;
+  noCache?: boolean;
+}
+
+// Stale-while-revalidate cache for public listing reads. The last result is kept in memory and on
+// the phone, so a list or property screen opens at once and refreshes quietly behind it.
+const CACHEABLE = /^\/api\/v1\/(search|nearby|hotels)(\/|\?|$)/;
+const FRESH_MS = 60_000;
+const STALE_MS = 6 * 60 * 60_000;
+const memCache = new Map<string, { t: number; v: unknown }>();
+const inFlight = new Map<string, Promise<unknown>>();
+
+async function readCache(key: string): Promise<{ t: number; v: unknown } | undefined> {
+  const m = memCache.get(key);
+  if (m) return m;
+  try {
+    const raw = await AsyncStorage.getItem('nc:' + key);
+    if (!raw) return undefined;
+    const v = JSON.parse(raw);
+    memCache.set(key, v);
+    return v;
+  } catch {
+    return undefined;
+  }
+}
+
+function refreshCached<T>(path: string): Promise<T> {
+  let p = inFlight.get(path) as Promise<T> | undefined;
+  if (!p) {
+    p = request<T>(path, { auth: false, noCache: true })
+      .then((v) => {
+        const entry = { t: Date.now(), v };
+        memCache.set(path, entry);
+        AsyncStorage.setItem('nc:' + path, JSON.stringify(entry)).catch(() => {});
+        return v;
+      })
+      .finally(() => { inFlight.delete(path); });
+    inFlight.set(path, p);
+  }
+  return p;
+}
+
+async function cachedRequest<T>(path: string): Promise<T> {
+  const hit = await readCache(path);
+  if (hit) {
+    const age = Date.now() - hit.t;
+    if (age < FRESH_MS) return hit.v as T;
+    if (age < STALE_MS) { refreshCached<T>(path).catch(() => {}); return hit.v as T; }
+  }
+  return refreshCached<T>(path);
+}
+
+/** Warm a screen's data before the user taps it. */
+export function prefetchPath(path: string) {
+  if (CACHEABLE.test(path)) refreshCached(path).catch(() => {});
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, headers = {}, auth = true } = options;
+  const { method = 'GET', body, headers = {}, auth = true, noCache = false } = options;
+  if (method === 'GET' && !auth && !noCache && CACHEABLE.test(path) && !/avail/i.test(path)) return cachedRequest<T>(path);
   const reqHeaders: Record<string, string> = { 'Content-Type': 'application/json', ...headers };
   if (auth) {
     const token = await getToken();
