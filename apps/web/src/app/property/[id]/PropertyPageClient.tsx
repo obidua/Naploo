@@ -92,18 +92,16 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
     const podOut = new Date(podIn.getTime() + duration * 3600000);
     const roomIn = new Date(`${checkIn}T14:00:00`);
     const roomOut = new Date(`${checkOut}T11:00:00`);
-    Promise.all(
-      ids.map(async (u) => {
-        const [a, b] = u.kind === 'pod' ? [podIn, podOut] : [roomIn, roomOut];
-        if (isNaN(a.getTime()) || isNaN(b.getTime()) || !(a < b)) return null;
-        const q = u.kind === 'pod'
-          ? `/api/v1/availability/pod?podId=${u.id}&checkIn=${encodeURIComponent(a.toISOString())}&checkOut=${encodeURIComponent(b.toISOString())}`
-          : `/api/v1/availability/room?roomId=${u.id}&checkIn=${encodeURIComponent(a.toISOString())}&checkOut=${encodeURIComponent(b.toISOString())}`;
-        const r = await api.get<{ available: boolean }>(q);
-        return r.data && r.data.available === false ? u.id : null;
-      })
-    ).then((busy) => {
-      if (live) setSlotBusy(new Set(busy.filter(Boolean) as string[]));
+    const podIds = ids.filter((u) => u.kind === 'pod').map((u) => u.id);
+    const roomIds = ids.filter((u) => u.kind === 'room').map((u) => u.id);
+    const ok = (a: Date, b: Date) => !isNaN(a.getTime()) && !isNaN(b.getTime()) && a < b;
+    const q = new URLSearchParams();
+    if (podIds.length && ok(podIn, podOut)) { q.set('podIds', podIds.join(',')); q.set('podIn', podIn.toISOString()); q.set('podOut', podOut.toISOString()); }
+    if (roomIds.length && ok(roomIn, roomOut)) { q.set('roomIds', roomIds.join(',')); q.set('roomIn', roomIn.toISOString()); q.set('roomOut', roomOut.toISOString()); }
+    if (![...q.keys()].length) return;
+    // One request for every pod and room on the page (it used to be one per unit)
+    api.get<{ busy: string[] }>(`/api/v1/availability/busy?${q.toString()}`).then((r) => {
+      if (live && r.data && Array.isArray(r.data.busy)) setSlotBusy(new Set(r.data.busy));
     });
     return () => { live = false; };
   }, [pods, rooms, checkIn, checkOut, startTime, duration]);

@@ -208,6 +208,60 @@ const app = new Elysia()
     { query: t.Object({ roomId: t.String(), checkIn: t.String(), checkOut: t.String() }) }
   )
 
+  // Batch: which of these pods / rooms are NOT bookable for their window, in one round trip.
+  // GET /availability/busy?podIds=a,b&podIn=&podOut=&roomIds=c,d&roomIn=&roomOut=
+  // Same rules as the single checks above: a pod is busy if its status is not 'available' or a live booking overlaps;
+  // a room is busy if inactive, in maintenance, or a live booking overlaps. Unknown ids are left out (never reported busy).
+  .get(
+    '/availability/busy',
+    async ({ query, set }) => {
+      const list = (v?: string) => (v ? v.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 200) : []);
+      const podIds = list(query.podIds);
+      const roomIds = list(query.roomIds);
+      const busy: string[] = [];
+      const window = (a?: string, b?: string) => {
+        const i = a ? new Date(a) : null;
+        const o = b ? new Date(b) : null;
+        return i && o && !isNaN(i.getTime()) && !isNaN(o.getTime()) && i < o ? { i, o } : null;
+      };
+      const pw = podIds.length ? window(query.podIn, query.podOut) : null;
+      const rw = roomIds.length ? window(query.roomIn, query.roomOut) : null;
+      if ((podIds.length && !pw) || (roomIds.length && !rw)) {
+        set.status = 400;
+        return { success: false, message: 'Each window needs a valid start before its end' };
+      }
+      const overlapCond = (w: { i: Date; o: Date }) =>
+        and(inArray(bookings.status, ACTIVE_STATUSES as unknown as string[]), lt(bookings.checkIn, w.o), gt(bookings.checkOut, w.i));
+      if (pw) {
+        const [rows, taken] = await Promise.all([
+          db.select({ id: pods.id, status: pods.status }).from(pods).where(inArray(pods.id, podIds)),
+          db.select({ podId: bookings.podId }).from(bookings).where(and(inArray(bookings.podId, podIds), overlapCond(pw))),
+        ]);
+        const takenSet = new Set(taken.map((x) => x.podId));
+        for (const r of rows) if (r.status !== 'available' || takenSet.has(r.id)) busy.push(r.id);
+      }
+      if (rw) {
+        const [rows, taken] = await Promise.all([
+          db.select({ id: rooms.id, status: rooms.status, isActive: rooms.isActive }).from(rooms).where(inArray(rooms.id, roomIds)),
+          db.select({ roomId: bookings.roomId }).from(bookings).where(and(inArray(bookings.roomId, roomIds), overlapCond(rw))),
+        ]);
+        const takenSet = new Set(taken.map((x) => x.roomId));
+        for (const r of rows) if (!r.isActive || r.status === 'maintenance' || takenSet.has(r.id)) busy.push(r.id);
+      }
+      return { success: true, busy };
+    },
+    {
+      query: t.Object({
+        podIds: t.Optional(t.String()),
+        podIn: t.Optional(t.String()),
+        podOut: t.Optional(t.String()),
+        roomIds: t.Optional(t.String()),
+        roomIn: t.Optional(t.String()),
+        roomOut: t.Optional(t.String()),
+      }),
+    }
+  )
+
   // Pod (single): returns whether THIS pod is free for the window
   .get(
     '/availability/pod',
