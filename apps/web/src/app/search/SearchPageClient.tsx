@@ -8,7 +8,7 @@ import { ArrowRight, BedDouble, Filter, MapPin, Star, X, Loader2, Zap, Shield } 
 import SearchBar from '@/components/search/SearchBar';
 import { type StayMode } from '@/data/search';
 import type { Property } from '@/components/pods/PropertyCard';
-import { searchHotels } from '@/lib/naploo';
+import { searchHotels, prefetchHotel } from '@/lib/naploo';
 import { cn } from '@/lib/utils';
 import { podSubtotal } from '@/lib/podPricing';
 import { PageHero, PortalCta } from '@/components/portal/PortalChrome';
@@ -187,6 +187,9 @@ export default function SearchPageClient() {
     return `/property/${propertyId}?${q.toString()}`;
   }
 
+  // Warm the first few listings so opening one is instant
+  useEffect(() => { results.slice(0, 6).forEach((p) => prefetchHotel(p.id)); }, [results]);
+
   const heroSubtitle =
     mode === 'pods'
       ? `Hourly pod stays, ${duration} hr, ${guests} guest${guests > 1 ? 's' : ''}`
@@ -291,7 +294,7 @@ export default function SearchPageClient() {
                 const unit = mode === 'pods' ? 'pods' : 'rooms';
                 const withRooms = p.podsCount > 0 && p.roomsCount > 0;
                 return (
-                  <Link key={p.id} href={buildPropertyHref(p.id)} className={s.card}>
+                  <Link key={p.id} href={buildPropertyHref(p.id)} className={s.card} onPointerEnter={() => prefetchHotel(p.id)} onTouchStart={() => prefetchHotel(p.id)}>
                     <div className={s.photo}>
                       <Image
                         src={p.images[0] || '/images/naploo-lobby.webp'}

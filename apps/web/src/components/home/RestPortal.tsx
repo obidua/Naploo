@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { EMAILS, PHONES, ADDRESS } from "@/data/company";
 import { properties } from "@/data/properties";
-import { searchHotels } from "@/lib/naploo";
+import { searchHotels, prefetchHotel } from "@/lib/naploo";
 import styles from "./RestPortal.module.css";
 import { useAuthStore } from "@/store/auth";
 
@@ -109,7 +109,7 @@ export default function RestPortal() {
     let active = true;
     searchHotels({ mode: "pods", sortBy: "recommended" })
       .then((items) => {
-        if (active) setLiveProperties(items);
+        if (active) { setLiveProperties(items); items.slice(0, 4).forEach((p) => prefetchHotel(p.id)); }
       })
       .catch(() => {});
     return () => {

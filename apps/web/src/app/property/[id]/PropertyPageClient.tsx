@@ -205,12 +205,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
 
   if (loading) {
     return (
-      <div className={s.page}>
-        <div className={s.state}>
-          <Loader2 size={28} className={s.spin} />
-          Loading property…
-        </div>
-      </div>
+      <div className={s.page} />
     );
   }
 

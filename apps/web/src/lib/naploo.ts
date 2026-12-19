@@ -1,6 +1,6 @@
 // Naploo data layer — talks to the real API gateway and adapts backend DTOs
 // to the UI interfaces (Property / Room / Pod / Booking) the components expect.
-import { api } from './api';
+import { api, prefetchApi } from './api';
 import type { Property } from '@/components/pods/PropertyCard';
 import type { Pod } from '@/components/pods/PodCard';
 import type { Room } from '@/data/rooms';
@@ -288,6 +288,11 @@ export async function nearbyHotels(lat: number, lng: number, radiusKm = 25, mode
   const res = await api.get<{ success: boolean; results: HotelCard[] }>(`/api/v1/nearby?${q.toString()}`);
   if (res.error || !res.data?.results) return [];
   return res.data.results.map(cardToProperty);
+}
+
+/** Warm a property page's data before it is opened (hover, touch, or card on screen). */
+export function prefetchHotel(id: string) {
+  if (id) prefetchApi(`/api/v1/hotels/${id}`);
 }
 
 export async function getHotel(id: string): Promise<{ property: Property; rooms: Room[]; pods: Pod[] } | null> {
