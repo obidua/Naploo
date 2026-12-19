@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Touch } from '@/components/ui/Touch';
 import { Image } from 'expo-image';
@@ -8,7 +8,7 @@ import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Badge } from '@/components/ui/Badge';
 import { formatCurrency } from '@/utils';
-import { prefetchProperty } from '@/services/api';
+import { prefetchProperty, prefetchVisible } from '@/services/api';
 import { IMAGE_CACHE_POLICY, IMAGE_PLACEHOLDER_BLURHASH, fastImageSource } from '@/utils/images';
 import type { Pod } from '@/types';
 
@@ -19,6 +19,7 @@ interface PodCardProps {
 
 export function PodCard({ pod, compact = false }: PodCardProps) {
   const { colors } = useTheme();
+  useEffect(() => { prefetchVisible(pod.propertyId); }, [pod.propertyId]);
 
   const handlePress = () => {
     router.push(`/property/${pod.propertyId}`);

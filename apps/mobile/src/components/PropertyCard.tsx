@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import { Touch } from '@/components/ui/Touch';
 import { Image } from 'expo-image';
@@ -10,7 +10,7 @@ import { Rating } from '@/components/ui/Rating';
 import { Badge } from '@/components/ui/Badge';
 import { useFavoritesStore } from '@/store/app';
 import { formatCurrency } from '@/utils';
-import { prefetchProperty } from '@/services/api';
+import { prefetchProperty, prefetchVisible } from '@/services/api';
 import { IMAGE_CACHE_POLICY, IMAGE_PLACEHOLDER_BLURHASH, fastImageSource } from '@/utils/images';
 import type { Property } from '@/types';
 
@@ -48,6 +48,7 @@ function PhotoCount({ count }: { count: number }) {
 
 export function PropertyCard({ property, variant = 'vertical' }: PropertyCardProps) {
   const { colors } = useTheme();
+  useEffect(() => { prefetchVisible(property.id); }, [property.id]);
   const { toggle, isFavorite } = useFavoritesStore();
   const isFav = isFavorite(property.id);
 

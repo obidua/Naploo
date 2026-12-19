@@ -118,6 +118,13 @@ export function prefetchPath(path: string) {
 }
 
 const warmedProperties = new Set<string>();
+let visibleBudget = 6;
+/** Called when a card appears on screen. Warms at most 6 properties per app session so a long list cannot flood the server. */
+export function prefetchVisible(id: string | undefined | null) {
+  if (!id || warmedProperties.has(id) || visibleBudget <= 0) return;
+  visibleBudget -= 1;
+  prefetchProperty(id);
+}
 /** Warm everything the property page reads, once per property per app session. Called when a card is touched. */
 export function prefetchProperty(id: string | undefined | null) {
   if (!id || warmedProperties.has(id)) return;
