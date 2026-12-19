@@ -375,7 +375,7 @@ export default function PropertyPageClient({ propertyId }: { propertyId: string 
                             <div className={s.itemTop}>
                               <div>
                                 <h3>{pod.name}</h3>
-                                <p className={s.sub}>{pod.series}</p>
+                                {pod.series && pod.series.trim().length > 1 && <p className={s.sub}>{pod.series}</p>}
                               </div>
                               <div className={s.priceCol}>
                                 <strong>₹{total.toLocaleString('en-IN')}</strong>

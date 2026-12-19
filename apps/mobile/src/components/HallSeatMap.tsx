@@ -145,7 +145,7 @@ export function HallSeatMap({ hotelId, checkInISO, checkOutISO, selectedIds, onC
   const planOn = scene.pods.length > 0 && scene.hasPlan;
   const shownView = planOn ? view : 'grid';
 
-  if (loading && !seats) return <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.lg }} />;
+  if (loading && !seats) return <View style={{ marginVertical: Spacing.lg, minHeight: 120 }} />;
   if (!seats || seats.length === 0) return null;
 
   const maxCols = Math.max(1, ...rows.map((r) => r.list.length));

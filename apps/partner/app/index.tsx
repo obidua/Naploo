@@ -22,7 +22,6 @@ export default function Index() {
   return (
     <View style={[styles.container, { backgroundColor: c.background }]}>
       <Text style={[styles.brand, { color: c.primary }]}>Naploo Partner</Text>
-      <ActivityIndicator size="large" color={c.primary} style={{ marginTop: 20 }} />
     </View>
   );
 }

@@ -137,3 +137,10 @@
   .tabs { padding: 6px 0; margin-bottom: 8px; }
   .layout { gap: 14px; }
 }
+
+/* Narrow screens: price sits under the name, left aligned, and can wrap */
+@media (max-width: 900px) {
+  .itemTop { flex-direction: column; gap: 6px; }
+  .priceCol { text-align: left; white-space: normal; }
+  .itemFoot { flex-wrap: wrap; gap: 10px; }
+}
