@@ -208,9 +208,7 @@ export default function ExploreScreen() {
         renderItem={({ item }) => <PropertyCard property={item} variant="compact" />}
         ListEmptyComponent={
           <View style={s.empty}>
-            {loading ? (
-              <ActivityIndicator color={colors.primary} />
-            ) : (
+            {loading ? null : (
               <Ionicons
                 name={
                   error && !properties.length

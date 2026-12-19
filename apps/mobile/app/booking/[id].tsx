@@ -72,10 +72,7 @@ export default function BookingDetailScreen() {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <ScreenHeader title="Booking details" back />
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={[styles.centerText, { color: colors.textSecondary }]}>Loading your booking</Text>
-        </View>
+        <View style={styles.center} />
       </View>
     );
   }

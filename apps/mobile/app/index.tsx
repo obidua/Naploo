@@ -8,9 +8,7 @@ export default function Index() {
 
   if (!isHydrated || isLoading) {
     return (
-      <View style={styles.loader}>
-        <ActivityIndicator size="large" color={Colors.light.primary} />
-      </View>
+      <View style={[styles.loader, { backgroundColor: Colors.light.background }]} />
     );
   }
 

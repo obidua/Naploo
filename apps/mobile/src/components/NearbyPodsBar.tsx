@@ -33,14 +33,7 @@ export function NearbyPodsBar() {
     setLoading(false);
   };
 
-  if (loading) {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-        <ActivityIndicator size="small" color={colors.primary} />
-        <Text style={[styles.loadingText, { color: colors.textTertiary }]}>Finding pods near you...</Text>
-      </View>
-    );
-  }
+  if (loading) return null;
 
   if (localPods.length === 0) return null;
 

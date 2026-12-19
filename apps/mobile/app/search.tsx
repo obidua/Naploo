@@ -319,10 +319,7 @@ export default function SearchScreen() {
           renderItem={({ item }) => <PropertyCard property={item} variant="compact" />}
           ListEmptyComponent={
             loading ? (
-              <View style={styles.empty}>
-                <ActivityIndicator size="large" color={colors.primary} />
-                <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>Finding stays</Text>
-              </View>
+              <View style={styles.empty} />
             ) : loadError && !storeProperties.length ? (
               <View style={styles.empty}>
                 <Ionicons name="cloud-offline-outline" size={64} color={colors.textTertiary} />
