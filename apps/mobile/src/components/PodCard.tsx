@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/useTheme';
 import { Typography, BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '@/theme';
 import { Badge } from '@/components/ui/Badge';
 import { formatCurrency } from '@/utils';
+import { prefetchProperty } from '@/services/api';
 import { IMAGE_CACHE_POLICY, IMAGE_PLACEHOLDER_BLURHASH, fastImageSource } from '@/utils/images';
 import type { Pod } from '@/types';
 
@@ -28,6 +29,7 @@ export function PodCard({ pod, compact = false }: PodCardProps) {
       <Touch
         accessibilityRole="button"
         accessibilityLabel={`Sleep pods at ${pod.propertyName}, ${pod.city}`}
+        onPressIn={() => prefetchProperty(pod.propertyId)}
         onPress={handlePress}
         style={[styles.compactCard, { backgroundColor: colors.card, borderColor: colors.border }]}
       >
@@ -64,7 +66,8 @@ export function PodCard({ pod, compact = false }: PodCardProps) {
     );
   return (
     <Touch
-      onPress={handlePress}
+      onPressIn={() => prefetchProperty(pod.propertyId)}
+        onPress={handlePress}
       activeOpacity={0.9}
       style={[styles.card, Shadow.md, { backgroundColor: colors.card }]}
     >

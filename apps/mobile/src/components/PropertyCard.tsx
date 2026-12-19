@@ -10,6 +10,7 @@ import { Rating } from '@/components/ui/Rating';
 import { Badge } from '@/components/ui/Badge';
 import { useFavoritesStore } from '@/store/app';
 import { formatCurrency } from '@/utils';
+import { prefetchProperty } from '@/services/api';
 import { IMAGE_CACHE_POLICY, IMAGE_PLACEHOLDER_BLURHASH, fastImageSource } from '@/utils/images';
 import type { Property } from '@/types';
 
@@ -61,6 +62,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
       <Touch
         accessibilityRole="button"
         accessibilityLabel={`${property.name}, ${property.city}, from ${formatCurrency(price)} per ${hasPods ? 'hour' : 'night'}`}
+        onPressIn={() => prefetchProperty(property.id)}
         onPress={handlePress}
         style={[styles.compactCard, { backgroundColor: colors.card, borderColor: colors.border }]}
       >
@@ -155,6 +157,7 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
   if (variant === 'horizontal') {
     return (
       <Touch
+        onPressIn={() => prefetchProperty(property.id)}
         onPress={handlePress}
         activeOpacity={0.9}
         style={[
@@ -204,7 +207,8 @@ export function PropertyCard({ property, variant = 'vertical' }: PropertyCardPro
 
   return (
     <Touch
-      onPress={handlePress}
+      onPressIn={() => prefetchProperty(property.id)}
+        onPress={handlePress}
       activeOpacity={0.9}
       style={[
         styles.card,

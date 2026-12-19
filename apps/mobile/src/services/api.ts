@@ -117,6 +117,18 @@ export function prefetchPath(path: string) {
   if (CACHEABLE.test(path)) refreshCached(path).catch(() => {});
 }
 
+const warmedProperties = new Set<string>();
+/** Warm everything the property page reads, once per property per app session. Called when a card is touched. */
+export function prefetchProperty(id: string | undefined | null) {
+  if (!id || warmedProperties.has(id)) return;
+  warmedProperties.add(id);
+  const e = encodeURIComponent(id);
+  prefetchPath(`/api/v1/hotels/${e}`);
+  prefetchPath(`/api/v1/hotels/${e}/rooms`);
+  prefetchPath(`/api/v1/hotels/${e}/pods`);
+  prefetchPath(`/api/v1/hotels/${e}/reviews`);
+}
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, headers = {}, auth = true, noCache = false } = options;
   if (method === 'GET' && !auth && !noCache && CACHEABLE.test(path) && !/avail/i.test(path)) return cachedRequest<T>(path);
