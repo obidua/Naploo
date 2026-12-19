@@ -21,6 +21,9 @@ const OTA = process.env.OTA_SERVICE_URL || 'http://localhost:3013';
 const JWT_SECRET = process.env.JWT_SECRET || 'naploo-jwt-secret-key-change-in-production-2026';
 
 // first path segment under /api/v1 → upstream service + optional prefix strip
+// Anonymous reads that are the same for every visitor: search, nearby, the hotel list and one hotel by id.
+const PUBLIC_CACHEABLE = /^\/(search|nearby|hotels(\/[0-9a-fA-F-]{36})?)\/?$/;
+
 const ROUTES: Record<string, { base: string; strip?: string }> = {
   auth: { base: AUTH, strip: '/auth' },
   hotels: { base: HOTEL },
@@ -182,6 +185,12 @@ const app = new Elysia()
     try {
       const res = await fetch(targetUrl, init);
       set.status = res.status;
+      // Public listing reads may be kept by the CDN for a few seconds. Only anonymous GETs of the search,
+      // nearby and hotel list/detail answers qualify. Anything with a login token, and every other path
+      // (my hotel, availability, bookings, accounts), is never marked cacheable.
+      if (res.status === 200 && request.method === 'GET' && !authHeader && PUBLIC_CACHEABLE.test(subPath)) {
+        set.headers['Cache-Control'] = 'public, max-age=0, s-maxage=30, stale-while-revalidate=60';
+      }
       const text = await res.text();
       try {
         return JSON.parse(text);
