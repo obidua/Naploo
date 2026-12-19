@@ -29,7 +29,7 @@
         "backgroundColor": "#042f2e"
       },
       "package": "com.naploo.app",
-      "versionCode": 5,
+      "versionCode": 6,
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
